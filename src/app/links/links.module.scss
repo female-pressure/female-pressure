@@ -35,9 +35,8 @@
   div p {
     align-content: center;
     margin-bottom: 0;
-    // drawn as an inset shadow rather than a border: firefox mis-rasterises
-    // the 1px border here and paints some of the lines black until the row
-    // repaints (hovering fixes them)
+    // an inset shadow, not a border: firefox paints some 1px borders here
+    // black until the row repaints
     box-shadow: inset 0 -1px 0 v.$mint;
     padding-left: 10px;
     padding-top: 8px;
@@ -86,9 +85,8 @@
   }
 }
 
-// a category holding matches wears the mint the page uses everywhere for "this
-// one is active" — the hover colour here, the selected chip elsewhere. declared
-// after the inert rule so it holds on hover too, where that rule would clear it
+// a category with matches wears the site's "active" mint; after the inert rule
+// so it holds on hover too, where that rule would clear it
 .categoryTitleMatch {
   &,
   &:hover {

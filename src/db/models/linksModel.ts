@@ -9,7 +9,6 @@ interface AdminLink {
   link_name: string
   link: string
   language: string
-  // the row's version [see src/db/rowVersion.ts]
   version: string
 }
 

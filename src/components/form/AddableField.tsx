@@ -28,7 +28,7 @@ interface AddableFieldProps {
     context?: { existingValues: string[] }
   ) => string | null
   fieldErrors?: (string | null)[]
-  // the id of the message under the whole field, see fieldAria
+  // the message under the whole field
   errorId?: string
 }
 
@@ -108,7 +108,7 @@ const AddableField = ({
         currentValues: values,
         skipIndex: index,
       })
-      // Only show duplicate error on the last edited field
+      // duplicates only on the last edited field
       if (
         error === duplicateEntryError &&
         lastEditedIndex !== null &&
@@ -184,7 +184,6 @@ const AddableField = ({
 
   const canAddMore = values.length < maxFields
 
-  // Merge errors: use parent fieldErrors if present for that index, otherwise use localErrors
   const displayErrors = values.map((_, index) => {
     const parentError = fieldErrors[index]
     const localError = localErrors[index]
@@ -262,7 +261,6 @@ const AddableField = ({
               value={currentInput}
               onChange={(e) => {
                 setCurrentInput(e.target.value)
-                // Clear error when typing
                 if (currentInputError) {
                   setCurrentInputError(null)
                 }

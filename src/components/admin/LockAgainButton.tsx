@@ -7,15 +7,11 @@ interface Props {
   onClick: () => void
   // another admin holds the record now, so locking again is not possible
   takenByOther?: boolean
-  // placement in the panel, e.g. a width
   className?: string
 }
 
-/*
- * Offered in a detail panel once its edit lock is lost: the panel stays
- * read-only until this takes the record again, which works only while no other
- * admin holds it — while one does, a note takes the button's place.
- */
+// the panel stays read-only until this takes the record again; while another
+// admin holds it, a note takes the button's place
 export default function LockAgainButton({
   onClick,
   takenByOther = false,

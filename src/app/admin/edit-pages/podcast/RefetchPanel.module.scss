@@ -1,17 +1,13 @@
 @use "../../../../styles/variables.module" as v;
 
-// a maintenance tool, not part of everyday editing: collapsed until it is
-// wanted, so it stays out of the way of the editor above and the list below.
-// the top gap matches the one a submit button carries, so the closed panel sits
-// the same distance below the button above it as that button does below its own
-// field.
+// a maintenance tool, so collapsed. the top gap matches a submit button's, so it
+// sits as far below the button above as that button sits below its field
 .panel {
   margin-top: v.$mid-gap;
   margin-bottom: v.$mid-gap;
   border: 2px solid v.$admin-accent;
   padding: 10px;
-  // the admin header is fixed, so a scroll to the top of this would otherwise
-  // put the summary underneath it. the same offset the podcast list uses.
+  // keeps the summary clear of the fixed admin header when scrolled to
   scroll-margin-top: 120px;
 }
 
@@ -68,7 +64,6 @@
   cursor: pointer;
 }
 
-// the house radio: an accent ring that fills with an accent dot
 .radio {
   appearance: none;
   margin: 0;
@@ -122,9 +117,8 @@
   color: v.$error-text;
 }
 
-// the submit button's own top margin would stack on top of the last group's, so
-// it is zeroed and the gap set here instead. its bottom margin is left alone, it
-// is what spaces the results below.
+// the button's top margin is zeroed so it doesn't stack on the last group's;
+// its bottom margin spaces the results below
 .actions {
   display: flex;
   flex-wrap: wrap;

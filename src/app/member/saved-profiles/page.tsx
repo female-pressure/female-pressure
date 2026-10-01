@@ -9,8 +9,6 @@ export const metadata: Metadata = GenerateMetaData({
   title: "saved profiles",
 })
 
-// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
-// Now using await connection() to opt into dynamic rendering
 export default async function Page() {
   await connection()
   const { memberId } = await redirectIfNotLoggedIn("/member/saved-profiles")

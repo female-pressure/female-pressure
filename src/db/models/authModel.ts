@@ -11,9 +11,7 @@ class AuthenticationFailure extends Error {
   }
 }
 
-/*
- * Logs a member in by email address, or by old_login for migrated members.
- */
+// migrated members may still log in with their old login
 const login = async function (
   emailOrUsername: string,
   password: string
@@ -77,10 +75,7 @@ const loginWithEmail = async function (
   return await runQuery(queryString, filter)
 }
 
-/*
- * Sets the password reset hash and returns a row per match, so the caller can
- * count them and greet the member by name in the mail.
- */
+// a row per match, so the caller can count them and greet the member by name
 const createPasswordResetHash = async function (email: string, token: string) {
   const query = `
     UPDATE members
@@ -94,10 +89,7 @@ const createPasswordResetHash = async function (email: string, token: string) {
   return await runQuery<{ greeting_name: string | null }>(query, filter)
 }
 
-/*
- * Anyone createPasswordHash excluded — an applicant, a migrated member — so the
- * answer can say what is actually the matter.
- */
+// also finds those a reset excludes, so the answer can say what the matter is
 const findPossibleMemberByEmail = async function (email: string): Promise<{
   member_id: number
   old_login: string | null
@@ -157,10 +149,7 @@ const verifyPasswordResetHash = async function (
   return await runQuery(query, filter)
 }
 
-/**
- * A new password from a reset link: the member id, so the caller can revoke her
- * sessions, or null when the token is unknown or expired.
- */
+// returns the member id so the caller can revoke her sessions
 const resetPassword = async function (
   token: string,
   password: string
@@ -220,8 +209,7 @@ const checkVerifyEmailHash = async function (params: VerifyEmailMember) {
 }
 
 const redeemVerifyEmailHash = async function (token: string) {
-  // Note: The update_members database trigger automatically copies
-  // email_tobe to email when email_verified is set
+  // a trigger copies email_tobe to email once email_verified is set
   const query = `
     UPDATE members
        SET email_verified = current_timestamp
@@ -271,7 +259,7 @@ const checkEmailExists = async function (email: string): Promise<boolean> {
   return result.length > 0
 }
 
-/** For session validation: role and status as they are right now. */
+// role and status as they are now, for session validation
 interface SessionMember {
   memberId: string
   email: string

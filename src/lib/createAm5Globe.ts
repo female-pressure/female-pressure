@@ -10,10 +10,8 @@ const ROTATION_PERIOD_MS = 90000
 function getMidnightLongitude(): number {
   const now = new Date()
   const utcHours = now.getUTCHours() + now.getUTCMinutes() / 60
-  // Midnight longitude = -UTC hours * 15° (moves west)
-  // At UTC 0:00 → 0°, at UTC 12:00 → -180°
+  // midnight moves 15° west per hour, from 0° at 00:00 utc
   const midnightLongitude = -utcHours * 15
-  // Convert to -180 to 180 range
   return midnightLongitude < -180 ? midnightLongitude + 360 : midnightLongitude
 }
 
@@ -23,7 +21,7 @@ interface CountryCentroid {
   latitude: number
 }
 
-/** Approximate centroids from GeoJSON features: bounding box centres. */
+/** approximate centroids: bounding-box centres */
 function getCountryCentroids(geoJSON: FeatureCollection): CountryCentroid[] {
   const centroids: CountryCentroid[] = []
 
@@ -35,7 +33,6 @@ function getCountryCentroids(geoJSON: FeatureCollection): CountryCentroid[] {
     const coords: number[][] = []
     const geometry = feature.geometry
 
-    // Collect all coordinates from the geometry
     if (geometry.type === "Polygon") {
       for (const ring of geometry.coordinates) {
         coords.push(...(ring as number[][]))
@@ -52,7 +49,6 @@ function getCountryCentroids(geoJSON: FeatureCollection): CountryCentroid[] {
       continue
     }
 
-    // Calculate bounding box center
     let minLon = Infinity,
       maxLon = -Infinity
     let minLat = Infinity,
@@ -75,7 +71,6 @@ function getCountryCentroids(geoJSON: FeatureCollection): CountryCentroid[] {
   return centroids
 }
 
-/** The country with data closest to the midnight longitude. */
 function findNearestCountryToMidnight(
   countriesWithData: Set<string>,
   centroids: CountryCentroid[],
@@ -89,7 +84,7 @@ function findNearestCountryToMidnight(
       continue
     }
 
-    // Calculate longitude distance (handle wraparound)
+    // longitude wraps at ±180
     let lonDiff = Math.abs(centroid.longitude - midnightLongitude)
     if (lonDiff > 180) {
       lonDiff = 360 - lonDiff
@@ -116,15 +111,13 @@ interface GlobeOptions {
   zoomLevel?: number
   graticuleOpacity?: number
   delayAnimation?: boolean
-  /** Draw an opaque sphere behind the countries (kills rotation flicker, but
-   *  blocks anything behind the globe). Use for solid-background pages. */
+  /** opaque sphere behind the countries: stops rotation flicker but hides
+   *  whatever is behind the globe, so for solid-background pages only */
   showBackgroundSphere?: boolean
-  /** Color of the opaque sphere when showBackgroundSphere is true. */
   oceanColor?: number
-  /** Instead of an opaque sphere, hide the far-side countries as the globe
-   *  rotates. Keeps the globe transparent so a page gradient shows through. */
+  /** hide far-side countries instead, so a page gradient shows through */
   cullBackface?: boolean
-  /** Start rotating on its own. Defaults to true. */
+  /** defaults to true */
   autoRotate?: boolean
   onCountryClick?: (id: string) => void
 }
@@ -133,9 +126,9 @@ export function createAm5Globe(opts: GlobeOptions) {
   const root = am5.Root.new(opts.rootElement)
   root.setThemes([am5themes_animated.new(root)])
 
-  // Calculate initial rotation based on midnight and nearest country with data
+  // start facing the country with members nearest to midnight
   const midnightLongitude = getMidnightLongitude()
-  // Countries with data have a value > 0 (handle both number and string from DB)
+  // value may arrive from the db as a string
   const countriesWithData = new Set(
     opts.data
       .filter((d) => d.value != null && Number(d.value) > 0)
@@ -174,17 +167,13 @@ export function createAm5Globe(opts: GlobeOptions) {
             panX: "rotateX",
             panY: "rotateY",
             wheelY: "zoom",
-            wheelSensitivity: 0.3, // lower = less aggressive zoom
+            wheelSensitivity: 0.3,
           }
         : { panX: "none", panY: "none", wheelX: "none", wheelY: "none" }),
     })
   )
 
   // series draw in creation order: background sphere, graticule, polygons
-
-  // opaque "ocean" sphere, for solid-background pages only: it stops far-side
-  // polygons bleeding through while rotating, but hides whatever is behind the
-  // globe — the gradient home page uses cullBackface instead
   if (opts.showBackgroundSphere) {
     const backgroundSeries = chart.series.push(
       am5map.MapPolygonSeries.new(root, {})
@@ -199,7 +188,6 @@ export function createAm5Globe(opts: GlobeOptions) {
     })
   }
 
-  // 2. Graticule
   const graticuleSeries = chart.series.push(
     am5map.GraticuleSeries.new(root, {})
   )
@@ -208,7 +196,6 @@ export function createAm5Globe(opts: GlobeOptions) {
     strokeOpacity: opts.graticuleOpacity ?? 0.05,
   })
 
-  // 3. Country polygons
   const polygonSeries = chart.series.push(
     am5map.MapPolygonSeries.new(root, {
       geoJSON: geodata,
@@ -230,7 +217,6 @@ export function createAm5Globe(opts: GlobeOptions) {
     },
   ])
 
-  // Handle to the rotation animation (so it can be stopped on click / dispose).
   let rotationAnimation: ReturnType<typeof chart.animate> | undefined
 
   const stopRotation = () => {
@@ -255,10 +241,8 @@ export function createAm5Globe(opts: GlobeOptions) {
       const data = polygon.dataItem?.dataContext as CountryData | undefined
 
       if (data?.value) {
-        // Has members → bright hover
         polygon.set("fill", hoverColor)
       } else {
-        // No members → pale hover
         polygon.set("fill", am5.color(0xebffca))
       }
     })
@@ -274,7 +258,6 @@ export function createAm5Globe(opts: GlobeOptions) {
       }
     })
 
-    // Click only active for countries with members
     polygonSeries.mapPolygons.template.events.on("click", ({ target }) => {
       const dataContext = target.dataItem?.dataContext as
         | CountryData
@@ -288,8 +271,7 @@ export function createAm5Globe(opts: GlobeOptions) {
 
   polygonSeries.data.setAll(opts.data)
 
-  // Backface culling — hide countries on the far side so a transparent globe
-  // doesn't shimmer / show ghost countries through the ocean as it rotates.
+  // hide far-side countries, else they show through a transparent globe
   let cullRaf: number | undefined
 
   if (opts.cullBackface) {
@@ -312,7 +294,7 @@ export function createAm5Globe(opts: GlobeOptions) {
             cosLat0 *
             Math.cos((c.longitude - lon0) * toRad)
 
-        // Fade across a band near the horizon instead of a hard on/off.
+        // fade near the horizon rather than pop on/off
         const band = 0.15
         const opacity = Math.max(0, Math.min(1, (cosC + band) / (2 * band)))
 
@@ -335,17 +317,15 @@ export function createAm5Globe(opts: GlobeOptions) {
 
     chart.on("rotationX", schedule)
     chart.on("rotationY", schedule)
-    updateVisibility() // initial pass
+    updateVisibility()
   }
 
-  // Native amCharts rotation (the approach used by all their globe demos).
+  // amCharts' own rotation, as in their globe demos
   const startRotation = () => {
-    // Safe to call when already rotating: the running animation is dropped
-    // and a new one starts from the current position.
+    // safe while already rotating: restarts from the current position
     stopRotation()
 
-    // Resume from wherever the globe is now: it may have been dragged, or
-    // paused part-way round. Starting from initialRotationX would snap it back.
+    // resume where it was dragged or paused; initialRotationX would snap back
     const currentRotationX = chart.get("rotationX") ?? initialRotationX
 
     rotationAnimation = chart.animate({
@@ -371,7 +351,6 @@ export function createAm5Globe(opts: GlobeOptions) {
     startRotation()
   }
 
-  // Stop rotating, and cancel a start that has not fired yet.
   const pauseRotation = () => {
     if (rotationTimeout !== undefined) {
       clearTimeout(rotationTimeout)
@@ -380,14 +359,12 @@ export function createAm5Globe(opts: GlobeOptions) {
     stopRotation()
   }
 
-  // zoom controls, interactive globe only. amCharts' own home button is hidden
-  // by the default theme and stays hidden — a reload is "zoom out fully"
+  // amCharts' home button stays hidden (theme default): a reload zooms out
 
   if (opts.interactive) {
     const zoomControl = am5map.ZoomControl.new(root, {})
     chart.set("zoomControl", zoomControl)
 
-    // Pin to the bottom-right of the globe with a small inset (vertical +/−).
     zoomControl.setAll({
       x: am5.p100,
       centerX: am5.p100,
@@ -397,16 +374,13 @@ export function createAm5Globe(opts: GlobeOptions) {
       dy: -12,
     })
 
-    // Zooming stops the auto-spin — and cancels the pending start if the user
-    // zooms during the initial 3s delay before rotation kicks in.
+    // zooming stops the spin, and cancels a start still in its 3s delay
     zoomControl.plusButton.events.on("click", pauseRotation)
     zoomControl.minusButton.events.on("click", pauseRotation)
 
-    // white square buttons with a teal glyph; press inverts to a teal fill,
-    // disabled fades to 50%
     const white = am5.color(0xffffff)
     const black = am5.color(0x000000)
-    const teal = am5.color(0x3bc0a3) // press — the h1 / globe menu tab ($teal)
+    const teal = am5.color(0x3bc0a3) // scss $teal
 
     const styleButton = (button: am5.Button) => {
       button.setAll({
@@ -414,12 +388,10 @@ export function createAm5Globe(opts: GlobeOptions) {
         width: 30,
         height: 30,
       })
-      // When disabled (e.g. − at min zoom): a faded, non-interactive version
-      // of the active button rather than a grey square.
+      // disabled (− at min zoom) fades rather than turning grey
       button.states.create("disabled", { opacity: 0.5, forceInactive: true })
 
-      // White button, teal glyph, with a soft drop shadow tuned to the site's
-      // save buttons (0 4px 10px @ 0.1) so it lifts off the white globe.
+      // shadow matches the site's save buttons, to lift off the white globe
       const bg = button.get("background") as am5.RoundedRectangle
       bg.setAll({
         fill: white,
@@ -435,17 +407,15 @@ export function createAm5Globe(opts: GlobeOptions) {
         shadowOffsetX: 0,
         shadowOffsetY: 4,
       })
-      // hover pinned to the resting white, overriding amCharts' own; press
-      // gives a teal fill and a tighter shadow
+      // overrides amCharts' hover tint
       bg.states.create("hover", { fill: white })
       bg.states.create("down", { fill: teal, shadowBlur: 5, shadowOffsetY: 2 })
-      // Keep the active white fill when disabled — the fade comes from the
-      // button's opacity state above, not a grey swap.
+      // no grey swap: the fade is the button's opacity state
       bg.states.create("disabled", { fill: white })
 
       const icon = button.get("icon") as am5.Graphics
       icon.set("stroke", teal)
-      icon.set("scale", 2) // enlarge the +/− glyph (drawn small by default)
+      icon.set("scale", 2) // the glyph is drawn small by default
       icon.states.create("hover", { stroke: teal })
       icon.states.create("down", { stroke: white })
       icon.states.create("disabled", { stroke: teal })

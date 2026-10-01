@@ -19,7 +19,7 @@ const Header = () => {
 
   return (
     <>
-      {/* Mobile header — shown at $tablet and below, by CSS only */}
+      {/* shown at $tablet and below, by css only */}
       <div className={styles.mobileOnly}>
         <HeaderMobile
           isLoggedIn={isLoggedIn}
@@ -28,12 +28,10 @@ const Header = () => {
         />
       </div>
 
-      {/* Desktop header — shown above $tablet, by CSS only.
-          on admin routes the admin layout renders the admin header itself, from
-          the real session, so this one stays out of the way — including while
-          the session is still loading, or the public header paints first and is
-          then replaced. a non-admin lands on the forbidden page, which has no
-          header of its own, so there it still renders */}
+      {/* shown above $tablet, by css only. on admin routes the admin layout
+          renders its own header from the real session, so this one stays out,
+          also while loading, or it paints first and is replaced. the forbidden
+          page has no header of its own, so for a non-admin it still renders */}
       <div className={styles.desktopOnly}>
         {isAdminRoute && (isLoading || isAdmin || !isLoggedIn) ? null : (
           <HeaderDesktop

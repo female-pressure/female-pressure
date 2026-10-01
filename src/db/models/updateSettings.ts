@@ -1,9 +1,5 @@
-/*
-the update_settings procedure writes the historized member attributes:
-display_name, alias, band, affiliation, booking_contact, link, work_field,
-genre, location. its source is in db/sources/p_update_settings, or \sf+
-update_setting in psql.
-*/
+// the update_settings procedure writes the historized member attributes; its
+// source is in db/sources/p_update_settings
 import { runQuery, DataBaseError, type Executor } from "../db"
 import { failedColumns } from "@/db/constraintColumns"
 import {
@@ -14,21 +10,15 @@ import {
 } from "@/lib/validation/databaseErrors"
 import { internalServerError } from "@/lib/validation/errorMessages"
 
-/**
- * Where a domain value sits in each write, per the procedure's contract:
- * link is the value itself, affiliation is [name, web_link], booking_contact
- * [name, web_link, email, phone, region_project]. The rest carry no domain.
- */
+// where each write carries its domain values, per the procedure's contract
 const domainPositions: Record<string, Record<string, number>> = {
   link: { link: 0 },
   affiliation: { link: 1 },
   booking_contact: { link: 1, mail: 2, tel: 3 },
 }
 
-/**
- * How many values of this write the domain could have refused: the error names
- * none, so the count decides whether one field can be named.
- */
+// the error names no value, so the count decides whether one field can be
+// named
 const domainValueCount = (
   nameType: string,
   values: unknown,
@@ -44,14 +34,9 @@ const domainValueCount = (
 }
 
 /**
- * The rank of the row a refused write was about, from the first line of
- * DETAIL: postgres's own `Failing row contains (…)` for a check or not-null
- * violation, or `Failing row PK (…)` / `Failing row contains (…)` from a raise
- * in max_watch. The first three columns are member_id, then name_type [names],
- * geo_id [geo_conn] or name [fieldsgenres_conn], then rank. Only the name can
- * hold a comma, and no work field or genre name does, so the third value is
- * safe to read even when a later one — a name, a link — holds commas. Anything
- * else carries no rank.
+ * rank is the third value of the failing row in DETAIL (postgres or max_watch).
+ * Only the second could hold a comma, and no work field or genre name does, so
+ * commas in later values are harmless.
  */
 const failingRowRank =
   /^Failing row (?:contains|PK) \(([^,]*), ([^,]*), (\d+)[,)]/
@@ -66,8 +51,7 @@ const failedRank = (error: unknown): number | undefined => {
   return rank >= 1 ? rank : undefined
 }
 
-// max_watch's caps: hint "maximum exceeded", the cap on a `maximum: <n>` line
-// of DETAIL
+// max_watch reports a cap as hint "maximum exceeded", the cap itself in DETAIL
 const reachedMaximum = (error: unknown): number | undefined => {
   if (hintOf(error) !== "maximum exceeded") {
     return undefined
@@ -78,9 +62,7 @@ const reachedMaximum = (error: unknown): number | undefined => {
 
 const abortedTransactionCode = "25P02"
 
-/**
- * A statement refused because an earlier one in the transaction failed.
- */
+// refused because an earlier statement in the transaction failed
 const hasAbortedTransactionCode = (error: unknown): boolean =>
   (error as { code?: unknown } | null)?.code === abortedTransactionCode
 
@@ -110,25 +92,19 @@ async function updateSettings(
       executor
     )
   } catch (error: unknown) {
-    // says nothing about this write, and the failure behind it was logged with
-    // its own reference — so nothing is minted or logged here
+    // tells nothing about this write, and the earlier failure is logged already
     if (hasAbortedTransactionCode(error)) {
       return [new DataBaseError(internalServerError, { cause: error })]
     }
-    // wrapped at the one place the driver error is caught, so every
-    // DataBaseError in a Result is safe to print; a write holding several
-    // values of the refused kind asks the member to check them all
+    // the one place the driver error is wrapped, so any DataBaseError in a
+    // Result is safe to print; several suspects make the message ask for all
     const domain = violatedDomain(error)
     const several = domain
       ? domainValueCount(nameType, values, domain) > 1
       : false
-    // a domain violation names no column; a not-null or `using column` carries
-    // one, a check or unique names its constraint, whose columns pg_constraint
-    // knows. the lookup runs on the pool, past the aborted transaction
+    // a domain violation names no column
     const columns = domain ? [] : await failedColumns(error, table)
-    // rank is the 1-based position in the array written [p_update_settings],
-    // so the row is the entry at rank - 1. a domain violation has no DETAIL at
-    // all
+    // rank is 1-based; a domain violation has no DETAIL
     const rank = domain ? undefined : failedRank(error)
     const maximum = reachedMaximum(error)
     return [
@@ -147,20 +123,14 @@ async function updateSettings(
   return []
 }
 
-/**
- * 25P02, "current transaction is aborted": only repeats that something earlier
- * failed, names no field and tells nobody anything.
- */
+// only repeats that something earlier failed, so it names no field
 const isAbortedTransaction = (error: Error): boolean =>
   hasAbortedTransactionCode(error.cause)
 
 /**
- * The same errors, attributed to the field the call wrote: updateSettings
- * cannot know it, the same link write is "links" here and "website" there.
- *
- * `formRowOf` turns a position in the array written into the form's row, for
- * a caller that left rows out of the array [empty affiliations]. Without it
- * the two are the same. A position it cannot place marks no row.
+ * updateSettings cannot know the form field, as one write serves several.
+ * Pass `formRowOf` when rows were left out of the array written; a position it
+ * cannot place marks no row.
  */
 const forField = (
   field: string,

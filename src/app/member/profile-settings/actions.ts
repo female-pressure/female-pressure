@@ -39,8 +39,7 @@ export async function update(profileData: Member) {
     return { success: false, error: profileLockedMessage }
   }
 
-  // caps come from max_catalog, fetched here rather than taken from the
-  // submitted payload -- see lib/validation/catalogLimits
+  // caps are fetched here, never taken from the submitted payload
   const limitErrors = checkCatalogLimits(profileData, await getMaxCatalog())
   if (Object.keys(limitErrors).length > 0) {
     return { success: false, errors: limitErrors }
@@ -55,7 +54,6 @@ export async function update(profileData: Member) {
       : memberProfileSettingsSchema
   const validatedFields = schema.safeParse(profileData)
 
-  // Return early if the form data is invalid
   if (!validatedFields.success) {
     return {
       success: false,
@@ -64,9 +62,8 @@ export async function update(profileData: Member) {
   }
 
   try {
-    // one transaction for the whole save, as in the admin panel: a refused
-    // write leaves the profile as it was, so the error message is true, and the
-    // form still holds what the member typed
+    // one transaction, as in the admin panel: a refused write leaves the profile
+    // as it was, so the message is true and the form keeps what was typed
     const profile = await withTransaction(async (client) => {
       const result = await updateMemberProfile(
         memberId,

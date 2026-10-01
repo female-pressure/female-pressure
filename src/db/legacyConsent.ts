@@ -3,20 +3,11 @@ import type { PoolClient } from "pg"
 import { runQuery, runUpdateQuery, withTransaction } from "@/db/db"
 
 /**
- * Runs `work` in one transaction, flipping gdpr_consent to true for the
- * duration when the member has not consented, so the edit-constraint trigger
- * lets the writes through, and back to false before the commit.
- *
- * gdpr_consent is false only for migrated members who have not logged in yet —
- * exactly those we may edit on the carried-over agreement, and exactly those
- * the trigger would block. Consented members hit no flip.
- *
- * MVCC keeps the intermediate true invisible to everyone else, and any error
- * rolls it back, so no observer sees the consent record change. A member who
- * no longer exists has nothing to flip and `work` is a no-op.
- *
- * Every query inside `work` MUST run on the passed client: one left on the
- * pool gets its own transaction, sees the un-flipped consent and is blocked.
+ * Lets the edit-constraint trigger accept edits to migrated members who have
+ * not logged in (and so not consented) yet, which the carried-over agreement
+ * allows: consent is true only inside this transaction, unseen by others.
+ * Every query in `work` MUST use the passed client: one on the pool sees no
+ * consent and is blocked.
  */
 export async function withLegacyConsentBypass<T>(
   memberId: string,

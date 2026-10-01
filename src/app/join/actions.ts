@@ -33,8 +33,6 @@ export async function submitJoinForm(formData: unknown) {
   } catch (error) {
     if (error instanceof ZodError) {
       const fieldErrors = error.flatten().fieldErrors
-      // Convert array errors to single strings by taking the first message
-      // and ignoring subsequent ones
       Object.entries(fieldErrors).forEach(([key, messages]) => {
         if (Array.isArray(messages) && messages.length > 0) {
           errors[key] = messages[0]
@@ -43,7 +41,7 @@ export async function submitJoinForm(formData: unknown) {
     }
   }
 
-  // extract email from form data (even if validation failed)
+  // even if validation failed
   const { email } = data!
 
   // the join form asks for fewer work fields than a full profile allows, so the
@@ -62,16 +60,12 @@ export async function submitJoinForm(formData: unknown) {
     errors.email = emailExistsCode
   }
 
-  // if there are any errors, return them now
   if (Object.keys(errors).length > 0) {
     return {
       success: false,
       errors,
     }
   }
-
-  // create member of status applicant and send an email verification to the new
-  // members email address
 
   let memberId: string
   const randomString = createRandomString(64)

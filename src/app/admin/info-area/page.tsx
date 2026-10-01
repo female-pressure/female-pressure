@@ -114,9 +114,7 @@ export default async function AdminInfoAreaPage() {
   const metrics: {
     title: string
     value: string | TopTaxonomyMetric[]
-    // a second line under the value, for a number that needs its date to be
-    // readable: "0 to check" and "the scan stopped running in march" look the
-    // same otherwise
+    // a line under the value, for a number that means little without its date
     note?: string
     halfWidth?: boolean
     chartData?: TrendPoint[]

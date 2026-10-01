@@ -17,13 +17,12 @@ interface Props {
   placeholder: string
   ref: React.RefObject<HTMLDivElement | null>
   hasError?: boolean
-  // the id of the message under the field, see fieldAria
+  // the message under the field
   errorId?: string
   disabled?: boolean
   onType?: () => void
-  // when given, the message is handed to the parent instead of being rendered
-  // here - LocationsField puts it above its label group, which this component
-  // sits below and cannot reach.
+  // when given, the parent shows the message: above its label group, which
+  // this component sits below and cannot reach
   onSearchError?: (message: string | null) => void
 }
 
@@ -80,7 +79,6 @@ const LocationSearchField = (props: Props) => {
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    // prevent form submission on enter, and select the active result
     if (e.key === "Enter") {
       e.preventDefault()
       if (activeIndex && locations[activeIndex]) {
@@ -127,8 +125,7 @@ const LocationSearchField = (props: Props) => {
       return
     }
 
-    // an empty dropdown reads as "no such place", so a failure has to say that
-    // it is a failure. same shape as the member search.
+    // an empty dropdown reads as "no such place", so a failure has to say so
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as {
         reference?: string
@@ -140,9 +137,8 @@ const LocationSearchField = (props: Props) => {
       )
       return
     }
-    // the body arrives after the headers, so an abort can land between the two
-    // and cut the read in half. nobody reads the answer of a cancelled request,
-    // so that is a silent return - anything else is a real failure and says so.
+    // an abort can land between headers and body; nobody reads a cancelled
+    // answer, so that returns silently. anything else is a real failure
     let locations
     try {
       locations = await response.json()
@@ -177,10 +173,8 @@ const LocationSearchField = (props: Props) => {
 
   return (
     <div className={styles.locationInputContainer} ref={props.ref}>
-      {/* above the input rather than under it: the dropdown opens downwards
-          over that space, and a flash would cover the form the member is
-          filling in and come back on the next keystroke. skipped when the
-          parent takes the message instead. */}
+      {/* above the input: the dropdown opens downwards over that space, and a
+          flash would cover the form and come back on the next keystroke */}
       {!props.onSearchError && searchError && (
         <InputError
           error={searchError}

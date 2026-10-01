@@ -13,9 +13,8 @@ export const metadata: Metadata = GenerateMetaData({
     "member profile links from the last scan that still need a decision",
 })
 
-// reached from the tile on the admin overview, not from the menu. the info-area
-// layout guards the page at approval level; what each admin may do on it is
-// decided per action.
+// reached from the overview tile, not the menu; the info-area layout guards it
+// at approval level, and each action checks its own
 export default async function AdminMemberLinkCheckPage() {
   await connection()
   const [rows, session] = await Promise.all([memberLinkCheckRows(), auth()])

@@ -75,9 +75,8 @@ export default function EmailForm({
     setMessage(state.message)
   }, [state.message])
 
-  // a spelling change is stored immediately, so the address shown above the
-  // field is stale as soon as the action returns. swap it in and clear the
-  // input, the way DisplayNameForm does after a rename.
+  // a spelling change is stored at once, so the address shown above the field
+  // is stale as soon as the action returns
   useEffect(() => {
     if (!state.success || !state.emailUpdated) {
       return
@@ -101,9 +100,8 @@ export default function EmailForm({
     }
   }
 
-  // the same address spelled differently is saved straight away: it is the same
-  // mailbox and it is already verified. the button and the info bubble have to
-  // say so, otherwise both promise an email that will never arrive.
+  // the same address spelled differently is saved straight away (same mailbox,
+  // already verified), so button and bubble must not promise an email
   const enteredEmail = email.trim()
   const isSpellingChange =
     enteredEmail !== "" &&

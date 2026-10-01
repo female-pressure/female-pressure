@@ -25,7 +25,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true })
   } catch (error) {
-    // Log error for debugging
     logError("Error processing feedback:", error)
     return NextResponse.json(
       { error: "failed to send feedback" },

@@ -1,13 +1,10 @@
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
 /*
-The array-length caps live in max_catalog, which the static zod schemas cannot
-read — they are built once at import time. So they are counted here, in one
-place, for every form that writes these catalogs.
-
-The database stays the authority: max_watch reads max_catalog itself and raises
-with the hint "maximum exceeded". This check only turns that into an inline field
-error, which is why the limits are fetched in the action and never taken from
+The caps live in max_catalog, which the static zod schemas can't read (they are
+built at import time), so they are checked here for every form that writes
+these catalogs. max_watch stays the authority; this only turns its refusal into
+an inline field error. The limits are fetched in the action, never taken from
 the payload, which the browser controls.
 */
 

@@ -9,10 +9,10 @@ const InputError = ({
 }: {
   error: ReactNode
   style?: CSSProperties
-  // the field's aria-describedby points here, see fieldAria
+  // the field's aria-describedby points here
   id?: string
 }) =>
-  // an empty list outlines a field without a message, see describeDatabaseError
+  // an empty list outlines a field without a message
   Array.isArray(error) && error.length === 0 ? null : (
     <p id={id} className={styles.errorMessage} style={style}>
       {error}
@@ -22,7 +22,6 @@ const InputError = ({
 const hasMessage = (error: unknown): boolean =>
   Array.isArray(error) ? error.length > 0 : !!error
 
-// aria for a marked field, described by the message with that id
 const invalidAria = (marked: boolean, messageId?: string) =>
   marked
     ? {
@@ -31,11 +30,7 @@ const invalidAria = (marked: boolean, messageId?: string) =>
       }
     : {}
 
-/**
- * aria for a field and its InputError: invalid while it has an error,
- * described by the message when there is one. `form` keeps two forms on one
- * page apart.
- */
+/** `form` keeps the ids of two forms on one page apart */
 const fieldAria = (form: string) => {
   const id = (field: string) => `${form}-${field}-error`
   const props = (field: string, error: unknown) =>

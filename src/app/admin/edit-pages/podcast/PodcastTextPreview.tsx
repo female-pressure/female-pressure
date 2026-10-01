@@ -13,9 +13,8 @@ type Props = { defaultOpen: boolean } & (
   | { kind: "tracklist"; lines: string[] }
 )
 
-// the text as the public podcast page shows it, with the public page's own
-// classes. rendered only once the html passes the same check as saving, so a
-// half-typed tag never reaches the page as markup
+// rendered only once the html passes the same check as saving, so a half-typed
+// tag never reaches the page as markup
 const PodcastTextPreview = (props: Props) => {
   const values = props.kind === "description" ? [props.html] : props.lines
   if (values.every((value) => !value)) {

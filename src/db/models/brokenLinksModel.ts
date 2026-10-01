@@ -1,14 +1,8 @@
 import { runQuery, runUpdateQuery, withTransaction } from "../db"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
-/**
- * The sources the team owns rather than a member: press, the links catalog,
- * podcast links and descriptions, events, projects.
- *
- * sources is an array whose order varies, so it is matched with overlap [&&],
- * never equality. A link can be ours *and* a member's — those rows are here
- * too, which is why the queue shows display_names.
- */
+// the sources array's order varies, so it is matched with overlap (&&), never
+// equality. a link can be a member's too, hence display_names in the queue
 const NON_MEMBER_SOURCES = [
   "press.art_link",
   "links.link",
@@ -20,17 +14,9 @@ const NON_MEMBER_SOURCES = [
 ]
 
 /**
- * Which pile a row belongs in, derived from the last run: brokenlinks.sh sets
- * ok = true when a rule decides the link is alive, null when none could, and
- * set ok = false for nothing in the 2026-09-12 run.
- *
- * - broken: gone [404, 410], the server failing [5xx], or curl getting no
- *   answer at all [800 + curl's rc]. Not 401, 403, 406, 429, nor LinkedIn's 9
- *   and 999 ["Non-standard", its wall against robots, 55 rows in that run]:
- *   all of those are a refusal to answer, not a dead page.
- * - redirected: a permanent redirect with somewhere to go — worth a look, a
- *   lapsed domain in new hands answers with a genuine 301 too.
- * - undecided: the rest, the pile that needs human eyes.
+ * 800 and up is curl getting no answer (800 + its rc). 401, 403, 406, 429 and
+ * LinkedIn's 9 and 999 are refusals, not dead pages. A permanent redirect is
+ * worth a look: a lapsed domain in new hands answers with a genuine 301 too.
  */
 const STATE_SQL = `
     CASE
@@ -44,16 +30,13 @@ const STATE_SQL = `
 
 type LinkCheckState = "broken" | "redirected" | "undecided"
 
-// the last run's date, spelled the way brokenlinks_v spells it
+// the same definition of the last run as the view's
 const LAST_RUN_SQL = `(SELECT max(rundate) FROM brokenlinks WHERE rundate <= CURRENT_DATE)`
 
 /**
- * A redirect from an article path to a bare homepage: the content is gone, not
- * moved [three mnmt.no articles all land on https://festival.mnmt.no/].
- * Applying such a redirect would swap an article for a homepage, which is never
- * the fix, so the page offers no button for it and applyRedirect refuses it.
- * "path" is everything after the host; a bare domain has none, so a redirect
- * from one domain's front page to another's is not caught here.
+ * A redirect from an article to a bare homepage means the content is gone, so
+ * it is never applied. A front page has no path, so a redirect from one front
+ * page to another is not caught.
  */
 const toHomepageSql = (link: string, location: string) => `
     (${location} IS NOT NULL
@@ -77,7 +60,6 @@ interface EventLinkTarget {
   event: string
   location: string
   city: string | null
-  // which of the event's two links this is
   field: "location" | "info"
 }
 
@@ -113,12 +95,10 @@ interface LinkCheckRow {
   podcasts: PodcastTarget[]
   events: EventLinkTarget[]
   projects: ProjectTarget[]
-  // false once no press, links, podcast, event or project row carries the link
-  // any more: it was fixed or removed at the source after the scan ran
+  // false once no source row carries the link: fixed or removed after the scan
   in_source: boolean
   to_homepage: boolean
-  // "use new link" was used on this row; the targets are then those of the
-  // new link, and lookup_link is that new link
+  // after "use new link" the targets and lookup_link are those of the new link
   redirect_applied: boolean
   lookup_link: string
 }
@@ -138,37 +118,20 @@ interface LinkCheckSummary {
   broken: number
 }
 
-/**
- * What both queries share: the non-member links of the last scan that are not
- * ok, plus the ones an admin marked ok for this run, joined to the rows that
- * carry them *now*.
- *
- * An admin's ok is a comment [page marks sign themselves, hand marks carry
- * "<date> okay"] plus an okdate on or after the run: the script writes no
- * comment, and the date keeps out marks carried forward from earlier runs.
- * okdate rather than the date in the comment, which has hand-typed variants
- * like "2025--11-22 okay".
- *
- * brokenlinks_v holds the last run and the how-long-in-this-state counters;
- * msg is only on the table, hence the join back on the view's key.
- *
- * The scan records where a link was; these joins see the content as it is
- * today — that difference is what in_source is made of.
- *
- * A podcast can carry a link twice: its podcast_link and the link inside its
- * description. The description is matched on the quoted value [href and the
- * title attribute], closing quote included, or .../jacki-e would also find
- * .../jacki-e-up-to-dec-2021. strpos rather than LIKE: a % in a url-encoded
- * link would act as a wildcard.
- */
-// "use new link" signs the scan row "<date> redirect applied [admin …]"; the
-// new link then sits where the old one was, so such a row is looked up by its
-// location and the queue keeps pointing at what it changed. The coalesce keeps
-// a null comment from making in_source null.
+// after "use new link" the new link sits where the old one was, so the row is
+// looked up by its location; the coalesce keeps in_source from turning null
 const REDIRECT_APPLIED_SQL = `(COALESCE(b.comment, '') LIKE '% redirect applied [admin %')`
 
 const LOOKUP_SQL = `(CASE WHEN ${REDIRECT_APPLIED_SQL} THEN v.location ELSE v.link END)`
 
+/**
+ * An admin's ok is a comment plus an okdate on or after the run: the script
+ * writes no comment, and the date keeps out marks carried forward (hand-typed
+ * dates in comments are unreliable). msg is only on the table, hence the join
+ * back. A description is matched on the quoted link, closing quote included,
+ * so a longer link sharing the prefix does not match; strpos, as a % in an
+ * encoded link would be a LIKE wildcard.
+ */
 const LINK_CHECK_FROM = `
   FROM brokenlinks_v v
   JOIN brokenlinks b
@@ -249,11 +212,6 @@ const IN_SOURCE_SQL = `
         OR ev.items IS NOT NULL
         OR prj.items IS NOT NULL))`
 
-/**
- * The queue's rows, with the rows they belong to, so the page can link out to
- * the form that edits them. Order: to do, marked broken, marked ok, gone from
- * every source; oldest problem first within each.
- */
 const linkCheckRows = async (): Promise<LinkCheckRow[]> => {
   const query = `
 SELECT
@@ -295,12 +253,8 @@ SELECT
   return await runQuery<LinkCheckRow>(query, [NON_MEMBER_SOURCES])
 }
 
-/**
- * The overview tile: what is left to do, counted as the page counts it [no
- * mark, still in a source], and the run date. The date comes from brokenlinks,
- * not from the rows, so it is still there when nothing is waiting — "0 to
- * check" and "the scan stopped in march" must not look alike.
- */
+// the date comes from the table, not the rows, so "0 to check" and a scan that
+// stopped running do not look alike
 const linkCheckSummary = async (): Promise<LinkCheckSummary> => {
   const query = `
 SELECT
@@ -329,16 +283,9 @@ SELECT
 }
 
 /**
- * Mark one link of the last run ok [true], broken [false] or undecided again
- * [null] — the whole write surface of the link check page: ok and comment on
- * one brokenlinks row, so it can never touch a press, links or podcast row.
- * set_okdate stamps okdate.
- *
- * The comment records who decided ["2026-09-19 okay [admin 2690]"], in the
- * shape of the hand-typed marks; undo clears it with ok.
- *
- * It writes the table, not brokenlinks_v: updating through the view would
- * evaluate its whole query on every click.
+ * The page's only write, to one scan row, never a source row (a trigger stamps
+ * okdate). The table, not the view: writing through the view would run its
+ * whole query on every click.
  */
 const setLinkOk = async (
   link: string,
@@ -364,20 +311,9 @@ UPDATE brokenlinks
 }
 
 /**
- * Replace a redirected link with where it goes now, in every non-member row
- * carrying it, in one transaction. The target is read from the last run, never
- * from the browser, and nothing is written unless that row is still a
- * permanent redirect with somewhere to go that is not a bare homepage. Null
- * means not applicable, nothing changed.
- *
- * Member profiles are left alone: names.web_link needs the member edit lock.
- *
- * A podcast description carries the url up to three times [href, title, the
- * visible text]; the delimiters are part of the match, so .../jacki-e does not
- * touch .../jacki-e-up-to-dec-2021.
- *
- * The scan row is signed "<date> redirect applied [admin …]" and ok stays as
- * it was; the old link is then in no source, so the queue greys it out.
+ * The target comes from the last run, never the browser. Member profiles are
+ * left alone: they need the member edit lock. The delimiters are part of the
+ * description match, so a longer link sharing the prefix is not touched.
  */
 const applyRedirect = async (
   link: string,
@@ -463,8 +399,7 @@ UPDATE brokenlinks
 
 export { applyRedirect, linkCheckRows, linkCheckSummary, setLinkOk }
 
-// shared with the member link queue [memberLinkCheckModel.ts], so both piles
-// are sorted and dated the same way
+// shared with the member link queue, so both piles are sorted and dated alike
 export { LAST_RUN_SQL, STATE_SQL, toHomepageSql }
 
 export type { LinkCheckRow, LinkCheckState }

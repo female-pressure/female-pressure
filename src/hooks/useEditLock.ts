@@ -16,11 +16,10 @@ type Callbacks = {
   onClosedAndReleased: () => void
   // the lock ran out while the panel is still open: say so
   onLockExpired: () => void
-  // "lock again" worked: reload the record, another admin may have changed it
-  // while the lock was lost
+  // "lock again" worked: reload, another admin may have changed the record
   onRelocked: () => void
-  // while the lock is lost, another admin has taken the record (found by the
-  // check or by a refused "lock again"): reload so "locked by" shows her
+  // while the lock is lost, another admin has taken the record: reload so
+  // "locked by" shows her
   onLockTaken: () => void
   // ... and has let it go again: "lock again" is possible, reload
   onLockFree: () => void
@@ -35,17 +34,13 @@ const LOST_LOCK_CHECK_SECONDS = 30
 const pendingReleases = new Map<number, Promise<unknown>>()
 
 /*
- * Holds the admin edit lock for exactly as long as the panel shows the record:
- * it is taken when the record opens and released again whenever the panel goes
- * — closing or switching the row, leaving the page, and next's <Activity>,
- * which hides and restores it. A failed release keeps other admins out until
- * the lock expires, so errors are reported in both directions.
+ * Holds the edit lock exactly while the panel shows the record, releasing it
+ * whenever the panel goes (closed, row switched, page left, hidden by
+ * <Activity>). A failed release keeps other admins out until the lock expires,
+ * so failures are reported both ways.
  *
- * Once the lock has run out, or a write was refused for it, lockLost is true
- * and the panel is read-only. Nothing locks again until relock(), the "lock
- * again" button — not back navigation, not a cached page. While it is lost the
- * record is checked every LOST_LOCK_CHECK_SECONDS and when the tab becomes
- * visible; the button is offered only when no other admin holds it.
+ * Once the lock runs out or a write is refused for it, the panel is read-only
+ * and only relock() locks again, not back navigation or a cached page.
  */
 export function useEditLock(memberId: number | null, callbacks: Callbacks) {
   const callbacksRef = useRef(callbacks)
@@ -80,8 +75,8 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
     }
   }
 
-  // the lock is no longer lost: regained, or the panel closed or switched. the
-  // refs too, for an effect that runs before the next render
+  // no longer lost (regained, closed or switched); refs too, for an effect
+  // that runs before the next render
   const clearLost = () => {
     lostIdRef.current = null
     takenIdRef.current = null
@@ -232,8 +227,7 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
       window.removeEventListener("pagehide", release)
       window.removeEventListener("pageshow", relockAfterRestore)
       void release()
-      // closed or switched to another record: reopening it starts with a fresh
-      // lock
+      // closed or switched: reopening the record starts with a fresh lock
       if (openIdRef.current !== memberId) {
         clearLost()
       }

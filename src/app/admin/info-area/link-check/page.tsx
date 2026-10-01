@@ -12,8 +12,8 @@ export const metadata: Metadata = GenerateMetaData({
   description: "links from the last scan that still need a decision",
 })
 
-// reached from the tile on the admin overview, not from the menu. the info-area
-// layout already guards the whole section at approval level.
+// reached from the overview tile, not the menu; the info-area layout already
+// guards the whole section at approval level
 export default async function AdminLinkCheckPage() {
   await connection()
   const [rows, session] = await Promise.all([linkCheckRows(), auth()])

@@ -24,10 +24,8 @@ interface Props {
   errorId?: string
 }
 
-// a dropdown of preset values plus a "+ custom…" entry that reveals a plain
-// text input (with a "choose from list" link back to its right), so the field
-// stays a controlled vocabulary but still allows a one-off free-text value.
-// no database change: the chosen string is stored as-is.
+// keeps the field a controlled vocabulary but allows a one-off free-text value;
+// the chosen string is stored as-is
 const PresetOrCustomField = ({
   value,
   onChange,
@@ -44,8 +42,7 @@ const PresetOrCustomField = ({
   const valueIsCustom = value != null && value !== "" && !isPreset
   const [manualCustom, setManualCustom] = useState(false)
 
-  // reset manual custom mode when the value is cleared or set to a preset from
-  // the outside (e.g. switching which event is being edited)
+  // leave custom mode when the value is cleared or set to a preset from outside
   useEffect(() => {
     if (value == null || isPreset) {
       setManualCustom(false)

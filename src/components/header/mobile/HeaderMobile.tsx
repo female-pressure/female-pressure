@@ -35,7 +35,7 @@ const HeaderMobile = memo(function HeaderMobile({
   }
 
   useEffect(() => {
-    // Ensure only one of menu or member area is open at a time
+    // only one of menu and member area is open at a time
     if (isMenuOpen) {
       setIsMemberAreaOpen(false)
     }
@@ -47,7 +47,6 @@ const HeaderMobile = memo(function HeaderMobile({
   return (
     <div className={headerStyles.header}>
       <div className={headerStyles.menuWrapper}>
-        {/* Hamburger menu */}
         <div className={headerStyles.buttonWrapper} onClick={toggleHamburger}>
           <Hamburger
             isMenuOpen={isMenuOpen}
@@ -57,12 +56,10 @@ const HeaderMobile = memo(function HeaderMobile({
           />
         </div>
 
-        {/* F:P Logo */}
         <div className={headerStyles.buttonWrapper}>
           <FPLogo anythingOpen={isMenuOpen || isMemberAreaOpen} />
         </div>
 
-        {/* Render MemberArea only when session is ready (not loading) */}
         <div className={headerStyles.buttonWrapper} onClick={toggleMember}>
           {!isLoading && (
             <MemberArea

@@ -70,9 +70,8 @@ const MaximumsManager = ({ entries, usage }: Props) => {
   }
   const { flash, clearFlash, showSuccess, showError } = useFlash()
 
-  // the last saved change, kept so it can be put back: nothing on screen shows
-  // a reset window going from 15 minutes to 15 hours, so a mistake is
-  // otherwise unnoticeable
+  // kept so it can be put back: a wrong interval shows nowhere on screen, so a
+  // mistake would otherwise go unnoticed
   const {
     lastChange,
     remember: rememberUndo,
@@ -105,8 +104,7 @@ const MaximumsManager = ({ entries, usage }: Props) => {
     [usage]
   )
 
-  // what a maximum costs, or would cost as typed. nothing for a catalog
-  // without usage data, like the join form number, which caps a choice
+  // what a maximum costs, or would cost as typed; nothing without usage data
   const usageNote = (entry: MaxCatalogEntry, typed: string) => {
     const row = usageByKey.get(entryKey(entry))
     if (!row) {

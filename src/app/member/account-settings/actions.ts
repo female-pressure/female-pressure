@@ -202,9 +202,8 @@ export async function changePassword(state: unknown, formData: FormData) {
     }
 
     if (await updateCurrentPassword(memberId, currentPassword, newPassword)) {
-      // a password change revokes every other device, so a session someone else
-      // still holds does not outlive the old password. the acting device keeps
-      // its session and stays logged in.
+      // every other device is logged out, so a session someone else holds does
+      // not outlive the old password; this one stays logged in
       await deleteOtherSessionsForMember(memberId, session.sessionToken)
 
       return {
@@ -221,11 +220,8 @@ export async function changePassword(state: unknown, formData: FormData) {
   }
 }
 
-/*
- * ends every session except the one this request came from: a borrowed laptop,
- * a phone that is gone, a browser somewhere that was never logged out. the
- * password is untouched.
- */
+// ends every session except this request's (a borrowed laptop, a lost phone);
+// the password is untouched
 export async function logOutOtherDevices(): Promise<{
   success: boolean
   count?: number

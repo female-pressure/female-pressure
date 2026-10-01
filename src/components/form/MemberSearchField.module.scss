@@ -71,8 +71,7 @@
   cursor: pointer;
 }
 
-// when a trailing overlay (e.g. add button) is present, reserve room on the
-// right so the search/clear icon sits to its left instead of underneath it
+// room on the right, so the search/clear icon sits left of the trailing overlay
 .searchControlWithTrailing {
   padding-right: 48px;
 }

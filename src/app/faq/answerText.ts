@@ -3,14 +3,10 @@ import { isValidElement, type ReactNode } from "react"
 import type Category from "@/interfaces/models/faq"
 
 /*
- * An answer is jsx, so its words are walked out of the element tree — on the
- * server, in page.tsx, because the elements cannot be read once they reach the
- * client component. What crosses is plain strings.
- *
- * Only text standing between the tags is reachable: what a component prints
- * from its own code or takes as a prop stays unsearchable. PublicEmail is the
- * deliberate case, keeping the clean address out of the html and out of this
- * with it; faqData.tsx says so to whoever writes the next answer.
+ * Answers are jsx, so their words are walked out of the element tree on the
+ * server; the elements can't be read once they reach the client component.
+ * Only text between the tags is found: what a component prints itself or takes
+ * as a prop stays unsearchable (deliberately so for PublicEmail).
  */
 const answerText = (node: ReactNode): string => {
   if (typeof node === "string" || typeof node === "number") {

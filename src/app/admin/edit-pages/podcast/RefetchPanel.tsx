@@ -16,7 +16,6 @@ type Props = {
   onFinished: () => void
   // find an episode in the list below, so a failure can be looked at at once
   onShowEpisode: (episode: { number: number; is_special: boolean }) => void
-  // the page's flash
   onError: (message: string) => void
 }
 

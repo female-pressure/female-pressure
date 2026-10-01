@@ -16,9 +16,8 @@ const AutoGrowTextarea = ({ value, ...rest }: Props) => {
     const style = window.getComputedStyle(el)
     const border =
       parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
-    // measuring collapses the box for an instant, shortening the document,
-    // and the browser moves the scroll to suit. restoring the height does not
-    // bring it back. no paint in between, so nothing flickers.
+    // measuring collapses the box for an instant and the browser moves the
+    // scroll, which restoring the height does not undo. no paint, no flicker
     const scrollY = window.scrollY
     el.style.height = "auto"
     el.style.height = `${

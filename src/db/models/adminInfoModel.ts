@@ -198,12 +198,7 @@ const getTopLocationMetrics = async (): Promise<TopLocationMetricsRow> => {
   `
   return queryOne<TopLocationMetricsRow>(query)
 }
-/* join requests per month [past year] and per day [past week], newest first.
-    a join request is dated by members.created; for members migrated from
-    mysql that date is estimated from member_id, see the migration script
-    fp_admin_load.sql. counted from members, from log rows with action
-    'delete row', and from legacy_del — each by its created date.
-*/
+// for migrated members, created is estimated from member_id (fp_admin_load.sql)
 const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
   const query = `
     SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY month DESC) AS counts
@@ -256,11 +251,6 @@ const getJoinRequestDailyTrend = async (): Promise<number[]> => {
   return result.counts
 }
 
-/* deleted profiles per month and per day, same timeframes as above. a delete
-    is a member with member_status >= 'member' leaving the members table:
-    counted from log [action 'delete row', by log.ts] and from legacy_del
-    [by deleted].
-*/
 const getDeletedProfileMonthlyTrend = async (): Promise<number[]> => {
   const query = `
     SELECT jsonb_agg(coalesce(m.count, 0) ORDER BY month DESC) AS counts
@@ -308,15 +298,8 @@ const getDeletedProfileDailyTrend = async (): Promise<number[]> => {
   const result = await queryOne<TrendCountsRow>(query)
   return result.counts
 }
-/* getTrendSeries: two numbers per day, from the first account ever created to
-    today, with no limit [10401 rows on 2026-06-23].
-    created: members, log rows with action 'delete row', and legacy_del, each
-        by the day of member_since.
-    deleted: log rows by log.ts, legacy_del by deleted.
-    migrated members have no member_since in mysql, so legacy_del holds the
-    created, member_since and deleted dates the migration script calculated
-    [fp_admin_load.sql].
-*/
+// one point per day since the first account, unlimited. mysql had no
+// member_since, so the migration calculated the dates in legacy_del
 const getTrendSeries = async (): Promise<TrendSeriesPoint[]> => {
   const query = `
     SELECT jsonb_agg(
@@ -428,8 +411,7 @@ async function fetchAdmins(): Promise<AdminRow[]> {
          , m.phone
          , COALESCE(g.locations, '[]'::json) AS locations
     FROM members m
-    -- LEFT (not inner): an admin with no display_name or no location must still
-    -- be listed here, not silently vanish from the admins table
+    -- LEFT, so an admin without display_name or location is still listed
     LEFT JOIN names n
        ON n.member_id = m.member_id
        AND n.name_type = 'display_name'

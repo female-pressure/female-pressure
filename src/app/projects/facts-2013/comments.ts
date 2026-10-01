@@ -1,18 +1,12 @@
-// FACTS 2013 comments, carried over from the two retired WordPress pages.
-//
-// Taken verbatim from <wp:comment> in the WordPress.com WXR export, approved
-// comments only: pingbacks went [most of those 2013 blogs are gone] and so did
-// four link-spam comments.
-//
-// Author websites are not linked — many of those urls are dead, and a live
-// link on an archived name invites rot. A url inside a comment is part of the
-// comment and stays as written.
+// FACTS 2013 comments from the two retired WordPress pages, verbatim from the
+// export: approved comments only, no pingbacks (their blogs are mostly gone).
+// Author websites are not linked, many are dead; a url inside a comment stays.
 
 export type FactsComment = {
   author: string
-  /** ISO date, e.g. "2013-02-07" */
+  /** ISO date */
   date: string
-  /** time as shown on the old page, e.g. "3:02 pm" */
+  /** as shown on the old page */
   time?: string
   /** the comment text, verbatim; newlines are preserved on render */
   text: string

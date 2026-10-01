@@ -5,9 +5,8 @@ import type { Route } from "next"
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 
-// soft client-side navigation used only by the admin_only invite flow, so the
-// shared root-layout header stays mounted across the hand-off to the
-// create-account form instead of the whole page reloading.
+// a soft navigation for the admin_only invite flow, so the header stays mounted
+// on the way to the create-account form instead of the page reloading
 const ClientRedirect = ({ to }: { to: string }) => {
   const router = useRouter()
   useEffect(() => {

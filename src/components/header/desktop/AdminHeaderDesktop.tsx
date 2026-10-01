@@ -40,9 +40,8 @@ const menuItems: AdminMenuItem[] = [
     path: "/admin/info-area",
     color: "#0083A5",
     minimumRequiredAdminLevel: ADMIN_SECTION_MIN_LEVEL["info-area"],
-    // no dropdown: the admins table and the deceased members list are reached
-    // from the tiles on the info area page, which carry their counts and, for
-    // admins, a role filter - richer than a menu entry
+    // no dropdown: the info area page's tiles reach its lists, with counts and
+    // filters, which a menu entry could not carry
   },
   {
     id: "join-requests",
@@ -181,7 +180,6 @@ export default function AdminHeaderDesktop({
   const openItemRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    // Close any open admin dropdown when navigating.
     setOpenDropdownId(null)
   }, [pathname])
 
@@ -212,7 +210,6 @@ export default function AdminHeaderDesktop({
         </Link>
       </div>
 
-      {/* Admin menu items */}
       {menuItems
         .filter((item) => item.id !== "admin" && item.id !== "login")
         .map((item, idx) => {
@@ -307,7 +304,6 @@ export default function AdminHeaderDesktop({
           )
         })}
 
-      {/* Member area tab — shared component */}
       <MemberTab
         isLoggedIn={isLoggedIn && status !== "unauthenticated"}
         isAdmin={isAdmin}

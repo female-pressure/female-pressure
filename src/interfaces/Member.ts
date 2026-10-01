@@ -13,8 +13,7 @@ export type Disclosure = {
   blurb: DiscloseLevel
 }
 
-// a member as the app handles it. memberModel's toMember builds it from a
-// MemberRow (src/interfaces/models/members.ts), which keeps the column names.
+// a member as the app handles it; toMember builds it from a MemberRow
 export interface Member {
   memberId: number
   memberStatus: MemberStatus

@@ -14,7 +14,7 @@ import { useCoarsePointer } from "@/hooks/useCoarsePointer"
 
 interface Props {
   title: "music genre" | "work field"
-  header?: React.ReactNode // optional custom header
+  header?: React.ReactNode
   isOpen: boolean
   toggleOpen: () => void
   isParentSelectable: boolean
@@ -30,7 +30,7 @@ interface Props {
   selectedCount?: number
   maxLimit?: number
   hasError?: boolean
-  // the id of the message under the chooser, see fieldAria
+  // the message under the chooser
   errorId?: string
 }
 
@@ -50,8 +50,7 @@ const FilterTree = (props: Props) => {
     }
   }, [props.isOpen])
 
-  // Remember the selection when the tree opens, so Escape can revert to it
-  // (Enter keeps it). Applies to every tree, inline or modal.
+  // remembered on open, so escape can revert to it
   useEffect(() => {
     if (props.isOpen) {
       setInitialParents([...props.selectedParents])
@@ -82,12 +81,9 @@ const FilterTree = (props: Props) => {
   }
 
   const handleSave = () => {
-    // Keep current selection and close
     props.toggleOpen()
   }
 
-  // Close the open dropdown from the keyboard: Enter keeps the selection, Escape
-  // reverts to what it was when the tree opened.
   useEffect(() => {
     if (!props.isOpen) {
       return

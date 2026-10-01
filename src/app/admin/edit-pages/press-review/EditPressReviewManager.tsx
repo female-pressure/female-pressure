@@ -106,7 +106,6 @@ const EditPressReviewManager = ({
     }
   }, [years, selectedYear])
 
-  // rows in the selected year (or all years) — the base the search narrows within
   const yearRows = useMemo(
     () =>
       selectedYear === null
@@ -115,7 +114,6 @@ const EditPressReviewManager = ({
     [sortedRows, selectedYear]
   )
 
-  // then filter by the search term across medium, article, link and author
   const visibleRows = useMemo(() => {
     const term = searchTerm.trim()
     if (term === "") {

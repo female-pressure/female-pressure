@@ -25,9 +25,8 @@ const BookmarkIcon = (props: Props) => {
     await syncToDatabase()
   }
 
-  // the heart only turns when the row was actually written. a failure used to
-  // leave it where it was and say nothing, so the bookmark looked like it had
-  // simply not registered the click.
+  // the heart turns only once the row is written; a failure has to say so, or
+  // the click just looks unregistered
   const failed = (reference?: string) => {
     const message = isBookmarked
       ? "bookmark could not be removed"

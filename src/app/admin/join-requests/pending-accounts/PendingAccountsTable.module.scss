@@ -49,13 +49,13 @@ $pending-accounts-grid: minmax(135px, 0.85fr) minmax(140px, 0.9fr)
   padding-bottom: calc(490px + var(--pa-lock-extra, 0px));
 }
 
-// Reserve extra space below when the revoke button adds a second stacked row.
+// room for the second row the revoke button adds
 .wrapperDetailOpenTall {
   padding-bottom: calc(550px + var(--pa-lock-extra, 0px));
 }
 
-// the "lock again" button or the red bar at the top of the panel; set on the
-// wrapper, so the panel inside grows with the space reserved for it
+// room for "lock again" or the red bar; set on the wrapper so the panel
+// inside grows with it
 .wrapperLockLost {
   --pa-lock-extra: 56px;
 }
@@ -80,8 +80,8 @@ $pending-accounts-grid: minmax(135px, 0.85fr) minmax(140px, 0.9fr)
   overflow: auto;
 }
 
-// Taller panel when the revoke button is shown (admin/superadmin), so the
-// stacked button isn't clipped. Must follow .detailPanel to win on max-height.
+// taller with the revoke button, so it isn't clipped; must follow
+// .detailPanel to win on max-height
 .detailPanelTall {
   max-height: calc(540px + var(--pa-lock-extra, 0px));
 }
@@ -180,7 +180,7 @@ $pending-accounts-grid: minmax(135px, 0.85fr) minmax(140px, 0.9fr)
   min-height: 100px;
   box-sizing: border-box;
   border: 1px solid v.$admin-decline;
-  // lighter shade of the revoke button red (v.$admin-delete = #db0303)
+  // a light tint of v.$admin-delete
   background-color: rgba(219, 3, 3, 0.1);
   padding: 8px;
   resize: none;

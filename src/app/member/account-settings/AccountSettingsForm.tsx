@@ -28,9 +28,8 @@ interface Props {
 
 /*
  * While a superadmin holds the edit lock on this member, the content forms are
- * frozen on arrival; the server gates are the real guarantee. Password change
- * and account deletion stay open on purpose — security and leaving are not
- * edit coordination.
+ * frozen; the server gates are the real guarantee. Password change and deletion
+ * stay open on purpose: they are not edit coordination.
  */
 const Lockable = ({
   locked,

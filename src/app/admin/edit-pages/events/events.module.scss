@@ -9,8 +9,7 @@ $event-column-gap: 20px;
   max-width: $event-content-width;
 }
 
-// two-column field grid: two 400px columns with a 20px gap (= 820px).
-// row-gap keeps the fields tighter than the shared formGroup margin.
+// row-gap keeps the fields tighter than the shared formGroup margin
 .fieldGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 400px));
@@ -49,7 +48,6 @@ $event-column-gap: 20px;
   align-items: center;
 }
 
-// name field + trailing delimiter + remove, sat next to the drag handle
 .artistRowContent {
   display: flex;
   flex: 1;
@@ -270,7 +268,7 @@ $event-column-gap: 20px;
 }
 
 .formWrapper .infoLinkLabel {
-  // Occupy the same height as the info-mode toggle stack in the left column
+  // same height as the info-mode toggle stack in the left column
   display: flex;
   align-items: flex-end;
   height: 26px;

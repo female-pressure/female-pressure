@@ -28,11 +28,11 @@ interface EventFormOptions {
   connectors: string[]
 }
 
-// delimiters include the spaces required when the public lineup is concatenated.
+// the spaces are part of the delimiters: the public lineup is concatenated
 const EVENT_CONNECTORS = [", ", " b2b ", ", w/ "]
 
-// an event's version covers its lineup too: the lineup lives in eventartists,
-// and an edit rewrites both. "e" is the events row of the surrounding query.
+// covers the lineup too, as an edit rewrites it; "e" is the events row of the
+// surrounding query
 const EVENT_VERSION_SQL = `
   md5(${rowVersionSql("e")} || COALESCE((
     SELECT string_agg(ea::text, ',' ORDER BY ea.rank)
@@ -40,8 +40,7 @@ const EVENT_VERSION_SQL = `
      WHERE ea.date = e.date AND ea.event = e.event AND ea.location = e.location
   ), ''))`
 
-// withVersion for the admin page only: the public events page has no use for
-// the row versions
+// row versions are for the admin page only
 const getEvents = async ({
   withVersion = false,
 }: { withVersion?: boolean } = {}): Promise<Events[]> => {
@@ -141,8 +140,8 @@ const insertEventArtists = async (
 ): Promise<void> => {
   for (const [index, artist] of event.artists.entries()) {
     const isLastArtist = index === event.artists.length - 1
-    // the last artist has no successor, so its delimiter carries the optional
-    // trailing word (e.g. "live"); a leading space keeps it off the name
+    // the last artist's delimiter carries the trailing word; the leading space
+    // keeps it off the name
     const delimiter = isLastArtist
       ? event.trailing_word
         ? ` ${event.trailing_word}`

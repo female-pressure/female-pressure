@@ -81,9 +81,8 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
     setShouldScrollTop(true)
   }
 
-  // the scroll runs after the list has collapsed, not in the click handler:
-  // there the page is still long, and the browser clamps the scroll as soon as
-  // it shrinks [visible on mobile]
+  // scroll after the list has collapsed: in the click handler the page is still
+  // long, and the browser clamps the scroll once it shrinks (visible on mobile)
   useEffect(() => {
     if (!shouldScrollTop) {
       return

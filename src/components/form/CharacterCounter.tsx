@@ -6,8 +6,7 @@ interface CharacterCounterProps {
   currentLength: number
   maxLength: number
   error?: string | boolean
-  // countdown: show remaining (max - current) instead of "current/max"; turns red
-  // at 0 and continues into negative numbers when over the limit
+  // remaining instead of "current/max"; red at 0, negative over the limit
   countdown?: boolean
   className?: string
   style?: React.CSSProperties
@@ -23,7 +22,7 @@ const CharacterCounter: React.FC<CharacterCounterProps> = ({
 }) => {
   if (error) {
     return null
-  } // hide counter when there's an error
+  }
 
   const limitReached = countdown
     ? currentLength >= maxLength

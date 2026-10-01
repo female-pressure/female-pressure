@@ -27,9 +27,8 @@ const AdminForceLogoutForm = ({ memberId, email, emailTobe }: Props) => {
   const [done, setDone] = useState<string | null>(null)
   const refuseLock = useLockRefusal()
 
-  // same rule as the admin profile form: a member who never verified has their
-  // address in email_tobe only, and those are often still the only way to reach
-  // the legacy membership
+  // as on the profile form: an unverified address is only in email_tobe, often
+  // the only way to reach a legacy member
   const isUnverifiedEmail = !email && !!emailTobe
   const address = isUnverifiedEmail ? emailTobe : email
 
@@ -52,10 +51,8 @@ const AdminForceLogoutForm = ({ memberId, email, emailTobe }: Props) => {
       return
     }
 
-    // ending your own sessions: leave the admin area with a full page load,
-    // synchronously, before react can re-render this route. the session cookie
-    // is left as it is, /api/auth/get-session clears an invalid one on the next
-    // page anyway
+    // own sessions ended: leave with a full page load before react re-renders
+    // this route; /api/auth/get-session clears the dead cookie on the next page
     if (result.self) {
       window.location.href = "/member/login"
       return

@@ -13,13 +13,13 @@ const defaultDurations = {
   deleted: 4,
 }
 
-// a reference code as the server appends it, e.g. "[code K7M3QX]"
+// the reference code the server appends to a message
 const referencePattern = /\[code ([A-Z2-9]{6})]/
 
 interface Props {
   children: React.ReactNode
   isVisible?: boolean
-  duration?: number // Duration in seconds
+  duration?: number // seconds
   variant?: "success" | "error" | "warning" | "notice" | "deleted"
   callback?: () => void
 }
@@ -52,10 +52,8 @@ export default function FlashMessage({
   // a message with a code stays until it is dismissed, so the code can be copied
   const durationToUse = reference ? 0 : (duration ?? defaultDurations[variant])
 
-  // callback lives in a ref so dismiss can stay stable across renders. Callers
-  // pass an inline arrow, which changes identity on every parent render; with
-  // that in the timer's dependencies the timeout would be cleared and re-armed
-  // each time, and a message could outlive its duration indefinitely.
+  // a ref, because callers pass inline arrows: in the timer's dependencies one
+  // would re-arm the timeout on every render and keep the message up for good
   const callbackRef = useRef(callback)
   useEffect(() => {
     callbackRef.current = callback

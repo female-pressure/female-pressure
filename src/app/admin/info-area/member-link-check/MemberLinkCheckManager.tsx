@@ -42,7 +42,6 @@ const NAME_TYPE_LABELS: Record<string, string> = {
 // the admin view of the profile: /p/ 404s for admin_only members on purpose
 const profileHref = (slug: string) => `/admin/p/${slug}` as Route
 
-// admin members opens this member's panel straight from the url
 const adminMembersHref = (memberId: number) =>
   `/admin/admin-members?member=${memberId}` as Route
 

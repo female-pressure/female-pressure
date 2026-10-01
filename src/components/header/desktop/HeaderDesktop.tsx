@@ -29,7 +29,6 @@ const HeaderDesktop = ({ isAdmin, isLoggedIn, isLoading }: Props) => {
 
   return (
     <div className={headerStyles.header}>
-      {/* Home tab with logo */}
       <div
         key={`home`}
         className={`${headerStyles.buttonWrapper} ${

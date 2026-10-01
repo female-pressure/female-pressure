@@ -39,26 +39,22 @@ import { withLegacyConsentBypass } from "@/db/legacyConsent"
 
 type MemberUpdateError = DataBaseError
 
-// the token is consumed when the member is looked up by account_hash; what
-// happens after is given the member id and has no use for it
+// the account_hash lookup consumes the token; nothing after it needs it
 type OmitToken<T> = Omit<T, "token">
 
-// the account payload without the token, for setupMemberProfile. named apart
-// from CreateAccountData, which still carries it
 type AccountSetupData = OmitToken<CreateAccountData>
 export type InviteAccountData = OmitToken<
   z.infer<typeof inviteCreateAccountSchema>
 >
-// inferred from the admin variant, the wider of the two: it allows the null
-// last name of legacy members, and the member schema's output assigns to it
+// the admin schema is the wider one (legacy null last names); the member
+// schema's output assigns to it
 type MemberProfileSettingsData = z.infer<typeof adminMemberProfileSchema>
 
 interface UpdateableMemberFields {
   leaveMotive: string
   firstName: string
-  // nullable like the column: ~160 legacy members have no last name and the
-  // admin panel may save such a profile [adminMemberProfileSchema]; a member
-  // editing her own still needs one
+  // nullable: legacy members may have none and the admin panel may save that;
+  // a member editing her own still needs one
   lastName: string | null
   nickname: string
   phone: string
@@ -71,8 +67,8 @@ interface UpdateableMemberFields {
   adminStatus: string | null
 }
 
-// the column each updateable field is written to. updateMember builds its SET
-// from these names only, never from a key it was handed.
+// updateMember builds its SET from these names only, never from a key it was
+// handed
 const updateableColumns: Record<keyof UpdateableMemberFields, string> = {
   leaveMotive: "leave_motive",
   firstName: "first_name",
@@ -88,8 +84,7 @@ const updateableColumns: Record<keyof UpdateableMemberFields, string> = {
   adminStatus: "admin_status",
 }
 
-// a member row as the app sees it. the nested objects already carry app names,
-// because the queries build them as json with those keys.
+// nested objects need no mapping: the queries build them with app keys
 const toMember = (row: MemberRow): Member => ({
   memberId: row.member_id,
   memberStatus: row.member_status,
@@ -164,10 +159,8 @@ async function hasRecentMailingListRequest(memberId: string): Promise<boolean> {
 }
 
 /**
- * The full member record for the member's own pages. Throws when there is no
- * row: every caller has just written it or holds a session, which auth() grants
- * only after finding the same row — so no rows means it was deleted
- * mid-request, a fault rather than a case to handle.
+ * Throws when there is no row: every caller just wrote it or holds a session,
+ * so a missing row was deleted mid-request, a fault rather than a case.
  */
 const fetchMemberById = async function (
   memberId: string,
@@ -217,10 +210,8 @@ const fetchMemberById = async function (
          ) AS disclose
          , n.booking
       FROM members m
-      -- LEFT (not inner): locations are mandatory for a member, but enforcing
-      -- that is the forms' job, not a join's. inner made a member with no
-      -- location return no rows at all, which this function then reports as
-      -- "member not found" - a wrong answer rather than a missing location.
+      -- LEFT: locations are mandatory, but that is the forms' job; an inner
+      -- join reported a member without one as not found
  LEFT JOIN (
           SELECT c.member_id
                , JSON_AGG(JSON_BUILD_OBJECT(
@@ -326,8 +317,7 @@ const fetchAdminMemberById = async function (
          ) AS disclose
          , n.booking
       FROM members m
-      -- LEFT (not inner): this query also returns applicants and approved
-      -- members, who have no location yet.
+      -- LEFT: applicants and approved members have no location yet
  LEFT JOIN (
           SELECT c.member_id
                , JSON_AGG(JSON_BUILD_OBJECT(
@@ -384,17 +374,9 @@ const fetchAdminMemberById = async function (
   return toMember(result[0])
 }
 
-/*
- * The initial profile from the CreateAccountForm: fewer fields than
- * updateMemberProfile, and display_name, genres, workfields and locations have
- * to be set before member_status can advance to 'member'.
- */
 /**
- * A failed account setup as the form can show it: the refused sets as they
- * were reported, without the aborted-transaction errors behind the first; a
- * refused members row as a reference code, with the fields postgres named so
- * the form can outline them. Runs after the rollback, so the catalog lookup is
- * free to use the pool.
+ * Drops the aborted writes behind the first refusal. Runs after the rollback,
+ * so the catalog lookup may use the pool.
  */
 const accountSetupErrors = async (error: unknown): Promise<Error[]> => {
   if (error instanceof RolledBackErrors) {
@@ -414,6 +396,8 @@ const accountSetupErrors = async (error: unknown): Promise<Error[]> => {
   ]
 }
 
+// display_name, genres, workfields and locations have to be set before
+// member_status can advance to 'member'
 async function setupMemberProfile(
   memberId: string,
   data: AccountSetupData
@@ -515,8 +499,8 @@ async function setupAdminOnlyProfile(
 ): Promise<Result<Member, MemberUpdateError[]>> {
   try {
     await withTransaction(async (client) => {
-      // 1. record the invitee's consent first, so the display_name -> slug
-      // cascade passes the trigger's gdpr edit guard (they were gdpr=false)
+      // consent first: invitees have none, and the slug cascade from
+      // display_name would fail the trigger's gdpr edit guard
       const consent = await runUpdateQuery(
         `UPDATE members
             SET gdpr_consent = true
@@ -528,7 +512,6 @@ async function setupAdminOnlyProfile(
       if (!consent) {
         throw new DataBaseError("account cannot be created in this state")
       }
-      // 2. profile data in the historized tables
       const settingsErrors = [
         ...forField(
           "displayName",
@@ -576,8 +559,8 @@ async function setupAdminOnlyProfile(
       if (settingsErrors.length > 0) {
         throw settingsErrors[0]
       }
-      // 3. advance approved -> admin_only (pw_hash + status together; the trigger
-      // copies invited -> admin_status, nulls the token, clears account_until)
+      // pw_hash and status together; the trigger copies invited to
+      // admin_status, nulls the token and clears account_until
       const advanced = await runUpdateQuery(
         `UPDATE members
             SET nickname = $2
@@ -788,9 +771,7 @@ async function updateMemberDiscloseLevel(
   return await runUpdateQuery(query, [memberId, value], executor)
 }
 
-// admin path: the edit-guard trigger blocks a legacy member [gdpr_consent =
-// false], so the disclose update runs in the same consent-bypass transaction as
-// the full admin save; for consented members it stays a plain update
+// the edit-guard trigger blocks legacy members (no consent), hence the bypass
 async function updateMemberDiscloseLevelAsAdmin(
   memberId: string,
   name: string,
@@ -850,15 +831,8 @@ async function getMember(
   }
 }
 
-/*
- * Where to notify this member and how to greet her.
- *
- * COALESCE(email, email_tobe): much of the legacy membership never verified, so
- * their address sits in email_tobe only. Those often still work and are the
- * only way to reach them, so they are used, and the caller is told which it
- * got. Neither column set gives a null address. No member_status filter — an
- * admin has to reach an account in any state.
- */
+// email_tobe too: many legacy members never verified, and it is often the only
+// way to reach them. no status filter: an admin must reach any account
 async function getMemberNotifyAddress(
   memberId: string,
   executor?: Executor
@@ -882,9 +856,8 @@ async function getMemberNotifyAddress(
   return fetchOne(result)
 }
 
-// whether the member has a last name, so the admin panel can tolerate a missing
-// one without letting an existing one be deleted. read from the database, never
-// from the payload, which the browser controls
+// lets the admin panel tolerate a missing last name without letting one be
+// deleted; read from the database, never from the payload the browser controls
 async function hasLastName(
   memberId: string,
   executor?: Executor
@@ -909,10 +882,6 @@ async function getMemberStatus(
   return result[0]?.member_status ?? null
 }
 
-/*
- * The profile page's data: how much comes back depends on each field's privacy
- * setting and the status of whoever is asking.
- */
 async function getMemberProfileData(
   slug: string,
   accessMode: "public" | "member" | "self" | "admin" = "public",
@@ -954,8 +923,7 @@ async function getMemberProfileData(
              WHEN m.disclose_pronouns <= $2
              THEN m.pronouns
            END AS pronouns
-          /* null: not logged in, no icon; false: outline heart;
-             true: full heart */
+          /* null: not logged in, no icon; false/true: outline/full heart */
          , CASE
              WHEN $3 = ''
              THEN NULL
@@ -1124,9 +1092,8 @@ async function updateMember(
 }
 
 /**
- * Changes only the capitalisation of a verified address, susanne@example.com ->
- * Susanne@Example.com. `last_updated` deliberately does not move: the trigger
- * compares records with citext equality, where a case-only change is none.
+ * Case-only change of a verified address. last_updated deliberately stays: the
+ * trigger compares with citext equality, where case is no change.
  */
 async function updateEmailSpelling(
   memberId: string,
@@ -1180,9 +1147,8 @@ async function lockMemberRecord(
   adminMemberId: string,
   executor?: Executor
 ) {
-  // an expired lock of her own is cleared first: re-setting admin_id to the
-  // same value changes nothing, so the trigger would stamp no fresh
-  // locked_until. an active lock is left alone — locks are not renewed
+  // clear her own expired lock first: re-setting the same admin_id would
+  // stamp no fresh locked_until. an active lock is not renewed
   const clearOwnExpired = `
     UPDATE members
        SET admin_id = NULL
@@ -1206,8 +1172,6 @@ async function lockMemberRecord(
   return executor ? await run(executor) : await withTransaction(run)
 }
 
-// seconds until this admin's lock on the record expires, or null when she
-// does not hold an active one
 async function lockSecondsLeft(
   memberId: string,
   adminMemberId: string,
@@ -1230,11 +1194,7 @@ async function lockSecondsLeft(
 
 type MemberLockState = "held" | "taken" | "expired"
 
-/*
- * This admin's standing on the record's edit lock, before an admin write: held
- * [hers and current], taken [another's and current] or expired. null when the
- * record is gone, so the caller's own not-found handling answers.
- */
+// null when the record is gone, so the caller's not-found handling answers
 async function memberLockState(
   memberId: string,
   adminMemberId: string,
@@ -1271,9 +1231,7 @@ async function unlockMemberRecord(
   return await runUpdateQuery(query, [memberId, adminMemberId], executor)
 }
 
-/*
- * Releases every lock an admin holds, for when all her sessions end.
- */
+// for when all her sessions end
 async function unlockAllRecordsOfAdmin(
   adminMemberId: string,
   executor?: Executor
@@ -1286,12 +1244,8 @@ async function unlockAllRecordsOfAdmin(
   return await runUpdateQuery(query, [adminMemberId], executor)
 }
 
-/*
- * isMemberRecordLocked for the member's own save paths: is there a fresh admin
- * lock at all — the member is never the holder, so nobody is excluded. The
- * admin_id guard matters because unlockMemberRecord clears admin_id but leaves
- * locked_until, so a holder must still be present.
- */
+// for the member's own saves (she is never the holder). unlocking clears
+// admin_id but leaves locked_until, hence the admin_id check
 async function isRecordLockedByAdmin(
   memberId: string,
   executor?: Executor

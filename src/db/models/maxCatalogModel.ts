@@ -53,12 +53,8 @@ const getMaxCatalogInterval = async (
   }
 }
 
-/**
- * Every max_catalog row as stored: the key (table_name, type) plus whichever
- * value column is set — the check constraint guarantees maximum XOR interval.
- * The interval comes back as text, so no postgres-interval object reaches the
- * form.
- */
+// a check constraint sets maximum or interval, never both; the interval comes
+// back as text, so no postgres-interval object reaches the form
 const getMaxCatalogEntries = async (): Promise<MaxCatalogEntry[]> => {
   const query = `
     SELECT m.table_name
@@ -80,12 +76,8 @@ const getMaxCatalogEntries = async (): Promise<MaxCatalogEntry[]> => {
   return await runQuery<MaxCatalogEntry>(query)
 }
 
-/**
- * Members holding more than a maximum allows. Normally nobody — max_watch
- * refuses the insert that would exceed a cap — so this fills only after a
- * maximum was lowered, which is when an admin needs it: those members cannot
- * save their profile until they remove the extras.
- */
+// fills only after a maximum was lowered (max_watch refuses going over); those
+// members cannot save their profile until they remove the extras
 const membersOverMaximum = async (
   tableName: string,
   type: string
@@ -118,8 +110,7 @@ const membersOverMaximum = async (
   return rows.map((row) => row.member_id)
 }
 
-// what members actually hold per capped catalog; the over_maximum view answers
-// the other question, who is over a maximum right now
+// how many members hold how many per catalog, not who is over a maximum
 const getMaxCatalogUsage = async (): Promise<MaxCatalogUsage[]> => {
   const query = `
     WITH counts AS (
@@ -151,11 +142,9 @@ const getMaxCatalogUsage = async (): Promise<MaxCatalogUsage[]> => {
 }
 
 /**
- * Parses a typed interval as the database will store it, so the admin sees what
- * it means first: "1" is one second, "90" a minute and a half. It also reports
- * whether it is longer than zero — postgres accepts "0" and negatives, and a
- * zero validity expires every link as it is sent. Invalid syntax throws, and
- * the route turns that into a readable message.
+ * Shows the admin what postgres will store ("90" is a minute and a half), and
+ * whether it is positive: postgres takes 0 and negatives, and a zero validity
+ * expires every link as it is sent. Invalid syntax throws.
  */
 const describeInterval = async (
   value: string

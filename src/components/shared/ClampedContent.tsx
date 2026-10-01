@@ -16,15 +16,12 @@ type Props = {
   // when true, the "more" toggle overlays the end of the last clamped line
   // instead of sitting on its own line beneath
   inlineMore?: boolean
-  // pass html for dangerouslySetInnerHTML content, or children for nodes
   html?: string
   children?: ReactNode
 }
 
-// clamps content to a number of lines and reveals a toggle only when the
-// content actually overflows. a ResizeObserver re-measures after layout
-// changes (web-font load, reflow, viewport change) so the toggle appears
-// reliably, including on mobile.
+// a ResizeObserver re-measures after layout changes (font load, reflow,
+// viewport), so the toggle appears reliably, including on mobile
 const ClampedContent = ({
   lines,
   moreLabel,

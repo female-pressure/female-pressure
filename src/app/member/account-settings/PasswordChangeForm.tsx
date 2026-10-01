@@ -59,7 +59,7 @@ const PasswordChangeForm = () => {
       noValidate
       autoComplete="off"
     >
-      {/* Hidden dummy field to prevent browser autofill */}
+      {/* dummy field to prevent browser autofill */}
       <input
         type="password"
         name="fakePassword"

@@ -94,9 +94,8 @@ const EditEventsManager = ({
   const handleSearchChange = (value: string) => {
     const wasActive = searchTerm.trim() !== ""
     const isActive = value.trim() !== ""
-    // search reaches past events: on activating a search, remember the current
-    // toggle and reveal past events so matches aren't hidden; on clearing it,
-    // restore the toggle to what it was before the search
+    // a search reveals past events so matches aren't hidden; clearing it
+    // restores the toggle as it was
     if (!wasActive && isActive) {
       setToggleBeforeSearch(showPastEvents)
       setShowPastEvents(true)
@@ -153,8 +152,8 @@ const EditEventsManager = ({
     }
   }, [currentPage, pages])
 
-  // after a save, once the refreshed event is in the list, page to it and
-  // highlight it so a just-saved (possibly past) event is never lost from view.
+  // page to the refreshed event and highlight it, so a just-saved past event
+  // is never lost from view
   useEffect(() => {
     if (!justSavedKey) {
       return

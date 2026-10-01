@@ -74,7 +74,6 @@ interface AdminProfileEditFormProps {
   onSaved?: (profile: Member) => void
   // the edit lock ran out: nothing can be changed until "lock again" works
   lockLost?: boolean
-  // media_dom, for the link fields
   mediaDomains: MediaDomain[]
 }
 
@@ -221,8 +220,7 @@ const AdminProfileEditForm = ({
     }
   }, [state])
 
-  // push the freshly-saved record up so the panel's copy (shared with the
-  // account tab and used to re-seed this form when tabs switch) stays current
+  // the panel's copy re-seeds this form on a tab switch, so it must stay current
   useEffect(() => {
     if (state.success && state.profile) {
       onSaved?.(state.profile)
@@ -277,8 +275,8 @@ const AdminProfileEditForm = ({
           variant: "error",
         })
       } else {
-        // set here rather than through setFormState("backend-error"), which
-        // reads the server action's state and so cannot carry this reference.
+        // not via setFormState("backend-error"): that reads the action's state,
+        // which cannot carry this reference
         setFlashMessage({
           message: reply?.reference
             ? `${profileUpdateFailed} [code ${reply.reference}]`
@@ -289,9 +287,8 @@ const AdminProfileEditForm = ({
     }
   }
 
-  // which fields fail the schema, so the note above the save button can name
-  // them: a value nobody focuses [a legacy profile with no last name, browser
-  // autofill] would otherwise just leave the button off, unexplained
+  // named in the note by the save button: an invalid value nobody focuses
+  // (autofill, a legacy profile without last name) would leave it off unexplained
   const invalidFields = useMemo(() => {
     const result = adminSchema.safeParse(formData)
     const fields = result.success
@@ -309,9 +306,7 @@ const AdminProfileEditForm = ({
 
   const isFormValid = invalidFields.length === 0
 
-  // Check if form data has changed from initial state
   const hasFormChanged = useMemo(() => {
-    // Compare only the fields that are editable in the form
     const fieldsToCompare: (keyof Member)[] = [
       "firstName",
       "lastName",
@@ -366,7 +361,7 @@ const AdminProfileEditForm = ({
     )?.toString() ?? "")
 
   // mirrors the unique indexes on names, so the save button stays off rather
-  // than the save failing on a constraint. see lib/validation/duplicates.
+  // than the save failing on a constraint
   const duplicateFields = useMemo(
     () => fieldsWithDuplicates(formData),
     [formData]
@@ -393,8 +388,8 @@ const AdminProfileEditForm = ({
 
   const isDeceased = profile.memberStatus === "deceased_member"
 
-  // the database only lets a year be set from member_status member [the
-  // trigger flips it to deceased_member] and cleared again from there
+  // the database only lets a year be set from member_status member (a trigger
+  // flips it to deceased_member) and cleared again from there
   const canSetYearDeceased = isDeceased || profile.memberStatus === "member"
 
   // applicants and approved members belong to the join flow, so their profile
@@ -651,7 +646,7 @@ const AdminProfileEditForm = ({
                 links={formData.links ?? []}
                 setLinks={setLinks}
                 maxFields={maxCatalogLimits.links}
-                // an empty list is a link write the database refused, see outlinedFields
+                // an empty list means the database refused a link write
                 hasError={
                   errors?.links !== undefined &&
                   (errors.links.length === 0 ||
@@ -666,7 +661,7 @@ const AdminProfileEditForm = ({
               {errors?.links && (
                 <InputError
                   id={aria.id("links")}
-                  /* ignore invalid url errors, they are shown next to each respective field in the web-link group field */
+                  /* invalid urls are shown next to each link instead */
                   error={errors.links.filter((e) => e !== invalidUrlError)}
                 />
               )}

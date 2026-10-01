@@ -40,9 +40,8 @@ export async function POST(
     return NextResponse.json(adminDatabaseErrorResult(error), { status: 500 })
   }
   if (lockProblem) {
-    // shown to the admin as written, after the field's own "comment could not
-    // be saved", so it has to read as a sentence rather than as a status. 423
-    // rather than 401, which the lock hook reads as an ended session
+    // shown as written after "comment could not be saved", so it reads as a
+    // sentence. 423, not 401, which the lock hook reads as an ended session
     return NextResponse.json({ error: lockProblem }, { status: 423 })
   }
 

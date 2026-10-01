@@ -117,7 +117,7 @@
   outline: none;
 }
 
-//this 3 blocks are targeting the MemberSearch filters only
+// these three target the member search filters only
 .filtersWrapper > div:nth-child(1) .filterBlock {
   z-index: 15;
 }
@@ -130,14 +130,12 @@
   z-index: 8;
 }
 
-// Work fields filter block should be higher than music genres on desktop
+// on desktop the work field panel opens above the music genre one
 @media (min-width: 481px) {
   .filtersWrapper > div:nth-child(2) .filterBlock {
     z-index: 11;
   }
 }
-
-// Mobile modal styling
 
 .dropdownContainer {
   width: 100%;
@@ -949,7 +947,7 @@
   }
 }
 
-// Custom z-index classes for ProfileSettingsForm - higher than mobile modal
+// above the mobile modal
 .workFieldsHigh {
   z-index: 19;
 }

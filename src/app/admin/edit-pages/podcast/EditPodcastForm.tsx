@@ -65,8 +65,7 @@ type Props = {
 
 const STEP_SCROLL_OFFSET = 80
 
-// the tracklist as it is saved: one line per track, trimmed, in the house style,
-// empty lines dropped. the preview shows the same lines
+// the tracklist as saved, empty lines dropped; the preview shows the same lines
 const tracklistLines = (text: string): string[] =>
   text
     .split("\n")
@@ -133,8 +132,8 @@ const MARKED_FIELDS = [
 
 type FieldErrors = Record<string, string[]>
 
-// the error keys a form field owns. most are the same name, but the tracklist
-// is one textarea behind an array, and the member search sets two at once.
+// the error keys a form field owns: the tracklist is one textarea behind an
+// array, and the member search sets two at once
 const ERROR_FIELDS_FOR: Record<string, string[]> = {
   number: ["number"],
   recording_artist: ["recording_artist", "member_id"],
@@ -220,7 +219,7 @@ const EditPodcastForm = ({
   }, [form])
 
   // a field stops being marked as soon as it is edited. the flash goes with the
-  // last of them, since it would otherwise point at nothing red.
+  // last of them, since it would otherwise point at nothing red
   const clearErrorsFor = (formFields: string[]) => {
     const affected = formFields.flatMap(
       (field) => ERROR_FIELDS_FOR[field] ?? []
@@ -400,7 +399,6 @@ const EditPodcastForm = ({
     }
   }
 
-  // every problem for a field, each on its own line under it
   const errorsFor = (...fields: string[]) => {
     const messages = fields.flatMap((field) => fieldErrors[field] ?? [])
     return messages.length === 0 ? null : messages

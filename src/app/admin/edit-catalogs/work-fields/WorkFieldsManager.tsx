@@ -34,8 +34,7 @@ type Props = {
   categories: WorkFieldCategory[]
 }
 
-// pending delete: the kind so the modal can word itself correctly, and for a
-// field its category, so undoing the delete can put it back where it was
+// the kind words the modal; a field's category lets the undo put it back
 type DeleteTarget = {
   name: string
   kind: "category" | "field"
@@ -154,8 +153,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
     label: category.name,
   }))
 
-  // pills narrow to one category, then the search narrows within it — matching
-  // a field by its own name or by its category name
+  // the search narrows within the picked category, by field or category name
   const searchTermNormalized = searchTerm.trim().toLowerCase()
 
   const inScopeCategories = categories.filter(
@@ -183,9 +181,8 @@ const WorkFieldsManager = ({ categories }: Props) => {
           })
           .filter(({ fields }) => fields.length > 0)
 
-  // the undo belongs to the tab the change was made on and shows only there.
-  // within that tab it sits above the category it happened in, or at the top
-  // when that category is not on screen
+  // the undo shows only on its own tab, above the category it happened in, or
+  // at the top when that category is not on screen
   const undoBelongsToTab = undoable?.meta?.tab === activeTab
   const anchorOnScreen =
     undoBelongsToTab &&
@@ -296,7 +293,6 @@ const WorkFieldsManager = ({ categories }: Props) => {
       },
       "work field updated",
       {
-        // the label names the action just taken, and what it was done to
         label:
           renamed && moved
             ? `undo rename work field “${originalName}” to “${nextName}” and move it to “${nextParent}”`
@@ -526,9 +522,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
         </button>
       </div>
 
-      {/* TODO: drop this warning once the legacy migration is finished.
-          renaming a work field category is safe, unlike a music genre one:
-          it is never a target of the migration's name mapping */}
+      {/* TODO: remove before production */}
       <p className={styles.warning}>
         until the legacy migration is finished, do not rename a work field!
         adding new ones, moving a work field to another category and renaming

@@ -7,8 +7,7 @@ import { setGlobeRotating, useGlobeRotation } from "@/lib/globeRotation"
 
 import styles from "./home.module.scss"
 
-/** Pause/resume the home page globe (WCAG 2.2.2: motion that starts on its
- *  own needs a way to stop it). */
+/** WCAG 2.2.2: motion that starts on its own needs a way to stop it */
 export default function GlobeRotationToggle({
   className,
 }: {
@@ -16,8 +15,8 @@ export default function GlobeRotationToggle({
 }) {
   const rotating = useGlobeRotation()
 
-  // Client-only: the label depends on a browser setting the server cannot
-  // know, so rendering after mount avoids a hydration mismatch.
+  // the label depends on a browser setting the server cannot know, so it
+  // renders after mount to avoid a hydration mismatch
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
 

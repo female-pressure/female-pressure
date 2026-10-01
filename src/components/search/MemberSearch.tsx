@@ -54,13 +54,10 @@ const MemberSearch = (props: Props) => {
   const dropdownContainerRef = useRef<HTMLDivElement>(null)
   const timeout = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  // page parameters
   const searchParams = useSearchParams()
 
-  // component props
   const { availableLocations, availableGenres, availableWorkFields } = props
 
-  // component state
   const [selectedContinents, setSelectedContinents] = useState<string[]>([])
   const [selectedCountries, setSelectedCountries] = useState<string[]>([])
   const [selectedCities, setSelectedCities] = useState<string[]>([])
@@ -81,7 +78,6 @@ const MemberSearch = (props: Props) => {
   const [source, setSource] = useState<"interaction" | "params">("params")
   const [searchError, setSearchError] = useState<string>()
 
-  // derived values
   const isLoggedIn = status === "authenticated"
   const pages = useMemo(
     () => (pageSize === "all" ? 0 : Math.ceil(total / pageSize)),
@@ -104,9 +100,6 @@ const MemberSearch = (props: Props) => {
     selectedCountries.length > 0 ||
     selectedCities.length > 0
 
-  // effects
-
-  // initialize from url parameters
   useEffect(() => {
     const initialSearchState = parseSearchParameters(searchParams)
     setSource("params")
@@ -122,8 +115,7 @@ const MemberSearch = (props: Props) => {
     setSortOrder(initialSearchState.order)
   }, [])
 
-  // reset the pager when the search parameters change
-  // lest one be lost on an empty page
+  // lest the pager be left on an empty page
   useEffect(() => {
     if (source === "params") {
       return
@@ -146,8 +138,6 @@ const MemberSearch = (props: Props) => {
     [openFilterPanels.length > 0]
   )
 
-  // execute the search when search or paging parameters change and push the
-  // search url to the router
   useEffect(() => {
     const offset = pageSize === "all" ? 0 : currentPage * pageSize
     const limit = pageSize === "all" ? 0 : pageSize
@@ -246,9 +236,8 @@ const MemberSearch = (props: Props) => {
       return
     }
 
-    // the body is read only once the status is known: a route that throws
-    // answers with something that is not json, and parsing it earlier threw
-    // outside the try, so the search failed twice and said nothing
+    // read the body only once the status is known: a route that throws answers
+    // with something that is not json
     if (!response.ok) {
       const body = await response.json().catch(() => ({}))
       setSearchError(body.error ?? searchUnavailableError)
@@ -302,11 +291,8 @@ const MemberSearch = (props: Props) => {
 
   const handleTermChange = (term: string) => {
     setSource("interaction")
-    // apply search term cosmetics: remove leading space, shrink multiple spaces
-    // to one
     setTerm(term.replaceAll(/ +/g, " ").trimLeft())
-    // after some time without input remove any trailing spaces. the period
-    // should provide enough time to put in any multi worded search terms
+    // trailing spaces go only after a pause, so multi-word terms can be typed
     clearTimeout(timeout.current)
     timeout.current = setTimeout(() => setTerm(term.trimRight()), DEBOUNCE_MS)
   }
@@ -389,9 +375,8 @@ const MemberSearch = (props: Props) => {
           isOpen={openFilterPanels.includes("genre")}
           toggleOpen={() => toggleOpenFilter("genre")}
           isParentSelectable={true}
-          // the selectable category comes from the connected getGenres query,
-          // which emits it only when somebody picked it, so the client no
-          // longer injects a filter that could match nobody
+          // the query emits a category only when somebody picked it; injecting
+          // one could offer a filter that matches nobody
           injectParentAsChildren={false}
           selectedParents={selectedGenreCategories.map((x) => x.slice(1, -1))}
           selectedChildren={selectedGenres}

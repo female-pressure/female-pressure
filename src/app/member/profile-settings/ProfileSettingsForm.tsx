@@ -215,9 +215,8 @@ const ProfileSettingsForm = ({
     }
   }
 
-  // which fields fail the schema, so the note above the save button can name
-  // them: a value nobody focuses [a legacy profile with no last name, browser
-  // autofill] would otherwise just leave the button off, unexplained
+  // so the note by the save button can name them: a value nobody focuses (a
+  // legacy profile, autofill) would otherwise leave the button off unexplained
   const invalidFields = useMemo(() => {
     const schema = isAdminOnly
       ? adminOnlyProfileSettingsSchema
@@ -238,21 +237,16 @@ const ProfileSettingsForm = ({
 
   const isFormValid = invalidFields.length === 0
 
-  // what was already invalid when the page opened. useState's initialiser runs
-  // on the first render only, so this captures the loaded profile.
+  // captured on the first render: what was invalid when the page opened
   const [invalidOnLoad] = useState(() => invalidFields)
 
-  // the banner is about the state the profile arrived in: a field broken while
-  // editing must not raise it, or the page would jump mid-keystroke — that
-  // case gets the inline error and the note. a field fixed meanwhile drops out
-  // of here, so the banner clears
+  // the banner is only about the profile as loaded: a field broken while editing
+  // must not raise it (the page would jump mid-keystroke); a fixed one drops out
   const loadProblems = invalidFields.filter((field) =>
     invalidOnLoad.includes(field)
   )
 
-  // Check if form data has changed from initial state
   const hasFormChanged = useMemo(() => {
-    // Compare only the fields that are editable in the form
     const fieldsToCompare: (keyof Member)[] = [
       "firstName",
       "lastName",
@@ -296,7 +290,7 @@ const ProfileSettingsForm = ({
   }, [JSON.stringify(formData), JSON.stringify(state.profile), profile])
 
   // mirrors the unique indexes on names, so the save button stays off rather
-  // than the save failing on a constraint. see lib/validation/duplicates.
+  // than the save failing on a constraint
   const duplicateFields = useMemo(
     () => fieldsWithDuplicates(formData),
     [formData]
@@ -500,7 +494,7 @@ const ProfileSettingsForm = ({
             {errors?.links && (
               <InputError
                 id={aria.id("links")}
-                /* ignore invalid url errors, they are shown next to each respective field in the web-link group field */
+                /* invalid-url errors show next to each link instead */
                 error={errors.links.filter((e) => e !== invalidUrlError)}
               />
             )}

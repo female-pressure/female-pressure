@@ -51,9 +51,8 @@ const parseFields = (form: FormData) => ({
   current: form.get("current") === "true" || form.get("current") === "on",
 })
 
-// the stored image filename is generated (not taken from the uploaded file):
-// "<year_from>-<slug of project name>", + the extension in saveProjectLogo — e.g.
-// "2013-perspectives-festival.svg", matching the existing project-logo naming.
+// the logo filename is generated, not taken from the upload, to match the
+// existing project-logo naming
 const logoBase = (yearFrom: number, project: string) =>
   `${yearFrom}-${slugify(project)}`
 
@@ -127,7 +126,7 @@ export async function PUT(req: NextRequest) {
     }
     const original = parsedKey.data
     // the version the form loaded, so a save cannot overwrite a change made
-    // since [src/db/rowVersion.ts]
+    // since
     const version = form.get("original_version")
     if (typeof version !== "string" || version === "") {
       return NextResponse.json(

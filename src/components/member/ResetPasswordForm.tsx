@@ -48,9 +48,7 @@ const ResetPasswordForm = (props: Props) => {
       setErrors(undefined)
       router.push("/member/reset-password-success")
     } else {
-      // the status is checked first and the body parsed defensively: a route
-      // that throws answers with something that is not json, and parsing it
-      // here used to reject before anything could be shown.
+      // parsed defensively: a route that throws answers with something not json
       const result = (await response.json().catch(() => null)) as {
         errors?: string[]
       } | null

@@ -1,7 +1,5 @@
-// The three links are composed server-side, as the account-creation link is in
-// the accept mail, so an admin cannot break them: admins write the greeting,
-// intro and outro. The preview and the decline endpoint both import this, so
-// what is shown and what is sent cannot drift apart.
+// The links are fixed here so an admin cannot break them; admins write only the
+// intro and outro. Preview and send both use this, so they cannot drift apart.
 
 import { buildUrl } from "@/lib/app"
 import { ADMIN_SIGNOFF } from "./signature"
@@ -15,8 +13,8 @@ export const DECLINE_DUP_OUTRO_DEFAULT = `if you don’t have a profile yet and 
 
 ${ADMIN_SIGNOFF}`
 
-// Fixed, non-editable link block. The placeholders are shown in the admin
-// preview; the real URLs are injected on send by composeDeclineDuplicateEmail().
+// Fixed link block: the admin preview shows the placeholders, the real URLs
+// replace them on send.
 export const DECLINE_LINK_PLACEHOLDERS = `log in: [login]
 reset your password: [reset password]
 search for your profile: [member search]`
@@ -31,9 +29,7 @@ interface ComposeDeclineDuplicateEmailInput {
   outro: string
 }
 
-// Assemble the final email body: admin intro, the fixed link block with the
-// real URLs, then the admin outro. The greeting now lives in the admin-editable
-// `intro`. Empty admin segments are dropped so the spacing stays clean.
+// Empty admin segments are dropped so the spacing stays clean.
 export const composeDeclineDuplicateEmail = ({
   intro,
   outro,

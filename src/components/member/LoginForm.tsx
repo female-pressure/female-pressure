@@ -42,10 +42,8 @@ const LoginForm = (props: Props) => {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    // the route answers json on every branch, including its own 500, but the
-    // fetch can still reject outright (no network) and a proxy can answer with
-    // an html error page of its own. parsing either of those used to reject
-    // with nothing to catch it, and the form simply did nothing.
+    // the route always answers json, but the fetch can reject (no network) and
+    // a proxy can answer with its own html error page; both have to be caught
     let response
     try {
       response = await fetch("/api/auth/login", {
@@ -64,7 +62,7 @@ const LoginForm = (props: Props) => {
     } | null
 
     if (response.ok) {
-      // Check if we need to redirect for email verification
+      // e.g. to email verification
       if (data?.redirectTo) {
         goTo(data.redirectTo)
         return
@@ -89,7 +87,7 @@ const LoginForm = (props: Props) => {
 
   return (
     <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
-      {/* Dummy field to prevent browser autofill */}
+      {/* a dummy field, to prevent browser autofill */}
       {props.disableAutofill && (
         <input
           type="text"

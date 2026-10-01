@@ -7,18 +7,10 @@ type TableError = Error &
   Partial<Pick<DatabaseError, "schema" | "table" | "column" | "constraint">>
 
 /**
- * Which columns of `table` an error was about, so a form can mark the field;
- * [] when it cannot tell.
- *
- * Postgres names the column only for a not-null violation and a trigger's
- * RAISE … USING COLUMN. A check or unique violation names its constraint,
- * whose columns come from pg_constraint; a unique *index* has no such row, so
- * both catalogs are read — the four partial unique indexes on names cannot be
- * constraints at all. The result can hold columns no form shows, so callers
- * keep only their own fields.
- *
- * Runs on the pool: by the time a caller has the error, its transaction is
- * aborted or rolled back.
+ * Postgres names the column only for not-null and RAISE … USING COLUMN; other
+ * errors name a constraint, or a unique index (no pg_constraint row), so both
+ * catalogs are read. May return columns no form shows. Runs on the pool: the
+ * caller's transaction is already aborted.
  */
 export async function failedColumns(
   error: unknown,

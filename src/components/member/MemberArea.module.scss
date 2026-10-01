@@ -54,7 +54,7 @@
   }
 }
 
-// Show member icon always on desktop, only when closed on tablet/mobile
+// always on desktop; on tablet/mobile only while closed
 .memberIcon {
   display: flex;
   justify-content: center;
@@ -71,14 +71,13 @@
   }
 }
 
-// Tablet/mobile: hide when open
 .isOpen .memberIcon {
   @media #{b.$tablet} {
     display: none;
   }
 }
 
-// Show X icon only when open on tablet/mobile
+// only while open on tablet/mobile
 .closeIcon {
   display: none;
   width: 35px;
@@ -90,7 +89,6 @@
   }
 }
 
-// Show X only when open on tablet/mobile
 .isOpen .closeIcon {
   @media #{b.$tablet} {
     display: flex;
@@ -153,7 +151,7 @@
   overflow-y: auto;
   transition:
     max-height 0.2s ease-in-out,
-    overflow-y 0s 0.2s; // ← delay overflow switch until animation done
+    overflow-y 0s 0.2s; // overflow switches only once the animation is done
 
   @media #{b.$tablet} {
     transform: translateX(0%);

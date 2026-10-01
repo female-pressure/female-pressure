@@ -1,7 +1,3 @@
-/*
- * Member search and filtering.
- */
-
 import type {
   Genres,
   WorkFields,
@@ -80,22 +76,13 @@ async function getMembersPerCountry(): Promise<
 }
 
 async function getGenres(opts?: { connected: boolean }): Promise<Genres> {
-  // `connected` keeps only genres somebody selected, on EXISTS semi-joins so
-  // nothing fans out [see getWorkFields].
-  //
-  // Unlike a work field, a genre category is selectable itself, and the tree
-  // offers two filters for it: the category header matches the whole family,
-  // the category injected as its own child matches only members who chose the
-  // bare category. So it is emitted as a child too, but only when somebody
-  // actually selected it — never a filter that matches nobody.
-  //
-  // The full catalog skips that injection [FilterTree's injectParentAsChildren
-  // does it instead] and lists every category, empty ones included, so a new
-  // category can be used before it has a genre.
+  // EXISTS, not a join, so nothing fans out. a genre category is selectable, so
+  // it is its own child too (matching only the bare category), but only once
+  // somebody selected it; the full catalog leaves that to the filter tree and
+  // keeps empty categories, so a new one is usable before it has a genre
   const connectedGenres = `
         SELECT parent, JSON_AGG(name ORDER BY name) AS names
           FROM (
-                -- subgenres a member selected, grouped under their category
                 SELECT v.parent AS parent, v.name AS name
                   FROM fieldsgenres_v v
                  WHERE v.path[1] = 'music genre'
@@ -103,7 +90,6 @@ async function getGenres(opts?: { connected: boolean }): Promise<Genres> {
                    AND EXISTS (SELECT FROM fieldsgenres_conn c
                                 WHERE c.name = v.name)
                  UNION ALL
-                -- the category itself, when a member selected the bare category
                 SELECT v.name AS parent, v.name AS name
                   FROM fieldsgenres_v v
                  WHERE v.path[1] = 'music genre'
@@ -114,8 +100,7 @@ async function getGenres(opts?: { connected: boolean }): Promise<Genres> {
                ) child_rows
       GROUP BY parent`
 
-  // LEFT JOIN rather than filtering on path[3], so a category with no genres in
-  // it still comes back, with an empty child list
+  // LEFT JOIN, so a category with no genres still comes back
   const fullGenres = `
         SELECT cat.name AS parent
              , COALESCE(
@@ -151,13 +136,8 @@ ${opts?.connected ? connectedGenres : fullGenres}
 async function getWorkFields(opts?: {
   connected: boolean
 }): Promise<WorkFields> {
-  // `connected` keeps only work fields somebody selected.
-  //
-  // An EXISTS semi-join, not `JOIN fieldsgenres_conn`: that table holds a row
-  // per member per entry, so joining on name multiplies each field by its
-  // member count — "consultant" with 300 members would become 300 children in
-  // the dropdown. EXISTS emits each field once, which is why no DISTINCT is
-  // needed.
+  // EXISTS, not a join: fieldsgenres_conn has a row per member per entry, so a
+  // join would repeat each field once per member; EXISTS needs no DISTINCT
   const connectedFilter = opts?.connected
     ? "AND EXISTS (SELECT FROM fieldsgenres_conn c WHERE c.name = fgv.name)"
     : ""
@@ -247,7 +227,7 @@ async function findMembersByTerm(
     )
     nextDollar += 3
   }
-  // ignore member id parameter for count query
+  // taken before the member id, which the count query does not use
   const countValues = [...values]
 
   if (searchingMemberId) {

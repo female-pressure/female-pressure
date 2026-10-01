@@ -16,8 +16,7 @@ interface Props {
   completed: MailingListRequest[]
 }
 
-// new and completed are two states of one thing, so they share a page. the tab
-// markup and styles are the ones the edit catalogs managers use.
+// new and completed are two states of one thing, so they share a page
 const SubscriptionRequests = ({ pending, completed }: Props) => {
   const [activeTab, setActiveTab] = useState<"new" | "completed">("new")
 

@@ -1,8 +1,5 @@
-// The approval text lives in the shared composer at "@/email/ApproveEmail"
-// (the account-creation link must be server-owned). The standard decline has
-// no link to protect, so its whole body stays here as one editable field. The
-// greeting is prepended in JoinRequestDetail and stays editable; the sign-off
-// comes from ADMIN_SIGNOFF.
+// the approval text lives in the shared composer (its account-creation link
+// must be server-owned); the decline has no link, so its body stays here
 
 import { ADMIN_SIGNOFF } from "@/email/signature"
 

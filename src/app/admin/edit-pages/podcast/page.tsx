@@ -11,7 +11,7 @@ export const metadata: Metadata = GenerateMetaData({
 })
 
 // ?term= seeds the search box, so the link check page can send an admin
-// straight to the episode a broken link sits on ["#12" finds episode 12]
+// straight to the episode a broken link sits on ("#12" finds episode 12)
 type Props = {
   searchParams: Promise<{ term?: string }>
 }

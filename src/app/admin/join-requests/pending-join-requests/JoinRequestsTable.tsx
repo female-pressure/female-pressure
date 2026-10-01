@@ -83,9 +83,8 @@ const JoinRequestsTable = ({
   }, [selectedId])
   const { flash, clearFlash, deleteSuccess, showError, showWarning } =
     useFlash()
-  // your own lock opens like a free row, so only another admin's lock greys a
-  // row. the id comes from the page: useSession() has no session during the
-  // server render, so the html greyed your own row and hydration kept it
+  // only another admin's lock greys a row. the id comes from the page: during
+  // the server render useSession() is empty, which greyed your own row too
   const isLockedByOther = (request: JoinRequest) =>
     !!request.locked_by && String(request.locked_by_id) !== adminMemberId
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)

@@ -22,13 +22,12 @@ type Props = {
   name?: string
   placeholder?: string
   error?: boolean
-  // the id of the message under the field, see fieldAria
+  // the message under the field
   errorId?: string
-  // node overlaid on the field's right border (e.g. an add button)
+  // overlaid on the field's right border (e.g. an add button)
   trailing?: ReactNode
-  // bump this to force a search of the current value and open the dropdown
-  // even when the field is not focused (e.g. after a soundcloud fetch fills
-  // the name). left undefined by callers that don't need it.
+  // bump to search the current value and open the dropdown even when the field
+  // is not focused (e.g. after a fetch fills the name)
   searchToken?: number
   clearable?: boolean
 }
@@ -90,10 +89,8 @@ const MemberSearchField = ({
           `/api/admin/member-search?term=${encodeURIComponent(term)}`,
           { signal: controller.signal }
         )
-        // the status is checked before the body is read: a failing route can
-        // answer with something that is not json, and an empty result list
-        // would then be shown as "no matching members", which is a different
-        // and untrue statement.
+        // status before body: a failing route may answer with non-json, and an
+        // empty list would then claim "no matching members", which is untrue
         if (!response.ok) {
           setResults([])
           setSearchFailed(true)

@@ -5,16 +5,10 @@ import { fpAuthPlugin } from "./auth-plugin"
 export const auth = betterAuth({
   database: pool,
 
-  // Disable all built-in auth methods - we use custom fpAuthPlugin
+  // built-in methods off: sign-in goes through fpAuthPlugin
   emailAndPassword: {
     enabled: false,
   },
 
-  plugins: [
-    // Custom plugin for female:pressure authentication
-    // - Authenticates against members table
-    // - Creates database-backed sessions in sessions table
-    // - Handles sign-in and sign-out
-    fpAuthPlugin(),
-  ],
+  plugins: [fpAuthPlugin()],
 })

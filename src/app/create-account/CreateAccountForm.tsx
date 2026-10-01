@@ -113,17 +113,14 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
   const [slugNotice, setSlugNotice] = useState<string | null>(null)
 
-  // set nickname and genres to null, if they are empty
-  // for the database to understand, that these respective records need not be
-  // created
+  // empty nickname and genres go as null, so no records are created for them
   const getFormDataForSubmission = () => ({
     ...formData,
     nickname: formData.nickname || null,
     token,
   })
 
-  // Bind the function that gets the current formData, not the formData itself
-  // This ensures we always get the latest formData when the form is submitted
+  // binds a function, not formData, so the submit reads the latest data
   const createAccountWithData = async (prevState: CreateAccountResult) => {
     const data = getFormDataForSubmission()
     return await createAccountAction(prevState, data)
@@ -272,7 +269,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       }
     } else if (name === "confirmPassword") {
       if (!value) {
-        // Clear error if field is empty
         const newErrors = { ...errors }
         if (newErrors.confirmPassword) {
           delete newErrors.confirmPassword
@@ -310,7 +306,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       return
     }
 
-    // don't preview if the display name itself is invalid
     const result = createAccountSchema.shape.displayName.safeParse(value)
     if (!result.success) {
       setErrors({
@@ -392,7 +387,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         className={styles.formWrapper}
         autoComplete="off"
       >
-        {/* Hidden dummy field to prevent browser autofill */}
+        {/* dummy field to prevent browser autofill */}
         <input
           type="password"
           name="fakePassword"

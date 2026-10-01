@@ -39,7 +39,6 @@ const DropdownField: React.FC<DropdownFieldProps> = (
   return (
     <div>
       <div className={styles.parentContainer}>
-        {/* Dropdown Arrow */}
         <div
           onClick={() => onParentToggle(parentId)}
           className={`${styles.arrow} ${isOpen ? styles.rotated : ""}`}
@@ -60,7 +59,6 @@ const DropdownField: React.FC<DropdownFieldProps> = (
             />
           )}
         </div>
-        {/* Checkbox */}
         {isParentSelectable && (
           <div
             onClick={() => onParentSelect(parentId)}
@@ -79,7 +77,6 @@ const DropdownField: React.FC<DropdownFieldProps> = (
             ) : null}
           </div>
         )}
-        {/* Parent Name */}
         <div
           onClick={() => onParentToggle(parentId)}
           className={`${styles.genreItem}`}
@@ -88,14 +85,12 @@ const DropdownField: React.FC<DropdownFieldProps> = (
         </div>
       </div>
 
-      {/* Dropdown with all child genres */}
       <div className={`${styles.dropdown} ${isOpen ? styles.open : ""}`}>
         {children.map(([id, label]) => (
           <div
             key={id}
             className={`${styles.childContainer} ${isParentSelectable ? styles.genreChildContainer : undefined}`}
           >
-            {/* Checkbox */}
             <div
               onClick={() => onChildSelect(id, parentId)}
               className={styles.selectionBox}
@@ -111,7 +106,6 @@ const DropdownField: React.FC<DropdownFieldProps> = (
               )}
             </div>
 
-            {/* Child Genre Name */}
             <div
               onClick={() => onChildSelect(id, parentId)}
               className={styles.genreItem}

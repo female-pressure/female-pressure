@@ -35,7 +35,6 @@
     flex-direction: column;
   }
 
-  /* Reverse order on mobile */
   @media (max-width: #{v.$tablet}) {
     flex-direction: column-reverse;
   }

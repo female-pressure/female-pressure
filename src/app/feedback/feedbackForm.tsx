@@ -154,7 +154,6 @@ const FeedbackForm = () => {
               if you have any questions or feedback, we`d love to hear from you!
             </p>
 
-            {/* Name field */}
             <div className={styles.labelGroup}>
               <label htmlFor="name" className={styles.label}>
                 name<span className={styles.asterisk}>*</span>
@@ -178,7 +177,6 @@ const FeedbackForm = () => {
               <InputError id={aria.id("name")} error={errors.name} />
             )}
 
-            {/* Email field */}
             <div className={styles.fieldGroup}>
               <div className={styles.labelGroup}>
                 <label htmlFor="email" className={styles.label}>
@@ -204,7 +202,6 @@ const FeedbackForm = () => {
               )}
             </div>
 
-            {/* Subject field */}
             <div className={styles.fieldGroup}>
               <div className={styles.labelGroup}>
                 <label htmlFor="subject" className={styles.label}>
@@ -230,7 +227,6 @@ const FeedbackForm = () => {
               )}
             </div>
 
-            {/* Message field */}
             <div className={styles.fieldGroup}>
               <div className={styles.labelGroup}>
                 <label htmlFor="message" className={styles.label}>

@@ -43,10 +43,8 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
     return notFound()
   }
 
-  // the welcome cookie is set by the CreateAccountForm when all went down well
-  // and the new member was created. when the welcome flow-result was
-  // presumably read in the Welcome client-component, the cookie is removed and
-  // the token becomes finally invalid
+  // set once the member is created; removed after the welcome has been shown,
+  // which finally spends the token
   const welcome = cookieStore.get("welcome")
   if (welcome) {
     const [checkToken, name] = welcome.value.split("-", 2)
@@ -73,10 +71,9 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
     )
   }
 
-  // a create-account link is a logged-out flow: sign a logged-in visitor out
-  // and return them here so they complete it logged out (the token, not the
-  // session, authenticates this page). only for a link that still works, so
-  // coming back to a spent one does not log the new member out again
+  // a logged-out flow (the token, not the session, authenticates it), so a
+  // logged-in visitor is signed out and returned here. only for a working link,
+  // so coming back to a spent one does not log the new member out again
   const session = await auth()
   if (session?.user?.memberId) {
     return <SignOutAndReturn to={`/create-account?token=${token}`} />
@@ -112,6 +109,4 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
   )
 }
 
-// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
-// Now using await connection() to opt into dynamic rendering
 export default CreateAccountPage

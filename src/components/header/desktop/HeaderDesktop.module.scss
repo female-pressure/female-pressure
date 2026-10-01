@@ -60,7 +60,6 @@
   font-weight: bold;
   text-align: center;
 
-  // Ensure the inner link or span fills the full height and centers text
   a,
   span {
     display: flex;
@@ -91,7 +90,7 @@
   justify-content: center;
   pointer-events: auto;
   z-index: 1;
-  /* left is controlled inline in React */
+  /* left is set inline */
 }
 
 .memberAreaButtonActive {
@@ -102,7 +101,7 @@
 
 .menuButtonContent {
   overflow: hidden;
-  height: 100%; /* or auto depending on layout */
+  height: 100%;
 }
 
 .loginPlaceholder {

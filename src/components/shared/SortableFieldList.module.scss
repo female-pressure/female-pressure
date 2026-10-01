@@ -21,8 +21,7 @@
   cursor: grabbing;
 }
 
-// grip icon inside the pill: muted by default, darkens on hover (and while
-// dragging) to signal the pill is draggable — replaces the former hover shadow
+// the grip darkens on hover and while dragging, to signal the pill is draggable
 .item.wrap svg {
   fill: currentColor;
   opacity: 0.45;

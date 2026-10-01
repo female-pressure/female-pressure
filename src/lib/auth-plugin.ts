@@ -1,7 +1,3 @@
-/**
- * Better Auth plugin: authenticates against the members table and creates
- * database-backed sessions.
- */
 import type { Role } from "@/interfaces/Role"
 import { createAuthEndpoint } from "better-auth/api"
 import { z } from "zod"
@@ -15,19 +11,15 @@ import {
 import { encryptObject } from "@/lib/crypto"
 import { hasAdminLevel } from "@/lib/adminAccess"
 
-// Single session cookie name
 export const SESSION_COOKIE_NAME = "fp-session"
 
-// Session duration in seconds (for cookie maxAge)
 export const SESSION_DURATION_SECONDS = SESSION_DURATION_MS / 1000
 
-// Schema for login credentials (supports both email and legacy username)
 const loginSchema = z.object({
-  email: z.string().min(1), // Can be email OR legacy username
+  email: z.string().min(1), // or a legacy username
   password: z.string().min(1),
 })
 
-// Helper to check if user is admin (i.e. has at least the lowest admin level).
 export function isAdminRole(role: Role | null | undefined): boolean {
   return hasAdminLevel(role, "approval")
 }
@@ -72,7 +64,6 @@ export const fpAuthPlugin = () => ({
       async (ctx) => {
         const { email, password } = ctx.body
 
-        // Authenticate against members table
         const user = await login(email, password)
 
         if (!user) {
@@ -82,12 +73,10 @@ export const fpAuthPlugin = () => ({
         const { memberId, emailVerified, slug, role } = user
         const isAdmin = isAdminRole(role)
 
-        // memberId should always exist for authenticated users
         if (!memberId) {
           throw new AuthenticationFailure("invalid user record")
         }
 
-        // redirect to verify-email process if email is not verified
         if (!emailVerified) {
           const encrypted = encryptObject({ memberId })
           const token = Buffer.from(encrypted).toString("base64")
@@ -98,18 +87,14 @@ export const fpAuthPlugin = () => ({
           })
         }
 
-        // Create session in database
         const sessionToken = await createSession(memberId)
 
-        // Probabilistic cleanup: ~5% of logins trigger expired session cleanup
         if (Math.random() < 0.05) {
-          // Run async, don't wait for it
           deleteExpiredSessions().catch(() => {
-            // Ignore cleanup errors
+            // ignore cleanup errors
           })
         }
 
-        // Set session cookie
         ctx.setCookie(SESSION_COOKIE_NAME, sessionToken, {
           httpOnly: true,
           secure: process.env.NODE_ENV === "production",
@@ -131,7 +116,6 @@ export const fpAuthPlugin = () => ({
       }
     ),
 
-    // Sign out - delete current session
     signOutFp: createAuthEndpoint(
       "/sign-out/fp",
       {
@@ -144,14 +128,12 @@ export const fpAuthPlugin = () => ({
         },
       },
       async (ctx) => {
-        // Get session token from cookie
         const token = ctx.getCookie(SESSION_COOKIE_NAME)
 
         if (token) {
           await deleteSession(token)
         }
 
-        // Clear the session cookie
         ctx.setCookie(SESSION_COOKIE_NAME, "", {
           httpOnly: true,
           secure: process.env.NODE_ENV === "production",

@@ -105,9 +105,8 @@ const eventToForm = (event: Events): EventFormState => ({
   infoComingSoon: event.info === COMING_SOON_INFO,
   startWord: event.start_word,
   trailingWord: (event.lineup[event.lineup.length - 1]?.delimiter ?? "").trim(),
-  // The last artist's stored delimiter *is* the trailing word (held in
-  // trailingWord above), so null it out here — otherwise it lingers as a stale
-  // connector value the moment this artist stops being last (e.g. on reorder).
+  // the last artist's delimiter is the trailing word (held above): null it, or
+  // it lingers as a stale connector once the artist stops being last
   artists: event.lineup.map((artist, index) => ({
     id: makeId(),
     artist: artist.artist,
@@ -196,7 +195,6 @@ const EditEventsForm = ({
     }))
   }
 
-  // add the drafted artist to the lineup (via the + button or Enter)
   const commitDraft = () => {
     const name = draft.artist.trim()
     if (!name) {
@@ -223,8 +221,7 @@ const EditEventsForm = ({
     clearError("artists")
   }
 
-  // Enter on the add-artist field commits instead of submitting the form —
-  // but only when MemberSearchField didn't already consume it (member pick)
+  // Enter adds the artist instead of submitting, unless a member pick used it
   const handleAddKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Enter" && !event.defaultPrevented) {
       event.preventDefault()

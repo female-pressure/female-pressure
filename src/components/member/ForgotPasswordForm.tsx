@@ -10,7 +10,7 @@ import styles from "../form/Form.module.scss"
 interface Props {
   email: string
   setEmail: (email: string) => void
-  errors?: React.ReactNode[] // updated
+  errors?: React.ReactNode[]
   handleSubmit: (ev: React.FormEvent<HTMLFormElement>) => void
 }
 

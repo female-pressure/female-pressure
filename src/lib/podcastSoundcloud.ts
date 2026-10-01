@@ -8,11 +8,8 @@ interface SoundCloudOembedResponse {
 }
 
 export interface ParsedPodcastDraft {
-  /*
-   * Both come from the soundcloud title, and a special edition has neither.
-   * The rest of the response is still usable, so they stay unset and the admin
-   * fills them in rather than the fetch failing.
-   */
+  // a special edition's title has neither number nor artist: they stay unset
+  // for the admin to fill in, rather than the fetch failing
   number: number | null
   recording_artist: string
   description_html: string
@@ -26,18 +23,14 @@ const SOUNDCLOUD_HOSTS = new Set(["soundcloud.com", "www.soundcloud.com"])
 const TITLE_PATTERN =
   /episode\s*[_–-]?\s*(\d+)\s*[_–-]?\s*(.+?)\s+by\s+female:?pressure\s*$/i
 
-// the colon is optional and may be spaced away, since descriptions are typed
-// by hand. still only this one word: "tracks" or "playlist" would split a
-// description that merely mentions them
+// loose about the colon, as descriptions are typed by hand; only this word,
+// as "tracks" or "playlist" would split a description that mentions them
 const TRACKLIST_SPLIT = /\n\s*TRACKLIST\s*:?\s*\n/i
 
 const URL_LINE = /^https?:\/\//i
 
-/*
- * The two shapes oembed answers to: a track page url, and the api track url a
- * player embed carries — the second is what podcast_link holds, so an episode
- * already stored can be fetched again without its page url.
- */
+// the api track url is what podcast_link holds, so accepting it lets a stored
+// episode be fetched again without its page url
 function isSoundCloudOembedUrl(url: string): boolean {
   try {
     const parsed = new URL(url.trim())
@@ -67,8 +60,6 @@ function escapeHtml(value: string): string {
     .replaceAll('"', "&quot;")
 }
 
-// a bare url line is labelled by host and path, without protocol, www, query
-// or trailing slash; the full url stays in the title
 function linkLabel(url: string): string {
   try {
     const parsed = new URL(url)
@@ -186,11 +177,6 @@ export function getPodcastEmbedSrc(value: string): string | null {
   return null
 }
 
-/*
- * The track url behind a stored player embed, which is what oembed needs. Null
- * when the link is no player url or carries no usable url parameter. A pasted
- * iframe works too, as in getPodcastEmbedSrc.
- */
 export function oembedUrlFromPlayer(playerSrc: string): string | null {
   const src = getPodcastEmbedSrc(playerSrc)
   if (!src) {
@@ -226,8 +212,7 @@ export function parseSoundCloudOembed(
     number: titleParts?.number ?? null,
     recording_artist: titleParts?.recording_artist ?? "",
     description_html: applyHouseStyle(description_html),
-    // soundcloud track lines are plain text, and the page renders them as html:
-    // escape them here, the way description lines already are
+    // plain text that the page renders as html, so escaped like the description
     tracklist: tracklist.map((line) => applyHouseStyle(escapeHtml(line))),
     podcast_link,
     cover_url: oembed.thumbnail_url,

@@ -6,8 +6,6 @@ import { stripMemberEmails } from "./emailWire"
 import { notFound, redirect } from "next/navigation"
 import { endedSessionLoginUrl } from "@/lib/returnPath"
 
-// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
-// Now using await connection() to opt into dynamic rendering
 export default async function MyProfilePreviewPage() {
   await connection()
   const session = await auth()

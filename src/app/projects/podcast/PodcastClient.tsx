@@ -56,8 +56,7 @@ export default function PodcastClient({
   const [shouldScroll, setShouldScroll] = useState(false)
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm)
 
-  // a normalized haystack per episode: number, artist, special title, member
-  // display name, tracklist, and the description with its html tags stripped
+  // a normalized haystack per episode, html stripped from the description
   const searchIndex = useMemo(
     () =>
       new Map(
@@ -312,7 +311,6 @@ export default function PodcastClient({
 
       {totalPages > 1 && (
         <>
-          {/* Desktop pager */}
           <div className={styles.podcastPager}>
             {currentPage > 0 ? (
               <span onClick={() => handlePageChange(currentPage - 1)}>
@@ -341,7 +339,6 @@ export default function PodcastClient({
             )}
           </div>
 
-          {/* Mobile prev/next */}
           <div className={styles.podcastPagerMobile}>
             <button
               onClick={() => handlePageChange(currentPage - 1)}

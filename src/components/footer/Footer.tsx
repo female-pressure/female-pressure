@@ -11,8 +11,7 @@ import PublicEmail from "@/components/shared/PublicEmail"
 import { EMAILS } from "@/lib/publicEmail"
 import styles from "./Footer.module.scss"
 
-// MIGRATED: Moved Date calculation to module scope for Cache Components compatibility
-// Copyright year captured at module load time (updates on redeploy)
+// at module scope for cache components: the year updates on redeploy
 const CURRENT_YEAR = new Date().getFullYear()
 
 type OnNavigateEventHandler = { preventDefault: () => void }

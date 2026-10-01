@@ -55,9 +55,8 @@ const PronounsManager = ({ pronouns }: Props) => {
     errorMessage: "failed to restore the set of pronouns",
     onError: showError,
     onUndone: (change) => {
-      // the restored set is back in the catalog at its old place. putting it
-      // back on screen in that order too keeps the sync effect below from
-      // treating it as new and appending it at the end
+      // restore it at its old place on screen too, or the sync effect below
+      // treats it as new and appends it at the end
       const order = change.meta?.order ?? []
       setItems((previous) =>
         order.map(
@@ -80,9 +79,8 @@ const PronounsManager = ({ pronouns }: Props) => {
     }
   }, [undoable])
 
-  // adding or deleting refreshes the catalog, which must not throw away an
-  // order that is dragged but not saved yet: what comes back is sorted by the
-  // order on screen, and a set that is new to this list goes to the end
+  // a refresh after add/delete must keep an unsaved dragged order: results are
+  // sorted by the order on screen, and new sets go to the end
   useEffect(() => {
     setItems((previous) => {
       const order = previous.map((item) => item.pronouns)
@@ -107,8 +105,7 @@ const PronounsManager = ({ pronouns }: Props) => {
     items.length === pronouns.length &&
     items.some((item, index) => item.pronouns !== pronouns[index]?.pronouns)
 
-  // dragging only rearranges the list on screen. nothing is written until the
-  // admin saves, so trying an order out and dropping it again costs nothing
+  // nothing is written until the admin saves, so trying an order costs nothing
   const handleReorder = (reordered: PronounsWithCount[]) => {
     clearFlash()
     // the pending undo names the place a deleted set had in the saved order,

@@ -9,7 +9,7 @@ type DvdTrack = {
   video: Artist | Artist[]
   videoCredits?: string
   audio: Artist
-  // audioTitle can contain inline JSX for tracks with linked names mid-title
+  // jsx, for tracks with linked names mid-title
   audioTitle: React.ReactNode
   audioCredits?: string
 }

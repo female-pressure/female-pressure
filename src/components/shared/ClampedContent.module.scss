@@ -16,8 +16,7 @@
   position: relative;
 }
 
-// overlays the end of the last clamped line, with a fade so the text behind
-// reads cleanly. assumes a (near-)white background, as on the podcast list.
+// the fade assumes a (near-)white background
 .inlineToggle {
   position: absolute;
   right: 0;

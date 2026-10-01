@@ -2,17 +2,10 @@
 
 import { useEffect, useRef, type MouseEvent } from "react"
 
-/*
- * A working mailto: link whose clean address is not in the served html — a
- * speed bump against bulk harvesters, which regex the html and run no js. The
- * visible text carries a display:none decoy, so it reads and copies correctly
- * but greps as a poisoned address, and the real href is assembled in the
- * browser.
- *
- * It holds only while callers pass the split user/domain across the boundary,
- * never a whole address: hand it a clean one and the protection is silently a
- * no-op. A headless browser that runs js is not stopped either way.
- */
+// keeps the clean address out of the served html: a speed bump against
+// harvesters that regex the html and run no js. a display:none decoy poisons
+// the visible text for grep, and the href is assembled in the browser. holds
+// only while callers pass the split user/domain, never a whole address
 
 interface Props {
   user: string

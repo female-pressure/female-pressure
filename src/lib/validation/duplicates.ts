@@ -3,19 +3,13 @@ import type { Member } from "@/interfaces/Member"
 import { urlKey } from "./validators"
 
 /*
- * The groups on a profile whose entries must not repeat, mirroring the unique
- * indexes on fp_admin.names: (member_id, name_type, name) for aliases and
- * bands, (member_id, name_type, web_link), both for everything but booking
- * contacts, and (member_id, region_project, name, email, web_link, phone),
- * NULLS NOT DISTINCT, for those.
- *
- * Deliberately tighter than the indexes: urlKey folds together links they
- * compare as different strings [example.com and www.example.com], which is the
- * duplicate members actually add. The indexes stay as the second defence.
+ * The profile groups whose entries must not repeat, mirroring the unique
+ * indexes on fp_admin.names. Deliberately tighter: urlKey folds together links
+ * the indexes compare as different strings, the duplicate members actually
+ * add. The indexes stay as the second defence.
  */
 
-// the fields this reads. narrower than Member so a test can build a case
-// without inventing a whole profile.
+// narrower than Member, so a test can build a case without a whole profile
 type ProfileGroups = Pick<
   Member,
   "aliases" | "bands" | "affiliations" | "links" | "booking"
@@ -27,9 +21,8 @@ const repeats = (list: string[]) => {
 }
 
 /**
- * Which groups hold a repeated entry, by field name, empty when none do. The
- * groups themselves, because a duplicate is no schema failure and never
- * reaches invalidFields — without them the note above the save button is mute.
+ * A duplicate is no schema failure and never reaches invalidFields, so without
+ * this the note above the save button would stay mute.
  */
 function fieldsWithDuplicates(profile: ProfileGroups): string[] {
   const affiliations = profile.affiliations ?? []

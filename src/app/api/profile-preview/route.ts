@@ -14,7 +14,6 @@ export async function GET(req: Request) {
   const slug = searchParams.get("slug") ?? ""
   const access = searchParams.get("access") ?? "public"
 
-  // Map frontend access to backend accessMode
   let accessMode: "self" | "member" | "public"
   if (access === "private") {
     accessMode = "self"
@@ -26,7 +25,6 @@ export async function GET(req: Request) {
 
   const { memberId } = session.user
 
-  // handle missing memberId
   if (!memberId) {
     return NextResponse.json(
       { error: "invalid session user id" },

@@ -118,9 +118,8 @@ a.pressItem {
   margin-top: v.$small-gap;
 }
 
-// on small screens the container already indents by 24px; the row's own
-// padding pushed the text past the year headings and cost a further 10px
-// per side, so drop it there
+// the container already indents on small screens; the row's own padding would
+// push the text past the year headings
 @media #{b.$small-tablet} {
   .pressItem {
     padding-inline: 0;

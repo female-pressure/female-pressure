@@ -7,8 +7,7 @@
   max-width: 400px;
 }
 
-// the two-column date pairs mirror the member id / member status row on the
-// profile tab: muted label on top, value below
+// mirrors the member id / member status row on the profile tab
 .dateRow {
   display: flex;
   gap: 24px;
@@ -25,7 +24,6 @@
   user-select: text;
 }
 
-// the remaining fields stack full width, value under its label
 .stackedField {
   min-width: 0;
 }

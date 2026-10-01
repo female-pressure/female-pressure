@@ -130,7 +130,6 @@ export default function Step2({
     if (errors[name]) {
       setErrors((prev) => {
         const next = deleteKey(prev, name)
-        // hide flash if no errors remain
         if (Object.keys(next).length === 0) {
           setShowFlash(false)
         }
@@ -163,7 +162,6 @@ export default function Step2({
       if (error instanceof ZodError) {
         const formError = fromZodError(error)
 
-        // reduce error messages to one per field by taking the first
         const errors_ = Object.fromEntries(
           Object.entries(formError)
             .filter(
@@ -182,7 +180,7 @@ export default function Step2({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
-    dismissedServerErrors.current.clear() // ← reset before each submission
+    dismissedServerErrors.current.clear()
 
     if (!validateForm()) {
       setShowFlash(true)

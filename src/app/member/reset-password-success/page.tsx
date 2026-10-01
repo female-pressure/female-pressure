@@ -16,8 +16,7 @@ const ResetPasswordSuccess = async () => {
   await connection()
   const session = await auth()
   if (session && session.user) {
-    // in case the user has succesfully logged in and tips the
-    // browsers back button
+    // logged in meanwhile and came back with the browser's back button
     return notFound()
   }
 
@@ -31,6 +30,4 @@ const ResetPasswordSuccess = async () => {
   )
 }
 
-// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
-// Now using await connection() to opt into dynamic rendering
 export default ResetPasswordSuccess

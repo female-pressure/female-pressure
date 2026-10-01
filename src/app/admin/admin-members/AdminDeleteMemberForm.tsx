@@ -26,8 +26,8 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
   const confirmRef = useRef<HTMLButtonElement>(null)
   const refuseLock = useLockRefusal()
 
-  // the confirm step opens at the very bottom of the account form; bring it
-  // fully into view so the warning and both buttons are visible on click
+  // the confirm step opens at the bottom of the form: scroll the warning and
+  // both buttons into view
   useEffect(() => {
     if (confirming) {
       confirmRef.current?.scrollIntoView({

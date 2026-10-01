@@ -7,10 +7,6 @@ const ACTIVE_COLOR = "#19B8D0"
 const INACTIVE_COLOR = "black"
 const INACTIVE_OPACITY = 0.5
 
-/**
- * Up is ascending, down descending. The arrow of the current direction is
- * coloured, the other stays black; inactive, both are black and faded.
- */
 const AdminSortIcon = ({ active, direction }: Props) => {
   const upColor = active && direction === "asc" ? ACTIVE_COLOR : INACTIVE_COLOR
   const downColor =
@@ -27,14 +23,14 @@ const AdminSortIcon = ({ active, direction }: Props) => {
       style={{ opacity }}
       aria-hidden="true"
     >
-      {/* Up arrow */}
+      {/* up arrow */}
       <path
         fillRule="evenodd"
         clipRule="evenodd"
         d="M4.88255 0.054427L4.69329 0.180236L0.197701 4.67493C-0.40647 5.2791 0.511142 6.19653 1.11531 5.59254L4.49214 2.21553V15.1668C4.49214 16.021 5.78989 16.021 5.78989 15.1668L5.78898 2.21553L9.166 5.59254C9.77017 6.19671 10.6876 5.2791 10.0836 4.67493L5.59991 0.190329C5.41156 0.00522093 5.13272 -0.0546194 4.88255 0.0542467V0.054427Z"
         fill={upColor}
       />
-      {/* Down arrow */}
+      {/* down arrow */}
       <path
         fillRule="evenodd"
         clipRule="evenodd"

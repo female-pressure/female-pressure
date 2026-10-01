@@ -1,20 +1,15 @@
-/**
- * Database-backed sessions. The cookie carries the raw token, the database
- * stores its SHA-256 hash, and a lookup hashes and compares — so a leaked
- * database does not hand over active sessions.
- */
+// the cookie carries the raw token and the database only its hash, so a leaked
+// database does not hand over active sessions
 import crypto from "crypto"
 import { fetchOne, runQuery, runUpdateQuery } from "../db"
 
-// Session duration: 30 days in milliseconds
 const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000
 
-// Refresh threshold: 1 day in milliseconds
 const REFRESH_THRESHOLD_MS = 24 * 60 * 60 * 1000
 
 interface DbSession {
   member_id: number
-  token: string // stored as SHA-256 hash
+  token: string // the hash, not the raw token
   expires_at: Date
   created_at: Date
   updated_at: Date
@@ -28,7 +23,6 @@ function generateSessionToken(): string {
   return `fp_${crypto.randomBytes(32).toString("hex")}`
 }
 
-/** Returns the raw token for the cookie; the hash is what is stored. */
 export async function createSession(memberId: string): Promise<string> {
   const token = generateSessionToken()
   const tokenHash = hashToken(token)
@@ -71,14 +65,12 @@ export async function getSessionByToken(
   return fetchOne(result)
 }
 
-/** Older than a day. */
 export function sessionNeedsRefresh(session: DbSession): boolean {
   const updatedAt = new Date(session.updated_at).getTime()
   const age = Date.now() - updatedAt
   return age > REFRESH_THRESHOLD_MS
 }
 
-/** Moves expires_at and updated_at. */
 export async function refreshSession(token: string): Promise<boolean> {
   const tokenHash = hashToken(token)
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS)
@@ -116,10 +108,7 @@ export async function deleteAllSessionsForMember(
   return (await runUpdateQuery(query, [memberId])) ?? 0
 }
 
-/**
- * Every session but this one — after a password change, so the acting device
- * stays logged in and the rest are revoked.
- */
+// after a password change: the acting device stays logged in
 export async function deleteOtherSessionsForMember(
   memberId: string,
   currentToken: string

@@ -8,13 +8,7 @@ interface Props {
   onClear: () => void
 }
 
-/**
- * Shows a useFlash() message and clears it on dismiss or timeout, so it does
- * not come back on the next navigation:
- *
- *   const { flash, clearFlash, showSuccess } = useFlash()
- *   <Flash flash={flash} onClear={clearFlash} />
- */
+/** clears the message on dismiss or timeout, so it does not come back */
 const Flash = ({ flash, onClear }: Props) => (
   <FlashMessage
     isVisible={flash !== null}

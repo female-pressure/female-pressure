@@ -5,11 +5,8 @@ interface Props {
 }
 
 /**
- * A message bound to a live condition: it stays while the caller renders it and
- * cannot be dismissed. Same box and place as <FlashMessage>, opposite
- * duration — a flash is shown once, this holds while the condition holds.
- *
- * No variant prop on purpose: every use so far is a warning.
+ * unlike a flash, it holds while the caller renders it and cannot be dismissed.
+ * no variant prop on purpose: every use so far is a warning
  */
 const FloatingMessage = ({ children }: Props) => (
   <div className={styles.floatingMessage}>

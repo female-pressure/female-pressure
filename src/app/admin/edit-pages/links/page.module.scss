@@ -31,9 +31,7 @@
   font-weight: bold;
 }
 
-// search field sits under the chips: pick a category, then search within it.
-// same look as the admin members search: full-width accent box, 40px high,
-// with the search / clear icon on the right (shared SearchInput component)
+// same look as the admin members search (shared SearchInput component)
 .searchRow {
   margin-bottom: v.$small-gap;
 }

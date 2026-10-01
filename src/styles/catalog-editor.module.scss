@@ -194,7 +194,6 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   white-space: nowrap;
 }
 
-// give the member count a little breathing room from the category selector
 .fieldRow .count {
   padding-left: v.$small-gap;
 }
@@ -286,7 +285,6 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
     grid-column: 1 / -1;
   }
 
-  // let the category row wrap again on narrow screens
   .categoryRow {
     flex-wrap: wrap;
   }

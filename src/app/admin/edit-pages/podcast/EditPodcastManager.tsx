@@ -101,8 +101,7 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
     setItems(podcasts)
   }, [podcasts])
 
-  // keep a valid selection as the data changes; null means the "all" chip and
-  // must be preserved (don't snap it back to a range)
+  // keep a valid range as the data changes; null (the "all" chip) stays as is
   useEffect(() => {
     setSelectedRange((current) => {
       if (current === null) {
@@ -115,8 +114,6 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
     })
   }, [ranges])
 
-  // a normalized search blob per podcast: number, artist, special title, member
-  // display name, tracklist, and the description with its html tags stripped
   const searchIndex = useMemo(
     () =>
       new Map(
@@ -131,8 +128,8 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
   const searchNeedle = flattenForSearch(searchTerm.trim())
   const isSearching = searchNeedle !== ""
 
-  // what the step buttons walk. the edition tab narrows the list below but
-  // not the walk, so stepping crosses from #151 to #150.
+  // what the step buttons walk: the edition tab narrows the list but not the
+  // walk, so stepping crosses from one range into the next
   const stepItems = useMemo(() => {
     const base = isSearching
       ? matchPodcasts(
@@ -145,8 +142,6 @@ const EditPodcastManager = ({ podcasts, initialSearchTerm = "" }: Props) => {
   }, [items, isSearching, searchTerm, searchIndex])
 
   const rangeItems = useMemo(() => {
-    // while searching, span every edition range; otherwise honour the selected
-    // range tab
     if (isSearching || !selectedRange) {
       return stepItems
     }

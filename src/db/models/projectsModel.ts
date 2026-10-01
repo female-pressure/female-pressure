@@ -6,15 +6,13 @@ import { webLinkForStorage } from "@/lib/webLinkForStorage"
 interface ProjectAdminRow {
   year_from: number
   year_to: number | null
-  // nullable in the table, but computed by its default and never written by
-  // insertProject, so a row always has one
+  // nullable in the table, but its default always fills it
   year: string
   project: string
   img: string
   link: string | null
   description: string
   current: boolean | null
-  // the row's version [see src/db/rowVersion.ts]
   version: string
 }
 
@@ -91,9 +89,8 @@ const projectExists = async (
   return rows[0]?.exists ?? false
 }
 
-// projects.link is text, not the link domain: projects_link_check accepts an
-// internal path as typed, and only sends a value starting with http through
-// check_cast(link, 'link'). so only that half is decoded.
+// link is text, not the link domain: an internal path is stored as typed and
+// only a value starting with http is checked as a link, so only that is decoded
 const projectLink = (link: string | null) =>
   link && /^https?:/i.test(link) ? webLinkForStorage(link) : link
 
@@ -111,7 +108,7 @@ VALUES ($1, $2, $3, $4, $5, $6, $7)
       item.img,
       projectLink(item.link),
       item.description,
-      // the table's convention is true or null (not false)
+      // the table uses true or null, never false
       item.current ? true : null,
     ]
   )

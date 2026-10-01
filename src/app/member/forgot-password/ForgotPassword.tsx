@@ -44,7 +44,6 @@ const ForgotPassword = () => {
   )
   const router = useRouter()
 
-  // scroll to top when flow state or errors change
   useEffect(() => {
     if (errors && errors.length > 0) {
       window.scrollTo(0, 0)
@@ -84,10 +83,8 @@ const ForgotPassword = () => {
       return
     }
 
-    // the fetch can reject outright, and a response that is not json - a
-    // proxy's own error page, or anything thrown outside the route's own catch
-    // - used to reject the parse below with nothing to catch it, leaving the
-    // form silent.
+    // the fetch can reject, and a response that is not json (a proxy's error
+    // page) rejects the parse: uncaught, either would leave the form silent
     let response
     try {
       response = await fetch("/api/auth/reset-password-request", {

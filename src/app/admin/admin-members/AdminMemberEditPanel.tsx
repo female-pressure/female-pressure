@@ -36,7 +36,6 @@ interface Props {
   // another admin holds the record meanwhile: a note instead of the button
   lockTakenByOther: boolean
   onRelock: () => void
-  // media_dom, for the link fields
   mediaDomains: MediaDomain[]
   // an unexpected error, shown in the page's flash
   onError: (message: string) => void
@@ -64,9 +63,7 @@ const AdminMemberEditPanel = ({
   mediaDomains,
   onError,
 }: Props) => {
-  // the action/model layer keys members by string id (it matches the
-  // session-derived adminMemberId). member.memberId is the int PK, so convert
-  // once here and feed the string form to the edit forms.
+  // the actions key members by string id, like the session's adminMemberId
   const memberId = String(member.memberId)
   const [formData, setFormData] = useState<Member>(member)
   const [activePanel, setActivePanel] = useState<SettingsPanel>(initialPanel)

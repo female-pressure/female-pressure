@@ -26,7 +26,7 @@ const linkCheck2Regex =
 const matchesLinkDomain = (value: string) =>
   linkCheck1Regex.test(value) && !linkCheck2Regex.test(value)
 
-// a label only the server can decode [webLinkForStorage], counted as decoded:
+// a label only the server can decode (webLinkForStorage), counted as decoded:
 // the prefix swap keeps the encoded length, never shorter than the decoded.
 const withEncodedLabelsAsDecoded = (link: string) =>
   link.replace(
@@ -45,10 +45,9 @@ const hasImpossiblePort = (link: string) => {
 const domainOf = (link: string) =>
   link.replace(/^https?:\/\//i, "").split(/[:/?#]/)[0]
 
-// normalised first [normalizeWebLink], so what is checked is what gets
-// written. two deliberate differences from the domain: a pasted xn-- label
-// passes, the server decodes it before the write, and an impossible port does
-// not. the database stays the last word.
+// normalised first, so what is checked is what gets written. two deliberate
+// differences from the domain: a pasted xn-- label passes (the server decodes
+// it before the write), an impossible port does not. the database decides.
 const urlValidator = string()
   .trim()
   .transform((value) => normalizeWebLink(value))
@@ -77,28 +76,20 @@ const urlValidator = string()
     }
   })
 
-// two characters with only one possible meaning, repaired on blur rather than
-// refused: a lone % has to be written %25 and a bare bracket %5B or %5D, or
-// link_check2_percentdecode rejects the value. a second # is left alone —
-// which one is the fragment is a real choice.
+// repaired on blur rather than refused, as each has only one meaning: a lone %
+// must be %25 and a bare bracket %5B or %5D, or link_check2_percentdecode
+// rejects it. a second # is left alone: which one is the fragment is a choice.
 const encodeReservedLiterals = (value: string) =>
   value
     .replace(/%(?![0-9a-f]{2})/gi, "%25")
     .replace(/\[/g, "%5B")
     .replace(/]/g, "%5D")
 
-// what a web link field shows on blur and what ends up in the database — the
-// same string, which is the point.
-//
-// encodeReservedLiterals repairs the two characters above; the url parser
-// lowercases the host, resolves the path, adds the trailing slash; then both of
-// its encodings are undone, the punycoded host by putting back what the member
-// typed, the escapes by decodeWebLink. not cosmetic: the model writes
-// decodeWebLink[host-decoded], so stopping at the normalised form would show an
-// encoding the write path reverses [type /a b, see /a%20b, save, reload, /a b].
-//
-// a pasted xn-- host is left as typed here and decoded server-side — the one
-// case where field and stored value differ until the next reload.
+// what the field shows on blur is what the database stores. the url parser's
+// two encodings are undone (punycoded host back to as typed, escapes by
+// decodeWebLink), since the write path decodes them anyway and the field would
+// otherwise change on reload. a pasted xn-- host is decoded server-side: the
+// one case where field and stored value differ until the next reload.
 const normalizeWebLink = (value: string) => {
   const normalized = parsedWebLink(encodeReservedLiterals(value))
   if (normalized === null) {
@@ -108,8 +99,7 @@ const normalizeWebLink = (value: string) => {
   return decodeWebLink(typed ? withTypedHost(normalized, typed) : normalized)
 }
 
-// the normalised form of an http or https link, or null — the browser's WHATWG
-// parser, the one zod's url() used underneath.
+// the WHATWG parser, the one zod's url() used underneath
 const parsedWebLink = (value: string): string | null => {
   try {
     const parsed = new URL(value.trim())
@@ -121,8 +111,7 @@ const parsedWebLink = (value: string): string | null => {
   }
 }
 
-// the normalised url with the host spelled as typed, when that spelling
-// encodes to the same host; anything else is left alone.
+// puts back the host as typed, only when it encodes to the same host
 const withTypedHost = (normalized: string, typed: string) => {
   try {
     const normalizedHost = new URL(normalized).host
@@ -140,16 +129,10 @@ const withTypedHost = (normalized: string, typed: string) => {
   }
 }
 
-// the key the forms group links by: same urlKey, same link.
-//
-// deliberately more aggressive than the stored value. the UNIQUE
-// (member_id, name_type, web_link) index compares the stored string, so it
-// cannot catch example.com against www.example.com — the duplicate members
-// actually add. the index stays the second line of defence.
-//
-// scheme ignored, leading www. dropped, trailing / or lone ? dropped; path,
-// query, fragment, port and any other subdomain are significant. an invalid url
-// is compared lowercased, so two identical half-typed links count as one.
+// the key the forms group links by. deliberately looser than the unique index,
+// which compares stored strings and misses example.com vs www.example.com, the
+// duplicate members actually add; the index stays the second line of defence.
+// an invalid url is compared lowercased, so identical half-typed links match.
 const urlKey = (url: string | null | undefined) => {
   const trimmed = (url ?? "").trim()
   if (!trimmed) {
@@ -165,9 +148,8 @@ const urlKey = (url: string | null | undefined) => {
   return host.replace(/^www\./, "") + path + query + hash
 }
 
-// the escapes fp_admin.link lets survive: RFC 3986 §2.2's reserved set plus %
-// itself. reserved characters may stay encoded, decoding them would change what
-// the url means; everything else is stored decoded.
+// the escapes fp_admin.link lets survive: RFC 3986 §2.2's reserved set plus %.
+// decoding these would change what the url means; all else is stored decoded.
 const reservedEscapes = new Set([
   "25",
   "21",
@@ -190,11 +172,9 @@ const reservedEscapes = new Set([
   "5D",
 ])
 
-// decode a url into the form the database expects. decodeURI cannot do it: its
-// reserved set is RFC 2396's, so it also decodes ! ' ( ) * [ ] and % — exactly
-// the escapes link_check2_percentdecode permits, which would leave a url with a
-// percent sign unsavable. runs are decoded together, so %C3%BC becomes one
-// character rather than two invalid halves.
+// not decodeURI: its RFC 2396 reserved set also decodes ! ' ( ) * [ ] and %,
+// escapes link_check2_percentdecode permits, leaving a url with a % unsavable.
+// runs decode together, so a multi-byte character is not split in two.
 const decodeWebLink = (value: string) =>
   value.replace(/(?:%[0-9a-f]{2})+/gi, (run) => {
     let out = ""
@@ -227,7 +207,7 @@ const phoneValidator = string()
   .superRefine((val, ctx) => {
     if (!val) {
       return
-    } // allow null
+    }
 
     // mirrors tel_check on fp_admin.tel: a value the app accepts and the
     // domain rejects fails on write instead of on the field.
@@ -250,14 +230,10 @@ const phoneValidator = string()
     }
   })
 
-// what phoneValidator will store, applied on blur. only repairs with one
-// possible intent are silent: "+43 - 664" stays an error, dropping the hyphen
-// and dropping the spaces are both plausible.
-//
-// the look-alike dashes arrive by paste [word and google docs autocorrect "-"
-// into an en dash]. a member cannot see the difference, and the soft hyphen is
-// invisible, so refusing them would mean an error about an invisible
-// character. between digits they can only have meant a hyphen.
+// what phoneValidator will store, applied on blur. only one-intent repairs are
+// silent: "+43 - 664" stays an error (drop the hyphen, or the spaces?).
+// look-alike dashes arrive by paste (autocorrect) and the soft hyphen is
+// invisible, so refusing them would be an error the member cannot see.
 const softHyphen = /\u00AD/g
 // hyphen, non-breaking hyphen, figure dash, en and em dash, horizontal bar,
 // minus sign
@@ -273,8 +249,8 @@ const normalizePhone = (value: string) =>
     // a space between the + and the country code is never meaningful
     .replace(/^\+\s/, "+")
 
-// mirrors the members.year_deceased check [>= 1990, <= the current year] so an
-// admin gets a message on the field; the upper bound moves, so it is computed.
+// mirrors the members.year_deceased check so an admin gets a message on the
+// field; the upper bound is the current year, so it is computed.
 const firstYearDeceased = 1990
 const latestYearDeceased = () => new Date().getFullYear()
 
@@ -340,11 +316,10 @@ const dbMailRegex =
 const localPartMaxOctets = 64
 const emailAddressMaxLength = 254
 
-// deliberately no zod .email(): its only extra rule, "no digit in the tld",
-// refuses every punycoded idn tld [example.xn--p1ai is real], and what it caught
-// instead was a typo'd tld, which never becomes an account anyway — the
-// verification mail cannot be delivered. dbMailRegex is the whole rule; the
-// checks above it only give a kinder message.
+// deliberately no zod .email(): its one extra rule, "no digit in the tld",
+// refuses every punycoded idn tld, and otherwise only caught typo'd tlds, whose
+// verification mail never arrives anyway. dbMailRegex is the whole rule; the
+// checks before it only give a kinder message.
 const emailAddressValidator = string()
   .trim()
   .min(1, { message: "please enter an email address" })

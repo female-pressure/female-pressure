@@ -107,9 +107,8 @@
   }
 }
 
-// a category holding matches wears the mint the page uses everywhere for "this
-// one is active". declared after the inert rule so it holds on hover too,
-// where that rule would clear it
+// a category with matches wears the site's "active" mint; after the inert rule
+// so it holds on hover too, where that rule would clear it
 .categoryTitleMatch {
   &,
   &:hover {

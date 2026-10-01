@@ -14,7 +14,7 @@ $old-logo: #0d9690;
 
 $footer: #54f54c;
 $error: #f82e65;
-// for text: 4.9 : 1 on white, where $error has 3.8 [wcag: 4.5]
+// for text: 4.9 : 1 on white, where $error has 3.8 (wcag: 4.5)
 $error-text: #d52857;
 // background of a marked pill or booking contact
 $error-tint: #fff9fa;
@@ -33,7 +33,7 @@ $admin-accent-text: #19b8d0;
 // section menu tabs
 $admin-tab-info-area: #0083a5;
 $admin-tab-join-requests: #05a1b8;
-$admin-tab-member-updates: $admin-accent-text; // #19b8d0, same color
+$admin-tab-member-updates: $admin-accent-text;
 $admin-tab-edit-pages: #00cbea;
 $admin-tab-edit-catalogs: #44d6ee;
 $admin-tab-admin-members: #8ee7f6;
@@ -46,9 +46,9 @@ $admin-delete: #db0303;
 $admin-resend: #666;
 
 // chart series
-$admin-chart-join-requests: $admin-tab-join-requests; // #05a1b8
-$admin-chart-deleted-profiles: $admin-accent; // #50e0e5
-$admin-chart-new-profiles: $admin-tab-info-area; // #0083a5
+$admin-chart-join-requests: $admin-tab-join-requests;
+$admin-chart-deleted-profiles: $admin-accent;
+$admin-chart-new-profiles: $admin-tab-info-area;
 
 //sizes:
 $page-max-width: 1400px;

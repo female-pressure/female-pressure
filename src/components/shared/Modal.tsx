@@ -8,8 +8,8 @@ const FOCUSABLE =
 
 interface Props {
   children: React.ReactNode
-  label: string // accessible name for the dialog (screen readers)
-  onClose?: () => void // backdrop click / Escape; omit to make the modal non-dismissable
+  label: string // the dialog's accessible name
+  onClose?: () => void // omitted: the modal cannot be dismissed
 }
 
 const Modal = ({ children, label, onClose }: Props) => {

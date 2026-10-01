@@ -86,7 +86,6 @@ const EditLinksManager = ({
     }
   }, [categories, selectedCategory])
 
-  // rows in the selected category (or all) — the base the search narrows within
   const categoryRows = useMemo(
     () =>
       selectedCategory === null
@@ -95,7 +94,6 @@ const EditLinksManager = ({
     [rows, selectedCategory]
   )
 
-  // then filter by the search term across link title and url
   const visibleRows = useMemo(() => {
     const term = searchTerm.trim().toLowerCase()
     if (term === "") {

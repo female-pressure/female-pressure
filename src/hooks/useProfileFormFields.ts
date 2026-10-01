@@ -20,22 +20,14 @@ import { useClickOutside } from "./useClickOutside"
 interface Options {
   profile: Member
   maxCatalogLimits: MaxCatalogLimits
-  /*
-   * the one rule the two forms disagree about: a member editing herself always
-   * needs a last name, an admin may leave a never-recorded one blank but not
-   * clear an existing one. the rest of singleFieldValidators is shared.
-   */
+  // the one rule the forms disagree on: a member always needs a last name, an
+  // admin may leave a never-recorded one blank but not clear an existing one
   lastNameValidator: ZodType
 }
 
 /*
- * The field-editing half of both profile forms: state, dropdowns and change
- * handlers that used to exist twice.
- *
- * The hook owns editing, each form owns submitting — they bind different
- * actions and word their messages differently, so everything touching the
- * action result stays in the form. setFormData and setErrors are returned so
- * those effects can still write here.
+ * The editing half of both profile forms. Submitting stays in each form: they
+ * bind different actions and word their messages differently.
  */
 function useProfileFormFields({
   profile,
@@ -105,9 +97,8 @@ function useProfileFormFields({
     )
   }
 
-  // a value already invalid when the page opened gets its message at once, so
-  // the field carries the outline and not only the note by the save button —
-  // the migrated profiles without a last name are the case
+  // a value already invalid on open (migrated profiles without a last name) is
+  // flagged at once, so the field itself is outlined
   useEffect(() => {
     Object.keys(singleFieldValidators).forEach((name) => {
       const value = formData[name as keyof typeof formData]
@@ -121,9 +112,8 @@ function useProfileFormFields({
   ) => {
     const { name, value } = e.target
 
-    // a value landing in a field nobody is typing in was not typed [autofill,
-    // a paste, an extension] and never gets a blur, so it is normalized and
-    // checked here — otherwise it sits invalid and invisible
+    // a value not typed (autofill, paste, extension) never gets a blur, so it
+    // is normalized and checked here, or it would sit invalid and unflagged
     const wasTyped = document.activeElement === e.target
     const stored = !wasTyped && name === "phone" ? normalizePhone(value) : value
 
@@ -134,8 +124,7 @@ function useProfileFormFields({
       return
     }
 
-    // while someone is typing, an error is cleared but not raised: a half-typed
-    // value is not a mistake yet. blur decides.
+    // while typing, an error is cleared but not raised: blur decides
     if (errors && errors[name]) {
       setErrors(deleteKey(errors, name))
     }

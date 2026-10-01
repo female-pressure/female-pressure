@@ -5,9 +5,8 @@ import { setLinkOk } from "@/db/models/brokenLinksModel"
 import { requireAdminSection } from "@/lib/auth-server"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
-// ok true marks the link checked and alive, false marks it broken, null puts it
-// back in the undecided pile [the undo]. link is the primary key of the row in
-// the last scan, so nothing else is needed to identify it.
+// ok: true alive, false broken, null back to undecided (the undo). link is the
+// row's primary key in the last scan, so nothing else identifies it
 const linkOkSchema = z.object({
   link: z.string().trim().min(1),
   ok: z.boolean().nullable(),

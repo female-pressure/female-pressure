@@ -39,7 +39,7 @@ export default function JoinFlow({
 
   const handleStep2Submit = async (data: MemberApplication) => {
     setPending(true)
-    setServerErrors(undefined) // Clear previous errors
+    setServerErrors(undefined)
     try {
       const result = await submitJoinForm(data)
       if (result.success) {

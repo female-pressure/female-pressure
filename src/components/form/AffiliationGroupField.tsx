@@ -41,17 +41,14 @@ interface Props {
   values: Affiliation[]
   onChange: (values: Affiliation[]) => void
   maxFields: number
-  // a refused save is traced to the group, and to one row where the database
-  // named its rank. without a column it marks the links, and a named row's
-  // name too
+  // a refused save marks the group, or the row whose rank the database named
   hasError?: boolean
-  // the column the database named, in the form's spelling: it decides which of
-  // a row's two inputs is marked, the links when there is none
+  // decides which of a row's two inputs is marked; the links when there is none
   refusedColumn?: string
   refusedRow?: number
   readOnly?: boolean
   placeholder?: string
-  // the id of the message under the whole field, see fieldAria
+  // the message under the whole field
   errorId?: string
 }
 
@@ -63,8 +60,7 @@ interface Entry {
 const isValidUrl = (url: string | null | undefined): boolean =>
   !!url && urlValidator.safeParse(url).success
 
-// the rule the schema applies to an affiliation name, so the row says what the
-// note above the save button would otherwise only point at
+// the schema's name rule, so the row says what the save note only points at
 const nameRuleError = (name: string): string | null => {
   const result = profileEntryNameSchema.safeParse(name)
   return result.success
@@ -75,7 +71,7 @@ const nameRuleError = (name: string): string | null => {
 const AffiliationGroupField = (props: Props) => {
   const messageId = useId()
   // a column this group has no input for marks nothing. a row refused without
-  // a column [e.g. a cap] marks its name too
+  // a column (e.g. a cap) marks its name too
   const refusedName =
     props.refusedColumn === "name" ||
     (props.refusedColumn === undefined && props.refusedRow !== undefined)
@@ -92,7 +88,7 @@ const AffiliationGroupField = (props: Props) => {
   const [lastEditedIndex, setLastEditedIndex] = useState<number | null>(null)
   const [currentName, setCurrentName] = useState("")
   const [currentNameError, setCurrentNameError] = useState<string | null>(null)
-  // ids of rows whose url failed validation on blur (validate on blur, not while typing)
+  // validated on blur, not while typing
   const [urlErrorIds, setUrlErrorIds] = useState<Set<string>>(() => new Set())
 
   // stable per-row ids for drag-and-drop, kept in lockstep with values
@@ -147,7 +143,7 @@ const AffiliationGroupField = (props: Props) => {
     if (row.name.trim() === "") {
       return null
     }
-    // duplicate name only flags on the row being edited (matches web-links UX)
+    // duplicates flag only on the row being edited, as in the web links field
     if (lastEditedIndex === index && isDuplicateName(row.name, index)) {
       return duplicateEntryError
     }
@@ -201,8 +197,6 @@ const AffiliationGroupField = (props: Props) => {
     value,
   }))
 
-  // optional link sub-field: generic weblink icon becomes an "open in new tab"
-  // shortcut once the url is valid; validation runs on blur, not while typing
   const urlErrorOf = (row: Affiliation, index: number, id: string) => {
     // duplicate only flags on the row being edited, as the name check does
     const duplicate =

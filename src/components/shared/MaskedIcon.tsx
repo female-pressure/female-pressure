@@ -6,8 +6,7 @@ interface Props extends Omit<ComponentPropsWithoutRef<"span">, "color"> {
   size?: number
   width?: number
   height?: number
-  // defaults to the admin text/icon accent, falling back to the surrounding
-  // text color so non-admin contexts render as they do today
+  // defaults to the admin accent, else the surrounding text colour
   color?: string
   alt?: string
 }

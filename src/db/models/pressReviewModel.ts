@@ -5,11 +5,9 @@ import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
 type PressReviewInsert = PressReview
 
-// The composite primary key (date, journal, article) identifying a row.
 type PressReviewKey = Pick<PressReviewInsert, "date" | "journal" | "article">
 
-// withVersion for the admin page only: the public press review has no use for
-// the row versions
+// row versions are for the admin page only
 const pressReviewItems = async ({
   withVersion = false,
 }: { withVersion?: boolean } = {}): Promise<PressReview[]> => {

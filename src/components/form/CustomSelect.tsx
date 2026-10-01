@@ -12,16 +12,14 @@ interface Props {
   onChange: (value: string | null) => void
   placeholder?: string
   error?: boolean
-  // the id of the message under the field, see fieldAria
+  // the message under the field
   errorId?: string
   onOpen?: () => void
   className?: string
   searchable?: boolean
   searchPlaceholder?: string
-  // caps the scrollable option list; pass a taller value to fit a known-small
-  // list (e.g. the link categories) without scrolling
+  // pass a taller value to fit a known-small list without scrolling
   optionListMaxHeight?: number
-  // greyed and cannot be opened, e.g. in an admin panel whose edit lock is lost.
   // the trigger is not a native control, so a disabled fieldset does not reach it
   disabled?: boolean
 }

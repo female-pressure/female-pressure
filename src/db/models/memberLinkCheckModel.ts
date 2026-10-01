@@ -8,24 +8,16 @@ import {
 import { isCosmeticRedirect } from "@/lib/cosmeticRedirect"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
-/*
- * The member side of the link check [names.web_link: links, affiliations,
- * booking contacts]. State, "last run" and the homepage rule come from
- * brokenLinksModel.ts.
- *
- * Marking and cosmetic redirects from approval up, any other redirect only a
- * superadmin; replacing a link by hand happens in admin members, not here.
- */
+// marking and cosmetic redirects from approval up, any other redirect only a
+// superadmin; replacing a link by hand happens in admin members
 
 const MEMBER_SOURCE = "names.web_link"
 
-// this page's own marker; the non-member queue reads "redirect applied", and
-// a link can sit in both
+// a marker of its own, as a link can sit in both queues
 const MEMBER_REDIRECT_APPLIED_SQL = `(COALESCE(b.comment, '') LIKE '% new link on member profiles [admin %')`
 
 interface MemberOnLink {
   member_id: number
-  // link, affiliation or booking_contact
   name_type: string
   display_name: string | null
   slug: string | null
@@ -53,12 +45,10 @@ interface MemberLinkCheckRow {
   // false once no profile carries the link any more
   in_source: boolean
   redirect_applied: boolean
-  // at least one of the members has no other working link
   no_working_link: boolean
   to_homepage: boolean
 }
 
-// one link of a profile, with what the last scan says about it
 interface MemberProfileLink {
   web_link: string
   name_type: string
@@ -76,7 +66,6 @@ interface MemberProfileLink {
   admin_mark: boolean
 }
 
-// a profile to fix, with every link it carries
 interface MemberRepairRow {
   member_id: number
   display_name: string | null
@@ -88,33 +77,25 @@ interface MemberRepairRow {
 
 interface MemberLinkRepairSummary {
   rundate: string | null
-  // members listed on the page
   members: number
-  // all their links together, as the first filter counts them
+  // as the first filter counts them
   links: number
   unreachable: number
-  // links marked broken that are still on a profile
+  // still on a profile
   markedBroken: number
 }
 
 interface MemberLinkCheckSummary {
   rundate: string | null
   toCheck: number
-  // of those, the ones the scan or an admin calls broken
+  // of those
   broken: number
   // members with links, none of them working
   unreachable: number
 }
 
-/*
- * The profiles behind the links, aggregated once instead of per row: names has
- * no index starting with web_link, and per-row lookups took ~2 s [measured
- * 2026-09-20 on a full-size sample], these CTEs ~60 ms.
- *
- * member_links: every profile link and whether it works [scan found it ok, or
- * newer than the scan]. member_working: working links per member. holders: per
- * link, its members with their *other* working links.
- */
+// aggregated once, not per row: names has no index starting with web_link, and
+// per-row lookups took ~2 s against ~60 ms (measured on a full-size sample)
 const MEMBER_CTES = `
 WITH member_links AS (
   SELECT n.member_id,
@@ -160,11 +141,7 @@ holders AS (
    GROUP BY n.web_link
 )`
 
-/*
- * Member links of the last run that are not ok, plus the ones an admin marked
- * ok for this run [comment and okdate: the script writes no comment], with the
- * profiles carrying them — after "use new link", the new link's profiles.
- */
+// an admin's ok is a comment plus okdate (the script writes no comment)
 const MEMBER_LINK_CHECK_FROM = `
   FROM brokenlinks_v v
   JOIN brokenlinks b
@@ -190,10 +167,6 @@ const NO_WORKING_LINK_SQL = `
         FROM json_array_elements(cur.items) e
     ), false)`
 
-/**
- * The queue's rows in page order: to do, marked broken, marked ok, gone from
- * every profile; within each, no other working link first, then oldest.
- */
 const memberLinkCheckRows = async (): Promise<MemberLinkCheckRow[]> => {
   const query = `
 ${MEMBER_CTES}
@@ -232,10 +205,6 @@ SELECT
   return await runQuery<MemberLinkCheckRow>(query)
 }
 
-/**
- * The overview tile: links left to do [no mark, still on a profile], of those
- * the broken ones, and members without a working link.
- */
 const memberLinkCheckSummary = async (): Promise<MemberLinkCheckSummary> => {
   const query = `
 ${MEMBER_CTES}
@@ -268,10 +237,8 @@ type MemberRedirectResult =
   | { ok: true; profiles: number }
   | {
       ok: false
-      // not-applicable: no permanent redirect, or it lands on a homepage;
       // not-cosmetic: needs a superadmin; locked: another admin has a profile
-      // open; duplicate: a profile already has the new link; gone: nobody
-      // carries the old one
+      // open; duplicate: a profile already has the new link
       reason:
         | "not-applicable"
         | "not-cosmetic"
@@ -282,19 +249,10 @@ type MemberRedirectResult =
     }
 
 /**
- * Write the scan's redirect target into every profile carrying the old link,
- * in one transaction or not at all. The target is read from the last run,
- * never from the browser; the cosmetic rule is checked here too; allowAny is
- * superadmin.
- *
- * Lock: a profile another admin holds a current lock on is not touched and the
- * whole change is refused, naming it. Rows are read FOR UPDATE and written
- * conditional on the old value.
- *
- * A profile that already carries the new link would break the unique index on
- * (member_id, name_type, web_link), so it is refused by name first. The
- * member's own settings form has no version check and can write the old link
- * back [not addressed here].
+ * The target comes from the last run, never the browser. A profile locked by
+ * another admin, or already carrying the new link (unique index), refuses the
+ * whole change, by name. The member's own settings form has no version check
+ * and can write the old link back (not addressed here).
  */
 const applyMemberRedirect = async (
   link: string,
@@ -416,12 +374,7 @@ UPDATE brokenlinks
     return { ok: true, profiles }
   })
 
-/*
- * Profiles to fix: no working link left, or a link marked broken still on the
- * profile. One row per member, so a profile in both groups is listed once.
- * "working" as above. Members without any link are not here — the scan knows
- * nothing about them.
- */
+// members without any link are not listed: the scan knows nothing about them
 const MEMBER_REPAIR_CTES = `
 WITH member_link_rows AS (
   SELECT n.member_id,
@@ -461,10 +414,6 @@ targets AS (
       OR marked_broken > 0
 )`
 
-/**
- * Without a working link first, then most links marked broken, then by name.
- * Every link of the profile comes with the row, working ones included.
- */
 const memberLinkRepairRows = async (): Promise<MemberRepairRow[]> => {
   const query = `
 ${MEMBER_REPAIR_CTES}
@@ -505,10 +454,7 @@ SELECT m.member_id,
   return await runQuery<MemberRepairRow>(query)
 }
 
-/**
- * The overview tile: profiles listed and their links. marked_broken counts
- * links, a link on two profiles once.
- */
+// marked_broken counts links, so a link on two profiles counts once
 const memberLinkRepairSummary = async (): Promise<MemberLinkRepairSummary> => {
   const query = `
 ${MEMBER_REPAIR_CTES}

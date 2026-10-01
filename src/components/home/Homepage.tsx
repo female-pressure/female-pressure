@@ -10,7 +10,7 @@ import LinkButton from "./LinkButton"
 import HomeGlobe from "./HomeGlobe"
 import GlobeRotationToggle from "./GlobeRotationToggle"
 import MemberCount from "../shared/MemberCount"
-import HomeClientWrapper from "./HomeClientWrapper" // New client-only component
+import HomeClientWrapper from "./HomeClientWrapper"
 import classNames from "classnames"
 
 import styles from "./home.module.scss"
@@ -59,7 +59,7 @@ export default async function Home() {
             <GlobeRotationToggle className={styles.toggleInRow} />
           </div>
 
-          {/* Only visible on mobile and if user is NOT logged in */}
+          {/* only on mobile, and only when logged out */}
           <HomeClientWrapper />
         </div>
 

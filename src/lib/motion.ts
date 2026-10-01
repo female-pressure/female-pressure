@@ -1,5 +1,4 @@
-/** Reads the OS "reduce motion" accessibility setting. Client-side only —
- *  returns false while rendering on the server. */
+/** false while rendering on the server */
 export function prefersReducedMotion(): boolean {
   return (
     typeof window !== "undefined" &&

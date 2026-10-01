@@ -1,6 +1,5 @@
 @use "../../styles/variables.module" as v;
 
-// Form wrapper and container styles
 .formWrapper {
   max-width: 400px;
 }
@@ -10,8 +9,7 @@ form.inputForm {
   flex-direction: column;
 }
 
-// Member blocked from editing styles if admin is working on the profile
-
+// locked while an admin is working on the profile
 .formFieldset {
   border: 0;
   margin: 0;
@@ -24,7 +22,6 @@ form.inputForm {
   pointer-events: none;
 }
 
-// Input field styles
 .input {
   padding: 9px;
   font-size: 16px;
@@ -80,7 +77,6 @@ textarea.inputError {
   background-image: none;
 }
 
-// Label styles
 .label {
   display: block;
   font-weight: normal;
@@ -110,7 +106,6 @@ textarea.inputError {
   align-self: center;
 }
 
-// Error styles
 .error {
   display: block;
   color: v.$error-text;
@@ -129,7 +124,7 @@ textarea.inputError {
 }
 
 .errorMessage + .errorMessage {
-  margin-top: 4px; // small gap between stacked error messages
+  margin-top: 4px;
 }
 
 .errorMessage h1 {
@@ -194,8 +189,7 @@ textarea.inputError {
     color: white;
   }
 
-  // neutral secondary button: the accent-coloured sibling of .warning, for the
-  // safe half of a confirm pair that is not a deletion (cancel, keep, stay)
+  // the safe half of a confirm pair that is not a deletion (cancel, keep, stay)
   &.secondary {
     border: 2px solid var(--fp-accent, #{v.$mint});
     background-color: white;
@@ -213,7 +207,6 @@ textarea.inputError {
   }
 }
 
-// Checkbox and radio button styles
 .checkBoxWrapper {
   display: flex;
   align-items: flex-start;
@@ -265,7 +258,6 @@ textarea.inputError {
   align-content: space-between;
 }
 
-// Password field styles
 .passwordField {
   display: flex;
   border-radius: 0;
@@ -280,7 +272,6 @@ textarea.inputError {
     width: 0;
     height: 40px;
   }
-  // For password display (text instead of input)
   & > .passwordText {
     width: 100%;
     padding-right: 40px;
@@ -302,7 +293,6 @@ textarea.inputError {
   margin-top: v.$small-gap;
 }
 
-// Form group styles (for profile settings and account settings)
 .formGroup {
   margin-bottom: v.$mid-gap;
 }
@@ -322,7 +312,6 @@ textarea.inputError {
   }
 }
 
-// Input with icon styles (for profile settings)
 .addableInputGroup {
   position: relative;
   width: 100%;
@@ -407,7 +396,6 @@ textarea.inputError {
   }
 }
 
-// character & text styles
 .displayNameText {
   margin-bottom: v.$mini-gap;
   font-weight: bold;
@@ -448,7 +436,6 @@ p.discordInvite {
   }
 }
 
-//Profile URL and copy icon styles
 .profileUrlWrapper {
   font-weight: bold;
   display: flex;

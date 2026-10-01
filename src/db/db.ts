@@ -10,22 +10,21 @@ type QueryValues = (
 type Executor = Pool | PoolClient
 
 class DataBaseError extends Error {
-  // the form fields the error is about, so the form can outline them
+  // form fields to outline
   readonly fields?: string[]
 
   // the columns the database named, so a group holding several kinds of value
-  // marks the refused kind rather than all of them
+  // marks only the refused kind
   readonly columns?: string[]
 
-  // the rows the error is about, 0-based: positions in the array written until
-  // forField turns them into rows of the form, so a group marks that one entry
+  // 0-based positions in the array written, mapped to form rows later, so a
+  // group marks only that entry
   readonly rows?: number[]
 
-  // the cap a max_watch raise names, so the form can say which maximum was
-  // reached
+  // the cap that was reached, for the message
   readonly maximum?: number
 
-  // the cause carries postgres's own text, so admin panels can show it
+  // the cause keeps postgres's own text for admin panels
   constructor(
     message: string,
     options?: ErrorOptions & {
@@ -44,8 +43,8 @@ class DataBaseError extends Error {
 }
 
 /**
- * Thrown inside a transaction when a model reported failure as a Result rather
- * than throwing: this rolls back at once and carries the errors to the caller.
+ * Thrown when a model returns a failed Result inside a transaction, to roll
+ * back at once and carry the errors out.
  */
 class RolledBackErrors extends Error {
   readonly errors: Error[]
@@ -57,8 +56,8 @@ class RolledBackErrors extends Error {
 }
 
 /**
- * A write hit a member row that no longer exists — usually the member deleted
- * her profile while an admin was editing it. Callers show their own message.
+ * The member row is gone, usually deleted while an admin edited it. Callers
+ * show their own message.
  */
 class MemberNotFoundError extends DataBaseError {
   constructor() {
@@ -66,15 +65,8 @@ class MemberNotFoundError extends DataBaseError {
   }
 }
 
-/**
- * Connection settings come from PGHOST, PGUSER, PGDATABASE, PGPORT and
- * PGOPTIONS, the password from ~/.pgpass. pg's own .pgpass fallback is
- * deprecated and goes in pg@9; its replacement is the password function below.
- *
- * All four keys have to be passed: a .pgpass line is
- * host:port:database:user:password and pgpass compares every one of them, so a
- * partial lookup silently yields no password.
- */
+// pg's own .pgpass fallback is deprecated (gone in pg@9), hence the password
+// function. pgpass matches all four keys: a partial lookup finds no password
 const connInfo = {
   host: process.env.PGHOST,
   port: Number(process.env.PGPORT ?? 5432),
@@ -97,19 +89,13 @@ const pool = new Pool({
     ),
 })
 
-/**
- * pg reports idle-client failures as an `error` event on the pool; with no
- * listener it rethrows and the process dies. pg removes the broken client
- * itself, this only keeps the event handled.
- */
+// without a listener an idle client's error kills the process; pg drops the
+// broken client itself
 pool.on("error", (error) => {
   logError("unexpected error on idle database client", error)
 })
 
-/**
- * Pass a transaction client as `executor` to run inside a transaction;
- * defaults to the pool, which autocommits.
- */
+/** The default executor, the pool, autocommits. */
 async function runQuery<T>(
   queryText: string,
   queryValues: QueryValues = [],
@@ -120,9 +106,6 @@ async function runQuery<T>(
   return queryResult.rows
 }
 
-/**
- * Returns the number of rows updated. `executor` as above.
- */
 async function runUpdateQuery(
   queryText: string,
   queryValues: QueryValues = [],
@@ -134,10 +117,8 @@ async function runUpdateQuery(
 }
 
 /**
- * Runs `work` on one pooled client: commit if it resolves, rollback if it
- * throws. Every query that must share the transaction has to run on that
- * client — as `executor`, or threaded through the model function. A query left
- * on the pool escapes into a transaction of its own.
+ * Every query that must share the transaction has to run on `client`; one left
+ * on the pool runs in a transaction of its own.
  */
 async function withTransaction<T>(
   work: (client: PoolClient) => Promise<T>
@@ -157,12 +138,7 @@ async function withTransaction<T>(
 }
 
 const fetchOne = <T>(result: T[]): Promise<T | null> =>
-  new Promise((resolve) => {
-    if (result.length === 0) {
-      resolve(null)
-    }
-    resolve(result[0])
-  })
+  Promise.resolve(result.length === 0 ? null : result[0])
 
 export {
   DataBaseError,

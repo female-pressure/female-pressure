@@ -5,10 +5,8 @@ import type { WebLink } from "./webLink"
 
 type Restricted<T> = T | null
 
-// a member row as the member queries return it: top-level keys are column names.
-// the nested objects (locations, booking, disclose, links) are built as json in
-// the query, with app names. only memberModel reads this; the app gets a Member
-// (src/interfaces/Member.ts) through toMember.
+// a member row as the queries return it: column names on top, nested objects
+// built as json with app names. only memberModel reads it; the app gets a Member
 export interface MemberRow {
   member_id: number
   member_status: MemberStatus

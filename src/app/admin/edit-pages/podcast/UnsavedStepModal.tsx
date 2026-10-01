@@ -5,10 +5,7 @@ import classnames from "classnames"
 import Modal from "@/components/shared/Modal"
 import styles from "./UnsavedStepModal.module.scss"
 
-/*
- * Asked when stepping or switching to the list with unsaved edits. Three ways
- * on rather than the shared ConfirmModal's two, and none of them alarming.
- */
+// three ways on rather than the shared ConfirmModal's two, none of them alarming
 type Props = {
   message: string
   action: string

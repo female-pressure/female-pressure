@@ -38,7 +38,6 @@ const getRandomMember = async (): Promise<Artist> => {
      WHERE m.member_id = (select random_id())
 `
 
-  // Run the query and ensure that the result is a single row
   const result = await runQuery<Artist>(query)
 
   if (result.length < 1) {

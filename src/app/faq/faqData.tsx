@@ -3,8 +3,9 @@ import PublicEmail from "@/components/shared/PublicEmail"
 import PublicEmailText from "@/components/shared/PublicEmailText"
 import { EMAILS } from "@/lib/publicEmail"
 
-//if you have more than one paragraph, wrap the whole answer between <> and </>, which stands for an "empty container"
-//the page search reads the answers, but only text that stands between the tags: words a component prints from its own code, or takes as a prop (as PublicEmail takes the address), are not findable
+// more than one paragraph: wrap the whole answer in <> and </>
+// the page search finds only text between the tags: words a component prints
+// itself or takes as a prop (as PublicEmail takes the address) are not found
 
 const faqData = [
   {

@@ -23,43 +23,35 @@ import { logError } from "@/lib/log"
 // postgres error codes, https://www.postgresql.org/docs/15/errcodes-appendix.html
 const checkViolation = "23514"
 
-// a short code shown to the member and logged beside the raw error, so a
-// screenshot is enough to find the failure in ~/prod/node_server/. no i, l, o,
-// 0 or 1: they are misread when copied by hand.
+// shown to the member and logged beside the raw error, so a screenshot finds
+// the failure in the log. no i, l, o, 0 or 1: misread when copied by hand.
 const referenceAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 const newReference = () =>
   Array.from(randomBytes(6))
     .map((byte) => referenceAlphabet[byte % referenceAlphabet.length])
     .join("")
 
-// field names come from pg's own type, so a typo fails the typecheck instead of
-// never matching. dataType is set when a domain's constraint failed, not a
-// table's.
+// pg's own field names, so a typo fails the typecheck rather than never matching
+// dataType is set when a domain's constraint failed, not a table's.
 type PostgresError = Error & Partial<Pick<DatabaseError, "code" | "dataType">>
 
 const isPostgresError = (error: unknown): error is PostgresError =>
   error instanceof Error && typeof (error as PostgresError).code === "string"
 
-// a domain violation names the domain, not the table or column. only
-// members.email, members.email_tobe [mail] and members.phone [tel] are written
-// directly, so only those can be attributed here; every other domain column
-// goes through update_settings, where the caller names the field itself
-// [forField] — which is why link is absent.
+// a domain violation names no column, so only domains written directly map to a
+// field; link and the rest go through update_settings, whose caller names it.
 const fieldByDomain: Record<string, string> = {
   tel: "phone",
   mail: "email",
 }
 
-// the message the member can act on: on the field where it can be named, on
-// its own where the caller already knows it
 const messageByDomain: Record<string, string> = {
   tel: invalidPhoneNumberError,
   mail: invalidEmailError,
   link: invalidUrlError,
 }
 
-// for a write carrying several values: the error names none, so the member is
-// asked to check them all
+// a write with several values: the error names none, so ask to check them all
 const ambiguousByDomain: Record<string, string> = {
   tel: ambiguousPhoneNumberError,
   mail: ambiguousEmailError,
@@ -71,8 +63,7 @@ const violatedDomain = (error: unknown): string | undefined =>
     ? error.dataType
     : undefined
 
-// hint and DETAIL of a raise: on the error itself, or on the database error a
-// DataBaseError wraps as its cause
+// on the error itself, or on the pg error a DataBaseError wraps as its cause
 type Raise = Partial<Pick<DatabaseError, "hint" | "detail">>
 const raiseOf = (error: unknown): Raise => {
   if (!(error instanceof Error)) {
@@ -82,7 +73,6 @@ const raiseOf = (error: unknown): Raise => {
   return raise.hint !== undefined ? raise : raiseOf(raise.cause)
 }
 
-// the hint of a raise, for callers that recognise one themselves
 const hintOf = (error: unknown): string | undefined => raiseOf(error).hint
 
 // a value the raise sends as a `key: value` line of its DETAIL
@@ -94,26 +84,17 @@ const detailValue = (error: unknown, key: string): string | undefined =>
     .trim()
 
 /**
- * A known domain violation carries the message inline on its field. Everything
- * else carries the generic message plus an empty entry per traced field, which
- * outlines those fields without a second message under them.
+ * A known domain violation puts its message on the field. Anything else gets
+ * the generic message, plus empty entries that outline the traced fields.
  */
 type DescribedDatabaseError =
   | { errors: FormError }
   | { error: string; errors?: FormError }
 
 /**
- * Turn a database error into something a member can act on. `formShape` is the
- * form's zod shape, not a database schema: a domain's field is marked only when
- * this form has it.
- *
- * Postgres's own message names schemas, domains and constraints and says
- * nothing anyone can act on, so it must never reach the page. A known domain
- * gives a field error [inline message, ordinary flash]; everything else the
- * generic flash.
- *
- * The app mirrors all three domains, so getting here means a mirror has
- * drifted. The raw error still goes to the server log.
+ * `formShape` is the form's zod shape: a domain's field is marked only when
+ * this form has it. Postgres's own message is useless to members, so it never
+ * reaches the page. The app mirrors the domains, so a domain error means drift.
  */
 const describeDatabaseError = (
   error: unknown,
@@ -125,8 +106,7 @@ const describeDatabaseError = (
 
   // a form without that field has nothing to mark: generic path below
   if (domain && field && (!formShape || field in formShape)) {
-    // the member can fix this one, so no reference — still logged, since the
-    // app accepted a value the domain refused
+    // fixable by the member, so no reference; logged, as the app let it by
     logError("[mirror drift]", error)
     return { errors: { [field]: [messageByDomain[domain]] } }
   }
@@ -140,10 +120,8 @@ const describeDatabaseError = (
 }
 
 /**
- * The generic message and the reference on its own, for callers whose own copy
- * already says more than "an unexpected error occurred" and only need the code
- * appended. One reference is minted and logged either way, so the same failure
- * cannot end up under two codes.
+ * For callers with their own copy that only need the reference. One reference
+ * is minted and logged, so a failure never ends up under two codes.
  */
 const databaseErrorResult = (error: unknown) => {
   const reference = newReference()
@@ -151,25 +129,17 @@ const databaseErrorResult = (error: unknown) => {
   return { error: internalServerErrorWithReference(reference), reference }
 }
 
-/**
- * databaseErrorResult for admin routes: the database's own text as well, which
- * the page shows below the code
- */
+/** For admin routes: adds the database's own text, shown below the code. */
 const adminDatabaseErrorResult = (error: unknown) => ({
   ...databaseErrorResult(error),
   ...(error instanceof Error && { databaseText: error.message }),
 })
 
-/**
- * The message for a failure nobody can act on, with a reference logged beside
- * the raw error. Exported for the places that build their own error result.
- */
+/** For a failure nobody can act on; logs a reference beside the raw error. */
 const genericDatabaseError = (error: unknown): string =>
   databaseErrorResult(error).error
 
-/**
- * genericDatabaseError for a save that was refused: says that nothing was kept.
- */
+/** For a refused save: also says that nothing was kept. */
 const unsavedChangesError = (error: unknown): string => {
   const reference = newReference()
   logError(`[${reference}]`, error)
@@ -177,9 +147,8 @@ const unsavedChangesError = (error: unknown): string => {
 }
 
 /**
- * For admin routes. A database error becomes the generic message with a
- * reference, plus the database's own text on a second line, which the flash
- * shows below a divider.
+ * For admin routes: a database error also carries its own text on a second
+ * line, which the flash shows below a divider.
  */
 const adminErrorMessage = (
   error: unknown,
@@ -197,12 +166,9 @@ const adminErrorMessage = (
 }
 
 /**
- * describeDatabaseError flattened to one string, for errors carried as a value
- * rather than as a form result. The caller names the field [forField], so all
- * three domains have a message here, link included.
- *
- * `several` says the write carried more than one value, as a group of web links
- * does: the error names none, so the message asks for all of them.
+ * describeDatabaseError as one string. The caller names the field (forField),
+ * so every domain has a message here, link included. `several`: the write
+ * carried more than one value and the error names none, so it asks for all.
  */
 const databaseErrorMessage = (error: unknown, several = false): string => {
   const domain = violatedDomain(error)
@@ -220,15 +186,14 @@ const fieldsOf = (error: Error, shape: object): string[] =>
   )
 
 /**
- * True when the form can show this error on a field of its own: traced to a
- * field this form has, and a value the member can correct. Those read better
- * beside the field, so a caller with its own flash text leaves them out of it.
+ * Traced to a field this form has, and a value the member can correct: it reads
+ * better beside the field, so callers leave it out of their own flash text.
  */
 const showsOnItsField = (error: Error, shape: object): boolean =>
   violatedDomain((error as { cause?: unknown }).cause) !== undefined &&
   fieldsOf(error, shape).length > 0
 
-// the catalog sections as catalogLimits names them, singular and plural
+// keys as in catalogLimits
 const catalogNouns: Record<string, [string, string]> = {
   aliases: ["alias", "aliases"],
   bands: ["band name", "band names"],
@@ -241,9 +206,8 @@ const catalogNouns: Record<string, [string, string]> = {
 }
 
 /**
- * The inline message for a max_watch cap, under the section whose refused
- * entry is marked. Undefined when the error is no cap or names no single
- * row, which leaves the outline.
+ * The inline message for a max_watch cap. Undefined unless it names a single
+ * row, which leaves the outline only.
  */
 const reachedMaximumMessage = (
   error: Error,
@@ -260,7 +224,7 @@ const reachedMaximumMessage = (
 // the admin's slug edit reads it too
 const slugWaitHint = "slug waiting period not over"
 
-// the form's own message for the field left empty, taken from its schema
+// the schema's own message for an empty value (invalid_type: wrong empty shape)
 const emptyFieldMessage = (
   shape: object,
   field: string
@@ -281,8 +245,7 @@ const emptyFieldMessage = (
   return undefined
 }
 
-// update_members() and max_watch() hints [db-source/f_update_members.sql,
-// f_max_watch.sql]: the field each is about, and the message under it.
+// update_members() and max_watch() hints, with the field and message for each.
 // "empty": the form's own message for that field left empty; none: outline only
 const hintFields: Record<
   string,
@@ -323,7 +286,6 @@ const hintFields: Record<
   "no delete of last location": { field: "locations", message: "empty" },
 }
 
-// the field a known hint names, with its message, if this form has the field
 const hintedField = (
   error: Error,
   shape: object
@@ -341,12 +303,9 @@ const hintedField = (
 }
 
 /**
- * Entries for the fields the errors name, kept to the form schema's keys. A
- * refused value carries its message under the marked field, and so does a
- * max_watch cap; anything else is outline-only and leaves the message to the
- * flash. A known update_members() hint names its field too. Undefined when
- * there are none. Reads `fields` off the errors rather than importing
- * DataBaseError, which keeps this file free of the database module.
+ * Field entries for this form: a refused value or a max_watch cap carries its
+ * message, anything else only an outline (the flash has the message). Reads
+ * `fields` off the errors so this file needn't import the database module.
  */
 const outlinedFields = (
   errors: Error[],
@@ -371,14 +330,9 @@ const outlinedFields = (
 }
 
 /**
- * Which kind of value the database refused, per form field, where it said so
- * unambiguously: `{ booking: "webLink" }` marks that input rather than the
- * whole group.
- *
- * Only a single named column counts: a constraint over several [names_check
- * tests name, web_link, email, phone and region_project together] says the
- * combination was wrong, not which part, so those keep the group-wide marking.
- * Camel-cased to the form's spelling, which is the only difference.
+ * Which kind of value was refused, per field, so that input is marked rather
+ * than the whole group. Only a single named column counts: a constraint over
+ * several says the combination was wrong, not which part.
  */
 const refusedColumns = (
   errors: Error[],
@@ -394,10 +348,8 @@ const refusedColumns = (
 }
 
 /**
- * Which row of a group the database refused, per form field, where it said so:
- * `{ affiliations: 1 }` marks the second affiliation rather than all of them.
- * The row is the form's own [forField maps it], 0-based. Only a single row
- * counts, as with refusedColumns.
+ * Which row of a group was refused, per field, so only that row is marked.
+ * 0-based, in the form's order (forField maps it); single rows only.
  */
 const refusedRows = (
   errors: Error[],

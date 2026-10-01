@@ -70,15 +70,13 @@ export async function updateMemberProfileAsAdmin(
   }
   const yearDeceasedValue = parsedYear.data
 
-  // caps come from max_catalog, fetched here rather than taken from the
-  // submitted payload -- see lib/validation/catalogLimits
+  // caps are fetched here, never taken from the payload
   const limitErrors = checkCatalogLimits(profileData, await getMaxCatalog())
   if (Object.keys(limitErrors).length > 0) {
     return { success: false, errors: limitErrors }
   }
 
-  // the last-name rule depends on what is already stored, read here rather than
-  // taken from the payload
+  // the last-name rule depends on what is stored: read here, not from the payload
   const lastNameMissing = !(await hasLastName(memberId))
   const schema = buildAdminProfileSchema(
     status === "admin_only",
@@ -86,7 +84,6 @@ export async function updateMemberProfileAsAdmin(
   )
   const validatedFields = schema.safeParse(profileData)
 
-  // Return early if the form data is invalid
   if (!validatedFields.success) {
     return {
       success: false,
@@ -117,9 +114,8 @@ export async function updateMemberProfileAsAdmin(
       if (error.errors.some((e) => e instanceof MemberNotFoundError)) {
         return { success: false, error: memberDeletedDuringEditError }
       }
-      // one reference for the save, then each of postgres's texts on its own
-      // line; the aborted-transaction errors after the first failure are left
-      // out
+      // one reference, then each postgres text on its own line, without the
+      // aborted-transaction errors that follow the first failure
       const errors = error.errors.filter((e) => !isAbortedTransaction(e))
       const causes = errors.map((e) => (e.cause instanceof Error ? e.cause : e))
       const refused = refusedColumns(errors, schema.shape)
@@ -137,9 +133,8 @@ export async function updateMemberProfileAsAdmin(
       .map(camelCase)
       .filter((field) => field === "yearDeceased" || field in schema.shape)
     const described = describeDatabaseError(error, fields, schema.shape)
-    // a domain violation the app should have caught becomes an inline field
-    // error, as for a member; anything else shows postgres's own text with the
-    // refused field outlined. describeDatabaseError logs it either way
+    // a domain violation the app missed becomes an inline field error; anything
+    // else shows postgres's text with the field outlined (logged either way)
     if (!("error" in described)) {
       return { success: false, ...described }
     }

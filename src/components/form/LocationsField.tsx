@@ -49,7 +49,7 @@ const LocationsField: React.FC<LocationsFieldProps> = ({
   const hasMessage = !!errors?.locations?.length
 
   return (
-    // data-field lets a form scroll to this field, see useScrollToField
+    // data-field lets a form scroll to this field
     <div className={styles.formGroup} data-field="locations">
       {searchError && (
         <InputError

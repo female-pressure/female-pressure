@@ -1,8 +1,6 @@
-// Every mail leaves as machine@femalepressure.net, but they are written in two
-// voices: link deliveries the machine is plainly responsible for, and mails that
-// carry an admin's decision (approval, decline, revoked invitation), which the
-// people behind that decision sign. Both sign-offs and the greeting live here,
-// so changing any of them is one edit rather than one per template.
+// Every mail leaves from the machine address, in two voices: link deliveries
+// the machine signs, and admin decisions the people behind them sign. Kept here
+// so a change is one edit rather than one per template.
 
 export const MACHINE_SIGNOFF = `best wishes,
 machine@femalepressure.net`

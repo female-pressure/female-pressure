@@ -44,9 +44,8 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-// the background-color stays on body, not html: with html bare, body's
-// background propagates to the canvas, which is what lets it sit behind the
-// z-index -1 globe layer and cover the footer's bottom margin.
+// background on body, not html: then it propagates to the canvas, so it sits
+// behind the z-index -1 globe layer and covers the footer's bottom margin
 body {
   color: rgb(var(--foreground-rgb));
   background-color: white;
@@ -210,7 +209,6 @@ ul {
   gap: 2rem;
   grid-template-columns: 1fr;
 
-  // Two columns on desktop
   @media (min-width: 701px) {
     grid-template-columns: 1fr 1fr;
   }
@@ -264,14 +262,13 @@ ul {
   gap: 1rem;
   grid-template-columns: 1fr;
 
-  // Two columns on desktop
   @media (min-width: 1120px) {
     grid-template-columns: 1fr 1fr;
   }
 }
 .responsiveVideoWrapper {
   position: relative;
-  padding-bottom: 56.25%; /* 16:9 aspect ratio — change if needed */
+  padding-bottom: 56.25%; /* 16:9 */
   height: 0;
   overflow: hidden;
   width: 100%;
@@ -305,7 +302,7 @@ h2[id] {
 input:-moz-autofill,
 textarea:-moz-autofill,
 select:-moz-autofill {
-  box-shadow: 0 0 0 1000px white inset !important; /* or v.$footer if dark */
+  box-shadow: 0 0 0 1000px white inset !important;
   -moz-text-fill-color: rgb(var(--foreground-rgb)) !important;
   caret-color: rgb(var(--foreground-rgb)) !important;
   transition: background-color 9999s ease-in-out 0s; /* override yellow autofill */
@@ -318,7 +315,6 @@ textarea:-moz-placeholder-shown {
   opacity: 1 !important;
 }
 
-/* WebKit autofill (Chrome/Safari) */
 input:-webkit-autofill,
 textarea:-webkit-autofill,
 select:-webkit-autofill {

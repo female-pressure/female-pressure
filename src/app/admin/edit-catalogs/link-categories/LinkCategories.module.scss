@@ -1,7 +1,6 @@
 @use "../../../../styles/variables.module" as v;
 
-// key | title | count | save | delete — fixed columns for each category row
-// (the add-fields row reuses the first two for its key/name inputs)
+// the add-fields row reuses the first two columns
 $cat-grid: 180px minmax(0, 1fr) 90px 150px 150px;
 
 .categoryList {
@@ -23,8 +22,7 @@ $cat-grid: 180px minmax(0, 1fr) 90px 150px 150px;
   word-break: break-word;
 }
 
-// beat the shared .input 400px cap (equal specificity) so the inputs fill their
-// grid column
+// doubled to beat the shared .input 400px cap, so the inputs fill their column
 .categoryTitleInput.categoryTitleInput,
 .categoryKeyInput.categoryKeyInput {
   max-width: 100%;
@@ -70,10 +68,8 @@ $cat-grid: 180px minmax(0, 1fr) 90px 150px 150px;
   }
 }
 
-// key + name inputs only; the add button flows below as a standard 400px form
-// submit button. keep the full row grid so key/name line up under the columns
-// above and the name field keeps the same width it had (the empty count/save/
-// delete columns still reserve their space to its right)
+// the full row grid, so key/name line up with the columns above; the add button
+// flows below as a normal form submit
 .addFields {
   display: grid;
   grid-template-columns: $cat-grid;

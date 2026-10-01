@@ -5,9 +5,8 @@ import { fieldLabel } from "@/lib/validation/fieldLabels"
 import styles from "./Form.module.scss"
 
 /**
- * Field names as a comma-separated list of buttons that scroll to each field.
- * For the notes that name blocked fields: the save button beside them is
- * disabled and so cannot take a click to jump there itself.
+ * for the notes that name blocked fields: the disabled save button beside them
+ * cannot take a click to jump there itself
  */
 const FieldLinkList = ({
   fields,

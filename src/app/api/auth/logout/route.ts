@@ -5,7 +5,6 @@ import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 
 export async function POST(req: NextRequest) {
   try {
-    // Verify user is logged in before logging out
     const session = await auth()
     if (!session?.user?.memberId) {
       return NextResponse.json(
@@ -14,16 +13,13 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // Call our custom fp-auth plugin sign-out endpoint
     const response = await betterAuth.api.signOutFp({
       headers: req.headers,
       asResponse: true,
     })
 
-    // Create a new response
     const newResponse = NextResponse.json({ success: true })
 
-    // Forward Set-Cookie headers from the auth response to clear the cookies
     const setCookieHeaders = response.headers.getSetCookie()
     for (const cookie of setCookieHeaders) {
       newResponse.headers.append("Set-Cookie", cookie)

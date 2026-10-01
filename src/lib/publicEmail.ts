@@ -1,16 +1,12 @@
-// Splits a validated address for PublicEmail so the clean user@domain never
-// crosses to the client as one string. Assumes exactly one "@" (guaranteed by
-// our email validation).
+// so user@domain never crosses to the client as one string; validation
+// guarantees exactly one "@"
 const splitEmail = (email: string) => {
   const [user, domain] = email.split("@")
   return { user, domain }
 }
 
-// Central registry of the fixed, site-wide public addresses. Each is pre-split
-// via splitEmail so the clean user@domain never appears as one string in the
-// served HTML — see PublicEmail for the rationale. Add reused addresses here
-// and reference them as {...EMAILS.info}; keep per-record/dynamic addresses
-// (e.g. a member's contact) going through splitEmail() at the call site.
+// pre-split, so no address appears whole in the served html (see PublicEmail);
+// per-record addresses go through splitEmail at the call site
 const EMAILS = {
   info: splitEmail("info@femalepressure.net"),
   concierge: splitEmail("concierge@femalepressure.net"),

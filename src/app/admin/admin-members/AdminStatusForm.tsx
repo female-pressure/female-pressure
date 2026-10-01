@@ -60,8 +60,8 @@ const AdminStatusForm = ({
 
   useEffect(() => startTransition(reset), [])
 
-  // the session has ended: the login page says so. a lock refusal goes to the
-  // page, which offers "lock again"
+  // a lost session shows on the login page; a lock refusal goes to the page,
+  // which offers "lock again"
   useEffect(() => {
     if (state.lockLost && state.error) {
       refuseLock(state.error)

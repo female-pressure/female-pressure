@@ -284,7 +284,7 @@ export const workshopFee =
 type Act2015 = {
   name: string
   country: string
-  /** f:p profile slug, e.g. "aschka" for /p/aschka. absent when there is no profile */
+  /** f:p profile slug; absent when there is no profile */
   profile?: string
   /** external link, used for the visualpulse vimeo group */
   url?: string

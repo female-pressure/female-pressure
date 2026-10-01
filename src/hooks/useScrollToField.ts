@@ -2,9 +2,8 @@ import { type RefObject, useCallback } from "react"
 
 import { prefersReducedMotion } from "@/lib/motion"
 
-// the middle of the screen: the header is fixed at the top, and a flash message
-// sits fixed just below it, so a field scrolled to the top would be hidden. never
-// focused, which would open the keyboard on a phone.
+// to the middle: at the top, the fixed header and flash would hide the field.
+// never focused, which would open the keyboard on a phone
 const scrollTo = (element: HTMLElement) =>
   element.scrollIntoView({
     behavior: prefersReducedMotion() ? "auto" : "smooth",
@@ -33,9 +32,8 @@ export function useScrollToField(formRef: RefObject<HTMLElement | null>) {
     [fieldElement]
   )
 
-  // the first of these fields on the page, not the first key: an errors object
-  // is not in the order of the form. keys without a field (a form-level
-  // message) are skipped.
+  // the first field on the page, not the first key: errors are not in form
+  // order. keys without a field (a form-level message) are skipped
   const scrollToFirstField = useCallback(
     (keys: string[]) => {
       const [first] = keys

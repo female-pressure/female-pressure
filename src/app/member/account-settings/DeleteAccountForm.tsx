@@ -42,9 +42,8 @@ export default function DeleteAccountForm({ isAdminOnly = false }: Props) {
       setShowConfirmation(false)
     }
     if (state.success) {
-      // since the session is destroyed and the user redirected to the homepage
-      // after their account has been deleted, the flash message is passed
-      // through a cookie, set here and read in the homepage
+      // the session ends and the homepage takes over, so the flash goes there
+      // through a cookie
       destroySession()
       setGlobalFlashMessage("your account has been deleted")
     }
@@ -116,7 +115,7 @@ export default function DeleteAccountForm({ isAdminOnly = false }: Props) {
                 <CharacterCounter
                   currentLength={leaveMotive.length}
                   maxLength={leaveMotiveMaxLength}
-                  className={classnames(styles.delete)} // keep your custom delete style
+                  className={classnames(styles.delete)}
                 />
               </>
             )}

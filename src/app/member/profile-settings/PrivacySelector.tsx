@@ -7,8 +7,7 @@ interface PrivacySelectorProps {
   value: PrivacyLevel
   onChange: (value: PrivacyLevel) => void
   disabled?: PrivacyLevel
-  // deactivate the whole control (all three buttons), e.g. for admin_only
-  // members in the admin members profile settings panel
+  // all three buttons, e.g. for admin_only members in the admin panel
   readOnly?: boolean
 }
 

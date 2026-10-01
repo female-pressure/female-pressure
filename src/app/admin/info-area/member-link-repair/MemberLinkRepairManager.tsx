@@ -48,7 +48,6 @@ const STATUS_LABELS: Record<string, string> = {
 // the admin view: /p/ 404s for admin_only members on purpose
 const profileHref = (slug: string) => `/admin/p/${slug}` as Route
 
-// opens this member's panel straight from the url
 const adminMembersHref = (memberId: number) =>
   `/admin/admin-members?member=${memberId}` as Route
 
@@ -66,7 +65,6 @@ const markedBrokenCount = (row: MemberRepairRow) =>
 const matchesFilter = (row: MemberRepairRow, filter: RepairFilter) =>
   filter === "unreachable" ? hasNoWorkingLink(row) : true
 
-// what the scan says about one link
 const linkState = (link: MemberProfileLink) => {
   if (!link.in_last_run) {
     return "not in the last scan"

@@ -37,8 +37,7 @@
   max-width: 120px;
 }
 
-// the web link field's input inherits the shared 400px input cap; let it fill
-// the 700px form width like the other fields
+// lift the shared 400px input cap so the link fills the form like the others
 .linkField input {
   max-width: 100%;
 }

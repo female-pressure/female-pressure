@@ -3,7 +3,7 @@
 // the FACTS caption teal and the facts-2013 tabs, so the two archive pages
 // read as a pair
 $facts-teal: #008183;
-// the green of the animated eye (AnimatedEye.module.scss `.green`)
+// the green of the animated eye
 $eyes-green: #35ce50;
 
 .programmeHeading {
@@ -197,9 +197,8 @@ $eyes-green: #35ce50;
   font-style: italic;
 }
 
-// both the lead-in span of a .field paragraph and the standalone "instructor:"
-// line: block puts the text on the next line, and the explicit margin keeps the
-// standalone one off the global p gap
+// lead-in of a .field paragraph and the standalone "instructor:" line; the
+// margin keeps the standalone one off the global p gap
 .fieldLabel {
   display: block;
   margin: 0 0 0.25rem 0;

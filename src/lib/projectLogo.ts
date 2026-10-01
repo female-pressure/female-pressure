@@ -3,7 +3,6 @@ import path from "path"
 
 const MAX_LOGO_BYTES = 3 * 1024 * 1024
 
-// mime → stored filename extension
 const EXTENSION: Record<string, string> = {
   "image/svg+xml": "svg",
   "image/png": "png",
@@ -12,15 +11,13 @@ const EXTENSION: Record<string, string> = {
   "image/gif": "gif",
 }
 
-// a filesystem-safe slug for the stored filename (e.g. "FACTS 2024" → "facts-2024")
 export const slugify = (value: string): string =>
   value
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
 
-// the project-logos directory inside the assets doc-root; ASSETS_DIR is the
-// absolute path behind assets.femalepressure.net on the server
+// ASSETS_DIR is the doc-root behind assets.femalepressure.net
 const projectLogoDir = (): string => {
   const root = process.env.ASSETS_DIR
   if (!root) {
@@ -29,10 +26,8 @@ const projectLogoDir = (): string => {
   return path.join(root, "images", "project-logos")
 }
 
-// Strips the active content from an SVG before it is written. Logos render in
-// <img>, where scripts never run, but the raw file url on the assets domain
-// would execute them. A targeted strip, not a DOM sanitizer: <script> and
-// <foreignObject>, on* handlers, javascript: href and xlink:href.
+// <img> never runs scripts, but the raw file url on the assets domain would;
+// a targeted strip, not a dom sanitizer
 const sanitizeSvg = (svg: string): string =>
   svg
     .replace(/<\s*(script|foreignObject)\b[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
@@ -40,7 +35,6 @@ const sanitizeSvg = (svg: string): string =>
     .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s/>]+)/gi, "")
     .replace(/((?:xlink:)?href)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1="#"')
 
-// mime → the leading magic bytes we expect for that raster format
 const rasterMatchesSignature = (mime: string, buffer: Buffer): boolean => {
   switch (mime) {
     case "image/png":
@@ -72,9 +66,7 @@ const rasterMatchesSignature = (mime: string, buffer: Buffer): boolean => {
   }
 }
 
-// Checks the uploaded logo, writes it to the project-logos assets directory
-// and returns the filename: SVGs stripped as above, raster files checked
-// against their format signature. Throws a message the admin can read.
+// throws messages written for the admin
 export const saveProjectLogo = async (
   file: File,
   filenameBase: string

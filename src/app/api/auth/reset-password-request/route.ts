@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (resetRows.length > 1) {
-      // Should never happen - multiple records found
+      // should never happen
       return NextResponse.json(
         { errors: ["multiple-records-found"] },
         { status: 500 }

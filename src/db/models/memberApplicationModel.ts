@@ -38,11 +38,6 @@ import {
 } from "./memberModel"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
-/*
- * Every statement of a transaction has to run on the same client, never on the
- * pool. https://node-postgres.com/features/transactions
- */
-
 type MemberId = string
 
 async function approveMemberApplication(
@@ -143,12 +138,7 @@ async function checkAccountHash(token: string): Promise<{
       }
 }
 
-/*
- * The initial member record: the required link and work field, and the
- * display_name, which is still optional at this stage.
- */
-// the members columns the join form writes, by the name of the field that
-// holds them. a column not listed here has no field to outline
+// a members column not listed here has no form field to outline
 const joinFieldByColumn: Record<string, string> = {
   email_tobe: "email",
   first_name: "firstName",
@@ -161,11 +151,8 @@ const joinFieldByColumn: Record<string, string> = {
 }
 
 /**
- * A refused application as the join form can show it: the refused web link or
- * work fields as updateSettings reported them, without the aborted writes
- * behind the first; a refused members row as a reference code, with the field
- * postgres named. Runs after the rollback, so the catalog lookup is free to use
- * the pool.
+ * Drops the aborted writes behind the first refusal. Runs after the rollback,
+ * so the catalog lookup may use the pool.
  */
 const applicationErrors = async (error: unknown): Promise<Error[]> => {
   if (error instanceof RolledBackErrors) {
@@ -234,7 +221,7 @@ async function deleteMemberApplication(
     DELETE FROM members
           WHERE member_id = $1
             AND member_status = 'applicant'
-            AND email IS NOT NULL     -- applicants with unverified email are not shown in the admin form
+            AND email IS NOT NULL     -- unverified applicants are not shown in the admin form
       RETURNING email, first_name
   `
   const result = await runQuery<{ email: string; first_name: string | null }>(
@@ -244,9 +231,7 @@ async function deleteMemberApplication(
   return result.length > 0 ? result[0] : null
 }
 
-// Reverses an approval before the account exists. Gated to member_status =
-// 'approved', so it cannot touch a member or an applicant; deleting nothing
-// tells the caller the account was already created or revoked.
+// deleting nothing means the account was already created or revoked
 async function deleteApprovedMember(
   memberId: string
 ): Promise<{ email: string; first_name: string | null } | null> {
@@ -263,9 +248,7 @@ async function deleteApprovedMember(
   return fetchOne(result)
 }
 
-// Revokes a pending admin_only invite: deletes the still incomplete row
-// [applicant = link not clicked, approved = clicked, account not yet created]
-// and returns the address to notify.
+// applicant: link not clicked; approved: clicked, account not yet created
 async function deleteInvitedMember(
   memberId: string
 ): Promise<{ email: string | null; first_name: string | null } | null> {
@@ -658,14 +641,8 @@ async function createAdminOnlyInvite(
   return result[0] ? result[0].member_id.toString() : null
 }
 
-/*
- * Re-issues the token of an invite nobody clicked yet. email_verify_until is
- * left alone: the update_members trigger owns it and refuses a write here.
- *
- * Only for member_status = 'applicant' — once the mail is verified the row is
- * 'approved' and the blocker is an expired account_until, which a new hash
- * would not reopen.
- */
+// email_verify_until is left alone: a trigger owns it and refuses the write.
+// once verified, an expired account_until blocks, which a new hash won't fix
 async function reissueInviteToken(memberId: string, token: string) {
   const query = `
       UPDATE members
@@ -748,12 +725,8 @@ async function createAdminOnlyAccount(
   return await setupAdminOnlyProfile(memberId, data)
 }
 
-/*
- * The recipient of the "your create account link has expired" mail.
- * maintenance.sh supplies the member_id, but only an approved member whose
- * account_until has passed matches, so the secret alone cannot pick a
- * recipient.
- */
+// the caller supplies the member_id, but only an expired approval matches, so
+// the secret alone cannot pick a recipient
 const getExpiredAccountRecipient = async function (
   memberId: number
 ): Promise<{ email: string; greeting_name: string | null } | null> {
@@ -771,8 +744,7 @@ const getExpiredAccountRecipient = async function (
   )
 }
 
-// Deletes the row once the create-account-expired mail went out; same
-// conditions as the lookup. The update_members trigger writes the log entry.
+// a trigger writes the log entry
 const deleteExpiredAccount = async function (
   memberId: number
 ): Promise<number> {

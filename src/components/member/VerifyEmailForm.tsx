@@ -55,9 +55,8 @@ const VerifyEmailForm = (props: Props) => {
       return
     }
 
-    // errors arrive as a list, except from the zod branch, which sends the
-    // field map. neither is guaranteed when the route throws, so the body is
-    // parsed defensively and flattened to messages before anything is shown.
+    // errors arrive as a list, or as the zod branch's field map, and as neither
+    // when the route throws: hence the defensive parse
     const messagesFrom = (body: unknown): string[] => {
       const errors = (body as { errors?: unknown } | null)?.errors
       if (Array.isArray(errors)) {

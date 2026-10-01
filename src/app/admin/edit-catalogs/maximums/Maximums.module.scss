@@ -1,18 +1,13 @@
 @use "../../../../styles/variables.module" as v;
 
-// the wider of the two admin content widths, as used by the events editor
+// the wider of the two admin content widths
 $row-width: 820px;
-// what it controls | value | save | usage and cautions.
-// the interval labels are long, so that section takes the 820px width
-// [430 + 200 + 150 and two 20px gaps]; the maximum labels are short, where a
-// 430px column would strand the number, so that section takes 700px. the last
-// column sits beyond either width
+// interval labels are long and use the full 820px; maximum labels are short and
+// use 700px, so the number isn't stranded. the last column sits outside both
 $entry-grid: minmax(0, 430px) 200px 150px minmax(0, 260px);
-// the short input width, as for years and dates elsewhere; shrinking the column
-// rather than the input brings the button along
+// shrinking the column rather than the input brings the button along
 $entry-grid-narrow: minmax(0, 310px) v.$short-input-width 150px minmax(0, 260px);
 
-// the one-level undo for the last saved change
 .undoRow {
   max-width: $row-width;
   margin-bottom: v.$small-gap;
@@ -37,7 +32,6 @@ $entry-grid-narrow: minmax(0, 310px) v.$short-input-width 150px minmax(0, 260px)
   margin-bottom: v.$large-gap;
 }
 
-// the maximum numbers, kept to the narrower content width
 .narrow {
   .entryRow {
     grid-template-columns: $entry-grid-narrow;
@@ -91,7 +85,6 @@ $entry-grid-narrow: minmax(0, 310px) v.$short-input-width 150px minmax(0, 260px)
   word-break: break-word;
 }
 
-// a caution that belongs to one row, e.g. a value the privacy page also states
 .entryCaution {
   font-size: 12px;
   color: v.$admin-accent-text;
@@ -119,7 +112,7 @@ $entry-grid-narrow: minmax(0, 310px) v.$short-input-width 150px minmax(0, 260px)
   max-width: 100%;
 }
 
-// the plain reading of what postgres stored, e.g. 03:00:00 -> 3 hours
+// the plain reading of what postgres stored
 .human {
   font-size: 12px;
   color: v.$deceased;
@@ -136,8 +129,7 @@ $entry-grid-narrow: minmax(0, 310px) v.$short-input-width 150px minmax(0, 260px)
   }
 }
 
-// how many members hold how many, right of the save button, centred against
-// the 40px field rather than the whole row — the "stored as" line below would
+// centred against the 40px field, not the row: the "stored as" line below would
 // push a two-line caution too far down
 .rowAside {
   display: flex;

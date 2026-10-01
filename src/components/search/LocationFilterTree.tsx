@@ -45,8 +45,7 @@ const LocationFilterTree = (props: Props) => {
     }
   }, [props.isOpen])
 
-  // Remember the selection when the tree opens, so Escape can revert to it
-  // (Enter keeps it).
+  // remembered on open, so escape can revert to it
   useEffect(() => {
     if (props.isOpen) {
       setInitialContinents([...props.selectedContinents])
@@ -135,8 +134,6 @@ const LocationFilterTree = (props: Props) => {
         )
     )
 
-  // Enter keeps the current selection and closes; Escape reverts to what it was
-  // when the tree opened, then closes.
   const handleSave = () => props.toggleOpen()
 
   const handleCancel = () => {

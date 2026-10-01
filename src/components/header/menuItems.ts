@@ -1,6 +1,5 @@
-// NOTE: Whenever you add or remove menu items here, make sure to update
-//       $columns in styles/variables.module.scss to keep .main and
-//       FlashMessage alignment correct.
+// adding or removing an item means updating $columns in
+// styles/variables.module.scss, or .main and FlashMessage misalign
 
 interface MenuItem {
   id: string

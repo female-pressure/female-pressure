@@ -1,7 +1,6 @@
 @use "../../../../styles/variables.module" as v;
 
-// pronouns | member count | delete. the drag handle sits outside this grid,
-// as the first child of the sortable row itself
+// the drag handle sits outside this grid, as the row's first child
 $pronouns-grid: minmax(0, 1fr) 120px 150px;
 
 .pronounsEditor {

@@ -21,13 +21,9 @@ const ENTITY_START = /^&[a-zA-Z#]/
 const WHOLE_ENTITY = /^&(?:#\d+|#x[0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);/
 
 /*
- * A ">" whose "<" was lost, like the "br>" left when the bracket is deleted. A
- * bare ">" is legal and common ["3 > 2"], so this fires only with an allowed
- * tag name directly in front of it.
- *
- * Two alternatives: a closing tag keeps its slash ["alias/i>"] and a letter
- * before that slash is text, while an opening tag has none, so a letter before
- * the name makes it the tail of a word ["hi>"].
+ * A ">" whose "<" was lost ("br>"). A bare ">" is legal and common, so this
+ * fires only right after an allowed tag name: a closing tag keeps its slash, so
+ * a letter before it is text; an opening tag after a letter is a word ("hi>").
  */
 const LOST_BRACKET = new RegExp(
   `(?<!<)(/(?:${[...ALLOWED_TAGS].join("|")}))>` +
@@ -218,8 +214,7 @@ const validatePodcastHtml = (value: string): string[] => {
   ]
 }
 
-// the description field: non-empty html within the allow-list, one issue per
-// problem so the form can line them up under the field
+// one issue per problem, so the form can line them up under the field
 const podcastHtmlField = () =>
   z
     .string()

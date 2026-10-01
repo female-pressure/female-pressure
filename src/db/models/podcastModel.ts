@@ -34,8 +34,7 @@ interface PodcastUpdate {
   tracklist: string[]
 }
 
-// withVersion for the admin page only: the public podcast page has no use for
-// the row versions
+// row versions are for the admin page only
 const podcastItems = async ({
   withVersion = false,
 }: { withVersion?: boolean } = {}): Promise<Podcast[]> => {
@@ -184,11 +183,7 @@ WHERE number = $10 AND is_special = $11
     : "gone"
 }
 
-/*
- * What a re-import from SoundCloud may overwrite, and nothing else: member_id,
- * recording_artist, special_title, comment and podcast_link appear in neither
- * statement, so a re-fetch cannot lose the editorial work on a row.
- */
+// a re-import writes only what it imports, so it cannot lose editorial work
 const updatePodcastImport = async (
   number: number,
   isSpecial: boolean,

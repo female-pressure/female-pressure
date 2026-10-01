@@ -66,7 +66,7 @@ export async function PUT(req: NextRequest) {
     const parsed = z
       .object({
         // the version the form loaded, so a save cannot overwrite a change made
-        // since [src/db/rowVersion.ts]
+        // since
         original: pressReviewKeySchema.extend({ version: z.string().min(1) }),
         item: pressReviewSchema,
       })

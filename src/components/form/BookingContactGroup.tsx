@@ -74,9 +74,8 @@ const contactFieldMeta: Array<{
   { field: "phone", placeholder: "enter booking phone number", label: "phone" },
 ]
 
-// for an error that names no column: a domain violation names only the domain,
-// so its message is the one hint at which of the three values was refused.
-// anything else leaves the whole contact marked
+// a domain violation names no column, so its message is the one hint at which
+// of the three values was refused. anything else marks the whole contact
 const fieldByMessage: Record<string, ContactValueField> = {
   [ambiguousUrlError]: "webLink",
   [invalidUrlError]: "webLink",
@@ -91,9 +90,7 @@ const refusedFieldOf = (
 ): ContactValueField | undefined =>
   messages?.map((message) => fieldByMessage[message]).find(Boolean)
 
-// the column the database named, in the form's spelling. checked against the
-// three rather than trusted: a column this group has no input for places
-// nothing
+// checked, not trusted: a column this group has no input for marks nothing
 const refusedFieldOfColumn = (
   column: string | undefined
 ): ContactValueField | undefined => contactFields.find((f) => f === column)
@@ -116,15 +113,12 @@ interface Props {
   maxFields: number
   setFieldError?: (error: string | undefined) => void
   hasError?: boolean
-  // what the save put on this field: a refused value is marked on the input
-  // that carries it, in the contacts that have one
+  // a refused value is marked on the input that carries it
   groupErrors?: string[]
-  // the column the database named for this field, where it named one
   refusedColumn?: string
-  // the contact the database refused, where it named one, counted among the
-  // contacts the form sends [the non-empty ones]
+  // counted among the non-empty contacts, the only ones the form sends
   refusedRow?: number
-  // the id of the message under the whole field, see fieldAria
+  // the message under the whole field
   errorId?: string
 }
 
@@ -160,9 +154,8 @@ const BookingContactGroup = ({
   }>({})
 
   const inputRefs = useRef<Record<string, HTMLInputElement | null>>({})
-  // the blur handler has to see a field that is still being opened: opening it
-  // removes the button that had focus, and that blur must not fold the new
-  // field away again
+  // opening a field removes the button that had focus; that blur must not fold
+  // the new field away again
   const pendingFocusRef = useRef<string | null>(null)
   const [pendingFocus, setPendingFocus] = useState<string | null>(null)
 
@@ -175,11 +168,9 @@ const BookingContactGroup = ({
     setPendingFocus(null)
   }, [pendingFocus])
 
-  // initialize with existing contacts or an empty group if no contacts exist yet
   useEffect(() => {
     let next: BookingContact[] =
       value.length === 0 ? [createEmptyContact()] : value
-    // If prefilled and all complete, add exactly one empty group
     next = addEmptyGroup(next, focusedIndex)
     setContacts(next)
   }, [value, maxFields])
@@ -200,11 +191,8 @@ const BookingContactGroup = ({
   const hasRevealedContactField = (index: number): boolean =>
     contactFields.some((field) => revealed[index]?.[field])
 
-  // a contact field shows when it holds a value, was opened, carries an error,
-  // or while the group is empty and the "at least one" error is up. email is
-  // also the ready-to-type field of an empty group — until another of the three
-  // is opened, which says clearly enough that email is not wanted, so it steps
-  // back to a button
+  // email is the ready-to-type field of an empty group until another of the
+  // three is opened: email is not wanted then, so it steps back to a button
   const isFieldVisible = (
     contact: BookingContact,
     index: number,
@@ -221,8 +209,7 @@ const BookingContactGroup = ({
   const revealField = (index: number, field: ContactValueField) => {
     const key = fieldKey(index, field)
     pendingFocusRef.current = key
-    // only the new field is remembered: a filled one stays because it holds a
-    // value, an empty one closes again, so clicking through the buttons swaps
+    // only the new field is remembered, so clicking through the buttons swaps
     // one empty field for the next instead of piling them up
     setRevealed((prev) => ({ ...prev, [index]: { [field]: true } }))
     setPendingFocus(key)
@@ -344,12 +331,12 @@ const BookingContactGroup = ({
     list: BookingContact[],
     index: number
   ) => {
-    // Only show duplicate error on the row being edited (align with web links UX).
+    // only on the row being edited, as in the web links field
     if (lastEditedIndex !== index) {
       return
     }
 
-    // Preserve other group level errors (e.g. the missing value rule) if present.
+    // don't overwrite another group level error
     if (
       fieldErrors[index]?.contact &&
       fieldErrors[index]?.contact !== duplicateEntryError
@@ -436,7 +423,6 @@ const BookingContactGroup = ({
     }
 
     if (lastEditedIndex !== index) {
-      // Clear any old "duplicate" marker when the user starts editing a different row.
       if (lastEditedIndex !== null) {
         clearDuplicateError(lastEditedIndex)
       }
@@ -448,7 +434,6 @@ const BookingContactGroup = ({
 
     setModifiedRows((prev) => ({ ...prev, [index]: true }))
 
-    // If a group is fully empty, don't keep any errors around for it.
     if (isEmpty(newContacts[index])) {
       clearAllErrorsForIndex(index)
       if (lastEditedIndex === index) {
@@ -527,8 +512,7 @@ const BookingContactGroup = ({
         ...prev,
         [index]: errors,
       }))
-      // Count the groups in error, including this one, so the message reads
-      // singular for one group and plural for several.
+      // singular for one group in error, plural for several
       const otherGroupsWithErrors = Object.keys(fieldErrors).filter(
         (key) =>
           Number(key) !== index &&
@@ -557,9 +541,8 @@ const BookingContactGroup = ({
   const handleFieldBlur = (index: number, field: EditableField) => {
     setFocusedIndex(null)
 
-    // the url is normalized on save, so the field shows what will be stored
-    // rather than changing afterwards. the rest of the handler works from the
-    // updated list, setContacts has not landed yet
+    // normalized here so the field shows what will be stored. the rest of the
+    // handler works from list: setContacts has not landed yet
     let list = contacts
     if (field === "webLink") {
       const typed = (list[index]?.webLink ?? "").trim()
@@ -575,8 +558,7 @@ const BookingContactGroup = ({
       }
     }
 
-    // as the url above, and it keeps the value inside fp_admin.tel, so a stray
-    // space is no constraint error on save
+    // as above; it also keeps a stray space from failing the db constraint
     if (field === "phone") {
       const typed = list[index]?.phone ?? ""
       if (typed) {
@@ -593,7 +575,7 @@ const BookingContactGroup = ({
 
     const contact = list[index]
 
-    // Accidental focus/blur on an empty row shouldn't create sticky errors.
+    // accidental focus/blur on an empty row shouldn't leave sticky errors
     if (isEmpty(contact)) {
       clearAllErrorsForIndex(index)
       if (lastEditedIndex === index) {
@@ -612,7 +594,6 @@ const BookingContactGroup = ({
   const handleContactFocus = (index: number) => {
     setFocusedIndex(index)
 
-    // If the user focuses an empty row, clear any stale errors from previous interactions.
     if (isEmpty(contacts[index])) {
       clearAllErrorsForIndex(index)
       if (lastEditedIndex === index) {
@@ -622,8 +603,6 @@ const BookingContactGroup = ({
   }
 
   const clearGroup = (index: number) => {
-    // Reset the target group and normalize list to keep non-empty ones
-    // Remove the target group and rebuild with a single trailing empty row
     const withoutTarget = contacts.filter((_, i) => i !== index)
     const nonEmpty = withoutTarget.filter((c) => !isEmpty(c))
     const next = addEmptyGroup(nonEmpty, focusedIndex)
@@ -689,7 +668,6 @@ const BookingContactGroup = ({
               isRefusedContact(index)) ||
             (missingContact && isContactValueField(field))
           )
-        // the field's own message, else the contact's, else the group's
         const describedBy = (field: EditableField) =>
           fieldErrors[index]?.[field]
             ? `${messageId}-${index}-${field}`
@@ -699,8 +677,7 @@ const BookingContactGroup = ({
 
         const buttonDisabled = groupError && state === "ready"
 
-        // the group has no contact value at all: the rule is about all three
-        // fields together, so all three are marked
+        // the rule is about all three fields together, so all three are marked
         const missingContact =
           fieldErrors[index]?.contact === missingContactError
 
@@ -805,7 +782,6 @@ const BookingContactGroup = ({
                 add/clear square, so offering them costs no height */}
             {renderRevealRow(index, hiddenContactFields)}
 
-            {/* Add/Clear button */}
             <div
               className={buttonStateClass}
               onMouseDown={(e) => {

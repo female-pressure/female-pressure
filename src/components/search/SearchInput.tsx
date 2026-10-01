@@ -16,7 +16,7 @@ type Props = {
   onBlur?: () => void
   type: "embedded" | "full-width"
   error?: boolean
-  // the id of the message under the field, see fieldAria
+  // the message under the field
   errorId?: string
   // false keeps the search icon instead of a clear button while typing
   clearable?: boolean
@@ -38,9 +38,8 @@ const SearchInput: React.FC<Props> = ({
 }) => {
   const inputRef = useRef<HTMLInputElement>(null)
 
-  // Native `autoFocus` only fires on mount, but this input stays mounted while
-  // the filter tree is merely hidden with CSS — so focus it whenever autoFocus
-  // becomes true (i.e. each time the tree opens), not just on first render.
+  // native autoFocus fires only on mount, but this input stays mounted while
+  // the tree is hidden with css, so it is focused whenever autoFocus turns true
   useEffect(() => {
     if (autoFocus) {
       inputRef.current?.focus()

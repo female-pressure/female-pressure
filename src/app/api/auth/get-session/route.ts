@@ -10,7 +10,6 @@ import { logError } from "@/lib/log"
 function createInvalidSessionResponse(hasCookie: boolean) {
   const response = NextResponse.json({ session: null, user: null })
 
-  // Delete cookie if it existed but session is invalid
   if (hasCookie) {
     response.cookies.set(SESSION_COOKIE_NAME, "", {
       httpOnly: true,
@@ -29,18 +28,15 @@ function createInvalidSessionResponse(hasCookie: boolean) {
  * older than a day, cookie deleted when it is invalid or not allowed.
  */
 export async function GET(request: NextRequest) {
-  // Check if session cookie exists
   const hasCookie = request.cookies.has(SESSION_COOKIE_NAME)
 
   try {
     const session = await auth()
 
-    // If session is invalid, delete the cookie and return null
     if (!session || !session.user?.memberId) {
       return createInvalidSessionResponse(hasCookie)
     }
 
-    // Build success response
     const response = NextResponse.json({
       session: {
         userId: session.user.memberId,
@@ -59,12 +55,9 @@ export async function GET(request: NextRequest) {
       },
     })
 
-    // Refresh session if needed (rolling expiration)
     if (session.needsRefresh && session.sessionToken) {
-      // Update expires_at in database
       await refreshSession(session.sessionToken)
 
-      // Refresh cookie with new maxAge
       response.cookies.set(SESSION_COOKIE_NAME, session.sessionToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",

@@ -6,7 +6,7 @@ interface GdprCheckboxProps {
   checked: boolean
   errorMessage?: string[] | undefined
   onChange: (checked: boolean) => void
-  // the id of the message under the checkbox, see fieldAria
+  // the message under the checkbox
   errorId?: string
 }
 

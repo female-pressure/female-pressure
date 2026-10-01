@@ -29,7 +29,7 @@ export default function ViewProfileClient({ slug, initialData }: Props) {
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true)
-      setErrorMessage(null) // reset on each fetch
+      setErrorMessage(null)
       try {
         const res = await fetch(
           `/api/profile-preview?slug=${slug}&access=${accessMode}`,
@@ -55,7 +55,6 @@ export default function ViewProfileClient({ slug, initialData }: Props) {
     }
   }, [accessMode, slug, initialData])
 
-  // Spinner delay logic
   useEffect(() => {
     let delayTimeout: ReturnType<typeof setTimeout>
 

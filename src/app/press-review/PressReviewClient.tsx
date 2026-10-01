@@ -19,7 +19,6 @@ export default function PressReviewClient({ items }: Props) {
   const [selectedYear, setSelectedYear] = useState<number | null>(null)
   const [searchTerm, setSearchTerm] = useState("")
 
-  // Get available years from items
   const years = Array.from(
     new Set(items.map((item) => yearOf(item.date)))
   ).sort((a, b) => b - a)
@@ -35,7 +34,6 @@ export default function PressReviewClient({ items }: Props) {
       ? items.filter((item) => yearOf(item.date) === selectedYear)
       : items
 
-  // Group items by year
   const groupedByYear: Record<number, PressReview[]> = {}
   for (const item of filteredItems) {
     const year = yearOf(item.date)

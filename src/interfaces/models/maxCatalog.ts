@@ -20,8 +20,7 @@ export interface MaxCatalogEntry {
   table_name: string
   type: string
   maximum: number | null
-  // as postgres stores it - the form the admin edits and postgres round-trips
-  // (03:00:00, 6 mons, 7 days)
+  // as postgres stores it, the form the admin edits and postgres round-trips
   interval: string | null
   // the same interval broken into parts, so the page can print "3 hours"
   // instead of "03:00:00". null on a maximum row
@@ -37,7 +36,7 @@ export interface MaxCatalogUsage {
   table_name: string
   type: string
   highest: number
-  // count held -> how many members hold that many, e.g. { "1": 200, "3": 12 }
+  // count held -> how many members hold that many
   spread: Record<string, number>
 }
 

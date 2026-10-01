@@ -11,9 +11,8 @@
   @include m.cover-background-gradient;
 }
 
-// the page renders its own footer, so it sits inside .main instead of after it.
-// .main's min-height still leaves room for a footer that is no longer below it,
-// so fill the window here and push the footer to the bottom of that
+// the page's own footer sits inside .main, whose min-height still leaves room
+// for one below it, so fill the window here and push the footer down
 .page {
   display: flex;
   flex-direction: column;

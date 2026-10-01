@@ -16,7 +16,7 @@ import unfoldIcon from "../../../public/symbols/unfold.svg"
 
 interface AccordionProps {
   categories: Category[]
-  // the answers' plain text, extracted on the server - see answerText.ts
+  // the answers' plain text, extracted on the server
   answerIndex: Record<string, string>
 }
 

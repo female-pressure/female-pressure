@@ -12,9 +12,8 @@ type HomeGlobeProps = {
   data: CountryData[]
 }
 
-/** The home page's background globe. Its pause control lives in the content
- *  grid (GlobeRotationToggle) rather than here, because this layer is
- *  z-index -1 and sits behind the page content. */
+/** the pause control lives in the content grid, not here: this layer is
+ *  z-index -1 and sits behind the page content */
 export default function HomeGlobe({ data }: HomeGlobeProps) {
   const rotating = useGlobeRotation()
 

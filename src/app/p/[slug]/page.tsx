@@ -85,6 +85,4 @@ const ProfilePage = async ({ params }: Props) => {
   )
 }
 
-// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
-// Now using await connection() to opt into dynamic rendering
 export default ProfilePage

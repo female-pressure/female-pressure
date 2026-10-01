@@ -13,15 +13,14 @@ interface CustomUser {
   memberId?: string
 }
 
-// Create the auth client (no plugins needed - we use custom endpoints)
+// no plugins: sign-in uses custom endpoints
 const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000",
 })
 
-// Export the session hook from Better Auth
 const { useSession: useBetterAuthSession } = authClient
 
-// Custom signOut that uses our logout endpoint (avoids database session deletion)
+// our logout endpoint (avoids database session deletion)
 export async function signOut(options?: { redirectTo?: string }) {
   try {
     await fetch("/api/auth/logout", {
@@ -29,30 +28,27 @@ export async function signOut(options?: { redirectTo?: string }) {
       credentials: "include",
     })
 
-    // Redirect after sign out
     if (options?.redirectTo) {
       window.location.href = options.redirectTo
     } else {
       window.location.href = "/"
     }
   } catch {
-    // Still redirect even if there's an error
     window.location.href = options?.redirectTo || "/"
   }
 }
 
-// Custom useSession hook that matches NextAuth's interface
+// keeps the shape of NextAuth's useSession
 export function useSession() {
   const session = useBetterAuthSession()
 
-  // better-auth keeps one shared session store, so refetching from anywhere
-  // updates every consumer, the header included. wrapped rather than passed
-  // straight through, so both returns below have the same shape
+  // one shared session store, so a refetch anywhere updates every consumer;
+  // wrapped so both returns below have the same shape
   const refetch = () => {
     session?.refetch()
   }
 
-  // Handle case where session might be undefined during SSR
+  // undefined during ssr
   if (!session) {
     return {
       data: null,
@@ -61,7 +57,6 @@ export function useSession() {
     }
   }
 
-  // Transform to match NextAuth's useSession return type
   return {
     data: session.data?.user
       ? {

@@ -19,9 +19,8 @@ const MAX_SEARCH_RESULTS = 10_000
 export async function POST(req: NextRequest) {
   const session = await auth()
 
-  // the search box cancels the request still in flight whenever the criteria
-  // change, which can cut the body short while it is being read. nobody reads
-  // the response of a cancelled request, so this only has to not throw.
+  // a changed search cancels the request in flight, which can cut the body
+  // short; nobody reads that response, so this only has to not throw
   let body: RequestData
   try {
     body = await req.json()

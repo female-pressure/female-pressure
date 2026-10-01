@@ -13,7 +13,7 @@ const HomeClientWrapper = () => {
     setMounted(true)
   }, [])
 
-  // Don't render until after hydration to avoid mismatch
+  // not before hydration, to avoid a mismatch
   if (!mounted) {
     return null
   }

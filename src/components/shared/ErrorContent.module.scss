@@ -22,16 +22,9 @@
   font-size: min(13.333vw, 6.25rem);
 }
 
-// the left eye is the right one flipped, which does two things at once.
-//
-// the dots sit on the left of their disc [green at 9 o'clock, yellow ~18deg
-// above], so mirroring brings the green one to 3 o'clock with the yellow still
-// above the line — a half-turn would put it below. the flip also reverses the
-// apparent rotation, so no animation-direction is needed: the dots meet facing
-// each other, sweep up and apart, and return round the bottom.
-//
-// it has to be a wrapper: .eye already animates a transform, which would
-// replace this one.
+// mirrored, not half-turned: the yellow dot stays above the line, and the
+// rotation reverses so the dots meet facing each other. a wrapper, because
+// .eye's own animated transform would replace this one
 .mirrored {
   transform: scaleX(-1);
 }
@@ -48,9 +41,8 @@
   gap: v.$small-gap;
 }
 
-// "try again" has to be a button for reset(), but reads as the link beside it:
-// .clickLink carries the look and global.scss the font and colour, so only the
-// button's own chrome is left to undo
+// a button for reset() that reads as the link beside it: .clickLink and
+// global.scss style it, so only the button's own chrome is undone
 .buttonReset {
   background: none;
   border: none;

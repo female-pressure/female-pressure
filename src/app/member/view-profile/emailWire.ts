@@ -1,12 +1,7 @@
 /*
- * The profile preview renders <ProfileData> inside a client component, and
- * every prop crossing that boundary is serialized into the html — so a clean
- * "user@domain" would sit in view-source and defeat the PublicEmail
- * obfuscation.
- *
- * So the server splits each address into { user, domain } before the boundary
- * and the client rejoins it in memory, just before rendering. The joined
- * string never reaches the served html.
+ * Props crossing into a client component are serialized into the html, so a
+ * whole address would sit in view-source and defeat the PublicEmail
+ * obfuscation: the server splits each address, the client rejoins it in memory.
  */
 import type { BookingContact } from "@/interfaces/BookingContact"
 import type { MemberProfileData } from "@/interfaces/models/members"
@@ -32,8 +27,7 @@ const splitOrNull = (email: string | null): SplitAddress | null =>
 const joinOrNull = (address: SplitAddress | null): string | null =>
   address ? `${address.user}@${address.domain}` : null
 
-// server side: replace clean email strings with split { user, domain } before
-// the member object is serialized into the client boundary
+// server side, before the client boundary
 export const stripMemberEmails = (
   member: MemberProfileData
 ): WireMemberProfileData => ({
@@ -44,8 +38,7 @@ export const stripMemberEmails = (
     : null,
 })
 
-// client side: rebuild the joined addresses in memory for ProfileData; the
-// result is never serialized, so the clean address stays out of the HTML
+// client side: the result is never serialized
 export const restoreMemberEmails = (
   wire: WireMemberProfileData
 ): MemberProfileData => ({

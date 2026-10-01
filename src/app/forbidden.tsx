@@ -28,13 +28,10 @@ export default async function ForbiddenPage() {
     redirect(endedSessionLoginUrl(path))
   }
 
-  // the admin look belongs to the admin area, so the route decides and the role
-  // confirms: on the role alone a non-admin got the admin header on /admin, and
-  // an admin got it on member pages
+  // the route decides the admin look and the role confirms it: by role alone an
+  // admin would get it on member pages
   const adminFace = !!path?.startsWith("/admin") && session.user.isAdmin
 
-  // the heading takes the admin tint only in the admin face; the public one
-  // keeps the site's normal h1 colour
   const message = (
     <>
       <h1 className={adminFace ? styles.heading : undefined}>
@@ -45,11 +42,8 @@ export default async function ForbiddenPage() {
     </>
   )
 
-  // two faces: an admin refused inside the admin area keeps that look — admin
-  // header [this page replaces the admin layout, and the root header stays out
-  // of the way on admin routes, so otherwise there would be none], no footer,
-  // plain background. everyone else, an admin refused elsewhere included, gets
-  // the public look
+  // an admin refused inside the admin area keeps that look; this page replaces
+  // the admin layout, so it brings the admin header itself
   return (
     <>
       <ScrollToTopOnMount />

@@ -1,8 +1,6 @@
-// The account-creation link is the one part that must always be there and
-// correct, so it, its instruction line and the validity notice are composed
-// here and cannot be edited: admins write only the welcome and the closing.
-// The admin preview and the send endpoint both import this, so what is shown
-// and what is sent cannot drift apart.
+// The account-creation link, its instruction and the validity notice are fixed
+// here so they are always there and correct; admins write only the welcome and
+// the closing. Preview and send both use this, so they cannot drift apart.
 
 import { ADMIN_SIGNOFF } from "./signature"
 
@@ -31,8 +29,6 @@ interface ComposeApproveEmailInput {
   validity: string
 }
 
-// Assemble the final email body. The instruction+link block and the validity
-// line are always included in this fixed order; only `intro` and `outro` come from the admin.
 // Empty admin segments are dropped so the spacing stays clean.
 export const composeApproveEmail = ({
   intro,

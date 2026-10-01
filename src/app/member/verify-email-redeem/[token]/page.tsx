@@ -128,16 +128,13 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
     )
   }
 
-  // first-time invite verify just advanced applicant -> approved; go to the
-  // create-account form to finish onboarding
+  // the invite verify just approved her: on to the create-account form
   if (result.invited) {
     return <ClientRedirect to={`/create-account-invite/${token}`} />
   }
 
-  // only non-invite verifications reach this point, and the session is looked
-  // up here so the invite path skips the query. being logged in means an email
-  // change, which is why the screens below sign the member out and ask for a
-  // fresh login with the new address
+  // looked up only here, so the invite path skips the query. logged in means an
+  // email change, so the screens below ask for a fresh login
   const session = await auth()
   const memberId = session?.user?.memberId
   const isLoggedIn = !!memberId
@@ -185,6 +182,4 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   )
 }
 
-// MIGRATED: Was export const dynamic = 'force-dynamic' (incompatible with Cache Components)
-// Now using await connection() to opt into dynamic rendering
 export default VerifyEmailRedeem

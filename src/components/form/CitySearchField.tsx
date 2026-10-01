@@ -14,9 +14,7 @@ type Props = {
   placeholder?: string
 }
 
-// single-city wrapper around the profile-settings LocationSearchField:
-// search the geo catalog until a city is picked, then show the selection
-// with a clear button. catalog-only — the value is only set on selection.
+// catalog-only: the value is set only when a city is picked
 const CitySearchField = ({
   value,
   onChange,

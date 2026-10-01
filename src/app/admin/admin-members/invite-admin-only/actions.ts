@@ -33,7 +33,6 @@ export async function inviteAdminOnly(
   _prevState: InviteAdminOnlyState,
   formData: FormData
 ): Promise<InviteAdminOnlyState> {
-  // only a superadmin may invite; the acting superadmin becomes the row's inviter_id
   const { problem, session } = await requireSuperadminSession()
   if (problem) {
     return { success: false, error: problem }
@@ -108,8 +107,8 @@ export async function inviteAdminOnly(
   }
 
   const token = encodeToken({ randomString, memberId })
-  // the invite link reuses the existing email-verify redeem route; the redeem
-  // handler (6.2) branches invited rows onward to the create-account form
+  // reuses the email-verify redeem route, which sends invited rows on to the
+  // create-account form
   const inviteLink = buildUrl(`member/verify-email-redeem/${token}`)
   const linkValidity = formatDuration(
     await getMaxCatalogInterval("members", "invite_verify")

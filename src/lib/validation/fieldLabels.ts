@@ -1,7 +1,5 @@
-// the words the forms use for each schema key: safeParse reports keys, and
-// some differ from the label on screen [workfields is "work fields", booking is
-// "booking contact"], so the note above the save button translates through
-// here. shared by both profile forms.
+// safeParse reports schema keys, some of which differ from the label on screen,
+// so the note above the save button translates through here
 const fieldLabels: Record<string, string> = {
   firstName: "first name",
   lastName: "last name",

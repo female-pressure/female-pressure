@@ -24,9 +24,8 @@ $eyes-green: #35ce50;
   }
 }
 
-// the animated eye sits where the other project pages put their logo image.
-// it lives in a wrapper rather than taking the global .logoImage class directly,
-// so it never has to out-specify AnimatedEye's own position: relative.
+// the eye takes the place of a logo image, in a wrapper so it never has to
+// out-specify AnimatedEye's own position: relative
 .titleEye {
   position: absolute;
   top: -30px;

@@ -5,12 +5,8 @@ import type {
   MaxCatalogUsage,
 } from "@/interfaces/models/maxCatalog"
 
-// What each max_catalog row controls, in an admin's words. Keys are
-// "<table_name>::<type>" as stored, and this order is the page's order; an
-// unlisted row still appears with its raw table_name / type, so nothing added
-// to the catalog goes unnoticed. Both lists are alphabetical by label, which
-// happens to put the two work field rows together — they are validated against
-// each other.
+// this order is the page's order: alphabetical by label, which keeps the two
+// work field rows together (they are validated against each other)
 const MAXIMUM_LABELS: Record<string, string> = {
   "names::affiliation": "affiliations",
   "names::alias": "aliases",
@@ -37,8 +33,7 @@ const INTERVAL_LABELS: Record<string, string> = {
   "names::slug_update": "slug change: waiting period",
 }
 
-// a caution shown beside the row it belongs to, with the link inside the
-// sentence rather than trailing after it
+// a caution beside its row, with the link inside the sentence
 type RowNote = {
   before: string
   linkText: string
@@ -66,7 +61,7 @@ export const entryKey = (
 export const isMaximumEntry = (entry: MaxCatalogEntry): boolean =>
   entry.maximum !== null
 
-// the label to show, falling back to the raw identifiers for an unknown row
+// unknown rows show their raw identifiers, so nothing new goes unnoticed
 export const entryLabel = (entry: MaxCatalogEntry): string => {
   const key = entryKey(entry)
   return (
@@ -76,7 +71,7 @@ export const entryLabel = (entry: MaxCatalogEntry): string => {
   )
 }
 
-// sort by the order of the label maps; unknown rows go last, alphabetically
+// unknown rows go last, alphabetically
 export const sortEntries = (entries: MaxCatalogEntry[]): MaxCatalogEntry[] => {
   const order = [
     ...Object.keys(MAXIMUM_LABELS),
@@ -92,8 +87,8 @@ export const sortEntries = (entries: MaxCatalogEntry[]): MaxCatalogEntry[] => {
   })
 }
 
-// "03:00:00" reads as 3 hours, "6 mons" as 6 months - postgres rewrites what it
-// is given, so the stored form is kept in the input and this is shown beside it
+// postgres rewrites intervals ("6 mons"), so the input keeps the stored form
+// and this readable one is shown beside it
 export const formatIntervalParts = (parts: IntervalParts | null): string => {
   if (!parts) {
     return ""
@@ -111,7 +106,6 @@ export const formatIntervalParts = (parts: IntervalParts | null): string => {
   return pieces.length > 0 ? pieces.join(" ") : "0 minutes"
 }
 
-// how many members hold more than the given number, from the usage spread
 export const membersOver = (
   usage: MaxCatalogUsage | undefined,
   maximum: number

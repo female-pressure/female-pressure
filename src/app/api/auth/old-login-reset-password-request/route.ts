@@ -15,7 +15,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ errors: ["invalid-token"] }, { status: 400 })
     }
 
-    // check if there is a member by that legacy username in the database
     const result = await verifyOldLoginMember(decrypted.memberId, data.oldLogin)
 
     if (result.length === 0) {
@@ -32,7 +31,6 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // all good — redirect to verify-email route
     const redirectTo = `/member/verify-email/${data.token}`
     return NextResponse.json({ redirectTo })
   } catch (error) {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 
 // True where the primary pointer is a fingertip. Starts false so the server
-// render and the first client render agree;
+// render and the first client render agree.
 export function useCoarsePointer() {
   const [isCoarsePointer, setIsCoarsePointer] = useState(false)
 

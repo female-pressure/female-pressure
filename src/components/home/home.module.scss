@@ -33,7 +33,7 @@
 }
 
 .memberCountRow {
-  // Span both grid columns, or the row would sit under the left card only.
+  // span both columns, or the row sits under the left card only
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -45,8 +45,7 @@
   margin-right: auto;
 }
 
-// Second copy, floating at the top of the page. Only one of the two is ever
-// displayed.
+// second copy, floating at the top of the page; only one of the two shows
 .rotationToggle.toggleFloating {
   display: none;
 }
@@ -92,19 +91,11 @@
   margin-top: -20px;
 }
 
-// ------------------------------
-// Tablet-ish range (max-width: 1300px)
-// ------------------------------
-
 @media (max-width: 1300px) {
   .buttonContainer {
     width: 75%;
   }
 }
-
-// ------------------------------
-// Tablet breakpoint (<= 880px)
-// ------------------------------
 
 @media #{b.$tablet} {
   .homeContainer {
@@ -159,8 +150,8 @@
 
   .rotationToggle.toggleFloating {
     display: flex;
-    // .mapContainer is anchored to the top of the page here, so this offset is
-    // measured from there. z-index lifts it over .homeContainer (z-index 2).
+    // .mapContainer is anchored to the top of the page here, so the offset is
+    // measured from there; z-index lifts it over .homeContainer
     position: absolute;
     top: 96px; // clear of the light blue header band
     right: v.$container-padding;

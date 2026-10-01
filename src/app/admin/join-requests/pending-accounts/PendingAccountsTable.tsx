@@ -83,14 +83,13 @@ const PendingAccountsTable = (props: Props) => {
   // bumped when the open account is reloaded after locking it again, so its
   // comment field loads the stored comment afresh
   const [reloadKey, setReloadKey] = useState(0)
-  // the next page data is a reload after the lost lock changed hands or was
-  // regained: is the open account still there
+  // after a lost lock changed hands or was regained: check that the open
+  // account is still in the next page data
   const checkOpenAccountRef = useRef(false)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
   const router = useRouter()
-  // your own lock opens like a free row, so only another admin's lock greys a
-  // row. the id comes from the page: useSession() has no session during the
-  // server render, so the html greyed your own row and hydration kept it
+  // only another admin's lock greys a row. the id comes from the page: during
+  // the server render useSession() is empty, which greyed your own row too
   const isLockedByOther = (account: PendingAccount) =>
     !!account.locked_by && String(account.locked_by_id) !== props.adminMemberId
   const {
@@ -147,7 +146,6 @@ const PendingAccountsTable = (props: Props) => {
     }
   }, [props.accounts])
 
-  // reloads the page data and checks the open account against it (effect above)
   const refreshWithOpenAccount = () => {
     checkOpenAccountRef.current = true
     router.refresh()

@@ -13,7 +13,6 @@ export async function POST(req: NextRequest) {
     const body: RequestData = await req.json()
     term = body.term
   } catch {
-    // If JSON parsing fails, return empty results
     return NextResponse.json({ results: [] })
   }
 

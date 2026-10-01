@@ -7,10 +7,8 @@ import { endedSessionLoginUrl } from "@/lib/returnPath"
 
 import styles from "./admin.module.scss"
 
-// the wrapper is deliberately static: it covers the body gradient (see
-// admin.module.scss), and it has to be in the prerendered shell, or the page
-// paints the gradient first. everything that needs the session — the access
-// check included — sits inside the boundary and streams in after
+// static on purpose: the gradient cover must be in the prerendered shell or the
+// gradient flashes; session parts (access check too) stream in inside the boundary
 export default function AdminLayout({
   children,
 }: {

@@ -13,7 +13,7 @@ const applyMemberRedirectSchema = z.object({
 })
 
 // from approval up, like the rest of the member link queue: any admin may apply
-// a cosmetic redirect [https, www, trailing slash], only a superadmin any other.
+// a cosmetic redirect (https, www, trailing slash), only a superadmin any other.
 // the model checks the rule again, so the page's buttons are not the guard.
 export async function POST(req: NextRequest) {
   const { denied, session, adminMemberId } =

@@ -73,16 +73,14 @@ const AdminSlugEditForm = ({
     }
   )
 
-  // hold errors in local state so the flash's auto-reset (which clears the
-  // whole action state) doesn't also wipe the inline messages and red borders.
-  // they're set when the action returns them and cleared only when the admin
-  // edits a field or reloads (remount); a successful change clears them too.
+  // a local copy, so the flash's auto-reset of the action state doesn't wipe
+  // the inline errors; cleared on edit, reload or a successful save
   const [errors, setErrors] = useState<typeof state.errors>(state.errors)
 
   useEffect(() => startTransition(reset), [])
 
-  // the session has ended: the login page says so. a lock refusal goes to the
-  // page, which offers "lock again"
+  // a lost session shows on the login page; a lock refusal goes to the page,
+  // which offers "lock again"
   useEffect(() => {
     if (state.lockLost && state.error) {
       refuseLock(state.error)
@@ -104,9 +102,8 @@ const AdminSlugEditForm = ({
     }
   }, [state.success, state.member])
 
-  // a display name change can move slug raw and slug count, so the fields follow
-  // the member the panel holds. after this form's own save the props equal what
-  // was typed, so nothing visibly changes.
+  // a display name change can move slug raw and count, so the fields follow the
+  // panel's member; after this form's own save nothing visibly changes
   useEffect(() => {
     const raw = slugRaw ?? ""
     const count =

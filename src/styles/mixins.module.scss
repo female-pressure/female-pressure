@@ -1,8 +1,7 @@
 @use "variables.module" as v;
 
-// Grows the tappable area on touch devices without changing layout. $width /
-// $height is the area wanted [~44px for a fingertip], $offset-x / $offset-y
-// shift it off-centre, away from a neighbouring control.
+// Grows the tappable area on touch devices without changing layout (~44px for a
+// fingertip); the offsets move it away from a neighbouring control.
 // Not for an element that already carries its own ::after.
 @mixin touch-target($width: 44px, $height: 44px, $offset-x: 0, $offset-y: 0) {
   position: relative;
@@ -27,9 +26,8 @@
   height: 40px;
 }
 
-// Paints over the body gradient where a plain background is wanted. Tied to an
-// element, so it lasts exactly as long as that element — a rule keyed on the
-// route would outlive a soft navigation.
+// Paints over the body gradient. Tied to an element, so it ends with it; a rule
+// keyed on the route would outlive a soft navigation.
 // Not for an element that already carries its own ::before.
 @mixin cover-background-gradient {
   &::before {
@@ -41,9 +39,8 @@
   }
 }
 
-// The floating box of <FlashMessage> and <FloatingMessage>: one shape, so they
-// differ only in how long they stay. The caller sets background and text
-// colour. The inner .message rule comes with it, as styles.message.
+// Shared by <FlashMessage> and <FloatingMessage>; the caller sets background and
+// text colour. Brings the inner .message rule with it.
 @mixin message-box {
   box-shadow: 0 8px 20px 2px rgba(0, 0, 0, 0.15);
   padding: 20px;
@@ -71,18 +68,10 @@
   }
 }
 
-// The spinner: a pale disc carrying a yellow and a green dot that orbit and
-// pulse. The rotation sits on the disc because the dots are its ::before and
-// ::after, and the disc itself, one plain colour, cannot be seen to turn.
-//
-// Shared by <Spinner> and the error page, which wants it at 300px and slow, so
-// the geometry lives here rather than in two copies.
-//
-// Sized in em: font-size scales the whole figure. $duration is the disc's own
-// rotation; the dots carry their animations on the pseudo-elements, so
-// animation-direction on the element reverses the spin and leaves them
-// pulsing forwards. The three colours are hardcoded again in
-// AnimatedEye.module.scss.
+// The spinner, shared by <Spinner> and the error page. The rotation sits on the
+// plain disc because the dots are its pseudo-elements; they carry their own
+// animations, so animation-direction on the element reverses only the spin.
+// Sized in em. The colours are repeated in AnimatedEye.module.scss.
 $spinner-bg: #daeeed;
 $yellow-dot: #ffcd02;
 $green-dot: #35ce50;

@@ -14,7 +14,7 @@ interface Props {
   placeholder: string
   name?: string
   autoComplete?: string
-  // the id of the message under the field, see fieldAria
+  // the message under the field
   errorId?: string
 }
 

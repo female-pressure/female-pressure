@@ -52,7 +52,6 @@ export const adminCommentMaxLength = 500
 export const projectDescriptionMaxLength = 130
 export const nameMaxLength = 50
 
-// bundled form schemas – tied to specific forms
 export const signInSchema = object({
   email: string().trim().min(1, "email or username is required"),
   password: string().min(1, "password is required"),
@@ -150,17 +149,13 @@ export const adminOnlyProfileSettingsSchema =
     ),
   })
 
-// an admin may not know a member's last name and must not invent one: blocking
-// every other edit until it is researched would defeat admin access, and ~160
-// migrated members have none. the column is nullable, so this stays inside what
-// the database allows; a member editing her own profile still needs one.
+// an admin may not know a last name (many migrated members have none) and must
+// not invent one or be blocked from every other edit. the column is nullable; a
+// member editing her own profile still needs one.
 export const adminMemberProfileSchema = memberProfileSettingsSchema.extend({
   lastName: nullable(stringMax(nameMaxLength)),
 })
 
-// which schema the admin panel validates against: a never-recorded last name
-// may stay empty, an existing one must not be removable — that is data loss,
-// not maintenance. decided from the database, never from the payload.
 // an optional field: blank is stored as null
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess(
@@ -168,7 +163,6 @@ const optional = <T extends z.ZodType>(schema: T) =>
     nullable(schema)
   )
 
-// admin only
 export const slugSchema = object({
   slugRaw: string()
     .trim()
@@ -177,7 +171,6 @@ export const slugSchema = object({
   slugCnt: slugCountValidator,
 })
 
-// admin only; blank clears the year
 export const yearDeceasedSchema = optional(
   union([
     number(),
@@ -194,6 +187,9 @@ export const yearDeceasedSchema = optional(
   )
 )
 
+// a never-recorded last name may stay empty, an existing one must not be
+// removable: that is data loss, not maintenance. decided from the database,
+// never from the payload.
 export const buildAdminProfileSchema = (
   isAdminOnly: boolean,
   lastNameMissing: boolean
@@ -226,7 +222,6 @@ export const joinFormSchema = object({
   ),
 }).refine(
   (data) => {
-    // If gender question is "no", genderDetail is required
     return data.genderQuestion === "yes" || !!data.genderDetail?.trim()
   },
   {
@@ -608,7 +603,7 @@ export const podcastSchema = object(podcastFields).refine(
   specialTitleIssue
 )
 
-// older episodes lack a link or a cover [#80, #100], so editing allows them empty
+// older episodes lack a link or a cover, so editing allows them empty
 export const podcastUpdateSchema = object({
   ...podcastFields,
   recording_artist: optional(stringMax(50)),

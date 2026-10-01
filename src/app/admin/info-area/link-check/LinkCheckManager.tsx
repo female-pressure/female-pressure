@@ -27,8 +27,7 @@ const TABS: { key: LinkCheckState; label: string }[] = [
   { key: "redirected", label: "redirected" },
 ]
 
-// the source groups the queue filters by. one brokenlinks row can carry several
-// sources, so a row can sit under more than one chip.
+// a row can carry several sources, so it can sit under more than one chip
 const SOURCE_GROUPS = [
   { key: "press", label: "press review", sources: ["press.art_link"] },
   { key: "links", label: "links", sources: ["links.link"] },

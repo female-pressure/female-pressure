@@ -19,10 +19,9 @@ import type { ProgrammeLink } from "./programmeData"
 
 import styles from "./perspectives.module.scss"
 
-// no photo renders wider than its own pixel width: the 2000px files look sharp
-// at 480, and the handful of small ones stay small rather than going soft.
-// portraits get a tighter cap, taken from Uta's natural 320: at 480 a 1:1.5
-// portrait runs to about 720px tall, which dwarfs the landscape shots next to it
+// no photo renders wider than its own pixel width, so small ones never go soft.
+// portraits get a tighter cap: at 480 a 1:1.5 portrait runs to about 720px tall
+// and dwarfs the landscape shots next to it
 const MAX_PHOTO_WIDTH = 480
 const MAX_PORTRAIT_WIDTH = 320
 

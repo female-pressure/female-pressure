@@ -13,6 +13,6 @@
   display: block;
 
   @media (max-width: v.$tablet) {
-    display: none; // Hide pager on mobile
+    display: none;
   }
 }

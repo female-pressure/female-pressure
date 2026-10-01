@@ -290,9 +290,8 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   padding-top: 20px;
 }
 
-// the profile fields are wrapped in a fieldset so a single disabled attribute
-// can switch the whole form read-only; strip the browser's default chrome so
-// it lays out exactly like the plain block it replaces
+// a fieldset, so one disabled attribute makes the form read-only; without the
+// browser's default chrome
 .editFieldset {
   margin: 0;
   padding: 0;
@@ -325,9 +324,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   pointer-events: none;
 }
 
-// the email address as a mailto: link. it carries the global .clickLink style
-// (black/bold, mint hover); pointer-events:auto keeps it clickable and
-// selectable even inside the read-only fieldset (pointer-events:none).
+// stays clickable and selectable inside the read-only fieldset
 .contactLink {
   word-break: break-all;
   user-select: text;

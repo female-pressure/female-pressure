@@ -18,9 +18,8 @@ type RouteContext = {
   params: Promise<{ memberId: string }>
 }
 
-// The admin only supplies the two free-text segments. The greeting, the
-// account-creation link, its instruction line and the validity notice are all
-// composed server-side so the link can never be edited away.
+// The admin supplies only the two free-text segments; the rest is composed
+// here so the link can never be edited away.
 
 export async function POST(req: NextRequest, context: RouteContext) {
   const { denied, adminMemberId } = await requireAdminSection("join-requests")

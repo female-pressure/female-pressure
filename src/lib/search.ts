@@ -20,10 +20,8 @@ const UNACCENT_PATTERN = new RegExp(
 )
 
 /**
- * Folds a value as `fp_admin.lt_unaccent` does in SQL: trimmed, lower case,
- * unaccented. NFD strips every accent Unicode writes as a combining mark; the
- * generated map covers the letters it cannot [ss, o, ae], which postgres's
- * unaccent dictionary folds. `yarn generate-unaccent-map` keeps them in step.
+ * folds as `fp_admin.lt_unaccent` does in sql. NFD strips combining marks; the
+ * generated map adds letters postgres's unaccent folds and NFD cannot
  */
 export const normalizeForSearch = (value: string): string =>
   value
@@ -36,17 +34,12 @@ export const normalizeForSearch = (value: string): string =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
 
-/**
- * normalizeForSearch without separators, so "dj lag", "DJ-Lag" and "DJ_Lag" all
- * become "djlag". The SQL twin is `fp_admin.flat_name`.
- */
+/** without separators, so "DJ-Lag" matches "dj lag"; sql twin: flat_name */
 export const flattenForSearch = (value: string): string =>
   normalizeForSearch(value).replace(/[^\p{L}\p{N}]+/gu, "")
 
-/**
- * A matcher for one term, separator-insensitive — except for a term that is
- * only separators: "@" must match addresses, not flatten to "" and match all.
- */
+/** separator-insensitive, except a term of only separators: "@" must match
+ *  addresses, not flatten to "" and match everything */
 export const searchTermMatcher = (term: string) => {
   const flatTerm = flattenForSearch(term)
   if (flatTerm) {
@@ -60,19 +53,11 @@ export const searchTermMatcher = (term: string) => {
 const lcPartialMatch = (a: string, b: string): boolean =>
   normalizeForSearch(a).includes(normalizeForSearch(b))
 
-// --- text search matchers, shared by the admin editors and the public pages ---
-
-// strip html tags to plain text so a description is searchable without matching
-// tag/attribute noise; a space keeps adjacent words apart
+// a space, not "", keeps words in adjacent tags apart
 export const stripHtml = (html: string): string => html.replace(/<[^>]*>/g, " ")
 
-// the needle is already normalized; the haystack still has to be
-/**
- * A url without the final label of its host: "example.com/x" becomes
- * "example/x", so a bare "com" stops matching nearly every url while host words
- * and paths still match. A regex, not the public suffix list, so "co.uk" loses
- * only the "uk".
- */
+/** drops the host's last label, so a bare "com" stops matching nearly every
+ *  url; a regex, not the public suffix list, so "co.uk" loses only the "uk" */
 const urlWithoutTld = (url: string): string => {
   const parts = /^([a-z][\w+.-]*:\/\/)?([^/?#]*)(.*)$/.exec(url)
   if (!parts) {
@@ -82,9 +67,8 @@ const urlWithoutTld = (url: string): string => {
   return scheme + host.replace(/\.[a-z]{2,24}$/, "") + rest
 }
 
-// a dot or slash means a url was typed and meant literally; a bare word was
-// not, and "com" against the whole url would match half the links page —
-// invisibly, since the rows show the title and keep the url in the href
+// a dot or slash means a url meant literally; a bare "com" against the whole
+// url would match half the links page, invisibly (rows show only the title)
 const URL_SHAPED = /[./]/
 
 const urlMatcher = (term: string) => {
@@ -100,12 +84,8 @@ const MIN_SEARCH_TERM_LENGTH = 2
 export const isSearchTerm = (term: string): boolean =>
   term.trim().length >= MIN_SEARCH_TERM_LENGTH
 
-// each matcher below takes the term as the user typed it, normalizes it once,
-// and returns a predicate to run over the rows
-
-// a title is a name, so separators are noise and it is matched flattened; a
-// url is structured, so ".com" keeps matching a literal ".com" and not the
-// "com" inside "commons"
+// titles match flattened (separators are noise); urls keep their structure,
+// so ".com" does not match the "com" inside "commons"
 export const linkMatcher = (term: string) => {
   const matches = searchTermMatcher(term)
   const matchesUrl = urlMatcher(term)
@@ -113,9 +93,8 @@ export const linkMatcher = (term: string) => {
     matches(link.link_name ?? "") || matchesUrl(link.link)
 }
 
-// true when the row matched only through its url: the row shows the title, so
-// that match is invisible and has to be said out loud, as the podcast pages do
-// for a hit in the tracklist
+// the row shows the title, so a url-only match is invisible and has to be
+// said out loud, as the podcast pages do for a tracklist hit
 export const linkUrlOnlyMatch = (term: string) => {
   const matches = searchTermMatcher(term)
   const matchesUrl = urlMatcher(term)
@@ -138,7 +117,6 @@ export const pressMatcher = (term: string) => {
   return (item: PressReview): boolean =>
     matches(item.journal ?? "") ||
     matches(item.article ?? "") ||
-    // a url, treated the same way as the one on the links page
     matchesUrl(item.art_link) ||
     matches(item.author ?? "")
 }
@@ -155,9 +133,8 @@ type PodcastSearchEntry = {
 export const buildPodcastSearchEntry = (
   podcast: Podcast
 ): PodcastSearchEntry => {
-  // flattened per track and field, then joined with spaces a flattened term
-  // cannot contain: "dj lag" finds "DJ_Lag" inside one field, but a match
-  // cannot run from one track or field into the next
+  // joined with spaces a flattened term cannot contain, so a match cannot run
+  // from one track or field into the next
   const tracklist = podcast.tracklist.map(flattenForSearch).join(" ")
   const description = flattenForSearch(stripHtml(podcast.description_html))
   const blob = [

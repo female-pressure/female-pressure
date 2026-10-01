@@ -73,8 +73,7 @@ function formatStatusLabel(status: string) {
   return STATUS_LABELS[status] ?? status.replace(/_/g, " ")
 }
 
-// invite-origin rows carry a small "i" bubble; tooltip and search show the
-// invited admin level
+// the invited admin level, for the "i" bubble's tooltip and the search
 function invitedNote(member: AdminMemberRow): string | null {
   if (!member.invited) {
     return null
@@ -95,39 +94,32 @@ const HEADERS: HeaderConfig[] = [
 
 interface Props {
   members: AdminMemberRow[]
-  // full catalog — feeds both the genre filter tree and the member edit forms
+  // the full catalog, for the filter and the edit forms
   availableGenres: Genres
   availableLocations: { continents: Continent[] }
-  // full catalog — used for both the table filters and the member edit forms
+  // the full catalog, for the filters and the edit forms
   availableWorkFields: WorkFields
   availablePronouns: string[]
   availableStatuses: { member: string[]; admin: string[] }
   maxCatalogLimits: MaxCatalogLimits
   slugChangeInterval: string
   inviteValidity: string
-  // pre-selected work-field filter (e.g. arriving from a work field's member
-  // count on the edit work fields page via ?workfield=)
   initialWorkFields?: string[]
-  // from the edit music genres page: ?genre= from a genre's or category's own
-  // member count, ?genrecategory= from a category's family count
+  // ?genre= from a genre's or category's own member count, ?genrecategory=
+  // from a category's family count
   initialGenres?: string[]
   initialGenreCategories?: string[]
-  // pre-selected pronouns filter, arriving from a set's member count on the
-  // edit pronouns page via ?pronouns=
   initialPronouns?: string[]
-  // member ids over a maximum, arriving from a member count on the edit
-  // maximums page via ?over=<table_name>:<type>, with the raw key as the label
+  // member ids over a maximum (?over=), labelled with the raw key
   initialOverIds?: number[]
   overLabel?: string | null
   // the logged-in admin, from the page, so server and browser agree on whose
   // locks are someone else's
   adminMemberId: string | null
-  // media_dom, for the link fields
   mediaDomains: MediaDomain[]
 }
 
-// "names:alias" reads as "aliases" on the pill; anything unmapped falls back
-// to the type as stored
+// pill labels; an unmapped type shows as stored
 const OVER_LABELS: Record<string, string> = {
   "names:alias": "aliases",
   "names:band": "band names",
@@ -335,9 +327,8 @@ const AdminMembersTable = ({
   mediaDomains,
 }: Props) => {
   const router = useRouter()
-  // your own lock opens like a free row, so only another admin's lock greys a
-  // row. the id comes from the page: useSession() has no session during the
-  // server render, so the html greyed your own row and hydration kept it
+  // only another admin's lock greys a row. the id comes from the page: during
+  // the server render useSession() is empty, which greyed your own row too
   const isLockedByOther = (member: AdminMemberRow) =>
     !!member.locked_by && String(member.locked_by_id) !== adminMemberId
   const [term, setTerm] = useState("")
@@ -361,10 +352,8 @@ const AdminMembersTable = ({
   const pronounsParam = searchParams.get("pronouns")
   const overParam = searchParams.get("over")
 
-  // ?pronouns= comes from a set's member count on the edit pronouns page.
-  // initialPronouns covers the first arrival, but coming back from that page
-  // often keeps the table as it was, so the preselection has to follow the
-  // parameter rather than the first render
+  // coming back from the edit pronouns page often keeps the table mounted, so
+  // the preselection follows ?pronouns=, not the first render
   useEffect(() => {
     if (pronounsParam === null) {
       return
@@ -525,10 +514,8 @@ const AdminMembersTable = ({
   }
 
   const togglePronounsFilter = (pronouns: string) => {
-    // the parameter only describes the preselection the table arrived with.
-    // changing the filter drops it from the url without navigating, so the
-    // other filters survive — and clicking the same member count again then
-    // counts as a change again
+    // the parameter is only the arrival preselection: drop it without
+    // navigating, so the other filters survive and the same count link works again
     const params = new URLSearchParams(window.location.search)
     if (params.has("pronouns")) {
       params.delete("pronouns")
@@ -719,8 +706,8 @@ const AdminMembersTable = ({
         void reloadSelectedMember(selectedMemberId)
       }
     },
-    // the table is behind the panel here; refreshed, it is current on the way back
-    // the red bar replaces the button; the yellow warning would contradict it
+    // the red bar replaces the button; the yellow warning would contradict it.
+    // the table behind the panel is refreshed for the way back
     onLockTaken: () => {
       if (flash?.message === lockExpiredMessage) {
         clearFlash()

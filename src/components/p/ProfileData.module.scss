@@ -91,9 +91,8 @@
   }
 }
 
-// the region belongs to the group's heading below mobile, where it shares the
-// label's line, and to the value column above it. it is rendered in both places
-// and one is hidden at each breakpoint
+// rendered twice, one hidden per breakpoint: in the group's heading below
+// mobile (on the label's line), in the value column above
 .keyRegion {
   display: none;
 }

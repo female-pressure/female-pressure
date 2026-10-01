@@ -110,8 +110,8 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   --jr-template-extra: 40px;
 }
 
-// the "lock again" button or the red bar at the top of the panel; set on the
-// wrapper, so the panel inside inherits it
+// room for "lock again" or the red bar; set on the wrapper so the panel
+// inside inherits it
 .wrapperLockLost {
   --jr-lock-extra: 56px;
 }
@@ -319,7 +319,6 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   flex: 1;
 }
 
-// the parts an admin can no longer use once her edit lock is lost
 .lockLost {
   opacity: 0.55;
 }
@@ -461,7 +460,6 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   flex: 0 0 auto;
 }
 
-// The closing segment grows to fill the leftover space...
 .composerSegment {
   flex: 1 1 0;
   min-height: 130px;

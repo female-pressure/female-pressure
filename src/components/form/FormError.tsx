@@ -7,7 +7,7 @@ import style from "./Form.module.scss"
 interface Props {
   errors: FormErrorMessage[]
   showLineBreak?: boolean
-  // a field's aria-describedby points here, see fieldAria
+  // a field's aria-describedby points here
   id?: string
 }
 

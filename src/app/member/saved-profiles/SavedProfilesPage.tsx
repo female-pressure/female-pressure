@@ -19,7 +19,7 @@ const SavedProfilesPage = ({ profiles }: Props) => {
   const isMobile = useIsMobile()
 
   const currentProfiles = isMobile
-    ? profiles // show all on mobile
+    ? profiles
     : profiles.slice(
         currentPage * PROFILES_PER_PAGE,
         currentPage * PROFILES_PER_PAGE + PROFILES_PER_PAGE

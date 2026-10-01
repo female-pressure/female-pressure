@@ -44,9 +44,8 @@ export async function POST(req: NextRequest, context: RouteContext) {
     const payload = parsed.data
     const subject = "your application to join female:pressure"
 
-    // A duplicate decline sends { intro, outro } and the links are composed
-    // here (server-side, real BASE_URL) so they can't be edited away; a normal
-    // decline sends the full { message } as before.
+    // a duplicate decline sends only intro and outro: its links are composed
+    // here so they can't be edited away
     const body =
       "intro" in payload
         ? composeDeclineDuplicateEmail({

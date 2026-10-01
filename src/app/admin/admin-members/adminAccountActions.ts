@@ -71,8 +71,7 @@ interface AdminWriteResult {
   lockLost?: boolean
 }
 
-// what the display name, slug and admin status forms get back. on success it
-// carries the member as stored now, so the panel shows the change at once.
+// on success it carries the stored member, so the panel shows the change at once
 interface AdminAccountSaveResult {
   success: boolean
   error?: string
@@ -153,8 +152,8 @@ export async function previewSlugAsAdmin(
     return { slug: "", notice: null, error: authError, displayNameError: null }
   }
 
-  // the member may have deleted their profile mid-edit; surface that as a flash
-  // (error) rather than a silently empty preview or an inline notice
+  // the member may have deleted her profile mid-edit: a flash, not a silently
+  // empty preview
   if (!(await memberExists(memberId))) {
     return {
       slug: "",
@@ -215,10 +214,6 @@ export async function updateMemberSlugAsAdmin(
   }
   const { slugCnt: count } = parsed.data
 
-  // wrapped so a legacy member's slug write passes the gdpr edit constraint.
-  // the slug-cooldown trigger can still fire inside the transaction, which then
-  // rolls back the consent flip and rethrows; the admin clears that with the
-  // max_catalog slug_update procedure, as for a rename
   try {
     const result = await withLegacyConsentBypass(memberId, (client) =>
       updateMember(
@@ -362,8 +357,7 @@ export async function deleteMemberAsAdmin(
     }
   }
   if (result === 0) {
-    // the member vanished between the pre-confirmation existence check and this
-    // delete (they removed their own profile in that window)
+    // she deleted her own profile after the pre-confirmation check
     return { success: false, error: memberAlreadyDeletedError }
   }
   if (!result) {
@@ -372,12 +366,8 @@ export async function deleteMemberAsAdmin(
   return { success: true }
 }
 
-/*
- * Ends every session of one member [superadmin only], for accounts whose owner
- * cannot act on their own any more. A member who can still log in has the
- * better tool: changing her password revokes every other session. The password
- * stays valid.
- */
+// for an owner who can't act any more; one who can log in should change her
+// password instead, which ends her other sessions. the password stays valid
 export async function logOutMemberAsAdmin(
   memberId: string,
   notify = false
@@ -401,8 +391,7 @@ export async function logOutMemberAsAdmin(
     return { success: false, error: lockProblem, lockLost: true }
   }
 
-  // read before the delete: nothing here depends on the sessions, but the
-  // address is worth having in hand before anything is destroyed
+  // read first, so the address is in hand before anything is destroyed
   const member = notify ? await getMemberNotifyAddress(memberId) : null
 
   // with every session gone nothing would release the locks she holds as an
@@ -421,16 +410,13 @@ export async function logOutMemberAsAdmin(
     success: true,
     count,
     notifiedAt: notify ? (member?.email ?? null) : undefined,
-    // a superadmin can do this to her own account, deleting the session this
-    // request runs on. the caller has to leave the admin area with a full page
-    // load: anything that stays on this route first hits AdminGate without a
-    // session and gets the forbidden page
+    // this request's own session can be among them: the caller must leave with
+    // a full page load, or AdminGate shows the forbidden page
     self: String(session.user.memberId) === String(memberId),
   }
 }
 
-// Revokes a pending admin_only invite [superadmin only]: deletes the invited
-// row and mails the invitee. Mirrors revokeApproval for pending accounts.
+// deletes a pending invite's row and mails the invitee, like revokeApproval
 export async function revokeInvite(
   memberId: string
 ): Promise<AdminWriteResult> {
@@ -455,11 +441,8 @@ export async function revokeInvite(
   return { success: true }
 }
 
-/*
- * A fresh invite link for an invitee who never clicked the first one: same
- * token, template and validity text as invite-admin-only/actions.ts. The
- * trigger re-stamps email_verify_until when the hash changes.
- */
+// same token, template and validity text as the first invite; a trigger
+// re-stamps email_verify_until when the hash changes
 export async function resendInvite(
   memberId: string
 ): Promise<AdminWriteResult> {
@@ -503,10 +486,7 @@ export async function resendInvite(
   return { success: true }
 }
 
-/*
- * Existence check before the delete confirmation, so a member who already
- * removed her own profile is reported instead of confirmed.
- */
+// so a member who already removed her own profile is reported, not confirmed
 export async function checkMemberExistsAsAdmin(memberId: string) {
   const authError = await requireSuperadmin()
   if (authError) {

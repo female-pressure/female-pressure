@@ -1,7 +1,5 @@
-// no "use client" here: only the error.tsx files import this, and they are
-// client components already. with the directive, next's typescript plugin
-// treats this file as an entry and flags reset, which is only exempt in files
-// named error.tsx.
+// no "use client": only the error.tsx files import this, and they are client
+// components. with it, next's ts plugin flags reset, exempt only in error.tsx
 
 import Link from "next/link"
 import { unstable_isUnrecognizedActionError } from "next/navigation"
@@ -17,10 +15,9 @@ export default function ErrorContent({
   error: Error & { digest?: string }
   reset: () => void
 }) {
-  // a form opened before a deploy calls a server action the new build no
-  // longer has. nothing was saved, and a reload loads the current build
-  // `as unknown`: the check is a type guard, and narrowing `error` itself would
-  // leave it `never` below
+  // a form opened before a deploy calls an action the new build no longer has;
+  // nothing was saved. `as unknown`: the type guard would narrow `error` itself
+  // and leave it `never` below
   if (unstable_isUnrecognizedActionError(error as unknown)) {
     return (
       <section className={styles.errorPage}>

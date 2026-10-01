@@ -35,8 +35,7 @@ type Props = {
   categories: MusicGenreCategory[]
 }
 
-// pending delete: the kind so the modal can word itself correctly, and for a
-// genre its category, so undoing the delete can put it back where it was
+// the kind words the modal; a genre's category lets the undo put it back
 type DeleteTarget = {
   name: string
   kind: "category" | "genre"
@@ -158,8 +157,7 @@ const MusicGenresManager = ({ categories }: Props) => {
     label: category.name,
   }))
 
-  // pills narrow to one category, then the search narrows within it — matching
-  // a genre by its own name or by its category name
+  // the search narrows within the picked category, by genre or category name
   const searchTermNormalized = searchTerm.trim().toLowerCase()
 
   const inScopeCategories = categories.filter(
@@ -187,9 +185,8 @@ const MusicGenresManager = ({ categories }: Props) => {
           })
           .filter(({ genres }) => genres.length > 0)
 
-  // the undo belongs to the tab the change was made on and shows only there.
-  // within that tab it sits above the category it happened in, or at the top
-  // when that category is not on screen
+  // the undo shows only on its own tab, above the category it happened in, or
+  // at the top when that category is not on screen
   const undoBelongsToTab = undoable?.meta?.tab === activeTab
   const anchorOnScreen =
     undoBelongsToTab &&
@@ -237,8 +234,7 @@ const MusicGenresManager = ({ categories }: Props) => {
     0
   )
 
-  // over the genre list: members who picked the category itself, a direct count
-  // like the rows underneath. ?genre= hits them exactly
+  // over the genre list: members who picked the category itself, like the rows
   const categoryDirectCounts = (category: MusicGenreCategory) => (
     <span className={genreStyles.categoryCounts}>
       {genreCountLabel(category.genre_count)} ·{" "}
@@ -258,9 +254,8 @@ const MusicGenresManager = ({ categories }: Props) => {
     </span>
   )
 
-  // on the categories tab the family is the meaningful number: every genre of
-  // it plus the category itself. ?genrecategory= filters the members page on
-  // the family and shows the tag as [techno]
+  // on the categories tab the family is what matters: the category plus all
+  // its genres, which the members page can filter on as one
   const categoryFamilyCounts = (category: MusicGenreCategory) => (
     <span className={genreStyles.categoryCounts}>
       {genreCountLabel(category.genre_count)} ·{" "}
@@ -280,8 +275,7 @@ const MusicGenresManager = ({ categories }: Props) => {
     </span>
   )
 
-  // TODO: remove this warning before going into production, once the legacy
-  // migration is finished
+  // TODO: remove before production
   const renameWarning = (
     <p className={styles.warning}>
       until the legacy migration is finished, do not rename a music genre or a
@@ -352,7 +346,6 @@ const MusicGenresManager = ({ categories }: Props) => {
       },
       "music genre updated",
       {
-        // the label names the action just taken, and what it was done to
         label:
           renamed && moved
             ? `undo rename music genre “${originalName}” to “${nextName}” and move it to “${nextParent}”`

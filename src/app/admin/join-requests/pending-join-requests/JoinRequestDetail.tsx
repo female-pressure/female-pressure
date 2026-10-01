@@ -86,15 +86,10 @@ export default function JoinRequestDetail({
   )
 
   const isDuplicate = (request.possible_duplicates?.length ?? 0) > 0
-  // an applicant who has not verified yet has the address in email_tobe and a
-  // null email;
   const isUnverifiedEmail = !request.email && !!request.email_tobe
   const emailAddress = isUnverifiedEmail ? request.email_tobe : request.email
-  // nothing here can be acted on until the applicant has verified their email:
-  // the actions are refused server-side anyway, and the message drafts would
-  // never be sent. read-only rather than disabled keeps them selectable and
-  // picks up .detailTextarea:read-only { cursor: default }. the same once the
-  // edit lock is lost, greyed then as well.
+  // nothing works before the applicant verifies (the server refuses it) or once
+  // the lock is lost; read-only rather than disabled keeps drafts selectable
   const canAct = !!request.email_verified && !lockLost
   const lockLostClass = lockLost && styles.lockLost
 

@@ -15,10 +15,9 @@ interface GlobeProps {
   zoomLevel?: number
   graticuleOpacity?: number
   delayAnimation?: boolean
-  /** Only used by the "home" variant (sets minHeight). */
+  /** only used by the "home" variant (sets minHeight) */
   height?: string
-  /** Controlled rotation. Leave undefined and the globe manages itself:
-   *  it auto-rotates unless the OS asks for reduced motion. */
+  /** undefined: the globe auto-rotates unless the os asks for reduced motion */
   rotating?: boolean
 }
 
@@ -34,20 +33,17 @@ export default function Globe({
   const chartRef = useRef<HTMLDivElement | null>(null)
   const router = useRouter()
 
-  // Rotation controls of the live chart, so the globe can be paused and
-  // resumed without being rebuilt.
+  // so the globe can pause and resume without being rebuilt
   const controlsRef = useRef<{
     startRotation: () => void
     pauseRotation: () => void
   } | null>(null)
 
-  // Keep the latest `rotating` without making it an effect dependency — a
-  // pause must not tear down and rebuild the globe.
+  // a ref, not an effect dependency: a pause must not rebuild the globe
   const rotatingRef = useRef(rotating)
   rotatingRef.current = rotating
 
-  // Keep the latest router without making it an effect dependency, so the
-  // globe is never rebuilt just because router identity changed.
+  // a ref, so a new router identity never rebuilds the globe
   const onCountryClick = useRef((id: string) => {
     router.push(`/search?countries=${id}`)
   })
@@ -62,7 +58,7 @@ export default function Globe({
       return
     }
 
-    // Uncontrolled: follow the OS setting. Controlled: follow the prop.
+    // uncontrolled: follow the os setting. controlled: follow the prop
     const autoRotate =
       rotatingRef.current === undefined
         ? !prefersReducedMotion()
@@ -76,8 +72,8 @@ export default function Globe({
       graticuleOpacity,
       delayAnimation,
       autoRotate,
-      // home: stay transparent over the gradient, cull the far side instead.
-      // interactive: solid page, so use the opaque sphere.
+      // home: transparent over the gradient, so cull the far side instead.
+      // interactive: solid page, so the opaque sphere
       showBackgroundSphere: variant === "interactive",
       cullBackface: variant === "home",
       onCountryClick: interactive
@@ -91,7 +87,7 @@ export default function Globe({
       controlsRef.current = null
       dispose()
     }
-    // Depend on primitives + data only — never on a freshly-built `opts` object.
+    // primitives and data only, never a freshly built options object
   }, [data, variant, interactive, zoomLevel, graticuleOpacity, delayAnimation])
 
   useEffect(() => {

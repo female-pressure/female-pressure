@@ -10,27 +10,20 @@ import styles from "./EmbedConsentPlayer.module.scss"
 
 type EmbedProvider = "bandcamp" | "soundcloud" | "vimeo" | "youtube"
 
-/*
- * A placeholder until the visitor consents, then the provider's player.
- * Nothing is requested from the provider before the click. Consent is per
- * provider and per tab, in sessionStorage: gone when the tab closes,
- * never reaching our server.
- */
+// nothing is requested from the provider before the click. consent is per
+// provider and per tab (sessionStorage), and never reaches our server
 const consentKey = (provider: EmbedProvider) => `fp-${provider}-embed-consent`
 
 const readConsent = (provider: EmbedProvider): boolean => {
   try {
     return window.sessionStorage.getItem(consentKey(provider)) === "1"
   } catch {
-    // storage can be unavailable, for example in a locked-down browser
+    // storage can be blocked
     return false
   }
 }
 
-/*
- * A page can hold many embeds of one provider [17 bandcamp players on the pussy
- * riot page], and consent is per provider, so one click loads all of them:
- */
+// consent is per provider, so one click loads every embed of it on the page
 const listeners = new Set<() => void>()
 
 const subscribe = (onChange: () => void) => {
@@ -61,21 +54,15 @@ const classes = (...values: (string | undefined)[]) =>
 
 type Props = {
   provider: EmbedProvider
-  /* the finished embed url, already built by the caller */
   src: string | null
   title: string
-  /*
-   * The caller's own wrapper class, which sizes the embed. It wraps the
-   * placeholder too, so the facade fills the same box as the player.
-   */
+  // sizes the embed; it wraps the placeholder too, so both fill the same box
   className?: string
   iframeClassName?: string
-  /*
-   * "row": a left-aligned row with the cover beside the text, for audio.
-   * "overlay": covers the caller's ratio box, so a 16:9 video keeps its shape.
-   */
+  // "row": cover beside the text, for audio. "overlay": covers the caller's
+  // ratio box, so a video keeps its shape
   variant?: "row" | "overlay"
-  /* an image on our own site, never the provider's */
+  // an image on our own site, never the provider's
   cover?: string | null
   coverAlt?: string
   coverIsPlaceholder?: boolean

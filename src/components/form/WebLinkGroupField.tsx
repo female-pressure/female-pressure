@@ -35,15 +35,13 @@ interface Props {
   maxFields: number
   errors?: string[]
   hasError?: boolean
-  // the column the database named for this field, where it named one. every
-  // input here holds a web link, so a column naming anything else is not about
-  // these inputs and marks none of them.
+  // every input here holds a web link, so any other column marks none of them
   refusedColumn?: string
   refusedRow?: number
   readOnly?: boolean
   placeholder?: string
   sortable?: boolean
-  // the id of the message under the whole field, see fieldAria
+  // the message under the whole field
   errorId?: string
   mediaDomains: MediaDomain[]
 }
@@ -147,7 +145,7 @@ const WebLinkGroupField = (props: Props) => {
       return invalidUrlError
     }
 
-    // Only show duplicate on the field that was just edited.
+    // only on the field that was just edited
     if (lastEditedIndex === index && isDuplicateUrl(trimmed, index)) {
       return duplicateLinkError
     }
@@ -165,9 +163,6 @@ const WebLinkGroupField = (props: Props) => {
     const service =
       link.service || detectServiceFromUrl(link.url, props.mediaDomains)
     const linkError = getLinkError(link.url || "", index)
-    // a valid, saved url makes the service icon a shortcut that opens the link
-    // in a new tab; the input stays fully editable. while a url is being typed
-    // or is invalid, the icon stays a plain (non-clickable) icon.
     const isValidUrl = urlValidator.safeParse(link.url || "").success
     const marked = !!linkError || rowHasError(index)
 
@@ -300,7 +295,6 @@ const WebLinkGroupField = (props: Props) => {
               onChange={(e) => {
                 const value = e.target.value
                 setCurrentLink(value)
-                // Clear error while typing
                 if (currentLinkError) {
                   setCurrentLinkError(null)
                 }
@@ -337,9 +331,8 @@ const WebLinkGroupField = (props: Props) => {
                     setCurrentLink("")
                     setCurrentLinkError(null)
                   }
-                  // If validation failed, error is already set by validateCurrentLink
+                  // on failure the error is already set
                 } else {
-                  // Clear error if field is empty
                   setCurrentLinkError(null)
                 }
               }}

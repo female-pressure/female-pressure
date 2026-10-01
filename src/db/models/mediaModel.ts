@@ -2,8 +2,8 @@ import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 import { runQuery } from "../db"
 
-// the domain parts that decide a link's medium, the same the database uses
-// for names.web_link_sm, so a link shows its icon while it is typed
+// the same domain parts the database uses to pick a link's medium, so a link
+// shows its icon while it is typed
 const getMediaDomains = async (): Promise<MediaDomain[]> => {
   const query = `
     SELECT name

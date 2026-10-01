@@ -37,9 +37,8 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    // with every session gone nothing could release the locks this member holds
-    // as an admin; a failure only leaves them to expire, so it is logged and
-    // does not stop the rest
+    // with every session gone nothing else releases her admin locks; a failure
+    // only leaves them to expire, so it does not stop the rest
     await unlockAllRecordsOfAdmin(result).catch(logError)
     await deleteAllSessionsForMember(result)
 

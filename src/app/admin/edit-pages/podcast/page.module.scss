@@ -1,13 +1,9 @@
 @use "../../../../styles/variables.module" as v;
 
-// the cover thumbnail in a podcast row. the row is as tall as the stacked
-// edit/delete buttons, so this is sized to fill that height rather than the
-// 60px it used to be. one number, used by the grid column and the box itself.
+// fills the height of the stacked edit/delete buttons
 $cover-size: 80px;
 
-// the episode number column. fixed rather than a fraction of the free space:
-// each row is its own grid, so an auto or fr column would be a different width
-// per row and the titles would not line up down the page.
+// fixed, not auto or fr: each row is its own grid, so titles wouldn't line up
 $number-width: 60px;
 
 .podcastSection {
@@ -71,14 +67,11 @@ $number-width: 60px;
 
 .podcastRow {
   display: grid;
-  // the cover track is auto, not $cover-size, so it can hold the cover plus
-  // its right margin. a fixed track would clip the margin and leave the cover
-  // flush against the number.
+  // auto, not $cover-size, so the track also holds the cover's right margin
   grid-template-columns: auto $number-width minmax(0, 1fr) auto;
   align-items: start;
   gap: v.$small-gap;
-  // no gap before the title: it should sit straight after the episode number,
-  // so the spacing that is wanted is put on the cells themselves instead.
+  // spacing goes on the cells, so the title sits right after the episode number
   column-gap: 0;
   padding: 10px;
   border-bottom: 2px solid v.$admin-accent;

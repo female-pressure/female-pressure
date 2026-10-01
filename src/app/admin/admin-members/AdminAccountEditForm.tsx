@@ -59,7 +59,6 @@ const AdminAccountEditForm = ({
     try {
       result = await updateMemberCommentAsAdmin(memberId, comment)
     } catch {
-      // offline or the action itself failed
       return { ok: false, error: "comment could not be saved" }
     }
     if (result.success) {
@@ -121,8 +120,8 @@ const AdminAccountEditForm = ({
                 </div>
               </div>
             </div>
-            {/* resend only while unclicked: once verified the row is
-                approved and the blocker is account_until, not the link */}
+            {/* resend only while unclicked: once verified, the blocker is
+                account_until, not the link */}
             {member.memberStatus === "applicant" && (
               <AdminResendInviteForm
                 memberId={memberId}

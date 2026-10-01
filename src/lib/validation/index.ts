@@ -7,7 +7,6 @@ function fromZodError(error: ZodError): FormError {
   error.issues.forEach((issue) => {
     const path = String(issue.path[0])
     if (!result[path]) {
-      // only take the first error message per field
       result[path] = [issue.message]
     }
   })

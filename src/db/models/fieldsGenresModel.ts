@@ -1,8 +1,7 @@
 import { runQuery, runUpdateQuery } from "../db"
 
-// Both foreign keys are ON UPDATE CASCADE, so a rename reaches every member's
-// selection and any child rows, and a statement trigger refreshes
-// `fieldsgenres_v` after the writes below.
+// the foreign keys cascade on update, so a rename reaches every selection and
+// child row; a statement trigger refreshes the view after each write
 
 interface WorkField {
   name: string
@@ -24,9 +23,9 @@ interface MusicGenre {
 interface MusicGenreCategory {
   name: string
   genre_count: number
-  // members who selected the bare category itself, e.g. plain "techno"
+  // members who selected the category itself
   member_count: number
-  // distinct members across the category and all of its genres
+  // distinct members across the category and its genres
   family_member_count: number
   genres: MusicGenre[]
 }
@@ -35,10 +34,6 @@ type WorkFieldEntryKind = "category" | "field"
 
 type MusicGenreEntryKind = "category" | "genre"
 
-/**
- * The work-field catalog: categories with their fields, each field with its
- * member count, each category with its child count and distinct members.
- */
 const workFieldCatalog = async (): Promise<WorkFieldCategory[]> => {
   const query = `
 WITH field_counts AS (
@@ -87,15 +82,8 @@ SELECT cat.name,
   return await runQuery<WorkFieldCategory>(query)
 }
 
-/**
- * The music-genre catalog: categories with their genres, each genre with its
- * member count, each category with its child count, the members who selected
- * the bare category [a work field category cannot be selected] and the distinct
- * members of the whole family.
- *
- * The family count groups on path[2], not parent: path[2] is the category for
- * the category row too, so it and its genres land in one bucket.
- */
+// the family count groups on path[2], not parent: path[2] is the category for
+// the category row too, so it and its genres land in one bucket
 const musicGenreCatalog = async (): Promise<MusicGenreCategory[]> => {
   const query = `
 WITH entry_counts AS (
@@ -146,10 +134,7 @@ SELECT cat.name,
   return await runQuery<MusicGenreCategory>(query)
 }
 
-/**
- * Does the name exist anywhere in the hierarchy? `name` is a single primary
- * key, so uniqueness is global across fields, genres and roots.
- */
+// name is the primary key, so it is unique across fields, genres and roots
 const entryExists = async (name: string): Promise<boolean> => {
   const rows = await runQuery<{ exists: boolean }>(
     `SELECT EXISTS (SELECT FROM fieldsgenres WHERE name = $1) AS exists`,
@@ -158,10 +143,7 @@ const entryExists = async (name: string): Promise<boolean> => {
   return rows[0]?.exists ?? false
 }
 
-/**
- * "category", "field", or null when the name is unknown, a root, or a music
- * genre — none of which this page may touch.
- */
+// null for what this page may not touch: unknown names, roots, music genres
 const workFieldEntryKind = async (
   name: string
 ): Promise<WorkFieldEntryKind | null> => {
@@ -179,10 +161,6 @@ const workFieldEntryKind = async (
   return rows[0].is_field ? "field" : "category"
 }
 
-/**
- * "category", "genre", or null when the name is unknown, a root or a work
- * field.
- */
 const musicGenreEntryKind = async (
   name: string
 ): Promise<MusicGenreEntryKind | null> => {
@@ -200,9 +178,6 @@ const musicGenreEntryKind = async (
   return rows[0].is_genre ? "genre" : "category"
 }
 
-/**
- * How many members selected this entry, a music genre category included.
- */
 const entryMemberCount = async (name: string): Promise<number> => {
   const rows = await runQuery<{ count: number }>(
     `SELECT COUNT(*)::int AS count FROM fieldsgenres_conn WHERE name = $1`,
@@ -235,10 +210,7 @@ const insertField = async (name: string, parent: string): Promise<void> => {
   )
 }
 
-/**
- * A music genre category is selectable as a genre of its own, unlike a work
- * field category.
- */
+// unlike a work field category, a music genre category is selectable itself
 const insertGenreCategory = async (name: string): Promise<void> => {
   await runUpdateQuery(
     `INSERT INTO fieldsgenres (name, parent, connectable)
@@ -255,9 +227,6 @@ const insertGenre = async (name: string, parent: string): Promise<void> => {
   )
 }
 
-/**
- * Renames an entry; ON UPDATE CASCADE carries it to connections and children.
- */
 const renameEntry = async (
   oldName: string,
   newName: string
@@ -269,7 +238,6 @@ const renameEntry = async (
   return rowCount === 1
 }
 
-/** Re-parents an entry, i.e. moves a work field or a music genre to another category. */
 const moveEntry = async (name: string, newParent: string): Promise<boolean> => {
   const rowCount = await runUpdateQuery(
     `UPDATE fieldsgenres SET parent = $1 WHERE name = $2`,

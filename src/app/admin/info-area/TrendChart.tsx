@@ -87,7 +87,7 @@ export default function TrendChart({
       })
     )
 
-    // Shared tooltip factory, styled like OverviewTrendChart's tooltips.
+    // styled like OverviewTrendChart's tooltips
     const makeTooltip = () => {
       const tooltip = am5.Tooltip.new(root, {
         labelText: "{fullLabel}: {valueY}",
@@ -147,7 +147,7 @@ export default function TrendChart({
       lineSeries.appear(700)
     }
 
-    // The cursor is what actually surfaces the tooltips on hover.
+    // the cursor is what shows the tooltips on hover
     const cursor = chart.set(
       "cursor",
       am5xy.XYCursor.new(root, { behavior: "none", xAxis })

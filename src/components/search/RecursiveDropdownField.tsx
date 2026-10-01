@@ -27,7 +27,6 @@ const RecursiveDropdownField = (props: Props) => {
   return (
     <div>
       <div className={styles.parentContainer}>
-        {/* Dropdown Arrow */}
         <div
           onClick={() => onParentToggle(id)}
           className={classnames(styles.arrow, isOpen && styles.rotated)}
@@ -48,7 +47,6 @@ const RecursiveDropdownField = (props: Props) => {
             />
           )}
         </div>
-        {/* Checkbox */}
         <div onClick={() => onParentSelect(id)} className={styles.selectionBox}>
           {isSelectedParent ? (
             <Image

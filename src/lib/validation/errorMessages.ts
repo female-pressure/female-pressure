@@ -1,5 +1,3 @@
-// error message catalog
-
 const firstNameRequiredError = "we need the first name"
 const lastNameRequiredError = "we need the last name"
 const invalidEmailError = "please enter a valid email address"
@@ -18,9 +16,8 @@ const ambiguousPhoneNumberError =
 // the one url problem with no obvious repair: which # starts the fragment is
 // the member's choice. brackets and a lone % are encoded for her on blur
 const multipleFragmentsError = "a link can only contain one # sign"
-// https://female-pressure.net@evil.com/ reads as ours and goes to evil.com,
-// everything before the @ being a username. profile links are public and
-// clickable, so this is refused rather than explained
+// female-pressure.net@evil.com reads as ours but opens evil.com; profile links
+// are public and clickable, so this is refused rather than explained
 const credentialsInUrlError = "a link can't contain an @ sign before the domain"
 // link_check1_auth_puny allows at most 253 characters for the domain
 const linkDomainTooLongError =
@@ -54,8 +51,7 @@ const joinRequestGoneError = "this join request is no longer pending"
 const pendingAccountGoneError = "this account is no longer pending"
 // as const: the admin guards return it, and their callers narrow on it
 const sessionEndedError = "your session has ended, please log in again" as const
-// an edit-pages save refused because the entry changed after the form loaded
-// it: another admin, the link check page, the podcast refetch, pgAdmin
+// an edit-page save refused because the entry changed after the form loaded it
 const changedMeanwhileError =
   "this entry was changed since you opened it, reload the page to see the change"
 
@@ -65,13 +61,10 @@ const memberAlreadyDeletedError = "this member profile was already deleted"
 
 const internalServerError =
   "an unexpected error occurred. please try again later."
-// the same with a reference the member can quote: the raw error is logged
-// beside it, so a screenshot finds the failure without the message describing
-// the schema on a public form
+// the same with a reference the member can quote, logged beside the raw error,
+// so a screenshot finds the failure without the message describing the schema
 const internalServerErrorWithReference = (reference: string) =>
   `an unexpected error occurred [code ${reference}]`
-// the same for a save: every form that saves rolls back on a refused write, so
-// nothing of it was kept
 // our own wording with the code an admin route sent, and its database text below
 const withReference = (
   message: string,
@@ -83,6 +76,7 @@ const withReference = (
       }`
     : message
 
+// for a save: every saving form rolls back a refused write, so nothing was kept
 const unsavedChangesWithReference = (reference: string) =>
   `your changes could not be saved because of an unexpected error [code ${reference}]`
 // the same for a verification link: `retry` when the link still works

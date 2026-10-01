@@ -106,11 +106,9 @@ export async function PUT(req: NextRequest) {
       }
     }
 
-    // members/join_work_fields is a product rule with no trigger behind it,
-    // while fieldsgenres_conn/work field is the cap max_watch enforces on
-    // insert. if the join number is the higher of the two, an applicant can
-    // pick more work fields than the database accepts and the public join form
-    // dies on a raw trigger error - so neither may be moved past the other
+    // the join cap has no trigger behind it, the work field cap is enforced on
+    // insert: a join cap above it would break the public join form on a raw
+    // trigger error, so neither may be moved past the other
     if (parsed.data.kind === "maximum") {
       const limits = await getMaxCatalog()
       const isJoin = tableName === "members" && type === "join_work_fields"

@@ -77,9 +77,8 @@ export default async function AdminMembersPage({
       <ScrollToTopOnMount />
       <Suspense fallback={null}>
         <AdminMembersTable
-          // a category name is the same string in ?genre= and ?genrecategory=,
-          // so the key has to say which param it came from, or the table keeps
-          // its old state instead of remounting with the new preselection
+          // a category name can come in ?genre= or ?genrecategory=: the key must
+          // name the param, or the table won't remount with the new preselection
           key={`${workfield ?? ""}|${genre ?? ""}|${genrecategory ?? ""}|${pronouns ?? ""}|${over ?? ""}`}
           members={members}
           availableGenres={availableGenres}

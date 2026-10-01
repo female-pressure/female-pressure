@@ -16,9 +16,8 @@ import { pronounsSchema } from "@/lib/validation/schemas"
 
 const pronounsValue = pronounsSchema.shape.pronouns
 
-// undoing a delete posts the set together with the order the catalog held
-// before it was deleted, so the set goes back to its old place rather than to
-// the end of the list
+// undoing a delete posts the order from before it, so the set returns to its old
+// place rather than to the end
 const addSchema = pronounsSchema.extend({
   restoreOrder: z.array(pronounsValue).min(1).optional(),
 })
@@ -64,9 +63,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true })
     }
 
-    // the posted order must be exactly the catalog as it is now plus the set
-    // being restored - if it is not, the catalog was edited elsewhere while
-    // this page was open and the old place no longer means anything
+    // the posted order must be the current catalog plus the restored set;
+    // otherwise it was edited elsewhere and the old place means nothing
     const current = await getPronouns()
     const restores =
       restoreOrder.length === current.length + 1 &&

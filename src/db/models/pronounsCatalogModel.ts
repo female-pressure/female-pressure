@@ -63,13 +63,9 @@ const deletePronounsSet = async (pronouns: string): Promise<boolean> => {
 }
 
 /**
- * Renumbers the catalog to 10, 20, 30 … in the given order, in the caller's
- * transaction.
- *
- * rank is UNIQUE and not deferrable, so a duplicate is raised per row and one
- * pass would collide with the rows still holding the old numbers — hence the
- * shift into a free band first. Afterwards the sequence is set to the new
- * maximum, so the next default rank cannot land on an existing one.
+ * rank is UNIQUE and not deferrable, so one pass would collide with old ranks:
+ * shift into a free band first. The sequence is then reset so the next default
+ * rank cannot land on an existing one.
  */
 const renumber = async (
   client: PoolClient,
@@ -128,10 +124,8 @@ const updatePronounsOrder = async (ordered: string[]): Promise<void> => {
 }
 
 /**
- * Undoing a delete: the set returns and the catalog is renumbered to the order
- * it had. The old rank is not reused — a saved reorder renumbers everything,
- * so it may belong to another set by now; `ordered` names the place by its
- * neighbours instead.
+ * Undoes a delete. The old rank is not reused: a reorder since may have given
+ * it to another set, so `ordered` places the set by its neighbours.
  */
 const restorePronounsSet = async (
   pronouns: string,

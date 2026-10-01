@@ -34,8 +34,8 @@ export async function resendCreateAccountLink(
   greetingName: string
 ): Promise<ResendCreateAccountLinkResult> {
   const session = await auth()
-  // no session is an answer the browser can act on (go to login); a thrown
-  // error would not reach it in a production build
+  // returned, not thrown: the browser must see it to go to login, and a thrown
+  // error doesn't reach it in a production build
   if (!session?.user) {
     return { ok: false, error: notLoggedInProblem }
   }
@@ -77,11 +77,8 @@ export async function resendCreateAccountLink(
   }
 }
 
-// Revoke an approval sent by mistake: deletes the pending (approved, no account
-// yet) member and emails them a correction. Rare, destructive, and gated to
-// admin/superadmin - approval admins cannot call it. Returns a result object so
-// expected outcomes (no reason, already used) surface to the UI as messages
-// rather than thrown errors.
+// undoes an approval sent by mistake: deletes the approved member (no account
+// yet) and emails a correction. expected outcomes return as messages, not throws
 export async function revokeApproval(
   memberId: string,
   reason: string
@@ -104,9 +101,8 @@ export async function revokeApproval(
   }
   const trimmedReason = parsedReason.data
 
-  // the authorization checks above throw or return on their own; from here on
-  // anything that fails is a database or mail failure, and the result object
-  // already has a slot for saying so.
+  // from here on any failure is a database or mail failure, reported through
+  // the result
   try {
     const member = await deleteApprovedMember(memberId)
     if (!member) {
