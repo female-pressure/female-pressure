@@ -5,6 +5,7 @@ import Eye from "../vectors/Eye"
 import styles from "../form/Form.module.scss"
 
 interface Props {
+  id?: string
   value: string
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void
   onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void
@@ -19,6 +20,7 @@ interface Props {
 
 export default function Password(props: Props) {
   const {
+    id,
     className,
     value,
     error,
@@ -33,6 +35,7 @@ export default function Password(props: Props) {
   return (
     <span className={styles.passwordField}>
       <input
+        id={id}
         name={name}
         type={isPasswordVisible ? "text" : "password"}
         value={value}

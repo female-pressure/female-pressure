@@ -29,7 +29,7 @@ const answer = (status: number, body: object) => {
 const logIn = async (login: string, password: string) => {
   const user = userEvent.setup()
   await user.type(screen.getByLabelText("email / username"), login)
-  await user.type(screen.getByPlaceholderText("password"), password)
+  await user.type(screen.getByLabelText("password"), password)
   await user.click(screen.getByRole("button", { name: "log in" }))
 }
 

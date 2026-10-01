@@ -1,7 +1,7 @@
 "use client"
 
 import type { FormEvent } from "react"
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useId, useState } from "react"
 import classnames from "classnames"
 import FormError from "../form/FormError"
 import { invalidAria } from "../form/InputError"
@@ -26,6 +26,8 @@ interface Props {
 }
 
 const LoginForm = (props: Props) => {
+  // unique: the header's login form is on every page, the login page has another
+  const id = useId()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string>()
@@ -98,11 +100,11 @@ const LoginForm = (props: Props) => {
       )}
 
       <div className={styles.fieldGroup}>
-        <label htmlFor="email" className={styles.label}>
+        <label htmlFor={`${id}-email`} className={styles.label}>
           {title}
         </label>
         <input
-          id="email"
+          id={`${id}-email`}
           name={props.disableAutofill ? "email_no_autofill" : "email"}
           required
           type={props.acceptsUsername ? "text" : "email"}
@@ -126,10 +128,11 @@ const LoginForm = (props: Props) => {
       </div>
 
       <div className={styles.fieldGroup}>
-        <label htmlFor="password" className={styles.label}>
+        <label htmlFor={`${id}-password`} className={styles.label}>
           password
         </label>
         <Password
+          id={`${id}-password`}
           value={password}
           error={!!error}
           errorId="login-error"

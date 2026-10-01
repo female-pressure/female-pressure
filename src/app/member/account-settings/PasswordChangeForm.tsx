@@ -69,12 +69,15 @@ const PasswordChangeForm = () => {
 
       <div className={styles.formGroup}>
         <div className={styles.labelGroup}>
-          <label className={styles.label}>current password</label>
+          <label htmlFor="currentPassword" className={styles.label}>
+            current password
+          </label>
           <InfoBubble>
             to change your password, first enter your current password.
           </InfoBubble>
         </div>
         <Password
+          id="currentPassword"
           value={currentPassword}
           onChange={handleCurrentPasswordChange}
           error={!!errors?.currentPassword}
@@ -100,6 +103,7 @@ const PasswordChangeForm = () => {
           <InfoBubble>the minimum password length is 8 characters.</InfoBubble>
         </div>
         <Password
+          id="newPassword"
           value={newPassword}
           onChange={handleNewPasswordChange}
           error={!!errors?.newPassword}
@@ -124,6 +128,7 @@ const PasswordChangeForm = () => {
           </label>
         </div>
         <Password
+          id="confirmPassword"
           value={confirmPassword}
           onChange={handleConfirmPasswordChange}
           error={!!errors?.confirmPassword}

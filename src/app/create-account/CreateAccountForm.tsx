@@ -616,6 +616,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             </InfoBubble>
           </div>
           <Password
+            id="password"
             name="password"
             autoComplete="new-password"
             value={formData.password}
@@ -637,6 +638,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
             </label>
           </div>
           <Password
+            id="confirmPassword"
             name="confirmPassword"
             autoComplete="new-password"
             value={formData.confirmPassword}

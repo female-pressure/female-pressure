@@ -316,6 +316,7 @@ const InviteCreateAccountForm = ({
             password<span className={styles.asterisk}>*</span>
           </label>
           <Password
+            id="password"
             value={formData.password}
             onChange={handleChange}
             error={!!errors?.password}
@@ -334,6 +335,7 @@ const InviteCreateAccountForm = ({
             confirm password<span className={styles.asterisk}>*</span>
           </label>
           <Password
+            id="confirmPassword"
             value={formData.confirmPassword}
             onChange={handleChange}
             error={!!errors?.confirmPassword}

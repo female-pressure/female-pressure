@@ -889,7 +889,7 @@ const AdminProfileEditForm = ({
           {!isDeceased && (
             <div className={styles.formGroup}>
               <div className={styles.labelGroup}>
-                <label htmlFor="email" className={styles.label}>
+                <label className={styles.label}>
                   {isUnverifiedEmail ? (
                     "unverified email"
                   ) : (

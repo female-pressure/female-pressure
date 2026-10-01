@@ -764,7 +764,7 @@ const ProfileSettingsForm = ({
           {!isAdminOnly && (
             <div className={styles.formGroup}>
               <div className={styles.labelGroup}>
-                <label htmlFor="email" className={styles.label}>
+                <label className={styles.label}>
                   email<span className={styles.asterisk}>*</span>
                 </label>
                 <InfoBubble>
