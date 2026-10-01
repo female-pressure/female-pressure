@@ -793,6 +793,7 @@ const AdminMembersTable = ({
               lockLost={lockLost}
               lockTakenByOther={lockTakenByOther}
               onRelock={relock}
+              onError={showError}
             />
           ) : (
             <div className={styles.editPanel}>

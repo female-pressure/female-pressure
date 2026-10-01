@@ -3,10 +3,10 @@ import type { Route } from "next"
 
 import classnames from "classnames"
 import Link from "next/link"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import CommentField from "@/components/admin/CommentField"
+import { loadComment, saveComment } from "@/components/admin/commentRequests"
 import LockAgainButton from "@/components/admin/LockAgainButton"
-import InputError from "@/components/form/InputError"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Modal from "@/components/shared/Modal"
 import { resendCreateAccountLink, revokeApproval } from "./actions"
@@ -56,11 +56,35 @@ export default function PendingAccountDetail({
   const [pending, setPending] = useState(false)
   const [sent, setSent] = useState(false)
   const [confirmingResend, setConfirmingResend] = useState(false)
-  const [commentError, setCommentError] = useState<string | null>(null)
   const [showRevokeModal, setShowRevokeModal] = useState(false)
   const [revokeReason, setRevokeReason] = useState("")
   const [revoking, setRevoking] = useState(false)
   const refuseLock = useLockRefusal()
+
+  // fresh: the table row can be older than the lock. read-only until loaded
+  const [freshComment, setFreshComment] = useState<string | null>(null)
+  const [commentLoadFailed, setCommentLoadFailed] = useState(false)
+  useEffect(() => {
+    let current = true
+    setFreshComment(null)
+    setCommentLoadFailed(false)
+    loadComment(account.member_id).then((result) => {
+      if (!current) {
+        return
+      }
+      if (result.ok) {
+        setFreshComment(result.comment)
+      } else {
+        setCommentLoadFailed(true)
+        if (result.error) {
+          onError(result.error)
+        }
+      }
+    })
+    return () => {
+      current = false
+    }
+  }, [account.member_id, reloadKey])
 
   async function handleResendCreateAccountLinkButtonClick() {
     setPending(true)
@@ -212,24 +236,19 @@ export default function PendingAccountDetail({
         </div>
 
         <div className={styles.detailTopCellComment}>
-          {commentError && (
-            <InputError
-              error={commentError}
-              style={{ marginTop: 0, marginBottom: 0 }}
-            />
-          )}
           <span className={styles.detailLabel}>comment</span>
           <CommentField
-            key={reloadKey}
+            key={`${reloadKey}-${freshComment !== null}`}
             className={classnames(
               styles.detailTopCommentInput,
               lockLost && styles.lockLost
             )}
             ariaLabel="admin comment"
-            defaultValue={account.comment ?? ""}
-            memberId={account.member_id}
-            onError={setCommentError}
-            readOnly={lockLost}
+            comment={freshComment ?? account.comment ?? ""}
+            save={(text) => saveComment(account.member_id, text)}
+            readOnly={lockLost || freshComment === null}
+            onError={onError}
+            loadFailed={commentLoadFailed}
           />
         </div>
       </div>

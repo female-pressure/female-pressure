@@ -9,7 +9,11 @@ import AdminMemberInfoFields from "./AdminMemberInfoFields"
 import AdminDisplayNameForm from "./AdminDisplayNameForm"
 import AdminSlugEditForm from "./AdminSlugEditForm"
 import AdminStatusForm from "./AdminStatusForm"
-import AdminMemberCommentField from "./AdminMemberCommentField"
+import CommentField, {
+  type CommentSaveResult,
+} from "@/components/admin/CommentField"
+import { updateMemberCommentAsAdmin } from "./adminAccountActions"
+import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import AdminForceLogoutForm from "./AdminForceLogoutForm"
 import AdminDeleteMemberForm from "./AdminDeleteMemberForm"
 import AdminRevokeInviteForm from "./AdminRevokeInviteForm"
@@ -31,6 +35,8 @@ interface Props {
   onRevoked: () => void
   // the edit lock ran out: nothing can be changed until "lock again" works
   lockLost?: boolean
+  // an unexpected error, shown in the page's flash
+  onError: (message: string) => void
 }
 
 const AdminAccountEditForm = ({
@@ -44,8 +50,31 @@ const AdminAccountEditForm = ({
   onDeleted,
   onRevoked,
   lockLost = false,
+  onError,
 }: Props) => {
   const showEditableProfileFields = isMemberEditable(member.memberStatus)
+
+  // the action also bypasses the legacy gdpr consent
+  async function saveComment(comment: string): Promise<CommentSaveResult> {
+    let result
+    try {
+      result = await updateMemberCommentAsAdmin(memberId, comment)
+    } catch {
+      // offline or the action itself failed
+      return { ok: false, error: "comment could not be saved" }
+    }
+    if (result.success) {
+      return { ok: true }
+    }
+    if (redirectIfSessionEnded(result.error)) {
+      return { ok: false }
+    }
+    return {
+      ok: false,
+      error: result.error || "comment could not be saved",
+      lockLost: result.lockLost,
+    }
+  }
 
   return (
     <div className={styles.accountTab}>
@@ -108,11 +137,21 @@ const AdminAccountEditForm = ({
           </>
         ) : null}
         <AdminMemberInfoFields member={member} />
-        <AdminMemberCommentField
-          memberId={memberId}
-          comment={member.comment}
-          onSaved={onCommentSaved}
-        />
+        <div className={styles.field}>
+          <div className={styles.control}>
+            <label htmlFor="admin_member_comment" className={formStyles.label}>
+              comment
+            </label>
+            <CommentField
+              id="admin_member_comment"
+              className={styles.commentTextarea}
+              comment={member.comment ?? ""}
+              save={saveComment}
+              onSaved={onCommentSaved}
+              onError={onError}
+            />
+          </div>
+        </div>
         {isMemberEditable(member.memberStatus) && (
           <>
             <AdminForceLogoutForm

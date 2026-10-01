@@ -1,174 +1,135 @@
-import { useEffect, useRef, useState } from "react"
-import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
+import { useEffect, useId, useRef, useState } from "react"
+import classnames from "classnames"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
-import { lockNotHeldError, withReference } from "@/lib/validation/errorMessages"
 import CharacterCounter from "@/components/form/CharacterCounter"
-import formStyles from "@/components/form/Form.module.scss"
+import InputError, { invalidAria } from "@/components/form/InputError"
 import {
   adminCommentMaxLength,
   adminCommentSchema,
 } from "@/lib/validation/schemas"
 
+import formStyles from "@/components/form/Form.module.scss"
+import styles from "./CommentField.module.scss"
+
+// no error: the session ended and the save function went to the login page
+export type CommentSaveResult =
+  | { ok: true }
+  | { ok: false; error?: string; lockLost?: boolean }
+
 type Props = {
-  ariaLabel: string
-  className: string
-  memberId: number
-  defaultValue: string
-  // the label sits in the parent, above this component, so the message goes up
-  // to be rendered there rather than between the label and the box
-  onError: (message: string | null) => void
-  // the edit lock is lost: the text stays selectable, nothing can be typed, so
-  // nothing is saved
+  comment: string
+  // route, or server action with the consent bypass (admin members)
+  save: (comment: string) => Promise<CommentSaveResult>
+  onSaved?: (comment: string) => void
+  id?: string
+  ariaLabel?: string
+  className?: string
+  // lock lost or comment still loading
   readOnly?: boolean
+  // the page's flash
+  onError: (message: string) => void
+  // the page could not load the comment: marked like a failed save
+  loadFailed?: boolean
 }
 
-const DEBOUNCE_MS = 100
+const SAVE_DELAY_MS = 600
 
 export default function CommentField({
+  comment,
+  save,
+  onSaved,
+  id,
   ariaLabel,
   className,
-  memberId,
-  defaultValue = "",
-  onError,
   readOnly = false,
+  onError,
+  loadFailed = false,
 }: Props) {
-  const [value, setValue] = useState(defaultValue)
-  const previousController = useRef<AbortController | null>(null)
-  const timeoutref = useRef<ReturnType<typeof setTimeout> | undefined>(
-    undefined
-  )
-  const hasMounted = useRef(false)
+  const [value, setValue] = useState(comment)
+  const [error, setError] = useState<string | null>(null)
+  // a failed save: the message is in the flash, the box is only marked
+  const [saveFailed, setSaveFailed] = useState(false)
+  const lastSaved = useRef(comment)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const refuseLock = useLockRefusal()
+  const errorId = useId()
 
-  // the route answers with { error, reference, databaseText }: the reference is
-  // the code to quote, and our own wording says which of the two calls failed
-  async function showFailure(response: Response, message: string) {
-    // the session has ended: the login page says so
-    if (response.status === 401) {
-      redirectAfterSessionEnded()
+  async function saveNow(next: string) {
+    // back to what is stored: an old message is stale
+    if (next === lastSaved.current) {
+      setError(null)
+      setSaveFailed(false)
       return
     }
-    const body = await response.json().catch(() => ({}))
-    // the lock is gone: the page marks it lost and says so in the flash
-    if (response.status === 423) {
-      onError(null)
-      refuseLock(body.error ?? lockNotHeldError)
-      return
-    }
-    if (body.reference) {
-      onError(withReference(message, body))
-      return
-    }
-    // a refusal the route can name says more than our own wording, so it is
-    // appended to it rather than dropped
-    onError(body.error ? `${message}: ${body.error}` : message)
-  }
-
-  async function getMemberComment() {
-    const url = `/api/admin/member/${memberId}/comment`
-    try {
-      const result = await fetch(url, {
-        headers: {
-          Accept: "application/json",
-        },
-      })
-      // on a failure the value stays as rendered: taking it from an error body
-      // would empty the field, and the autosave below would store that
-      if (!result.ok) {
-        await showFailure(result, "comment could not be loaded")
-        return
-      }
-      const { comment } = await result.json()
-      setValue(comment ?? "")
-    } catch (e) {
-      // eslint-disable-next-line no-console
-      console.error(e)
-      onError("comment could not be loaded")
-    }
-  }
-
-  async function sync(currentValue: string) {
-    if (previousController.current) {
-      try {
-        previousController.current.abort()
-      } catch (e) {
-        // eslint-disable-next-line no-console
-        console.error(e)
-      }
-    }
-
-    const parsed = adminCommentSchema.safeParse(currentValue)
+    const parsed = adminCommentSchema.safeParse(next)
     if (!parsed.success) {
-      onError(`comment could not be saved: ${parsed.error.issues[0].message}`)
+      setError(parsed.error.issues[0].message)
       return
     }
-
-    const url = `/api/admin/member/${memberId}/comment`
-    const controller = new AbortController()
-    const signal = controller.signal
-    previousController.current = controller
-    try {
-      const response = await fetch(url, {
-        method: "POST",
-        signal,
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ comment: currentValue }),
-      })
-      if (!response.ok) {
-        await showFailure(response, "comment could not be saved")
-        return
-      }
-      onError(null)
-    } catch (e: unknown) {
-      if (e instanceof Error && e.name === "AbortError") {
-        return
-      }
-      // eslint-disable-next-line no-console
-      console.error(e)
-      onError("comment could not be saved")
+    setError(null)
+    const result = await save(next)
+    if (result.ok) {
+      lastSaved.current = next
+      setSaveFailed(false)
+      onSaved?.(next)
+      return
     }
+    if (!result.error) {
+      return
+    }
+    // the page marks the lock lost and shows the flash
+    if (result.lockLost) {
+      refuseLock(result.error)
+      return
+    }
+    // lastSaved unchanged, so the next keystroke or blur retries
+    setSaveFailed(true)
+    onError(result.error)
   }
 
-  useEffect(() => {
-    if (!hasMounted.current) {
-      hasMounted.current = true
-      getMemberComment()
-      return
-    }
-    if (timeoutref.current) {
-      clearTimeout(timeoutref.current)
-    }
-    timeoutref.current = setTimeout(async () => {
-      await sync(value)
-    }, DEBOUNCE_MS)
+  function handleChange(event: React.ChangeEvent<HTMLTextAreaElement>) {
+    const next = event.target.value
+    setValue(next)
+    setError(null)
+    setSaveFailed(false)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => saveNow(next), SAVE_DELAY_MS)
+  }
 
-    return () => {
-      if (timeoutref.current) {
-        clearTimeout(timeoutref.current)
-      }
-    }
-  }, [value])
+  function handleBlur() {
+    clearTimeout(timer.current)
+    saveNow(value)
+  }
+
+  useEffect(() => () => clearTimeout(timer.current), [])
+
+  const marked = !!error || saveFailed || loadFailed
 
   return (
     <>
       <textarea
-        className={className}
+        id={id}
+        aria-label={ariaLabel}
+        className={classnames(
+          styles.textarea,
+          marked && [formStyles.inputError, styles.error],
+          className
+        )}
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={handleChange}
+        onBlur={handleBlur}
         maxLength={adminCommentMaxLength}
         rows={4}
-        aria-label={ariaLabel}
         readOnly={readOnly}
+        {...invalidAria(marked, error ? errorId : undefined)}
       />
       <CharacterCounter
         currentLength={value.length}
         maxLength={adminCommentMaxLength}
-        className={formStyles.delete}
-        style={{ marginTop: -2, marginBottom: 0, fontSize: 12, lineHeight: 1 }}
+        error={marked}
+        className={classnames(formStyles.delete, styles.counter)}
       />
+      {error && <InputError id={errorId} error={error} />}
     </>
   )
 }

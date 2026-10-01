@@ -38,6 +38,8 @@ interface Props {
   onRelock: () => void
   // media_dom, for the link fields
   mediaDomains: MediaDomain[]
+  // an unexpected error, shown in the page's flash
+  onError: (message: string) => void
 }
 
 export type SettingsPanel = "profile" | "account"
@@ -60,6 +62,7 @@ const AdminMemberEditPanel = ({
   lockTakenByOther,
   onRelock,
   mediaDomains,
+  onError,
 }: Props) => {
   // the action/model layer keys members by string id (it matches the
   // session-derived adminMemberId). member.memberId is the int PK, so convert
@@ -160,6 +163,7 @@ const AdminMemberEditPanel = ({
           onDeleted={onDeleted}
           onRevoked={onRevoked}
           lockLost={lockLost}
+          onError={onError}
         />
       )}
     </div>

@@ -47,6 +47,9 @@
   width: 400px;
   height: 170px;
   overflow-y: auto;
+  // the 4px gap of the join requests cell
+  display: block;
+  margin-bottom: 4px;
 }
 
 .saveState {

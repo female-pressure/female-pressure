@@ -5,6 +5,7 @@ import classnames from "classnames"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import CommentField from "@/components/admin/CommentField"
+import { loadComment, saveComment } from "@/components/admin/commentRequests"
 import LockAgainButton from "@/components/admin/LockAgainButton"
 import InputError, { fieldAria } from "@/components/form/InputError"
 import {
@@ -53,6 +54,8 @@ interface Props {
   reloadKey: number
   // the approval was refused for the web link
   webLinkRefused?: boolean
+  // an unexpected error, shown in the page's flash
+  onError: (message: string) => void
 }
 
 export default function JoinRequestDetail({
@@ -67,8 +70,8 @@ export default function JoinRequestDetail({
   onRelock,
   reloadKey,
   webLinkRefused,
+  onError,
 }: Props) {
-  const [commentError, setCommentError] = useState<string | null>(null)
   const [approveIntro, setApproveIntro] = useState("")
   const [approveOutro, setApproveOutro] = useState("")
   const [declineBody, setDeclineBody] = useState("")
@@ -94,6 +97,31 @@ export default function JoinRequestDetail({
   // edit lock is lost, greyed then as well.
   const canAct = !!request.email_verified && !lockLost
   const lockLostClass = lockLost && styles.lockLost
+
+  // fresh: the table row can be older than the lock. read-only until loaded
+  const [freshComment, setFreshComment] = useState<string | null>(null)
+  const [commentLoadFailed, setCommentLoadFailed] = useState(false)
+  useEffect(() => {
+    let current = true
+    setFreshComment(null)
+    setCommentLoadFailed(false)
+    loadComment(request.member_id).then((result) => {
+      if (!current) {
+        return
+      }
+      if (result.ok) {
+        setFreshComment(result.comment)
+      } else {
+        setCommentLoadFailed(true)
+        if (result.error) {
+          onError(result.error)
+        }
+      }
+    })
+    return () => {
+      current = false
+    }
+  }, [request.member_id, reloadKey])
 
   useEffect(() => {
     const hello = greeting(request.first_name ?? "")
@@ -249,21 +277,16 @@ export default function JoinRequestDetail({
           </div>
         </div>
         <div className={styles.detailTopCellComment}>
-          {commentError && (
-            <InputError
-              error={commentError}
-              style={{ marginTop: 0, marginBottom: 0 }}
-            />
-          )}
           <label className={styles.detailLabel}>comment</label>
           <CommentField
-            key={reloadKey}
+            key={`${reloadKey}-${freshComment !== null}`}
             className={classnames(styles.detailTopCommentInput, lockLostClass)}
             ariaLabel="admin comment"
-            defaultValue={request.comment ?? ""}
-            memberId={request.member_id}
-            onError={setCommentError}
-            readOnly={lockLost}
+            comment={freshComment ?? request.comment ?? ""}
+            save={(text) => saveComment(request.member_id, text)}
+            readOnly={lockLost || freshComment === null}
+            onError={onError}
+            loadFailed={commentLoadFailed}
           />
         </div>
       </div>

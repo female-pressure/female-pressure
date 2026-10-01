@@ -633,6 +633,7 @@ const JoinRequestsTable = ({
                       onRelock={relock}
                       reloadKey={reloadKey}
                       webLinkRefused={refusedFields.includes("webLink")}
+                      onError={showError}
                     />
                   )}
                 </div>
