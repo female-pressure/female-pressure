@@ -7,6 +7,7 @@ import FormError from "../form/FormError"
 import { invalidAria } from "../form/InputError"
 import SubmitButton from "../form/SubmitButton"
 import Password from "./Password"
+import { goTo } from "@/lib/navigate"
 import { internalServerError } from "@/lib/validation/errorMessages"
 
 import styles from "../form/Form.module.scss"
@@ -63,7 +64,7 @@ const LoginForm = (props: Props) => {
     if (response.ok) {
       // Check if we need to redirect for email verification
       if (data?.redirectTo) {
-        window.location.href = data.redirectTo
+        goTo(data.redirectTo)
         return
       }
 
@@ -71,14 +72,14 @@ const LoginForm = (props: Props) => {
         checkPasswordLength &&
         password.length < MINIMUM_REQUIRED_PASSWORD_LENGTH
       ) {
-        window.location.href = `${PASSWORD_LENGTH_REDIRECT_TARGET}?notice=password-too-short`
+        goTo(`${PASSWORD_LENGTH_REDIRECT_TARGET}?notice=password-too-short`)
         return
       }
       if (props.onLoggedIn) {
         props.onLoggedIn()
         return
       }
-      window.location.href = props.redirectTo || "/"
+      goTo(props.redirectTo || "/")
     } else {
       setError(data?.error || internalServerError)
     }

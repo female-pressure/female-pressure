@@ -3,6 +3,7 @@ import {
   ASSETS_BASE_URL,
   buildAssetUrl,
   logoutTarget,
+  onOneTimeLinkPage,
   onProtectedPage,
   ownAssetSrc,
 } from "@/lib/app"
@@ -57,5 +58,25 @@ describe("logoutTarget", () => {
     expect(logoutTarget("/p/electric-indigo")).toBe("/p/electric-indigo")
     expect(logoutTarget("/about")).toBe("/about")
     expect(logoutTarget("/")).toBe("/")
+  })
+  it("sends a one-time link page home", () => {
+    expect(logoutTarget("/create-account")).toBe("/")
+    expect(logoutTarget("/member/reset-password")).toBe("/")
+  })
+})
+
+describe("onOneTimeLinkPage", () => {
+  it("covers the pages of a one-time link", () => {
+    expect(onOneTimeLinkPage("/create-account")).toBe(true)
+    expect(onOneTimeLinkPage("/create-account-invite/abc")).toBe(true)
+    expect(onOneTimeLinkPage("/member/verify-email/abc")).toBe(true)
+    expect(onOneTimeLinkPage("/member/verify-email-redeem/abc")).toBe(true)
+    expect(onOneTimeLinkPage("/member/reset-password")).toBe(true)
+  })
+
+  it("leaves other pages alone", () => {
+    expect(onOneTimeLinkPage("/events")).toBe(false)
+    expect(onOneTimeLinkPage("/about")).toBe(false)
+    expect(onOneTimeLinkPage("/member/account-settings")).toBe(false)
   })
 })
