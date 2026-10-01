@@ -10,6 +10,7 @@ interface Props {
   redirectTo?: string
   noPadding?: boolean
   showLineBreak?: boolean
+  onLoggedIn?: () => void
 }
 
 const LoginWrapper = ({
@@ -17,6 +18,7 @@ const LoginWrapper = ({
   redirectTo,
   noPadding,
   showLineBreak,
+  onLoggedIn,
 }: Props) => (
   <div
     className={classnames(styles.authDropdown, noPadding && styles.noPadding)}
@@ -26,6 +28,7 @@ const LoginWrapper = ({
         acceptsUsername={true}
         redirectTo={redirectTo}
         showLineBreak={showLineBreak}
+        onLoggedIn={onLoggedIn}
       />
       <div className={styles.forgotPassword}>
         <Link

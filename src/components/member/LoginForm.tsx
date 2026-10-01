@@ -20,6 +20,8 @@ interface Props {
   acceptsUsername: boolean
   showLineBreak?: boolean
   disableAutofill?: boolean
+  // instead of leaving the page
+  onLoggedIn?: () => void
 }
 
 const LoginForm = (props: Props) => {
@@ -65,12 +67,18 @@ const LoginForm = (props: Props) => {
         return
       }
 
-      // Successful login - redirect to appropriate page
-      window.location.href =
+      if (
         checkPasswordLength &&
         password.length < MINIMUM_REQUIRED_PASSWORD_LENGTH
-          ? `${PASSWORD_LENGTH_REDIRECT_TARGET}?notice=password-too-short`
-          : props.redirectTo || "/"
+      ) {
+        window.location.href = `${PASSWORD_LENGTH_REDIRECT_TARGET}?notice=password-too-short`
+        return
+      }
+      if (props.onLoggedIn) {
+        props.onLoggedIn()
+        return
+      }
+      window.location.href = props.redirectTo || "/"
     } else {
       setError(data?.error || internalServerError)
     }

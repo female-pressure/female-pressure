@@ -16,7 +16,6 @@ import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useEditLock } from "@/hooks/useEditLock"
 import { LockRefusalProvider } from "@/hooks/useLockRefusal"
-import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import {
   lockCheckFailedError,
@@ -24,6 +23,7 @@ import {
   recordLockedError,
   lockExpiredMessage,
   pendingAccountGoneError,
+  sessionEndedError,
 } from "@/lib/validation/errorMessages"
 
 import formStyles from "@/components/form/Form.module.scss"
@@ -206,7 +206,7 @@ const PendingAccountsTable = (props: Props) => {
     }
     if (!response.ok) {
       if (response.status === 401) {
-        redirectAfterSessionEnded()
+        showError(sessionEndedError)
         return
       }
       showError(

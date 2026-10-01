@@ -2,8 +2,10 @@
 
 import React, { useRef, memo } from "react"
 import Image from "next/image"
+import { useRouter } from "next/navigation"
 import classnames from "classnames"
 import { useClickOutside } from "@/hooks/useClickOutside"
+import { useSession } from "@/lib/auth-client"
 
 import CloseIcon from "./CloseIcon"
 import MemberAreaMenu from "./MemberAreaMenu"
@@ -34,6 +36,15 @@ const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
   const dropdownHeight = dropdownMinHeightPx ? `${dropdownMinHeightPx}px` : null
 
   useClickOutside([dropdownRef], [() => setOpen(false)], [isOpen])
+  const router = useRouter()
+  const { refetch } = useSession()
+
+  // stays on the page, so nothing typed in it is lost
+  const handleLoggedIn = () => {
+    setOpen(false)
+    refetch()
+    router.refresh()
+  }
 
   return (
     <div
@@ -88,7 +99,7 @@ const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
         {isLoggedIn ? (
           <MemberAreaMenu isAdmin={isAdmin} setOpen={setOpen} />
         ) : (
-          <LoginWrapper setOpen={setOpen} />
+          <LoginWrapper setOpen={setOpen} onLoggedIn={handleLoggedIn} />
         )}
       </div>
     </div>

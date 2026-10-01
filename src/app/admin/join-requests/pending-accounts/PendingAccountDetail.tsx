@@ -10,7 +10,6 @@ import LockAgainButton from "@/components/admin/LockAgainButton"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Modal from "@/components/shared/Modal"
 import { resendCreateAccountLink, revokeApproval } from "./actions"
-import { redirectIfSessionEnded } from "@/lib/sessionEnded"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
 import {
   REVOKE_EMAIL_INTRO,
@@ -76,9 +75,7 @@ export default function PendingAccountDetail({
         setFreshComment(result.comment)
       } else {
         setCommentLoadFailed(true)
-        if (result.error) {
-          onError(result.error)
-        }
+        onError(result.error)
       }
     })
     return () => {
@@ -95,9 +92,6 @@ export default function PendingAccountDetail({
         first_name
       )
       if (!result.ok) {
-        if (redirectIfSessionEnded(result.error)) {
-          return
-        }
         // the dialog closes and the flash says why
         setConfirmingResend(false)
         setPending(false)
@@ -139,7 +133,7 @@ export default function PendingAccountDetail({
     if (result.ok) {
       removeAccount(account.member_id)
       onRevoked()
-    } else if (!redirectIfSessionEnded(result.error)) {
+    } else {
       // closes with the flash, the reason stays for the next try
       setShowRevokeModal(false)
       if (result.lockLost) {

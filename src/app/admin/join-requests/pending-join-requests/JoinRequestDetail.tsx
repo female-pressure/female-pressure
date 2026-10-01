@@ -113,9 +113,7 @@ export default function JoinRequestDetail({
         setFreshComment(result.comment)
       } else {
         setCommentLoadFailed(true)
-        if (result.error) {
-          onError(result.error)
-        }
+        onError(result.error)
       }
     })
     return () => {

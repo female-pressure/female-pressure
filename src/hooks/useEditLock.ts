@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react"
 import {
   lockCheckFailedError,
+  sessionEndedError,
   withReference,
 } from "@/lib/validation/errorMessages"
-import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 
 type Callbacks = {
   // another admin holds the record: close the panel and say so
@@ -98,15 +98,10 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
     let active = true
     let expiryTimer: ReturnType<typeof setTimeout> | undefined
 
-    // a 401 means the session is gone: the login page says so, so there is no
-    // message to show here
-    const failureMessage = async (response: Response, message: string) => {
-      if (response.status === 401) {
-        redirectAfterSessionEnded()
-        return null
-      }
-      return withReference(message, await response.json().catch(() => null))
-    }
+    const failureMessage = async (response: Response, message: string) =>
+      response.status === 401
+        ? sessionEndedError
+        : withReference(message, await response.json().catch(() => null))
 
     const lock = async () => {
       const failure = "this record could not be locked"
@@ -132,10 +127,7 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
         }
         if (!response.ok) {
           relockRequestedRef.current = false
-          const message = await failureMessage(response, failure)
-          if (message) {
-            callbacksRef.current.onError(message)
-          }
+          callbacksRef.current.onError(await failureMessage(response, failure))
           return
         }
         const { result, secondsLeft } = await response.json()
@@ -166,10 +158,9 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
         }
         if (!check.ok) {
           relockRequestedRef.current = false
-          const message = await failureMessage(check, lockCheckFailedError)
-          if (message) {
-            callbacksRef.current.onError(message)
-          }
+          callbacksRef.current.onError(
+            await failureMessage(check, lockCheckFailedError)
+          )
           return
         }
         const { result: isLocked } = await check.json()
@@ -202,10 +193,9 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
       const pending = fetch(url, { method: "DELETE", keepalive: true })
         .then(async (response) => {
           if (!response.ok) {
-            const message = await failureMessage(response, releaseFailure)
-            if (message) {
-              callbacksRef.current.onError(message)
-            }
+            callbacksRef.current.onError(
+              await failureMessage(response, releaseFailure)
+            )
           } else if (openIdRef.current === null) {
             callbacksRef.current.onClosedAndReleased()
           }
@@ -269,8 +259,8 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
         if (!active) {
           return
         }
+        // silent: the header's login tab shows it
         if (response.status === 401) {
-          redirectAfterSessionEnded()
           return
         }
         // a failed check is not worth a message every half minute; the next

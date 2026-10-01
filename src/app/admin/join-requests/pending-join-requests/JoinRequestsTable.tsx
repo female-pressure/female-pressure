@@ -17,7 +17,6 @@ import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useEditLock } from "@/hooks/useEditLock"
 import { LockRefusalProvider } from "@/hooks/useLockRefusal"
-import { redirectAfterSessionEnded } from "@/lib/sessionEnded"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import {
   joinRequestGoneError,
@@ -25,6 +24,7 @@ import {
   withReference,
   recordLockedError,
   lockExpiredMessage,
+  sessionEndedError,
 } from "@/lib/validation/errorMessages"
 
 import styles from "./JoinRequestsTable.module.scss"
@@ -184,7 +184,7 @@ const JoinRequestsTable = ({
     }
     if (!response.ok) {
       if (response.status === 401) {
-        redirectAfterSessionEnded()
+        showError(sessionEndedError)
         return
       }
       showError(
@@ -231,10 +231,6 @@ const JoinRequestsTable = ({
         { method: "DELETE" }
       )
 
-      if (response.status === 401) {
-        redirectAfterSessionEnded()
-        return
-      }
       if (!response.ok) {
         const payload = await response.json()
         // the panel offers "lock again" then
@@ -299,11 +295,6 @@ const JoinRequestsTable = ({
   // a refused approve or decline says why; a lost lock also makes the panel
   // read-only
   async function showActionFailure(response: Response, fallback: string) {
-    // the session has ended: the login page says so
-    if (response.status === 401) {
-      redirectAfterSessionEnded()
-      return
-    }
     const payload = (await response.json().catch(() => null)) as {
       error?: string
       fields?: string[]

@@ -52,7 +52,8 @@ const lockTakenNote = "another admin is locking this record"
 // the record left the list while the lock was lost, handled by another admin
 const joinRequestGoneError = "this join request is no longer pending"
 const pendingAccountGoneError = "this account is no longer pending"
-const sessionEndedError = "your session has ended, please log in again"
+// as const: the admin guards return it, and their callers narrow on it
+const sessionEndedError = "your session has ended, please log in again" as const
 // an edit-pages save refused because the entry changed after the form loaded
 // it: another admin, the link check page, the podcast refetch, pgAdmin
 const changedMeanwhileError =

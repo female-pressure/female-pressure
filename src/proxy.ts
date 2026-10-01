@@ -19,6 +19,8 @@ export function proxy(request: NextRequest) {
   const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)
 
   const pathname = request.nextUrl.pathname
+  // a server action checks the session itself; a redirect would break it
+  const isServerAction = request.headers.has("next-action")
 
   // Protect /member routes (except login, forgot-password, etc.)
   if (pathname.startsWith("/member")) {
@@ -36,14 +38,14 @@ export function proxy(request: NextRequest) {
       (route) => pathname === route || pathname.startsWith(route + "/")
     )
 
-    if (!isPublicRoute && !sessionCookie) {
+    if (!isPublicRoute && !isServerAction && !sessionCookie) {
       return redirectToLogin(request)
     }
   }
 
   // Protect /admin routes
   if (pathname.startsWith("/admin")) {
-    if (!sessionCookie) {
+    if (!isServerAction && !sessionCookie) {
       return redirectToLogin(request)
     }
     // Note: Role-based authorization is handled in the admin layout and the
