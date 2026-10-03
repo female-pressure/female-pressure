@@ -58,10 +58,6 @@ begin
 						select maximum into max_cnt
 						from max_catalog where table_name = TG_TABLE_NAME and type = NEW.name_type::text;
 					end if;
-					/* to test unexpected errors reduce the max_cnt for name_type link, member_id 1, 3678, 3681 */
-					if NEW.member_id = any('{1, 3678, 3681}'::int[]) and NEW.name_type = 'link'::name_type then
-						max_cnt := max_cnt - 1;
-					end if;
 					/* raise exception if current_cnt + 1 > max_cnt */
 					if current_cnt >= max_cnt then	-- if a cnt is null, the expression is evaluated to false
 						raise exception 'maximum of % for % exceeded. insert of % declined (member_id %)',

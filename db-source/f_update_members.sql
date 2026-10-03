@@ -35,11 +35,6 @@ begin
 			-- set the calculated field slug in the NEW record to be able to compare NEW and OLD correctly
 			-- -> use EXACTLY the same term how the slug is calculated! otherwise an empty string might result!
 			NEW.slug = coalesce(NEW.slug_raw || NEW.slug_cnt::text, NEW.slug_raw);
-			-- test error: if first_name ~ '🤡💚🏆$'
-			if NEW.first_name ~ '🤡💚🏆$' then
-				raise exception 'id: % first_name ending with 🤡💚🏆 is not accepted!', NEW.member_id
-				using column = 'first_name', table = TG_TABLE_NAME, hint = 'first_name wrong ending';
-			end if;
 			-- check no update of member_status admin_only
 			if OLD.member_status = 'admin_only'::member_status and NEW.member_status <> OLD.member_status then
 				raise exception 'id %: member_status admin_only cannot be updated', NEW.member_id;
@@ -378,11 +373,6 @@ begin
 			RETURN NEW;
 		-- INSERT
 		when 'INSERT' then	-- insert only
-			-- test error: if first_name ~ '🤡💚🏆$'
-			if NEW.first_name ~ '🤡💚🏆$' then
-				raise exception 'id: % first_name ending with 🤡💚🏆 is not accepted!', NEW.member_id
-				using column = 'first_name', table = TG_TABLE_NAME, hint = 'first_name wrong ending';
-			end if;
 			if NEW.gdpr_consent = false and NEW.invited is null then
 				raise exception 'id %: no insert possible without gdpr_consent!', NEW.member_id
 				using column = 'gdpr_consent', table = TG_TABLE_NAME, hint = 'gdpr_consent missing';

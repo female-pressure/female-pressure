@@ -36,7 +36,7 @@
 -- 	(?::[0-9]{1,5})?
 -- 	-- followed by a non capturing group for the end of the domain: one of :/?# or end of the url ($)
 -- 	(?:[/?#]|$)
--- constraint link_check2_decode regex explained:
+-- constraint link_check2_percentdecode regex explained:
 -- -> the link value must, caseinsensitive, not match this regex to comply with the constraint
 -- 	-- a group of 3 regexes connected with "or", i.e. if any of the 3 matches, the whole regex matches
 -- 	( 
