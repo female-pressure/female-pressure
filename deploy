@@ -157,7 +157,7 @@ copy-files() {
 copy-maintenance-pages() {
     log "copy maintenance pages"
 
-    transfer-dir apache "$remote_root"
+    transfer-dir maintenance-pages "$remote_root"
 }
 
 
@@ -187,7 +187,7 @@ transfer-dir() {
     log "transfer $dir"
 
     run-remote "mkdir -p $target"
-    tar -C "$dir" -cz --no-xattrs --exclude "._*" . \
+    tar -C "$dir" -cz --no-xattrs --exclude "._*" --exclude ".DS_Store" . \
         | progress \
         | ssh -o StrictHostKeyChecking=off -p "$port" -l "$user" "$host" tar -C "$target" -xz
 }
