@@ -16,8 +16,8 @@ const detectServiceFromUrl = (url: string, domains: MediaDomain[]): string => {
   if (!host) {
     return "web"
   }
-  let best: { name: string; end: number } | undefined
-  for (const { name, domPart } of domains) {
+  let best: { smName: string; end: number } | undefined
+  for (const { smName, domPart } of domains) {
     // the last occurrence, should a part appear twice
     const match = [
       ...host.matchAll(
@@ -29,10 +29,10 @@ const detectServiceFromUrl = (url: string, domains: MediaDomain[]): string => {
     }
     const end = match.index + match[0].length
     if (!best || end > best.end) {
-      best = { name, end }
+      best = { smName, end }
     }
   }
-  return best?.name ?? "web"
+  return best?.smName ?? "web"
 }
 
 export { detectServiceFromUrl }

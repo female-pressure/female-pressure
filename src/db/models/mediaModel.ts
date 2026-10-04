@@ -6,10 +6,10 @@ import { runQuery } from "../db"
 // shows its icon while it is typed
 const getMediaDomains = async (): Promise<MediaDomain[]> => {
   const query = `
-    SELECT name
+    SELECT sm_name AS "smName"
          , dom_part AS "domPart"
       FROM media_dom
-  ORDER BY name
+  ORDER BY sm_name
          , dom_part
   `
   return runQuery<MediaDomain>(query)

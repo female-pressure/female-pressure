@@ -3,14 +3,16 @@ import { detectServiceFromUrl } from "@/lib/service"
 
 // a few rows of media_dom, as getMediaDomains returns them
 const domains = [
-  { name: "bandcamp", domPart: "bandcamp" },
-  { name: "bandcamp", domPart: "bc.fm" },
-  { name: "github", domPart: "github.io" },
-  { name: "residentadvisor", domPart: "ra.co" },
-  { name: "soundcloud", domPart: "soundcloud" },
-  { name: "x", domPart: "t.co" },
-  { name: "x", domPart: "x" },
-  { name: "youtube", domPart: "youtube" },
+  { smName: "bandcamp", domPart: "bandcamp" },
+  { smName: "bandcamp", domPart: "bc.fm" },
+  { smName: "cargo", domPart: "cargo.site" },
+  { smName: "github", domPart: "github.io" },
+  { smName: "music.apple", domPart: "music.apple" },
+  { smName: "residentadvisor", domPart: "ra.co" },
+  { smName: "soundcloud", domPart: "soundcloud" },
+  { smName: "x", domPart: "t.co" },
+  { smName: "x", domPart: "x" },
+  { smName: "youtube", domPart: "youtube" },
 ]
 
 describe("detectServiceFromUrl", () => {
@@ -43,6 +45,22 @@ describe("detectServiceFromUrl", () => {
     )
     expect(detectServiceFromUrl("https://artist.bandcamp.com/", domains)).toBe(
       "bandcamp"
+    )
+  })
+
+  // a dom_part of two labels, on a host of three
+  it("matches a dotted domain part", () => {
+    expect(
+      detectServiceFromUrl("https://music.apple.com/us/artist/caro/1", domains)
+    ).toBe("music.apple")
+    expect(
+      detectServiceFromUrl("https://mariannesice.cargo.site/", domains)
+    ).toBe("cargo")
+    expect(detectServiceFromUrl("https://musicxapple.com/", domains)).toBe(
+      "web"
+    )
+    expect(detectServiceFromUrl("https://cargo.sitemap.org/", domains)).toBe(
+      "web"
     )
   })
 
