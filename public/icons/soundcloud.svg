@@ -1,6 +1,5 @@
 <svg viewBox="0 0 50 28" 
-xmlns="http://www.w3.org/2000/svg" xml:space="preserve" 
-style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2">
+xmlns="http://www.w3.org/2000/svg" xml:space="preserve">
   
 <path d="M0 120.04c0 2.202.798 3.865 2.394 4.994 1.595 1.129 3.302 1.525 
 5.118 1.194 1.705-.328 2.902-.934 3.59-1.815.688-.88 1.032-2.337 
@@ -23,6 +22,6 @@ style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlim
 10.731-2.146 7.705 0 14.295 2.723 19.771 8.17 5.474 5.449 8.212 11.998 
 8.212 19.647 0 7.703-2.738 14.279-8.212 19.728-5.476 5.449-12.039 
 8.171-19.687 8.171l-71.812-.084a1.921 1.921 0 0 
-1-1.115-.905c-.247-.445-.37-.829-.37-1.16Z" style="fill-rule:nonzero" 
+1-1.115-.905c-.247-.445-.37-.829-.37-1.16Z" 
 transform="matrix(.28188 0 0 .28188 0 -11.081)"/>
 </svg>

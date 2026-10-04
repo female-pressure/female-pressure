@@ -1,11 +1,10 @@
 <svg viewBox="0 0 50 50" 
-xmlns="http://www.w3.org/2000/svg" xml:space="preserve" 
-style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2">
+xmlns="http://www.w3.org/2000/svg" xml:space="preserve">
   
 <path d="M.031.021V64h63.858V.021H.031Zm36.955 50.702C28.293 50.872 25 
 44.529 25 40.065V27.028h-4.039v-5.154c6.054-2.184 7.509-7.644 
 7.851-10.754.024-.214.192-.298.288-.298h5.844v10.165h7.985v6.042h-8.014V39.45c.026 
 1.688.646 4.019 3.841 3.933 1.058-.026 2.477-.334 3.219-.688l1.919 
-5.689c-.718 1.06-3.975 2.288-6.908 2.339Z" style="fill-rule:nonzero" 
+5.689c-.718 1.06-3.975 2.288-6.908 2.339Z" 
 transform="matrix(.78299 0 0 .78152 .007 .005)"/>
 </svg>
