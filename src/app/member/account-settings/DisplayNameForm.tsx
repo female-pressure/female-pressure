@@ -207,6 +207,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
               ? "enter new display name"
               : "enter new display / artist name"
           }
+          autoComplete="off"
         />
         {errors?.displayName && (
           <InputError id={aria.id("displayName")} error={errors.displayName} />

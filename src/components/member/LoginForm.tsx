@@ -101,28 +101,30 @@ const LoginForm = (props: Props) => {
         <label htmlFor={`${id}-email`} className={styles.label}>
           {title}
         </label>
-        <input
-          id={`${id}-email`}
-          name={props.disableAutofill ? "email_no_autofill" : "email"}
-          required
-          type={props.acceptsUsername ? "text" : "email"}
-          value={email}
-          onChange={(ev) => setEmail(ev.currentTarget.value)}
-          className={classnames(
-            styles.input,
-            error ? styles.inputError : undefined,
-            error ? loginStyles.errorText : undefined
-          )}
-          {...invalidAria(!!error, "login-error")}
-          placeholder={title}
-          autoComplete={
-            props.disableAutofill
-              ? "off"
-              : props.acceptsUsername
-                ? "username"
-                : "email"
-          }
-        />
+        <div className={error ? styles.errorMark : undefined}>
+          <input
+            id={`${id}-email`}
+            name={props.disableAutofill ? "email_no_autofill" : "email"}
+            required
+            type={props.acceptsUsername ? "text" : "email"}
+            value={email}
+            onChange={(ev) => setEmail(ev.currentTarget.value)}
+            className={classnames(
+              styles.input,
+              error ? styles.inputError : undefined,
+              error ? loginStyles.errorText : undefined
+            )}
+            {...invalidAria(!!error, "login-error")}
+            placeholder={title}
+            autoComplete={
+              props.disableAutofill
+                ? "off"
+                : props.acceptsUsername
+                  ? "username"
+                  : "email"
+            }
+          />
+        </div>
       </div>
 
       <div className={styles.fieldGroup}>

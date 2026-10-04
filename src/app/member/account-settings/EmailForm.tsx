@@ -147,21 +147,24 @@ export default function EmailForm({
           </InfoBubble>
         </div>
         <input type="hidden" name="greeting-name" value={greetingName} />
-        <input
-          {...aria.props("email", errors?.email)}
-          type="email"
-          id="email"
-          name="email"
-          value={email}
-          className={classnames(
-            styles.input,
-            errors?.email && styles.inputError
-          )}
-          placeholder="enter new email address"
-          onChange={handleEmailChange}
-          onBlur={handleEmailBlur}
-          required
-        />
+        <div className={errors?.email ? styles.errorMark : undefined}>
+          <input
+            {...aria.props("email", errors?.email)}
+            type="email"
+            id="email"
+            name="email"
+            value={email}
+            className={classnames(
+              styles.input,
+              errors?.email && styles.inputError
+            )}
+            placeholder="enter new email address"
+            onChange={handleEmailChange}
+            onBlur={handleEmailBlur}
+            required
+            autoComplete="off"
+          />
+        </div>
         {errors?.email && (
           <InputError id={aria.id("email")} error={errors.email} />
         )}

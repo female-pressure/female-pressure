@@ -26,17 +26,19 @@ const ForgotPasswordForm = (props: Props) => {
         <label htmlFor="email" className={styles.label}>
           email
         </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          value={email}
-          onChange={(ev) => setEmail(ev.target.value)}
-          placeholder="email"
-          required={true}
-          className={inputStyle}
-          {...invalidAria(!!errors, "forgot-password-error")}
-        />
+        <div className={errors ? styles.errorMark : undefined}>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            value={email}
+            onChange={(ev) => setEmail(ev.target.value)}
+            placeholder="email"
+            required={true}
+            className={inputStyle}
+            {...invalidAria(!!errors, "forgot-password-error")}
+          />
+        </div>
       </div>
 
       {errors && <FormError id="forgot-password-error" errors={errors} />}

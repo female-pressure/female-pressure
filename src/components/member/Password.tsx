@@ -33,7 +33,9 @@ export default function Password(props: Props) {
   } = props
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
   return (
-    <span className={styles.passwordField}>
+    <span
+      className={classnames(styles.passwordField, error && styles.errorMark)}
+    >
       <input
         id={id}
         name={name}

@@ -71,6 +71,7 @@ const ResetPasswordForm = (props: Props) => {
           placeholder="new password"
           error={!!errors}
           errorId="reset-password-error"
+          autoComplete="new-password"
           onBlur={handleBlur}
           className={errors ? styles.inputError : undefined}
         />
