@@ -1,5 +1,5 @@
 -- Table: fp_admin.media_catalog
--- svg icon and name of social media
+-- name of social media with comments and rules for broken links
 
 CREATE TABLE fp_admin.media_catalog (
   name text NOT NULL,
@@ -17,4 +17,4 @@ COMMENT ON COLUMN fp_admin.media_catalog.comment IS 'rules for brokenlinks.sh to
 COMMENT ON COLUMN fp_admin.media_catalog.rule_check IS 'result of random checks whether the rule is ok or not';
 COMMENT ON COLUMN fp_admin.media_catalog.check_date IS 'date when the rule_check was done';
 
-COMMENT ON TABLE fp_admin.media_catalog IS 'svg icon and name of social media';
+COMMENT ON TABLE fp_admin.media_catalog IS 'name of social media with comments and rules for broken links';

@@ -1,5 +1,5 @@
 -- Function: fp_admin.set_web_link_sm()
--- on insert or update of names.web_link or brokenlinks.link. if the link matches a media_dom.dom_part, web_link_sm  / link_sm (social media) is set to the media name from the catalog
+-- on insert or update of names.web_link or brokenlinks.link. if a media_dom.dom_part matches the domain part of the link, the rightmost match determines the media_catalog.name in web_link_sm / link_sm
 
 CREATE OR REPLACE FUNCTION fp_admin.set_web_link_sm()
  RETURNS trigger
@@ -12,6 +12,8 @@ declare
 	m_name text;		-- the name of the social medium, e.g. facebook
 	new_link text;		-- value of the NEW link field in the calling table
 	new_sm text;		-- value of the NEW social medium field in the calling table
+	search_dom_rv text;	-- reversed domain part of the link between dots (for easy search)
+	myint int;
 begin
 	if TG_TABLE_NAME = 'names'::name then
 		new_link := NEW.web_link;
@@ -26,8 +28,16 @@ begin
 	if new_link is null then
 		new_sm := null;
 	else
-		select name into m_name from media_dom
-		where (regexp_match(new_link, '^https?://([A-Za-z0-9.-]+)'))[1] ~ ('(^|\.)' || dom_part || '(\.|$)');
+		-- get the reversed domain part of the link embedded in dots
+		select '.' 
+			|| reverse((regexp_match(new_link, 'https?://(([a-zA-Z0-9.-]|[^[:ascii:]])+)'))[1])
+			|| '.' into search_dom_rv;
+		-- search the first reversed dom_part (embedded in dots) within search_dom_rv
+		select sm_name, strpos(search_dom_rv, '.' || reverse(dom_part)  || '.') into m_name, myint
+		from media_dom
+		where strpos(search_dom_rv, '.' || reverse(dom_part)  || '.') > 0
+		order by strpos
+		limit 1;
 		if not FOUND then
 			new_sm := null;
 		else
