@@ -78,8 +78,8 @@ export default async function AboutPage() {
             marginalized gender groups in the realms of music, sound practice,
             creative technology, club culture, and the related visual arts. it
             is a publicly accessible source of information, a means of
-            communication, and a tool to disclose the existence and the work of
-            women, afab, transgender, transfeminine, transmasculine, intersex
+            communication, and a tool to make visible the existence and the work
+            of women, afab, transgender, transfeminine, transmasculine, intersex
             [+gender optional], genderqueer, gender nonconforming, a-gender
             and/or non-binary djs, musicians, composers, producers, visual
             artists, agents, journalists, and researchers.
