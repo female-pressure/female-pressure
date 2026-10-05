@@ -210,9 +210,11 @@ const getJoinRequestMonthlyTrend = async (): Promise<number[]> => {
         FROM (
             SELECT created FROM members
             WHERE created >= (date_trunc('month', CURRENT_DATE) - interval '11 month')
+              AND inviter_id IS NULL
             UNION ALL
             SELECT created FROM log
             WHERE action = 'delete row'
+              AND inviter_id IS NULL
               AND created >= (date_trunc('month', CURRENT_DATE) - interval '11 month')
             UNION ALL
             SELECT created FROM legacy_del
@@ -236,9 +238,11 @@ const getJoinRequestDailyTrend = async (): Promise<number[]> => {
         FROM (
             SELECT created FROM members
             WHERE created >= date_trunc('day', CURRENT_DATE - 6)
+              AND inviter_id IS NULL
             UNION ALL
             SELECT created FROM log
             WHERE action = 'delete row'
+              AND inviter_id IS NULL
               AND created >= (CURRENT_DATE - 6)::timestamptz
             UNION ALL
             SELECT created FROM legacy_del
