@@ -10,6 +10,7 @@ import Flash from "@/components/shared/Flash"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
+import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import type { LinkCheckState } from "@/db/models/brokenLinksModel"
 import type {
   MemberLinkCheckRow,
@@ -73,16 +74,7 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
 
   // links get fixed in admin members, in another tab, so coming back to this
   // tab refetches: a link no profile carries any more then moves to the back
-  useEffect(() => {
-    const refetchWhenVisible = () => {
-      if (document.visibilityState === "visible") {
-        router.refresh()
-      }
-    }
-    document.addEventListener("visibilitychange", refetchWhenVisible)
-    return () =>
-      document.removeEventListener("visibilitychange", refetchWhenVisible)
-  }, [router])
+  useRefreshWhenVisible(() => router.refresh())
 
   const rundate = items[0]?.rundate ?? null
 

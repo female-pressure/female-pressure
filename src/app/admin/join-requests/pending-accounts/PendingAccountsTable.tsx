@@ -7,11 +7,13 @@ import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import PageSizeControl from "@/components/admin/PageSizeControl"
+import TableTooltip from "@/components/admin/TableTooltip"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import { formatDate } from "@/lib/timeFormat"
 import { useSortedPager } from "@/hooks/useSortedPager"
+import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useEditLock } from "@/hooks/useEditLock"
@@ -88,6 +90,7 @@ const PendingAccountsTable = (props: Props) => {
   const checkOpenAccountRef = useRef(false)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
   const router = useRouter()
+  useRefreshWhenVisible(() => router.refresh())
   // only another admin's lock greys a row. the id comes from the page: during
   // the server render useSession() is empty, which greyed your own row too
   const isLockedByOther = (account: PendingAccount) =>
@@ -370,11 +373,15 @@ const PendingAccountsTable = (props: Props) => {
                     <div className={styles.tableCell}>
                       {formatDate(account.created)}
                     </div>
-                    <div className={styles.tableCell} title={fullName}>
-                      {fullName}
+                    <div className={styles.tableCell}>
+                      <TableTooltip text={fullName} truncated>
+                        {fullName}
+                      </TableTooltip>
                     </div>
-                    <div className={styles.tableCell} title={artistName}>
-                      {artistName}
+                    <div className={styles.tableCell}>
+                      <TableTooltip text={artistName} truncated>
+                        {artistName}
+                      </TableTooltip>
                     </div>
                     <div
                       className={classnames(
@@ -410,13 +417,15 @@ const PendingAccountsTable = (props: Props) => {
                       )}
                     >
                       {hasComment ? (
-                        <Image
-                          src={commentIcon}
-                          alt="has comment"
-                          width={22}
-                          height={22}
-                          className={pendingAccountStyles.commentIcon}
-                        />
+                        <TableTooltip text={account.comment ?? ""} verbatim>
+                          <Image
+                            src={commentIcon}
+                            alt="has comment"
+                            width={22}
+                            height={22}
+                            className={pendingAccountStyles.commentIcon}
+                          />
+                        </TableTooltip>
                       ) : null}
                     </div>
                     <div className={styles.tableCell}>
@@ -425,11 +434,12 @@ const PendingAccountsTable = (props: Props) => {
                     <div className={styles.tableCell}>
                       {account.approved_by ?? "-"}
                     </div>
-                    <div
-                      className={styles.tableCell}
-                      title={account.locked_by ?? ""}
-                    >
-                      {account.locked_by ?? ""}
+                    <div className={styles.tableCell}>
+                      {account.locked_by && (
+                        <TableTooltip text={account.locked_by} truncated>
+                          {account.locked_by}
+                        </TableTooltip>
+                      )}
                     </div>
                   </div>
                   {isSelected && (

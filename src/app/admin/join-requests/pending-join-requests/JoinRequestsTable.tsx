@@ -6,6 +6,7 @@ import classnames from "classnames"
 import React, { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import PageSizeControl from "@/components/admin/PageSizeControl"
+import TableTooltip from "@/components/admin/TableTooltip"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import JoinRequestDetail from "./JoinRequestDetail"
@@ -16,6 +17,7 @@ import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useEditLock } from "@/hooks/useEditLock"
+import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import { LockRefusalProvider } from "@/hooks/useLockRefusal"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import {
@@ -83,6 +85,7 @@ const JoinRequestsTable = ({
   }, [selectedId])
   const { flash, clearFlash, deleteSuccess, showError, showWarning } =
     useFlash()
+  useRefreshWhenVisible(() => void reloadRequests())
   // only another admin's lock greys a row. the id comes from the page: during
   // the server render useSession() is empty, which greyed your own row too
   const isLockedByOther = (request: JoinRequest) =>
@@ -540,9 +543,9 @@ const JoinRequestsTable = ({
                           </span>
                         </span>
                       )}
-                      <span className={styles.cellText} title={fullName}>
+                      <TableTooltip text={fullName} truncated>
                         {fullName}
-                      </span>
+                      </TableTooltip>
                     </div>
                     <div
                       className={classnames(styles.tableCell, styles.dupCell)}
@@ -559,9 +562,9 @@ const JoinRequestsTable = ({
                           </span>
                         </span>
                       )}
-                      <span className={styles.cellText} title={artistName}>
+                      <TableTooltip text={artistName} truncated>
                         {artistName}
-                      </span>
+                      </TableTooltip>
                     </div>
                     <div
                       className={classnames(
@@ -597,13 +600,15 @@ const JoinRequestsTable = ({
                       )}
                     >
                       {hasComment ? (
-                        <Image
-                          src={commentIcon}
-                          alt="has comment"
-                          width={22}
-                          height={22}
-                          className={styles.commentIndicator}
-                        />
+                        <TableTooltip text={request.comment ?? ""} verbatim>
+                          <Image
+                            src={commentIcon}
+                            alt="has comment"
+                            width={22}
+                            height={22}
+                            className={styles.commentIndicator}
+                          />
+                        </TableTooltip>
                       ) : null}
                     </div>
                     <div className={classnames(styles.tableCell)}>
@@ -623,6 +628,15 @@ const JoinRequestsTable = ({
                       onRelock={relock}
                       reloadKey={reloadKey}
                       webLinkRefused={refusedFields.includes("webLink")}
+                      onCommentSaved={(comment) =>
+                        setTableRequests((rows) =>
+                          rows.map((row) =>
+                            row.member_id === request.member_id
+                              ? { ...row, comment }
+                              : row
+                          )
+                        )
+                      }
                       onError={showError}
                     />
                   )}

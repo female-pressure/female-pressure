@@ -13,11 +13,13 @@ import React, { useEffect, useMemo, useRef, useState } from "react"
 import FilterTree from "@/components/search/FilterTree"
 import LocationFilterTree from "@/components/search/LocationFilterTree"
 import PageSizeControl from "@/components/admin/PageSizeControl"
+import TableTooltip from "@/components/admin/TableTooltip"
 import SearchInput from "@/components/search/SearchInput"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import { useSortedPager } from "@/hooks/useSortedPager"
+import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import {
   getCityName,
   getContinentName,
@@ -327,6 +329,7 @@ const AdminMembersTable = ({
   mediaDomains,
 }: Props) => {
   const router = useRouter()
+  useRefreshWhenVisible(() => router.refresh())
   // only another admin's lock greys a row. the id comes from the page: during
   // the server render useSession() is empty, which greyed your own row too
   const isLockedByOther = (member: AdminMemberRow) =>
@@ -1103,13 +1106,15 @@ const AdminMembersTable = ({
                         )}
                       >
                         {hasComment ? (
-                          <Image
-                            src={commentIcon}
-                            alt="has comment"
-                            width={22}
-                            height={22}
-                            className={tableStyles.commentIndicator}
-                          />
+                          <TableTooltip text={member.comment ?? ""} verbatim>
+                            <Image
+                              src={commentIcon}
+                              alt="has comment"
+                              width={22}
+                              height={22}
+                              className={tableStyles.commentIndicator}
+                            />
+                          </TableTooltip>
                         ) : null}
                       </div>
                       <div className={tableStyles.tableCell}>
@@ -1123,11 +1128,12 @@ const AdminMembersTable = ({
                           )}
                         </span>
                       </div>
-                      <div
-                        className={tableStyles.tableCell}
-                        title={member.locked_by ?? ""}
-                      >
-                        {member.locked_by ?? ""}
+                      <div className={tableStyles.tableCell}>
+                        {member.locked_by && (
+                          <TableTooltip text={member.locked_by} truncated>
+                            {member.locked_by}
+                          </TableTooltip>
+                        )}
                       </div>
                     </div>
                   )

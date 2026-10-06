@@ -54,6 +54,8 @@ interface Props {
   reloadKey: number
   // the approval was refused for the web link
   webLinkRefused?: boolean
+  // keeps the table row's comment current
+  onCommentSaved: (comment: string) => void
   // an unexpected error, shown in the page's flash
   onError: (message: string) => void
 }
@@ -70,6 +72,7 @@ export default function JoinRequestDetail({
   onRelock,
   reloadKey,
   webLinkRefused,
+  onCommentSaved,
   onError,
 }: Props) {
   const [approveIntro, setApproveIntro] = useState("")
@@ -277,6 +280,7 @@ export default function JoinRequestDetail({
             ariaLabel="admin comment"
             comment={freshComment ?? request.comment ?? ""}
             save={(text) => saveComment(request.member_id, text)}
+            onSaved={onCommentSaved}
             readOnly={lockLost || freshComment === null}
             onError={onError}
             loadFailed={commentLoadFailed}

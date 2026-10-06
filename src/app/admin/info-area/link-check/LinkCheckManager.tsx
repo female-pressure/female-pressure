@@ -10,6 +10,7 @@ import Flash from "@/components/shared/Flash"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
+import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import type { LinkCheckRow, LinkCheckState } from "@/db/models/brokenLinksModel"
 import styles from "./page.module.scss"
 
@@ -110,16 +111,7 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
 
   // links get fixed in the tabs the "open in …" links open, so coming back to
   // this tab refetches: a link that has left its source then moves to the back
-  useEffect(() => {
-    const refetchWhenVisible = () => {
-      if (document.visibilityState === "visible") {
-        router.refresh()
-      }
-    }
-    document.addEventListener("visibilitychange", refetchWhenVisible)
-    return () =>
-      document.removeEventListener("visibilitychange", refetchWhenVisible)
-  }, [router])
+  useRefreshWhenVisible(() => router.refresh())
 
   const rundate = items[0]?.rundate ?? null
 

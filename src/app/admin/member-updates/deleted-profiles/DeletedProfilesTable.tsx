@@ -4,8 +4,11 @@ import type { DeletedProfile } from "@/interfaces/models/deletedProfile"
 
 import classnames from "classnames"
 import React, { useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
 import PageSizeControl from "@/components/admin/PageSizeControl"
+import TableTooltip from "@/components/admin/TableTooltip"
 import { useSortedPager } from "@/hooks/useSortedPager"
+import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import CopyIcon from "@/components/shared/CopyIcon"
@@ -65,6 +68,8 @@ function getProfileKey(profile: DeletedProfile) {
 }
 
 const DeletedProfilesTable = ({ profiles }: Props) => {
+  const router = useRouter()
+  useRefreshWhenVisible(() => router.refresh())
   const [selectedProfileKey, setSelectedProfileKey] = useState<string | null>(
     null
   )
@@ -273,14 +278,16 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
                       styles.headerIconCell
                     )}
                   >
-                    {(profile.comment ?? "") ? (
-                      <MaskedIcon
-                        src={commentIcon}
-                        width={22}
-                        height={22}
-                        color="black"
-                        alt="has comment"
-                      />
+                    {profile.comment ? (
+                      <TableTooltip text={profile.comment} verbatim>
+                        <MaskedIcon
+                          src={commentIcon}
+                          width={22}
+                          height={22}
+                          color="black"
+                          alt="has comment"
+                        />
+                      </TableTooltip>
                     ) : null}
                   </div>
                 </div>

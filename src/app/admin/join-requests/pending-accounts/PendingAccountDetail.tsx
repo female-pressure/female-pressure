@@ -240,6 +240,7 @@ export default function PendingAccountDetail({
             ariaLabel="admin comment"
             comment={freshComment ?? account.comment ?? ""}
             save={(text) => saveComment(account.member_id, text)}
+            onSaved={(comment) => updateAccount({ ...account, comment })}
             readOnly={lockLost || freshComment === null}
             onError={onError}
             loadFailed={commentLoadFailed}

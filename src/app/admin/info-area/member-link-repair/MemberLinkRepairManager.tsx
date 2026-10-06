@@ -9,6 +9,7 @@ import Flash from "@/components/shared/Flash"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
+import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import type {
   MemberProfileLink,
   MemberRepairRow,
@@ -92,16 +93,7 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
   }, [rows])
 
   // links are fixed in admin members, in another tab: refetch on return
-  useEffect(() => {
-    const refetchWhenVisible = () => {
-      if (document.visibilityState === "visible") {
-        router.refresh()
-      }
-    }
-    document.addEventListener("visibilitychange", refetchWhenVisible)
-    return () =>
-      document.removeEventListener("visibilitychange", refetchWhenVisible)
-  }, [router])
+  useRefreshWhenVisible(() => router.refresh())
 
   const rundate = items[0]?.rundate ?? null
 
