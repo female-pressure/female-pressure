@@ -80,7 +80,7 @@ export default async function AboutPage() {
             is a publicly accessible source of information, a means of
             communication, and a tool to make visible the existence and the work
             of women, afab, transgender, transfeminine, transmasculine, intersex
-            [+gender optional], genderqueer, gender nonconforming, a-gender
+            [+gender optional], genderqueer, gender nonconforming, agender
             and/or non-binary djs, musicians, composers, producers, visual
             artists, agents, journalists, and researchers.
           </p>
