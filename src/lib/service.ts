@@ -1,38 +1,41 @@
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 // the host as set_web_link_sm reads it
-const hostPattern = /^https?:\/\/([A-Za-z0-9.-]+)/
+const hostPattern = /https?:\/\/((?:[a-zA-Z0-9.-]|\P{ASCII})+)/u
 
-const escapeRegExp = (value: string) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+// by code point, like postgres reverse()
+const reverse = (value: string) => Array.from(value).reverse().join("")
 
 /**
- * as names.web_link_sm stores it: a domain part matching whole host labels,
- * the rightmost winning, so a domain beats a subdomain. stricter than the
- * trigger so far, which takes any match and reads a part's dots as regex
+ * a copy of the rule in set_web_link_sm: the rightmost domain part matching
+ * whole host labels counts if it ends the host or stands before the TLD or a
+ * short eTLD such as co.uk
  */
 const detectServiceFromUrl = (url: string, domains: MediaDomain[]): string => {
   const host = hostPattern.exec(url)?.[1]
   if (!host) {
     return "web"
   }
-  let best: { smName: string; end: number } | undefined
+  const search = `.${reverse(host)}.`
+  let best: { smName: string; index: number } | undefined
   for (const { smName, domPart } of domains) {
-    // the last occurrence, should a part appear twice
-    const match = [
-      ...host.matchAll(
-        new RegExp(`(^|\\.)${escapeRegExp(domPart)}(?=\\.|$)`, "g")
-      ),
-    ].at(-1)
-    if (!match) {
-      continue
-    }
-    const end = match.index + match[0].length
-    if (!best || end > best.end) {
-      best = { smName, end }
+    const index = search.indexOf(`.${reverse(domPart)}.`)
+    if (index >= 0 && (!best || index < best.index)) {
+      best = { smName, index }
     }
   }
-  return best?.smName ?? "web"
+  if (!best) {
+    return "web"
+  }
+  // the labels right of the match, TLD first
+  const labels = best.index > 0 ? search.slice(1, best.index).split(".") : []
+  if (
+    labels.length > 2 ||
+    (labels.length === 2 && Array.from(labels[1]).length > 4)
+  ) {
+    return "web"
+  }
+  return best.smName
 }
 
 export { detectServiceFromUrl }

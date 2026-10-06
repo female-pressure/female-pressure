@@ -160,8 +160,7 @@ const WebLinkGroupField = (props: Props) => {
 
   // a marked row shows the "!" in the service icon's place
   const renderLinkBody = (link: WebLink, index: number) => {
-    const service =
-      link.service || detectServiceFromUrl(link.url, props.mediaDomains)
+    const service = link.service ?? undefined
     const linkError = getLinkError(link.url || "", index)
     const isValidUrl = urlValidator.safeParse(link.url || "").success
     const marked = !!linkError || rowHasError(index)
