@@ -12,7 +12,9 @@ ALTER TABLE fp_admin.media_dom
   ADD CONSTRAINT media_dom_sm_name_fkey FOREIGN KEY (sm_name) REFERENCES media_catalog(name) ON UPDATE CASCADE ON DELETE CASCADE;
 
 COMMENT ON COLUMN fp_admin.media_dom.dom_part IS 'one or more domain labels splitted with dots. punycode domain parts must be decoded. the checking regex is adapted from the link datatype.
-if a dom_part is found in the domain part of a link at the begin, the end or between dots, then the link''s social medium, is determined by the right most matching dom_part
+if a dom_part is found in the domain part of a link at the end or directly before the top level domain (or effective top level domain eTLD), then the link''s social medium, is determined by that dom_part.
+a eTLD here is a domain which consists of max 2 labels where the first one is max 4 characters, that can be handled like a top level domain, e.g. co.uk.
+there are other eTLDs - see Mozilla Public Suffix List - but in this context only the described sub set is considered.
 regex to check a dom_part (which exists of one or more domain labels, seperated by dots) explained:
 -- start with the start boundary of the string
 ^

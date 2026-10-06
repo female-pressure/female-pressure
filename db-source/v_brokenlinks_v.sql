@@ -1,5 +1,5 @@
 -- View: fp_admin.brokenlinks_v
--- updateble view (ok only), updates table brokenlinks. shows the last brokenlinks run enhanced with data from previous runs, where the link had the same status and same redir
+-- updatable view (ok only), updates table brokenlinks. shows the last brokenlinks run enhanced with data from previous runs, where the link had the same status and same redir
 
 CREATE OR REPLACE VIEW fp_admin.brokenlinks_v AS
  SELECT b.ok,
