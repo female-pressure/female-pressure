@@ -22,32 +22,34 @@ begin
 	else
 		raise exception 'trigger function set_web_link_sm is not supposed to be called by table %', TG_TABLE_NAME::text;
 	end if;
-	-- set new_sm using new_link
-	if new_link is not null then
-		-- get the reversed domain part of the link embedded in dots
-		search_dom_rv := '.' || reverse((regexp_match(new_link, 'https?://(([a-zA-Z0-9.-]|[^[:ascii:]])+)'))[1]) || '.';
-		-- search the first reversed dom_part (embedded in dots) within search_dom_rv
-		select sm_name, strpos(search_dom_rv, '.' || reverse(dom_part)  || '.') into m_name, str_pos
-		from media_dom
-		where strpos(search_dom_rv, '.' || reverse(dom_part)  || '.') > 0
-		order by strpos
-		limit 1;
-		if str_pos > 1 then
-			-- get an array of the labels before the dom_part (element 1 be the TLD and so on)
-			-- -> to avoid leading and trailing dot: start at 2, length str_pos - 2
-			labels := string_to_array(substr(search_dom_rv, 2, str_pos - 2), '.');
-			case array_length(labels, 1)
-				when 1 then
-					null;	-- do nothing, m_name stays
-				when 2 then
-					-- explanation see comment on media_dom.dom_part
-					if length(labels[2]) > 4 then
-						m_name := null;
-					end if;
-				else
+	-- return if there is no link
+	if new_link is null then
+		RETURN NEW;
+	end if;
+	-- set new_sm
+	-- get the reversed domain part of the link embedded in dots
+	search_dom_rv := '.' || reverse((regexp_match(new_link, 'https?://(([a-zA-Z0-9.-]|[^[:ascii:]])+)'))[1]) || '.';
+	-- search the first reversed dom_part (embedded in dots) within search_dom_rv
+	select sm_name, strpos(search_dom_rv, '.' || reverse(dom_part)  || '.') into m_name, str_pos
+	from media_dom
+	where strpos(search_dom_rv, '.' || reverse(dom_part)  || '.') > 0
+	order by strpos
+	limit 1;
+	if str_pos > 1 then
+		-- get an array of the labels before the dom_part (element 1 be the TLD and so on)
+		-- -> to avoid leading and trailing dot: start at 2, length str_pos - 2
+		labels := string_to_array(substr(search_dom_rv, 2, str_pos - 2), '.');
+		case array_length(labels, 1)
+			when 1 then
+				null;	-- do nothing, m_name stays
+			when 2 then
+				-- explanation see comment on media_dom.dom_part
+				if length(labels[2]) > 4 then
 					m_name := null;
-			end case;
-		end if;
+				end if;
+			else
+				m_name := null;
+		end case;
 	end if;
 	-- set NEW to the value of new_sm
 	if TG_TABLE_NAME = 'names'::name then
