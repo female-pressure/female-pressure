@@ -18,6 +18,9 @@ CREATE TABLE fp_admin.brokenlinks (
   CONSTRAINT brokenlinks_pkey PRIMARY KEY (link, rundate)
 );
 
+ALTER TABLE fp_admin.brokenlinks
+  ADD CONSTRAINT brokenlinks_link_sm_fkey FOREIGN KEY (link_sm) REFERENCES media_catalog(name) ON UPDATE CASCADE ON DELETE SET NULL;
+
 CREATE INDEX brokenlinks_rundate_idx ON fp_admin.brokenlinks USING btree (rundate);
 
 COMMENT ON COLUMN fp_admin.brokenlinks.link IS 'the link to check. checking rules see table media_catalog';
