@@ -1,13 +1,17 @@
 -- Function: fp_admin.set_web_link_sm()
 -- on insert or update of names.web_link or brokenlinks.link. if a media_dom.dom_part matches the domain part of the link, a match at the end or before the TLD or eTLD (effective top level domain) determines the media_catalog.name in web_link_sm / link_sm
+-- IF THE LOGIC CHANGES
+-- - The app's corresponding function must be changed accordingly
+-- - Both tables must be pseudo-updated so that this triggerfunction is called for each link:
+-- 	update names set web_link = web_link where web_link is not null;
+-- 	update brokenlinks set link = link where link is not null;
 
 CREATE OR REPLACE FUNCTION fp_admin.set_web_link_sm()
  RETURNS trigger
  LANGUAGE plpgsql
 AS $function$
-	/* on insert or update of names.web_link or brokenlinks.link.
-		if the link matches a dom_part in media_dom catalog,
-		the web_link_sm / link_sm (social media) is set to the media name from the catalog */
+/* on insert or update of names.web_link or brokenlinks.link.
+	Details and what to do if logic changes, see comment */
 declare
 	m_name text;		-- the name of the social medium, e.g. facebook
 	new_link text;		-- value of the NEW link field in the calling table
@@ -43,11 +47,12 @@ begin
 			when 1 then
 				null;	-- do nothing, m_name stays
 			when 2 then
-				-- explanation see comment on media_dom.dom_part
+				-- only eTLD with max 4 characters in the first label are accepted
 				if length(labels[2]) > 4 then
 					m_name := null;
 				end if;
 			else
+				-- if the dom_part is more than 2 labels before the end don't take it
 				m_name := null;
 		end case;
 	end if;
