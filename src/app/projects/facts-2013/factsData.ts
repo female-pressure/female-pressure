@@ -611,7 +611,7 @@ export const networkNumbers = {
     "monthly meetings in Vienna since April 2006",
     "monthly meetings in Berlin since January 2013",
   ],
-  weAreLabel: "we are:",
+  weAreLabel: "we are",
   weAre: [
     "musicians who play live and/or produce music",
     "visual artists who vj, do graphic design, make videos and movies, are photographers… everything in the fields of electronic music, club culture, and digital arts",

@@ -128,18 +128,12 @@ $eyes-green: #35ce50;
 }
 
 .plainList {
-  padding-left: 1.5rem;
   max-width: v.$content-max-width;
 
   li {
-    display: list-item;
-    list-style-type: disc;
+    margin-bottom: 10px;
 
     &::before {
-      display: none;
-    }
-
-    &::marker {
       color: $eyes-green;
     }
   }

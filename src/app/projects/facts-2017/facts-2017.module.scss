@@ -35,7 +35,7 @@
   .factsBulletList {
     &--methods {
       li {
-        &::marker {
+        &::before {
           color: #008183;
         }
       }
@@ -43,9 +43,8 @@
 
     &--discussion {
       li {
-        &::marker {
+        &::before {
           color: #ed3c95;
-          font-size: 1.5em;
         }
       }
     }

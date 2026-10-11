@@ -232,15 +232,8 @@
 }
 
 .factsBulletList {
-  padding-left: 1.5rem;
-
   li {
-    display: list-item;
-    list-style-type: disc;
-
-    &::before {
-      display: none;
-    }
+    margin-bottom: 10px;
   }
 
   &--methods {
@@ -249,7 +242,7 @@
     li {
       color: black;
 
-      &::marker {
+      &::before {
         color: #fe644f;
       }
     }
@@ -260,12 +253,7 @@
       color: black;
 
       &::before {
-        display: none;
-      }
-
-      &::marker {
         color: #ff3332;
-        font-size: 1.5em;
       }
     }
   }

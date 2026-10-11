@@ -276,7 +276,7 @@ const Facts2013Client = () => {
               ))}
             </ul>
 
-            <p>{networkNumbers.weAreLabel}</p>
+            <h3 className={styles.country}>{networkNumbers.weAreLabel}</h3>
             <ul className={styles.plainList}>
               {networkNumbers.weAre.map((line) => (
                 <li key={line}>{line}</li>
