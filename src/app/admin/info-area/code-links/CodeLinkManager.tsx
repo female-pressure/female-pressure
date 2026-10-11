@@ -133,7 +133,9 @@ const CodeLinkManager = ({ rows, isSuperadmin }: Props) => {
       )
       showSuccess(
         ok === true
-          ? "link marked ok"
+          ? tab === "fix"
+            ? "off the list, the next scan judges it afresh"
+            : "link marked ok"
           : ok === false
             ? "link marked broken, it moves to “to fix”"
             : tab === "fix"
@@ -292,11 +294,13 @@ const CodeLinkManager = ({ rows, isSuperadmin }: Props) => {
                   row.ok === false ? (
                     <>
                       <span className={styles.decided}>marked broken</span>
-                      {/* only takes the mark off; the next scan decides */}
+                      {/* ok, so it leaves both lists. no verdict is carried
+                          forward, so the next scan judges it afresh - by then
+                          the url is not in the code any more */}
                       <button
                         type="button"
                         disabled={busyLink === row.link}
-                        onClick={() => decide(row, null)}
+                        onClick={() => decide(row, true)}
                       >
                         fixed in code
                       </button>
