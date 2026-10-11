@@ -356,10 +356,10 @@ export default async () => {
           - Kimono /{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/mavilous"
+            href="https://soundcloud.com/mavichan"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.myspace.com/mavilous"
+            title="https://soundcloud.com/mavichan"
           >
             Mavi's
           </Link>{" "}
@@ -680,10 +680,10 @@ export default async () => {
           17. video:{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/nowemba"
+            href="https://db.musicaustria.at/en/node/163737"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.myspace.com/nowemba"
+            title="https://db.musicaustria.at/en/node/163737"
           >
             Nowemba
           </Link>
@@ -728,10 +728,10 @@ export default async () => {
           19. video:{" "}
           <Link
             className="clickLink"
-            href="http://www.myspace.com/nowemba"
+            href="https://db.musicaustria.at/en/node/163737"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.myspace.com/nowemba"
+            title="https://db.musicaustria.at/en/node/163737"
           >
             Nowemba
           </Link>{" "}
@@ -787,10 +787,10 @@ export default async () => {
           audio:{" "}
           <Link
             className="clickLink"
-            href="http://donnamaya.de/"
+            href="https://donnamaya.de/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://donnamaya.de/"
+            title="https://donnamaya.de/"
           >
             DJ Da Cut
           </Link>{" "}

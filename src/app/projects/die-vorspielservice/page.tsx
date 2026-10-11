@@ -945,7 +945,7 @@ export default async () => {
             href="https://www.facebook.com/elektrogoenner/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://facebook.com/elektrogoenner/"
+            title="https://www.facebook.com/elektrogoenner/"
           >
             elektro g&ouml;nner
           </Link>
@@ -1019,7 +1019,7 @@ export default async () => {
           with{" "}
           <Link
             className="clickLink"
-            href="https://amina.at//"
+            href="https://amina.at/"
             target="_blank"
             rel="noopener noreferrer"
             title="https://amina.at/"

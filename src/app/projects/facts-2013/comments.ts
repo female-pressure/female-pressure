@@ -75,7 +75,7 @@ export const numbersComments: FactsComment[] = [
     author: "Olivia Louvel",
     date: "2013-02-07",
     time: "3:48 pm",
-    text: "brilliant thanks mina for gathering all of this here, it's taking shape,it would be good to add our info source for PRS + BBC 6 poll http://www.prsformusic.com/aboutus/press/latestpressreleases/Pages/Wherearethewomeninmusic.aspx, can't find the article from BB6, anyone?",
+    text: "brilliant thanks mina for gathering all of this here, it's taking shape,it would be good to add our info source for PRS + BBC 6 poll, can't find the article from BB6, anyone?",
   },
   {
     author: "vjmina",
@@ -105,7 +105,7 @@ export const numbersComments: FactsComment[] = [
     author: "Holly",
     date: "2013-02-10",
     time: "5:57 pm",
-    text: "Hello wonderful female:pressure fact finders! I have complied a few more statistics for from a small selection of events in the UK, all collected to the best of my knowledge from websites, programs and personal experience. I will try to add some more over the next few days. Keep up the pressure! With love and respect, Holly xx.\n1) sonorities festival 2013\n\nfemale: 10\nmale: 50\nmixed: 1 (4 male: 1 female)\n\n+ New York University’s Steinhardt School of Culture, Education and Human \nDevelopment.\n+ SU1 Students Union\n+ Ulster Orchestra\n\nhttp://www.sonorities.org.uk/\n\n\n\n2) Supersonix Festival 2012\n\nfemale: 8\nmale: 100\nmixed: 5\n\nhttp://www.supersonicfestival.com/news/tag/supersonic-festival-2012/\n\n\n3) 50 Years of Minimalism: Dawn (2012)\n\nRepertoire: \nmale: 16  \nfemale: 1 \n+ Sonic Youth\n\nPerformers:\nmale: 5\nfemale: 4\nhttp://www.kingsplace.co.uk/whats-on-book-tickets/curated-weeks/50-years-of-minimalism-with-the-labeques\n\n\n\n4) Extreme Rituals: A Schimpfluch Carnival (Sound and Music UK) (2012)\n\nDiscussion: \nFemale: 2\nMale: 13\n\nPerformances:\nfemale: 3\nmale: 27\n\nhttp://www.soundandmusic.org/projects/extreme-rituals-schimpfluch-carnival\n\n\n\n5) Instal 10: Braver Newer Musics\nFemale: 2\nmale: 28\nhttp://arika.org.uk/instal/2010/programme.php\n\n\n\n6) Cut and Splice festival Transmission 2011 Thu 4 - Sat 6 Nov from 6.30pm at Wilton’s Music Hall, London\nrepertoire:  100% male - 8 composers, 2 groups\nperformers:  at least 5 male with maybe 1 or 2 female (need to check)\ninstallation: 50:50\nhttp://soundandmusic.org/projects/cut-splice-transmission\n\n7) De Montfort electroacoustic concerts\n\n27-10-10\ncurator: male\nguests: 2 male\nsymposium:  4 male\nconcert: 7 male + semiconductor (1 male, 1 female)\nhttp://www.mti.dmu.ac.uk/events.htm \n\n26-10-11\n7 male performers\n2 female dancers\n\nhttp://www.mti.dmu.ac.uk/events.htm",
+    text: "Hello wonderful female:pressure fact finders! I have complied a few more statistics for from a small selection of events in the UK, all collected to the best of my knowledge from websites, programs and personal experience. I will try to add some more over the next few days. Keep up the pressure! With love and respect, Holly xx.\n\n1) sonorities festival 2013\nfemale: 10\nmale: 50\nmixed: 1 (4 male: 1 female)\n+ New York University’s Steinhardt School of Culture, Education and Human Development.\n+ SU1 Students Union\n+ Ulster Orchestra\n\n2) Supersonix Festival 2012\nfemale: 8\nmale: 100\nmixed: 5\n\n3) 50 Years of Minimalism: Dawn (2012)\nrepertoire: \nmale: 16  \nfemale: 1 \n+ Sonic Youth\nperformers:\nmale: 5\nfemale: 4\n\n4) Extreme Rituals: A Schimpfluch Carnival (Sound and Music UK) (2012)\ndiscussion: \nfemale: 2\nmale: 13\nperformances:\nfemale: 3\nmale: 27\n\n5) Instal 10: Braver Newer Musics\nfemale: 2\nmale: 28\n\n6) Cut and Splice Festival Transmission Nov. 2011, Wilton’s Music Hall, London\nrepertoire: 100% male - 8 composers, 2 groups\nperformers: at least 5 male with maybe 1 or 2 female (need to check)\ninstallation: 50:50\n\n7) De Montfort electroacoustic concerts\n27-10-10\ncurator: male\nguests: 2 male\nsymposium:  4 male\nconcert: 7 male + semiconductor (1 male, 1 female)\n26-10-11\n7 male performers\n2 female dancers",
   },
   {
     author: "ggut",
@@ -137,7 +137,7 @@ export const numbersComments: FactsComment[] = [
     date: "2013-02-22",
     time: "7:31 pm",
     replyTo: "Rona Geffen",
-    text: "hi rona, i just updated the most important f:p numbers today. the artist entries are changing every day :)\n\nfor the percentages: it is just additional work... if you think it is very important to have the 2013 values, please feel free to count and calculate! \n\njust look for the respective categories / countries etc on www.femalepressure.net",
+    text: "hi rona, i just updated the most important f:p numbers today. the artist entries are changing every day :)\n\nfor the percentages: it is just additional work... if you think it is very important to have the 2013 values, please feel free to count and calculate! just look for the respective categories / countries etc on www.femalepressure.net",
   },
   {
     author: "vjmina",
@@ -187,14 +187,14 @@ export const numbersComments: FactsComment[] = [
     date: "2013-03-19",
     time: "10:37 pm",
     replyTo: "jazzco",
-    text: "don't see feelipa on http://www.springfestival.at/lineup.\nand thanks for enlightening me on etepetete. i found another crew called etepetete too, but this one is probably the one playing at springfestival since they live in vienna and graz: https://www.facebook.com/etepetetegirls\nso, now we have 2 female acts, 1 mixed (hvob), 1 trans/vestite (mykki blanco)",
+    text: "don't see feelipa on the lineup.\nand thanks for enlightening me on etepetete. i found another crew called etepetete too, but this one is probably the one playing at springfestival since they live in vienna and graz: https://www.facebook.com/etepetetegirls\nso, now we have 2 female acts, 1 mixed (hvob), 1 trans/vestite (mykki blanco)",
   },
   {
     author: "jazzco",
     date: "2013-03-20",
     time: "12:58 pm",
     replyTo: "jazzco",
-    text: "hmm not sure why she isn't billed on the website lineup but she'll definitely be playing - confusingly, she's announced on another part of the site (http://www.springfestival.at/blog/springfestival-announces-first-names) and on facebook: https://www.facebook.com/events/363519303701963",
+    text: "hmm not sure why she isn't billed on the website lineup but she'll definitely be playing - confusingly, she's announced on another part of the site and on facebook.",
   },
   {
     author: "digitalpug",

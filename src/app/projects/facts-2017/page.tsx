@@ -314,23 +314,17 @@ export default () => {
           <ul
             className={`${styles.factsBulletList} ${styles["factsBulletList--methods"]}`}
           >
+            <li>festicket.com: top-techno-festivals-europe</li>
+            <li>festicket.com: top-20-music-festivals-Europe</li>
+            <li>festicket.com: top-10-electronic-music-festivals-uk</li>
+            <li>icas network </li>
+            <li>ecas network</li>
+            <li>ra.co/festivals</li>
+            <li>shapeplatform.eu/festival</li>
             <li>
-              https://www.festicket.com/magazine/top-techno-festivals-europe
+              theguardian.com/travel/2017/apr/03/10-best-music-festivals-europe-spain-france-croatia
             </li>
-            <li>
-              https://www.festicket.com/magazine/top-20-music-festivals-Europe
-            </li>
-            <li>
-              https://www.festicket.com/magazine/top-10-electronic-music-festivals-uk
-            </li>
-            <li>http://icasnetwork.org </li>
-            <li>http://ecasnetwork.org</li>
-            <li>https://ra.co/festivals</li>
-            <li>http://shapeplatform.eu/festival</li>
-            <li>
-              https://www.theguardian.com/travel/2017/apr/03/10-best-music-festivals-europe-spain-france-croatia
-            </li>
-            <li>https://ra.co/features/2939</li>
+            <li>ra.co/features/2939</li>
           </ul>
           <p>For each festival, the following data were collected:</p>
           <ul

@@ -46,10 +46,10 @@ export default () => {
             Following the release of Pussy Riot members{" "}
             <Link
               className="clickLink"
-              href="http://en.wikipedia.org/wiki/Maria_Alyokhina"
+              href="https://en.wikipedia.org/wiki/Maria_Alyokhina"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://en.wikipedia.org/wiki/Maria_Alyokhina"
+              title="https://en.wikipedia.org/wiki/Maria_Alyokhina"
             >
               Maria Alyokhina
             </Link>{" "}
@@ -129,10 +129,10 @@ export default () => {
             protesters such as{" "}
             <Link
               className="clickLink"
-              href="http://en.wikipedia.org/wiki/Pussy_Riot"
+              href="https://en.wikipedia.org/wiki/Pussy_Riot"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://en.wikipedia.org/wiki/Pussy_Riot"
+              title="https://en.wikipedia.org/wiki/Pussy_Riot"
             >
               Pussy Riot
             </Link>{" "}
@@ -192,10 +192,10 @@ export default () => {
             their music in solidarity with{" "}
             <Link
               className="clickLink"
-              href="http://en.wikipedia.org/wiki/Pussy_Riot"
+              href="https://en.wikipedia.org/wiki/Pussy_Riot"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://en.wikipedia.org/wiki/Pussy_Riot"
+              title="https://en.wikipedia.org/wiki/Pussy_Riot"
             >
               Pussy Riot
             </Link>{" "}
@@ -212,10 +212,10 @@ export default () => {
             and{" "}
             <Link
               className="clickLink"
-              href="http://en.wikipedia.org/wiki/Maria_Alyokhina"
+              href="https://en.wikipedia.org/wiki/Maria_Alyokhina"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://en.wikipedia.org/wiki/Maria_Alyokhina"
+              title="https://en.wikipedia.org/wiki/Maria_Alyokhina"
             >
               Maria Alyokhina
             </Link>
@@ -226,10 +226,10 @@ export default () => {
             You can find the{" "}
             <Link
               className="clickLink"
-              href="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+              href="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
+              title="https://femalepressure.bandcamp.com/album/pussy-riot-freedom-compilation"
             >
               PUSSY RIOT FREEDOM compilation
             </Link>{" "}
@@ -906,10 +906,10 @@ export default () => {
             <br />
             <Link
               className="clickLink"
-              href="http://fm4.orf.at/stories/1730212/"
+              href="https://fm4v3.orf.at/stories/1730212/index.html"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://fm4.orf.at/stories/1730212/"
+              title="https://fm4v3.orf.at/stories/1730212/index.html"
             >
               <em>Pussy Riot bald frei</em>
             </Link>

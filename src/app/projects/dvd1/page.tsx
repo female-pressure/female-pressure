@@ -584,16 +584,6 @@ export default async () => {
           >
             https://www.elsaokazaki.com
           </Link>
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="https://myspace.com/kegawaclub"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://myspace.com/kegawaclub"
-          >
-            https://myspace.com/kegawaclub
-          </Link>
           <br />
           [track 12: BadFrench - My Parisian Friend]
           <br />
@@ -608,26 +598,17 @@ export default async () => {
           Coop&eacute;ration entre autres avec le groupe de Mel Merio "
           <Link
             className="clickLink"
-            href="https://myspace.com/themenstruationmonsters"
+            href="https://www.discogs.com/artist/346422-Menstruation-Monsters"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://myspace.com/themenstruationmonsters"
+            title="https://www.discogs.com/artist/346422-Menstruation-Monsters"
           >
             Menstruation Monsters
           </Link>
           " [Visuals / Video]. Depuis 2007: Se sp&eacute;cialise dans la
           photographie [derni&egrave;rement pour la couverture de Louie Austen].
-          Travaille &eacute;galement en tant que DJ et organisatrice [
-          <Link
-            className="clickLink"
-            href="https://myspace.com/kegawaclub"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://myspace.com/kegawaclub"
-          >
-            Kegawa Club
-          </Link>
-          ].
+          Travaille &eacute;galement en tant que DJ et organisatrice [Kegawa
+          Club].
           <br />
           1976 in Schiltigheim, Frankreich geboren, von franko-japanischer
           Herkunft, lebte in Amsterdam und Lille und wohnt seit 1991 in Wien.
@@ -638,26 +619,16 @@ export default async () => {
           Gestaltete unter anderem Visuals und Video f&uuml;r die Girl Band "
           <Link
             className="clickLink"
-            href="https://myspace.com/themenstruationmonsters"
+            href="https://www.discogs.com/artist/346422-Menstruation-Monsters"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://myspace.com/themenstruationmonsters"
+            title="https://www.discogs.com/artist/346422-Menstruation-Monsters"
           >
             Menstruation Monsters
           </Link>
           ". Seit 2007 haupts&auml;chlich im Bereich Fotografie [zuletzt
           Coverfoto f&uuml;r Louie Austen], sowie als DJ und als Veranstalterin
-          [
-          <Link
-            className="clickLink"
-            href="https://myspace.com/kegawaclub"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://myspace.com/kegawaclub"
-          >
-            Kegawa Club
-          </Link>
-          ] t&auml;tig.
+          [Kegawa Club] t&auml;tig.
         </p>
         <p>
           <span className={styles.dvdName}>Evatronica</span>
@@ -843,12 +814,12 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="https://myspace.com/nowemba"
+            href="https://db.musicaustria.at/en/node/163737"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://myspace.com/nowemba"
+            title="https://db.musicaustria.at/en/node/163737"
           >
-            https://myspace.com/nowemba
+            https://db.musicaustria.at/en/node/163737
           </Link>
           <br />
           [track 17: Carola Pisaturo - Come Close, track 19: Clara Moto -
@@ -995,12 +966,12 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="https://myspace.com/badofrench"
+            href="https://www.discogs.com/artist/1198467-BadFrench"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://myspace.com/badofrench"
+            title="https://www.discogs.com/artist/1198467-BadFrench"
           >
-            https://myspace.com/badofrench
+            https://www.discogs.com/artist/1198467-BadFrench
           </Link>
           <br />
           [track 12: My Parisian Friend]
@@ -1160,10 +1131,10 @@ export default async () => {
           ADIEUmopedSALUTrock!! und bei:{" "}
           <Link
             className="clickLink"
-            href="https://myspace.com/svdamenkraft"
+            href="https://db.musicaustria.at/en/node/162871"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://myspace.com/svdamenkraft"
+            title="https://db.musicaustria.at/en/node/162871"
           >
             SV DAMENKRAFT
           </Link>
@@ -1512,7 +1483,15 @@ export default async () => {
         <p>
           <span className={styles.dvdName}>Fauna</span>
           <br />
-          http://www.myspace.com/faunaistok
+          <Link
+            className="clickLink"
+            href="https://ra.co/dj/fauna"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://ra.co/dj/fauna"
+          >
+            https://ra.co/dj/fauna
+          </Link>
           <br />
           [track 05: L'Amour De Loin]
           <br />
@@ -1709,12 +1688,12 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="https://myspace.com/mavilous"
+            href="https://soundcloud.com/mavichan"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://myspace.com/mavilous"
+            title="https://soundcloud.com/mavichan"
           >
-            https://myspace.com/mavilous
+            https://soundcloud.com/mavichan
           </Link>
           <br />
           [track 04: Cio D'Or - Kimono / Mavi's Traum Remix]

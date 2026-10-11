@@ -108,7 +108,7 @@ export const dvd1Tracks: DvdTrack[] = [
         - Kimono /{" "}
         <Link
           className="clickLink"
-          href="https://myspace.com/mavilous"
+          href="https://soundcloud.com/mavichan"
           target="_blank"
         >
           Mavi's
@@ -279,7 +279,10 @@ export const dvd1Tracks: DvdTrack[] = [
     n: "17",
     youtubeHref:
       "https://www.youtube.com/watch?v=5iJwU7IJ2VQ&list=PLB46C048B2CC675EE&index=18",
-    video: { name: "Nowemba", href: "https://myspace.com/nowemba" },
+    video: {
+      name: "Nowemba",
+      href: "https://db.musicaustria.at/en/node/163737",
+    },
     audio: {
       name: "Carola Pisaturo",
       href: "https://soundcloud.com/carola-pisaturo",
@@ -304,7 +307,10 @@ export const dvd1Tracks: DvdTrack[] = [
     n: "19",
     youtubeHref:
       "https://www.youtube.com/watch?v=AiQYPfV-6s4&list=PLB46C048B2CC675EE&index=20",
-    video: { name: "Nowemba", href: "https://myspace.com/nowemba" },
+    video: {
+      name: "Nowemba",
+      href: "https://db.musicaustria.at/en/node/163737",
+    },
     videoCredits: "[feat. Melissa Hiebeler]",
     audio: { name: "Clara Moto", href: "https://soundcloud.com/claramoto" },
     audioTitle: "- Darkling",
