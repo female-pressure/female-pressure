@@ -442,10 +442,10 @@ export default async () => {
           08. video:{" "}
           <Link
             className="clickLink"
-            href="https://www.facebook.com/vj.azz.zza.jv/"
+            href="https://www.youtube.com/user/vjazz"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.facebook.com/vj.azz.zza.jv/"
+            title="https://www.youtube.com/user/vjazz"
           >
             vj azz
           </Link>
@@ -619,10 +619,10 @@ export default async () => {
           audio:{" "}
           <Link
             className="clickLink"
-            href="https://www.facebook.com/ChezDebs/"
+            href="https://soundcloud.com/chez_debs"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.facebook.com/ChezDebs/"
+            title="https://soundcloud.com/chez_debs"
           >
             Chez Debs
           </Link>{" "}
@@ -643,10 +643,10 @@ export default async () => {
           audio:{" "}
           <Link
             className="clickLink"
-            href="https://ra.co/dj/jennifercardini"
+            href="https://ra.co/dj/jencardini"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://ra.co/dj/jennifercardini"
+            title="https://ra.co/dj/jencardini"
           >
             jenny goes dirty
           </Link>{" "}

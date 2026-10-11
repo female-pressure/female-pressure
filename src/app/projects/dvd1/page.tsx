@@ -1643,12 +1643,12 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="https://www.instagram.com/jennifercardini/"
+            href="https://www.instagram.com/jencardini"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.instagram.com/jennifercardini/"
+            title="https://www.instagram.com/jencardini"
           >
-            https://www.instagram.com/jennifercardini
+            https://www.instagram.com/jencardini
           </Link>
           <br />
           [track 14: amoureux solitaires]

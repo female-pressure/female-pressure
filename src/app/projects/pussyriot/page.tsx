@@ -139,10 +139,10 @@ export default () => {
             and{" "}
             <Link
               className="clickLink"
-              href="https://www.greenpeace.org/"
+              href="https://www.greenpeace.org/global/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.greenpeace.org/"
+              title="https://www.greenpeace.org/global/"
             >
               Greenpeace
             </Link>{" "}

@@ -154,7 +154,7 @@ export const workshopSections: WorkshopSection[] = [
           "Laptop, Ableton Live 9 [Standard or Suite edition, available as free 30-days trial version], headphones, optional: audio interface, midi controllers",
         requirementLinks: [
           {
-            label: "https://www.ableton.com/en/trial",
+            label: "https://www.ableton.com/en/trial/",
             url: "https://www.ableton.com/en/trial/",
           },
         ],
@@ -199,7 +199,7 @@ export const workshopSections: WorkshopSection[] = [
           "Mac computer and a video editor software, video cameras, MIDI controllers are welcome. We'll supply a full Modul8 license, that will work for one month",
         requirementLinks: [
           {
-            label: "https://www.garagecube.com/modul8-v2",
+            label: "https://www.garagecube.com/modul8-v2/",
             url: "https://www.garagecube.com/modul8-v2/",
           },
         ],
@@ -228,11 +228,11 @@ export const workshopSections: WorkshopSection[] = [
           "Mac or PC computer and the software, video cameras, MIDI controllers, synthesizers are welcome. Please install a version of Isadora and Live 9",
         requirementLinks: [
           {
-            label: "https://troikatronix.com/get-it",
+            label: "https://troikatronix.com/get-it/",
             url: "https://troikatronix.com/get-it/",
           },
           {
-            label: "https://www.ableton.com/en/trial",
+            label: "https://www.ableton.com/en/trial/",
             url: "https://www.ableton.com/en/trial/",
           },
         ],

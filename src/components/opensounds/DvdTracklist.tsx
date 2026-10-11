@@ -159,7 +159,7 @@ export const dvd1Tracks: DvdTrack[] = [
     n: "08",
     youtubeHref:
       "https://www.youtube.com/watch?v=M29G31xRD6k&list=PLB46C048B2CC675EE&index=9",
-    video: { name: "vj azz", href: "https://www.facebook.com/vj.azz.zza.jv/" },
+    video: { name: "vj azz", href: "https://www.youtube.com/user/vjazz" },
     audio: {
       name: "irradiation",
       href: "https://www.facebook.com/irradiationTEMP",
@@ -246,7 +246,7 @@ export const dvd1Tracks: DvdTrack[] = [
     ],
     videoCredits:
       "[Jennifer Schwartze [Ni] & Laura Skocek [realAG] feat. Schirin Charlot Schicki Micki]",
-    audio: { name: "Chez Debs", href: "https://www.facebook.com/ChezDebs/" },
+    audio: { name: "Chez Debs", href: "https://soundcloud.com/chez_debs" },
     audioTitle: "- Mind Out!",
     audioCredits: "[w&p by Chez Debs]",
   },
@@ -260,7 +260,7 @@ export const dvd1Tracks: DvdTrack[] = [
     },
     audio: {
       name: "jenny goes dirty",
-      href: "https://ra.co/dj/jennifercardini",
+      href: "https://ra.co/dj/jencardini",
     },
     audioTitle: "- amoureux solitaires",
     audioCredits:

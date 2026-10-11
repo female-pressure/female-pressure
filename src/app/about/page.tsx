@@ -278,7 +278,7 @@ export default async function AboutPage() {
             <br />
             <Link
               className="clickLink"
-              href="https://www.instagram.com/karlusus/"
+              href="https://www.instagram.com/karlusus"
               target="_blank"
               rel="noopener noreferrer"
               title="https://www.instagram.com/karlusus"
@@ -349,7 +349,7 @@ export default async function AboutPage() {
               href="https://www.amcharts.com/javascript-maps/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.amcharts.com/javascript-maps"
+              title="https://www.amcharts.com/javascript-maps/"
             >
               amcharts 5
             </Link>

@@ -109,7 +109,7 @@ const GDPR: React.FC = () => {
           <p>
             You have the right to make a complaint at any time to your{" "}
             <Link
-              href="https://ec.europa.eu/info/law/law-topic/data-protection/reform/rights-citizens/redress/what-should-i-do-if-i-think-my-personal-data-protection-rights-havent-been-respected_en"
+              href="https://commission.europa.eu/law/law-topic/data-protection/information-individuals_en"
               passHref
               target="_blank"
               rel="noopener noreferrer"

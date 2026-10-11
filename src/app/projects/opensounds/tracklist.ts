@@ -60,7 +60,7 @@ export const cd1Tracks: Track[] = [
   {
     n: "09",
     artist: "Shroombab",
-    artistHref: "https://shroombab.at/",
+    artistHref: "https://soundcloud.com/shroombab",
     artist2: "Terra",
     title: "Oh Johnny",
     audio: "opensounds/cd1/09-Shroombab_Terra-Oh_Johnny.mp3",
@@ -86,7 +86,7 @@ export const cd1Tracks: Track[] = [
   {
     n: "12",
     artist: "Shroombab",
-    artistHref: "https://shroombab.at/",
+    artistHref: "https://soundcloud.com/shroombab",
     title: "Night Owl",
     audio: "opensounds/cd1/12-Shroombab-Night_Owl.mp3",
   },
@@ -109,7 +109,7 @@ export const cd1Tracks: Track[] = [
     artist: "June",
     artistHref: "", // no link for June — handled by ArtistLink
     feat: "Suetoyou",
-    featHref: "https://fm4.orf.at/soundpark/s/suetoyou/main",
+    featHref: "https://sra.at/band/52841",
     featPrefix: "feat.",
     title: "No Angel",
     audio: "opensounds/cd1/15-June_feat_Suetoyou-No_Angel.mp3",
