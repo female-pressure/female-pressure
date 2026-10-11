@@ -263,10 +263,10 @@ export default async () => {
           01: video:{" "}
           <Link
             className="clickLink"
-            href="http://www.astridsteiner.com/"
+            href="https://www.astridsteiner.com/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.astridsteiner.com/"
+            title="https://www.astridsteiner.com/"
           >
             luma
           </Link>
@@ -298,10 +298,10 @@ export default async () => {
           audio:{" "}
           <Link
             className="clickLink"
-            href="http://www.xyramat.de/"
+            href="https://www.xyramat.de/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.xyramat.de/"
+            title="https://www.xyramat.de/"
           >
             Xyramat
           </Link>{" "}
@@ -346,10 +346,10 @@ export default async () => {
           audio:{" "}
           <Link
             className="clickLink"
-            href="http://www.ciodor.de/"
+            href="https://www.ciodor.de/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.ciodor.de/"
+            title="https://www.ciodor.de/"
           >
             Cio D'Or
           </Link>{" "}
@@ -525,10 +525,10 @@ export default async () => {
           11. video:{" "}
           <Link
             className="clickLink"
-            href="http://www.astridsteiner.com/"
+            href="https://www.astridsteiner.com/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.astridsteiner.com/"
+            title="https://www.astridsteiner.com/"
           >
             luma
           </Link>

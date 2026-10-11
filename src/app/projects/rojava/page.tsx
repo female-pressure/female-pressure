@@ -461,7 +461,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.truthdig.com/articles/where-do-the-kurdish-militias-go-from-here/"
           >
-            https://www.truthdig.com/articles/where-do-the-kurdish-militias-go-from-here/
+            truthdig.com/articles/where-do-the-kurdish-militias-go-from-here
           </Link>
         </p>
         <p>
@@ -474,20 +474,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.freie-radios.net/140566"
           >
-            https://www.freie-radios.net/140566
-          </Link>
-        </p>
-        <p>
-          No Friends [but the mountains]
-          <br />{" "}
-          <Link
-            className="clickLink"
-            href="https://vimeo.com/257718365"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://vimeo.com/257718365"
-          >
-            https://vimeo.com/257718365
+            freie-radios.net/140566
           </Link>
         </p>
         <p>
@@ -501,8 +488,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://dialogo2000.blogspot.com/2019/01/nobel-laureates-call-to-end-solitary.html"
           >
-            https://dialogo2000.blogspot.com/2019/01/nobel-laureates-call-to-
-            end-solitary.html
+            dialogo2000.blogspot.com/2019/01/nobel-laureates-call-to-end-solitary.html
           </Link>
         </p>
         <p>
@@ -511,13 +497,12 @@ export default async () => {
           <br />{" "}
           <Link
             className="clickLink"
-            href="https://kontrast-blog.at/waehrend-der-tuerkische-staat-in-richtung-diktatur-schreitet-lebt-in-rojava-noch-die-hoffnung/"
+            href="https://kontrast.at/waehrend-der-tuerkische-staat-in-richtung-diktatur-schreitet-lebt-in-rojava-noch-die-hoffnung/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://kontrast-blog.at/waehrend-der-tuerkische-staat-in-richtung-diktatur-schreitet-lebt-in-rojava-noch-die-hoffnung/"
+            title="https://kontrast.at/waehrend-der-tuerkische-staat-in-richtung-diktatur-schreitet-lebt-in-rojava-noch-die-hoffnung/"
           >
-            https://kontrast-blog.at/
-            waehrend-der-tuerkische-staat-in-richtung-diktatur-schreitet-lebt-in-rojava-noch-die-hoffnung
+            kontrast.at/waehrend-der-tuerkische-staat-in-richtung-diktatur-schreitet-lebt-in-rojava-noch-die-hoffnung
           </Link>
         </p>
         <p>
@@ -530,8 +515,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.opendemocracy.net/arab-awakening/evangelos-aretaios/rojava-revolution"
           >
-            https://www.opendemocracy.net/arab-awakening/evangelos-aretaios/
-            rojava-revolution
+            opendemocracy.net/arab-awakening/evangelos-aretaios/rojava-revolution
           </Link>
         </p>
         <p>
@@ -544,7 +528,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://rojwomen.org.uk/"
           >
-            https://rojwomen.org.uk
+            rojwomen.org.uk
           </Link>
         </p>
         <p>
@@ -552,13 +536,12 @@ export default async () => {
           <br />{" "}
           <Link
             className="clickLink"
-            href="http://www.aljazeera.com/indepth/opinion/2014/10/western-fascination-with-badas-2014102112410527736.html"
+            href="https://www.aljazeera.com/opinions/2014/10/29/western-fascination-with-badass-kurdish-women/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.aljazeera.com/indepth/opinion/2014/10/western-fascination-with-badas-2014102112410527736.html"
+            title="https://www.aljazeera.com/opinions/2014/10/29/western-fascination-with-badass-kurdish-women/"
           >
-            http://www.aljazeera.com/indepth/opinion/
-            2014/10/western-fascination-with-badas-2014102112410527736.html
+            aljazeera.com/opinions/2014/10/29/western-fascination-with-badass-kurdish-women
           </Link>
         </p>
         <p>
@@ -566,13 +549,12 @@ export default async () => {
           <br />{" "}
           <Link
             className="clickLink"
-            href="http://www.marieclaire.com/culture/news/a6643/these-are-the-women-battling-isis/"
+            href="https://www.marieclaire.com/culture/news/a6643/these-are-the-women-battling-isis/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.marieclaire.com/culture/news/a6643/these-are-the-women-battling-isis/"
+            title="https://www.marieclaire.com/culture/news/a6643/these-are-the-women-battling-isis/"
           >
-            http://www.marieclaire.com/culture/news/a6643/these-are-the-women-
-            battling-isis
+            marieclaire.com/culture/news/a6643/these-are-the-women-battling-isis
           </Link>
         </p>
         <p>
@@ -580,12 +562,12 @@ export default async () => {
           <br />{" "}
           <Link
             className="clickLink"
-            href="http://www.nytimes.com/2015/11/29/magazine/a-dream-of-utopia-in-hell.html"
+            href="https://www.nytimes.com/2015/11/29/magazine/a-dream-of-utopia-in-hell.html"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.nytimes.com/2015/11/29/magazine/a-dream-of-utopia-in-hell.html"
+            title="https://www.nytimes.com/2015/11/29/magazine/a-dream-of-utopia-in-hell.html"
           >
-            http://www.nytimes.com/2015/11/29/magazine/a-dream-of-utopia-in-hell.html
+            nytimes.com/2015/11/29/magazine/a-dream-of-utopia-in-hell.html
           </Link>
         </p>
         <p>
@@ -598,7 +580,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.youtube.com/watch?v=a_dchu1i8cs"
           >
-            https://www.youtube.com/watch?v=a_dchu1i8cs
+            youtube.com/watch?v=a_dchu1i8cs
           </Link>
         </p>
         <p>
@@ -611,7 +593,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.youtube.com/watch?v=LJtUQjJC4a0"
           >
-            https://www.youtube.com/watch?v=LJtUQjJC4a0
+            youtube.com/watch?v=LJtUQjJC4a0
           </Link>
         </p>
         <p>
@@ -624,7 +606,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.amazon.com/Kurdish-Womens-Movement-History-Practice/dp/0745341934"
           >
-            https://www.amazon.com/Kurdish-Womens-Movement-History-Practice/dp/0745341934
+            amazon.com/Kurdish-Womens-Movement-History-Practice/dp/0745341934
           </Link>
         </p>
         <p>
@@ -638,7 +620,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://soundcloud.com/this-is-hell/837dilardirik"
           >
-            https://soundcloud.com/this-is-hell/837dilardirik
+            soundcloud.com/this-is-hell/837dilardirik
           </Link>
         </p>
         <p>
@@ -651,7 +633,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.mixcloud.com/BCR_Radio/hystereo-18-riot-grrls-and-rojava/"
           >
-            https://www.mixcloud.com/BCR_Radio/hystereo-18-riot-grrls-and-rojava
+            mixcloud.com/BCR_Radio/hystereo-18-riot-grrls-and-rojava
           </Link>
         </p>
       </section>

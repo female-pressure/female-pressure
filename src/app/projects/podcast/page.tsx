@@ -52,7 +52,7 @@ const radioStations = [
 ]
 
 const rssUrl =
-  "http://feeds.soundcloud.com/users/soundcloud:users:150116122/sounds.rss"
+  "https://feeds.soundcloud.com/users/soundcloud:users:150116122/sounds.rss"
 
 // ?term= seeds the search box, so the admin podcast list can open the page on
 // one episode ("#12" finds episode 12)

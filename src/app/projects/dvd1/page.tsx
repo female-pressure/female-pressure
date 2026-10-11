@@ -485,7 +485,7 @@ export default async () => {
         <p>
           <span className={styles.dvdName}>chero lightning</span>
           <br />
-          http://www.youtube.com/cherolightning
+          https://www.youtube.com/cherolightning
           <br />
           [track 18: Rebecca von Kalinowsky - Hardly / Visual Mix]
           <br />

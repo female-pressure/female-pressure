@@ -336,10 +336,10 @@ export default () => {
             03. Mach Mich Gut - written by{" "}
             <Link
               className="clickLink"
-              href="http://www.gudrungut.com/"
+              href="https://www.gudrungut.com/"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://www.gudrungut.com/"
+              title="https://www.gudrungut.com/"
             >
               Gudrun Gut
             </Link>{" "}
@@ -567,10 +567,10 @@ export default () => {
             11. Letting Go - written by{" "}
             <Link
               className="clickLink"
-              href="http://www.alicerosemusic.com/"
+              href="https://alicerosemusic.com/"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://www.alicerosemusic.com/"
+              title="https://alicerosemusic.com/"
             >
               Alice Rose
             </Link>{" "}
@@ -877,10 +877,10 @@ export default () => {
             <br />
             <Link
               className="clickLink"
-              href="http://www.amnesty.de/2013/12/17/pussy-riot-freedom-compilation-veroeffentlicht-am-11-dezember-2013"
+              href="https://www.amnesty.de/2013/12/17/pussy-riot-freedom-compilation-veroeffentlicht-am-11-dezember-2013"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://www.amnesty.de/2013/12/17/pussy-riot-freedom-compilation-veroeffentlicht-am-11-dezember-2013"
+              title="https://www.amnesty.de/2013/12/17/pussy-riot-freedom-compilation-veroeffentlicht-am-11-dezember-2013"
             >
               <em>
                 PUSSY RIOT FREEDOM Compilation - ver&ouml;ffentlicht am 11.
@@ -977,10 +977,10 @@ export default () => {
             <br />
             <Link
               className="clickLink"
-              href="http://www.amnesty.de/"
+              href="https://www.amnesty.de/"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://www.amnesty.de/"
+              title="https://www.amnesty.de/"
             >
               Anna Block
             </Link>

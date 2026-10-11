@@ -785,10 +785,10 @@ export default () => {
           <br />
           <Link
             className={styles.clickLinkJapan}
-            href="http://www.metamo.info/"
+            href="https://www.metamo.info/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.metamo.info/"
+            title="https://www.metamo.info/"
           >
             mayuri akama
           </Link>
@@ -820,10 +820,10 @@ export default () => {
           this project was funded by{" "}
           <Link
             className={styles.clickLinkJapan}
-            href="http://www.stadtimpuls.at/"
+            href="https://www.stadtimpuls.at/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.stadtimpuls.at/"
+            title="https://www.stadtimpuls.at/"
           >
             verein stadtimpuls wien
           </Link>{" "}
