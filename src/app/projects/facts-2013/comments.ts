@@ -1,6 +1,7 @@
 // FACTS 2013 comments from the two retired WordPress pages, verbatim from the
 // export: approved comments only, no pingbacks (their blogs are mostly gone).
-// Author websites are not linked, many are dead; a url inside a comment stays.
+// Author websites are not linked, many are dead; urls inside comments are
+// removed unless the text needs them.
 
 export type FactsComment = {
   author: string

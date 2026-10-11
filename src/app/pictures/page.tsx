@@ -34,6 +34,8 @@ export default () => {
               className="clickLink"
               href="https://www.keychange.eu/award-winners-2/female-pressure"
               target="_blank"
+              rel="noopener noreferrer"
+              title="https://www.keychange.eu/award-winners-2/female-pressure"
             >
               keychange inspiration award 2024
             </Link>
@@ -56,6 +58,8 @@ export default () => {
               className="clickLink"
               href="https://tresorberlin.com/"
               target="_blank"
+              rel="noopener noreferrer"
+              title="https://tresorberlin.com/"
             >
               tresor berlin
             </Link>{" "}
@@ -79,6 +83,8 @@ export default () => {
               className="clickLink"
               href="https://archive2013-2020.ctm-festival.de/festival2016/calendar/2016/02/06/femalepressure-music-awareness-for-the-rojava-revolution/"
               target="_blank"
+              rel="noopener noreferrer"
+              title="https://archive2013-2020.ctm-festival.de/festival2016/calendar/2016/02/06/femalepressure-music-awareness-for-the-rojava-revolution/"
             >
               ctm #rojava panel
             </Link>{" "}
@@ -103,6 +109,8 @@ export default () => {
               className="clickLink"
               href="https://femalepressure.tumblr.com/"
               target="_blank"
+              rel="noopener noreferrer"
+              title="https://femalepressure.tumblr.com/"
             >
               f:p tumblr
             </Link>

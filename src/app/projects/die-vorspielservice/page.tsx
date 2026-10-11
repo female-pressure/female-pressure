@@ -584,10 +584,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="https://www.fluc.at/"
+            href="https://flucc.at/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://fluc.at/"
+            title="https://flucc.at/"
           >
             fluc
           </Link>
@@ -667,7 +667,7 @@ export default async () => {
             href="http://zentrale.jetzt/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://zentrale.jetzt/"
+            title="http://zentrale.jetzt/"
           >
             zentrale.jetzt
           </Link>
@@ -731,10 +731,10 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="https://www.miezemedusa.com/"
+            href="https://miezemedusa.com/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.miezemedusa.com/"
+            title="https://miezemedusa.com/"
           >
             mieze medusa
           </Link>
@@ -805,7 +805,7 @@ export default async () => {
             href="https://www.festspielhaus.at/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://festspielhaus.at/"
+            title="https://www.festspielhaus.at/"
           >
             caf&eacute; publik
           </Link>
@@ -879,10 +879,10 @@ export default async () => {
           ,{" "}
           <Link
             className="clickLink"
-            href="https://www.miezemedusa.com/"
+            href="https://miezemedusa.com/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.miezemedusa.com/"
+            title="https://miezemedusa.com/"
           >
             mieze medusa
           </Link>
@@ -994,7 +994,7 @@ export default async () => {
           &amp;{" "}
           <Link
             className="clickLink"
-            href="https://www.miezemedusa.com/"
+            href="https://miezemedusa.com/"
             target="_blank"
             rel="noopener noreferrer"
             title="https://miezemedusa.com/"

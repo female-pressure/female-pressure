@@ -59,7 +59,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className={styles.clickLinkFacts}
-              title="FACTS 2020 pdf [333 kb]"
+              title={buildAssetUrl("pdfs/FACTS2020-femalepressure.pdf")}
             >
               download FACTS 2020 pdf
             </a>
@@ -1312,7 +1312,7 @@ export default () => {
             target="_blank"
             rel="noopener noreferrer"
             className={styles.clickLinkFacts}
-            title="FACTS 2020 pdf"
+            title={buildAssetUrl("pdfs/FACTS2020-femalepressure.pdf")}
           >
             FACTS 2020 pdf
           </a>

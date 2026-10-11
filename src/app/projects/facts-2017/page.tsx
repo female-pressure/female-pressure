@@ -60,7 +60,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className={styles.clickLinkFacts}
-              title="FACTS 2017 pdf [16.9 mb]"
+              title={buildAssetUrl("pdfs/FACTS2017-femalepressure.pdf")}
             >
               download FACTS 2017 [Version 1.2| pdf
             </a>
@@ -1037,7 +1037,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className={styles.clickLinkFacts}
-              title="FACTS 2017 pdf"
+              title={buildAssetUrl("pdfs/FACTS2017-femalepressure.pdf")}
             >
               FACTS 2017 pdf
             </a>

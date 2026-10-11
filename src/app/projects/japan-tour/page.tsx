@@ -830,10 +830,10 @@ export default () => {
           with support from{" "}
           <Link
             className={styles.clickLinkJapan}
-            href="https://www.wien.gv.at/kontakte/ma57/"
+            href="https://www.wien.gv.at/kontakt/ma57"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.wien.gv.at/kontakte/ma57/"
+            title="https://www.wien.gv.at/kontakt/ma57"
           >
             ma 57
           </Link>{" "}

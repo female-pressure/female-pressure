@@ -32,7 +32,7 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
   const isExternal = !(currentProject.link as string).startsWith("/")
   const handleWidgetClick = () =>
     isExternal
-      ? window.open(currentProject.link, "_blank")
+      ? window.open(currentProject.link, "_blank", "noopener,noreferrer")
       : router.push(currentProject.link as Route)
 
   return (
@@ -44,6 +44,7 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
           homeBoxStyles.homeBoxContent
         )}
         onClick={handleWidgetClick}
+        title={isExternal ? (currentProject.link as string) : undefined}
       >
         <div>
           {currentProject.img === ANIMATED_EYE_IMAGES.factsDots ? (
@@ -78,6 +79,7 @@ const ProjectComponent = ({ data, initialIndex }: Props) => {
           className={homeBoxStyles.arrowLink}
           target="_blank"
           rel="noopener noreferrer"
+          title={currentProject.link as string}
         >
           see project <Image src={arrowRight} alt="forward pointing arrow" />
         </Link>

@@ -46,6 +46,7 @@ const MailingListForm = ({ isAdminOnly }: { isAdminOnly: boolean }) => {
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
+              title="https://discord.gg/vUP6rxYUTH"
             >
               discord community server
             </Link>

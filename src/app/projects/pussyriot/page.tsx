@@ -236,10 +236,10 @@ export default () => {
             on bandcamp. You can also find it on{" "}
             <Link
               className="clickLink"
-              href="https://music.apple.com/at/album/female-pressure-presents-pussy-riot-freedom-compilation/785451416"
+              href="https://music.apple.com/at/album/female-pressure-presents-p-y-riot-freedom-compilation/785451416"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://music.apple.com/at/album/female-pressure-presents-pussy-riot-freedom-compilation/785451416"
+              title="https://music.apple.com/at/album/female-pressure-presents-p-y-riot-freedom-compilation/785451416"
             >
               Apple Music
             </Link>
@@ -743,10 +743,10 @@ export default () => {
             and GrainFreeze and Michael Norris'{" "}
             <Link
               className="clickLink"
-              href="https://www.michaelnorris.info/software/soundmagic-spectral"
+              href="https://michaelnorris.info/software/soundmagic-spectral/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.michaelnorris.info/software/soundmagic-spectral"
+              title="https://michaelnorris.info/software/soundmagic-spectral/"
             >
               Spectral DroneMaker
             </Link>
@@ -854,10 +854,10 @@ export default () => {
             <br />
             <Link
               className="clickLink"
-              href="http://www.womensviewsonnews.org/2013/12/supporting-pussy-riot/"
+              href="https://www.womensviewsonnews.org/2013/12/supporting-pussy-riot/"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://www.womensviewsonnews.org/2013/12/supporting-pussy-riot/"
+              title="https://www.womensviewsonnews.org/2013/12/supporting-pussy-riot/"
             >
               <em>Supporting Pussy Riot</em>
             </Link>

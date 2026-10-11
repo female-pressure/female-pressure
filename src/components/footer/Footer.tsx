@@ -210,6 +210,7 @@ const Footer = ({ forAdminRoute = false }: Props) => {
                 <a
                   className={styles.noHover}
                   href={item.link?.toString()}
+                  title={item.link?.toString()}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

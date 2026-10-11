@@ -124,7 +124,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://archive.org"
           >
-            https://archive.org
+            archive.org
           </Link>{" "}
           or any other way which can be embedded and distributed online such as
           Soundcloud, Mixcloud, Tumblr, Vimeo, Youtube, Facebook, Twitter or

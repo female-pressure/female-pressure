@@ -43,7 +43,7 @@ const ProjectsPage = async () => {
               href={project.link}
               className={styles.cardWrapper}
               {...(isExternal
-                ? { target: "_blank", rel: "noopener noreferrer" }
+                ? { target: "_blank", rel: "noopener noreferrer", title: link }
                 : {})}
             >
               <div>

@@ -93,7 +93,7 @@ export default async function AboutPage() {
               passHref
               target="_blank"
               rel="noopener noreferrer"
-              title="https://indigo-inc.at"
+              title="https://indigo-inc.at/"
             >
               electric indigo
             </Link>{" "}
@@ -106,7 +106,7 @@ export default async function AboutPage() {
               href="https://www.turtlestitch.org/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.turtlestitch.org"
+              title="https://www.turtlestitch.org/"
             >
               andrea mayr
             </Link>{" "}
@@ -197,7 +197,7 @@ export default async function AboutPage() {
               href="https://femalepressure.tumblr.com/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://femalepressure.tumblr.com"
+              title="https://femalepressure.tumblr.com/"
             >
               visibility
             </Link>{" "}
@@ -226,7 +226,7 @@ export default async function AboutPage() {
               href="https://www.linkedin.com/in/alexdohm/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.linkedin.com/in/alexdohm"
+              title="https://www.linkedin.com/in/alexdohm/"
             >
               alex dohm
             </Link>
@@ -237,7 +237,7 @@ export default async function AboutPage() {
               href="https://kirchmayr.biz/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://kirchmayr.biz"
+              title="https://kirchmayr.biz/"
             >
               andreas kirchmayr
             </Link>
@@ -248,7 +248,7 @@ export default async function AboutPage() {
               href="https://www.linkedin.com/in/daniela-putz-44b56843/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.linkedin.com/in/daniela-putz"
+              title="https://www.linkedin.com/in/daniela-putz-44b56843/"
             >
               datz
             </Link>
@@ -259,7 +259,7 @@ export default async function AboutPage() {
               href="https://indigo-inc.at/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://indigo-inc.at"
+              title="https://indigo-inc.at/"
             >
               electric indigo
             </Link>
@@ -270,7 +270,7 @@ export default async function AboutPage() {
               href="https://marinedrouan.eu/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://marinedrouan.eu"
+              title="https://marinedrouan.eu/"
             >
               marine drouan
             </Link>
@@ -292,7 +292,7 @@ export default async function AboutPage() {
               href="https://www.linkedin.com/in/mihalypodobni/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.linkedin.com/in/mihalypodobni"
+              title="https://www.linkedin.com/in/mihalypodobni/"
             >
               mihály podobni
             </Link>
@@ -303,7 +303,7 @@ export default async function AboutPage() {
               href="https://sansculotte.net/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://sansculotte.net"
+              title="https://sansculotte.net/"
             >
               sandra dollo
             </Link>
@@ -314,7 +314,7 @@ export default async function AboutPage() {
               href="https://sansculotte.net/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://sansculotte.net"
+              title="https://sansculotte.net/"
             >
               ulrich berthold
             </Link>
@@ -327,7 +327,7 @@ export default async function AboutPage() {
               href="https://www.geonames.org/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.geonames.org"
+              title="https://www.geonames.org/"
             >
               geonames
             </Link>{" "}
@@ -360,7 +360,7 @@ export default async function AboutPage() {
               href="https://www.hetzner.com/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.hetzner.com"
+              title="https://www.hetzner.com/"
             >
               hetzner
             </Link>
@@ -371,7 +371,7 @@ export default async function AboutPage() {
               href="https://mailman3.com/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://mailman3.com"
+              title="https://mailman3.com/"
             >
               mailman3.com
             </Link>

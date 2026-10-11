@@ -119,6 +119,7 @@ const EventGuidelines = () => {
               target="_blank"
               rel="noopener noreferrer"
               href="https://www.fsyc.org/wp-content/uploads/Standards-Sexism-Free-Night.pdf"
+              title="https://www.fsyc.org/wp-content/uploads/Standards-Sexism-Free-Night.pdf"
             >
               sexism free night standards
             </Link>{" "}
@@ -128,6 +129,7 @@ const EventGuidelines = () => {
               target="_blank"
               rel="noopener noreferrer"
               href="https://awareness-akademie.de/"
+              title="https://awareness-akademie.de/"
             >
               awareness academy berlin.
             </Link>

@@ -228,7 +228,7 @@ const AffiliationGroupField = (props: Props) => {
               <a
                 href={row.url as string}
                 target="_blank"
-                rel="noreferrer noopener"
+                rel="noopener noreferrer"
                 className={webLinkStyles.iconLink}
                 title={row.url as string}
                 aria-label="open link in a new tab"

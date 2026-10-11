@@ -2,6 +2,7 @@ import React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import ArtistLink, { type Artist } from "@/components/opensounds/ArtistLink"
+import { buildAssetUrl } from "@/lib/app"
 
 type DvdTrack = {
   n: string
@@ -22,12 +23,13 @@ const DvdTrackRow = ({ track }: { track: DvdTrack }) => {
       {track.n}.{" "}
       <Link
         href={track.youtubeHref as never}
+        title={track.youtubeHref}
         target="_blank"
         rel="noopener noreferrer"
       >
         <Image
           unoptimized
-          src="/images/dvd/yt.svg"
+          src={buildAssetUrl("images/dvd/yt.svg")}
           width={22}
           height={16}
           alt="yt"
@@ -110,6 +112,8 @@ export const dvd1Tracks: DvdTrack[] = [
           className="clickLink"
           href="https://soundcloud.com/mavichan"
           target="_blank"
+          rel="noopener noreferrer"
+          title="https://soundcloud.com/mavichan"
         >
           Mavi's
         </Link>{" "}
@@ -171,6 +175,8 @@ export const dvd1Tracks: DvdTrack[] = [
           className="clickLink"
           href="https://indigo-inc.at/"
           target="_blank"
+          rel="noopener noreferrer"
+          title="https://indigo-inc.at/"
         >
           Electric Indigo
         </Link>{" "}

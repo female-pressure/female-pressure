@@ -136,7 +136,7 @@ export const workshopSections: WorkshopSection[] = [
             bio: "is a pioneer in digital DJing. As long time author of the TRAKTOR DJ-Software manuals she loves to share her knowledge as forums moderator for Native Instruments and American DJ. She started in 1999, organized a lot of parties, was spinning on countless open mic sessions and has rocked the best hiphop clubs not only in Germany",
             links: [
               {
-                label: "http://www.freshfluke.de",
+                label: "freshfluke.de",
                 url: "http://www.freshfluke.de/",
               },
             ],
@@ -154,7 +154,7 @@ export const workshopSections: WorkshopSection[] = [
           "Laptop, Ableton Live 9 [Standard or Suite edition, available as free 30-days trial version], headphones, optional: audio interface, midi controllers",
         requirementLinks: [
           {
-            label: "https://www.ableton.com/en/trial/",
+            label: "ableton.com/en/trial",
             url: "https://www.ableton.com/en/trial/",
           },
         ],
@@ -163,20 +163,18 @@ export const workshopSections: WorkshopSection[] = [
           {
             name: "Maya Consuelo Sternel",
             bio: '[a.k.a. Donna Maya] is a Berlin based musician, studied audio engineer and the very first female Ableton Certified Trainer. Her music is characterized by dubstep flavored beats, deep rooted bass lines and unexpected sound fills. Her creative style led to invitations to perform at Sonar in Barcelona, Transmediale in Berlin and at "Pinakothek der Moderne" in Munich. She released her music on national and international labels, composed turntable concerts for philharmonic orchestra and DJ as well as contributions for soundtracks like the movie "kurz und schmerzlos" by Fatih Akim. She regularly writes for the "Beat" magazine and is author of the book "Beat Programmierung". Maya teaches at the yoyosonic music institute as well as on her own online school UPSTART Online Music Education.',
-            links: [
-              { label: "https://donnamaya.de", url: "https://donnamaya.de/" },
-            ],
+            links: [{ label: "donnamaya.de", url: "https://donnamaya.de/" }],
           },
           {
             name: "Madeleine Bloom",
             bio: "is a musician, producer, multi-instrumentalist and singer from Berlin with her own label Quixotica Records. She studied Electroacoustic Music at the Franz Liszt Conservatory and employs the acquired methods to create her unique blend of electronica pop. Madeleine’s music has garnered praise from renowned producers like Guy Sigsworth and Rupert Hine as well as a personal invitation from Grammy winner Imogen Heap to support her live. In the last few years she's worked as a technical support for Ableton. Now she runs Sonic Bloom, continuing to help other people to make music teaching Ableton Live and music production in online courses, workshops and one-to-one lessons",
             links: [
               {
-                label: "https://sonicbloom.net",
+                label: "sonicbloom.net",
                 url: "https://sonicbloom.net/",
               },
               {
-                label: "http://madeleinebloom.com",
+                label: "madeleinebloom.com",
                 url: "http://madeleinebloom.com/",
               },
             ],
@@ -199,7 +197,7 @@ export const workshopSections: WorkshopSection[] = [
           "Mac computer and a video editor software, video cameras, MIDI controllers are welcome. We'll supply a full Modul8 license, that will work for one month",
         requirementLinks: [
           {
-            label: "https://www.garagecube.com/modul8-v2/",
+            label: "garagecube.com/modul8-v2",
             url: "https://www.garagecube.com/modul8-v2/",
           },
         ],
@@ -210,7 +208,7 @@ export const workshopSections: WorkshopSection[] = [
             bio: "is a visual artist and sound technician living in Berlin. Her way of viewing visual art can’t separated from her sound background. Her work is spontaneous and an experimentation between languages",
             links: [
               {
-                label: "https://www.kalmalab.com",
+                label: "kalmalab.com",
                 url: "https://www.kalmalab.com/",
               },
             ],
@@ -228,11 +226,11 @@ export const workshopSections: WorkshopSection[] = [
           "Mac or PC computer and the software, video cameras, MIDI controllers, synthesizers are welcome. Please install a version of Isadora and Live 9",
         requirementLinks: [
           {
-            label: "https://troikatronix.com/get-it/",
+            label: "troikatronix.com/get-it",
             url: "https://troikatronix.com/get-it/",
           },
           {
-            label: "https://www.ableton.com/en/trial/",
+            label: "ableton.com/en/trial",
             url: "https://www.ableton.com/en/trial/",
           },
         ],
@@ -243,7 +241,7 @@ export const workshopSections: WorkshopSection[] = [
             bio: "is a collective creating movement-based interactive audiovisual performances. Three artists of various backgrounds; each representing one “stratum” audio, visual and movement layer. We continue in the tradition of Gesamtkunstwerk, researching sound waves, visual projection and dance movements connected through interactive technologies as an interdisciplinary way to achieve an aesthetic and sensorial experience, where numbers, frequencies and bodies merge into a final equation on stage. This workshop will be held by two members Akkamiau / audio [CZ] and Aikia / video [IT]",
             links: [
               {
-                label: "http://cargocollective.com/StratoFyzika",
+                label: "cargocollective.com/StratoFyzika",
                 url: "http://cargocollective.com/StratoFyzika",
               },
             ],
@@ -253,7 +251,7 @@ export const workshopSections: WorkshopSection[] = [
             bio: "- stage name of Alessandra Leone - born 1983 in Milan, currently based in Berlin. Trained [motion] graphics designer and self taught programmer. Highly fascinated by perception, consciousness and reality, with a strong eye for detail and a passion for creating interesting interactive experiences and animated sequences, is live video performer,motion graphics animator, editor and teacher. Is part of Stratofyzika - collective creating movement-based interactive audiovisual performances - and open*cluster - vjing collaborative project",
             links: [
               {
-                label: "https://alessandraleone.com",
+                label: "alessandraleone.com",
                 url: "https://alessandraleone.com/",
               },
             ],
@@ -263,7 +261,7 @@ export const workshopSections: WorkshopSection[] = [
             bio: "* photo grabber * video artheist * music composter * stories generator * * experiments on the field of visual and audio art always tweaking around the equations, weird matters, spiritual energy, fictional time and space * freezing past in obsessive loops of moving pictures, illusive disappearing installations, sound labyrinths of hermetical knowledge * soft paws on the path * * audio and visual production of performance artist Lenka Kocisova, recently PhD. student at the Faculty of Fine Arts VUT Brno, Czech republic",
             links: [
               {
-                label: "https://akkamiau.weebly.com",
+                label: "akkamiau.weebly.com",
                 url: "https://akkamiau.weebly.com/",
               },
             ],

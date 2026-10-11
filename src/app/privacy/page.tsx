@@ -114,6 +114,7 @@ const GDPR: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
+              title="https://commission.europa.eu/law/law-topic/data-protection/information-individuals_en"
             >
               national Data Protection Authority [DPA]
             </Link>
@@ -446,6 +447,7 @@ const GDPR: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLink"
+                title="https://soundcloud.com/pages/privacy"
               >
                 SoundCloud
               </Link>
@@ -457,17 +459,19 @@ const GDPR: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLink"
+                title="https://policies.google.com/privacy"
               >
                 YouTube [Google]
               </Link>
             </li>
             <li>
               <Link
-                href="https://vimeo.com/privacy"
+                href="https://vimeo.com/legal/privacy/policy"
                 passHref
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLink"
+                title="https://vimeo.com/legal/privacy/policy"
               >
                 Vimeo
               </Link>
@@ -479,6 +483,7 @@ const GDPR: React.FC = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLink"
+                title="https://bandcamp.com/privacy"
               >
                 Bandcamp
               </Link>

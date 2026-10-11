@@ -189,6 +189,7 @@ const Facts2013Client = () => {
             <a
               className={styles.clickLinkFacts}
               href={buildAssetUrl(REPORT_PDF)}
+              title={buildAssetUrl(REPORT_PDF)}
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -200,6 +201,7 @@ const Facts2013Client = () => {
               href="https://elektrobox.com/"
               target="_blank"
               rel="noopener noreferrer"
+              title="https://elektrobox.com/"
             >
               Lini La Lusche
             </a>

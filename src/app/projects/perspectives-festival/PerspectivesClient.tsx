@@ -54,6 +54,7 @@ const Edition2013Header = () => (
 
     <a
       href={buildAssetUrl(`${ASSET_PATH}/${POSTER.large}`)}
+      title={buildAssetUrl(`${ASSET_PATH}/${POSTER.large}`)}
       target="_blank"
       rel="noopener noreferrer"
     >
@@ -72,6 +73,7 @@ const Edition2013Header = () => (
         <a
           key={side.file}
           href={buildAssetUrl(`${ASSET_PATH}/${side.large}`)}
+          title={buildAssetUrl(`${ASSET_PATH}/${side.large}`)}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -129,6 +131,7 @@ const LinkList = ({ links }: { links: (LineupLink | ProgrammeLink)[] }) => {
           key={link.url}
           className={styles.clickLinkFestival}
           href={link.url}
+          title={link.url}
           target="_blank"
           rel="noopener noreferrer"
         >

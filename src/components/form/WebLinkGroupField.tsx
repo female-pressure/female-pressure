@@ -175,7 +175,7 @@ const WebLinkGroupField = (props: Props) => {
               <a
                 href={link.url}
                 target="_blank"
-                rel="noreferrer noopener"
+                rel="noopener noreferrer"
                 className={styles.iconLink}
                 title={link.url}
                 aria-label="open link in a new tab"

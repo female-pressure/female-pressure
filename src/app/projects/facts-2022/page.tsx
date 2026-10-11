@@ -68,7 +68,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className={styles.clickLinkFacts}
-              title="FACTS 2022 pdf [1.4 mb]"
+              title={buildAssetUrl("pdfs/FACTS2022-femalepressure.pdf")}
             >
               download low res pdf
             </a>
@@ -77,7 +77,7 @@ export default () => {
               target="_blank"
               rel="noopener noreferrer"
               className={styles.clickLinkFacts}
-              title="FACTS 2022 pdf [30 mb]"
+              title={buildAssetUrl("pdfs/FACTS2022-femalepressure-print.pdf")}
             >
               download print resolution pdf
             </a>
@@ -1829,11 +1829,11 @@ export default () => {
             Members of majority groups should actively show solidarity with
             minorities in the field; see, for example, the{" "}
             <Link
-              href="https://recordingacademy.com/inclusion/inclusion-rider"
+              href="https://www.grammy.com/inclusion/inclusion-rider/"
               target="_blank"
               rel="noopener noreferrer"
               className={styles.clickLinkFacts}
-              title="https://recordingacademy.com/inclusion/inclusion-rider"
+              title="https://www.grammy.com/inclusion/inclusion-rider/"
             >
               GRAMMY Awards Show Inclusion Rider
             </Link>
@@ -2215,7 +2215,7 @@ export default () => {
             target="_blank"
             rel="noopener noreferrer"
             className={styles.clickLinkFacts}
-            title="FACTS 2022 pdf [1.4 mb]"
+            title={buildAssetUrl("pdfs/FACTS2022-femalepressure.pdf")}
           >
             FACTS 2022 pdf
           </a>

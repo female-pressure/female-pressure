@@ -236,6 +236,7 @@ const faqData = [
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
+              title="https://en.wikipedia.org/wiki/Mailing_list#Electronic_mailing_list"
             >
               wikipedia
             </Link>
@@ -324,6 +325,7 @@ const faqData = [
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
+              title="https://mailman.femalepressure.net/"
             >
               postorius
             </Link>{" "}
@@ -353,6 +355,7 @@ const faqData = [
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
+              title="https://mailman.femalepressure.net/"
             >
               postorius
             </Link>{" "}
@@ -383,6 +386,7 @@ const faqData = [
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLink"
+                title="https://mailman.femalepressure.net/"
               >
                 postorius
               </Link>
@@ -400,6 +404,7 @@ const faqData = [
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLink"
+                title="https://discord.gg/vUP6rxYUTH"
               >
                 discord server
               </Link>{" "}
@@ -435,6 +440,7 @@ const faqData = [
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
+              title="https://mailman.femalepressure.net/"
             >
               postorius
             </Link>{" "}
@@ -452,6 +458,7 @@ const faqData = [
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
+              title="https://mailman.femalepressure.net/"
             >
               postorius
             </Link>{" "}
@@ -631,6 +638,7 @@ const faqData = [
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLink"
+                title="https://soundcloud.com/femalepressure/sets/podcast"
               >
                 podcast series
               </Link>{" "}
@@ -644,6 +652,7 @@ const faqData = [
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLink"
+                title="https://soundcloud.com/femalepressure"
               >
                 soundcloud
               </Link>
@@ -735,6 +744,7 @@ const faqData = [
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLink"
+                title="https://mailman.femalepressure.net/postorius/lists/list.mailman.femalepressure.net/"
               >
                 mailing list
               </Link>
@@ -748,6 +758,7 @@ const faqData = [
                 target="_blank"
                 rel="noopener noreferrer"
                 className="clickLink"
+                title="https://discord.gg/vUP6rxYUTH"
               >
                 discord server
               </Link>{" "}
@@ -770,6 +781,7 @@ const faqData = [
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
+              title="https://www.deepl.com/en/translator"
             >
               deepl translator
             </Link>
@@ -838,6 +850,7 @@ const faqData = [
               rel="noopener noreferrer"
               target="_blank"
               className="clickLink"
+              title="https://a.currents.fm/c/femalepresure"
             >
               currents.fm
             </Link>{" "}
@@ -888,6 +901,7 @@ const faqData = [
               target="_blank"
               rel="noopener noreferrer"
               className="clickLink"
+              title="https://indigo-inc.at/"
             >
               electric indigo
             </Link>{" "}
@@ -899,6 +913,7 @@ const faqData = [
               rel="noopener noreferrer"
               target="_blank"
               className="clickLink"
+              title="https://2020.tagderclubkultur.berlin/"
             >
               tag der clubkultur 2020
             </Link>{" "}

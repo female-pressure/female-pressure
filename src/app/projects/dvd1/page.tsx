@@ -333,7 +333,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.4youreye-projection.design/"
           >
-            https://www.4youreye-projection.design
+            4youreye-projection.design
           </Link>
           <br />
           [track 14: jenny goes dirty - amoureux solitaires]
@@ -352,7 +352,15 @@ export default async () => {
         <p>
           <span className={styles.dvdName}>annablume [superkitsch]</span>
           <br />
-          http://www.superkitsch.at
+          <Link
+            className="clickLink"
+            href="https://vimeo.com/user1883034"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://vimeo.com/user1883034"
+          >
+            vimeo.com/user1883034
+          </Link>
           <br />
           [track 10: Angina P - Geisteskind, track 13: Stereonucleose - On The
           Floor]
@@ -386,7 +394,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.viablethings.net/"
           >
-            https://www.viablethings.net
+            viablethings.net
           </Link>
           <br />
           [track 15: Chez Debs - Mind Out!, together with Ni]
@@ -413,7 +421,15 @@ export default async () => {
         <p>
           <span className={styles.dvdName}>B&uuml;ro Arbitr&auml;r</span>
           <br />
-          http://www.buero-arbitraer.info
+          <Link
+            className="clickLink"
+            href="https://beatriceboesiger.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://beatriceboesiger.com/"
+          >
+            beatriceboesiger.com
+          </Link>
           <br />
           [track 03: Catarina Pratter - I Wanna Be A Machine]
         </p>
@@ -427,7 +443,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.clitoressa.net/"
           >
-            https://www.clitoressa.net
+            clitoressa.net
           </Link>
           <br />
           [track 09: Chra - Dark Animals]
@@ -435,7 +451,7 @@ export default async () => {
           Christina Goestl, electronic media artist, creates interactive
           applications and open systems and plays with images [s.EXE
           interactives, visual sequencer, ars electronica 2001], words
-          [www.club-ware.net - together with{" "}
+          [club-ware.net - together with{" "}
           <Link
             className="clickLink"
             href="http://boris.kopeinig.net/"
@@ -460,7 +476,7 @@ export default async () => {
           Christina Goestl ist elektronische Medienk&uuml;nstlerin, kreiert
           interaktive Applikationen und offene Systeme, spielt mit Bildern
           [s.EXE interactives, visual sequencer, ars electronica 2001], Worten
-          [www.club-ware.net - gemeinsam mit{" "}
+          [club-ware.net - gemeinsam mit{" "}
           <Link
             className="clickLink"
             href="http://boris.kopeinig.net/"
@@ -485,7 +501,15 @@ export default async () => {
         <p>
           <span className={styles.dvdName}>chero lightning</span>
           <br />
-          https://www.youtube.com/cherolightning
+          <Link
+            className="clickLink"
+            href="https://x.com/chero55"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://x.com/chero55"
+          >
+            x.com/chero55
+          </Link>
           <br />
           [track 18: Rebecca von Kalinowsky - Hardly / Visual Mix]
           <br />
@@ -510,7 +534,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://soundframe.at/"
           >
-            https://soundframe.at
+            soundframe.at
           </Link>
           <br />
           [track 05: Fauna - L'Amour De Loin]
@@ -544,7 +568,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://myspace.com/elektrabregenz"
           >
-            https://myspace.com/elektrabregenz
+            myspace.com/elektrabregenz
           </Link>
           <br />
           [track 20: Zo&euml;Xenia - Don't...]
@@ -568,7 +592,15 @@ export default async () => {
         <p>
           <span className={styles.dvdName}>Ella Esque</span>
           <br />
-          http://underror.org
+          <Link
+            className="clickLink"
+            href="https://ellaesque.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://ellaesque.com/"
+          >
+            ellaesque.com
+          </Link>
           <br />
           [track 21: DJ Da Cut - Foreshadows]
         </p>
@@ -582,7 +614,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.elsaokazaki.com/"
           >
-            https://www.elsaokazaki.com
+            elsaokazaki.com
           </Link>
           <br />
           [track 12: BadFrench - My Parisian Friend]
@@ -640,7 +672,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.youtube.com/@evatronica"
           >
-            https://www.youtube.com/@evatronica
+            youtube.com/@evatronica
           </Link>
           <br />
           [track 02: Xyramat - Fragen, track 16: Water Lilly - Turbulent Tune]
@@ -681,7 +713,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="http://www.jade-enterprises.at/"
           >
-            http://www.jade-enterprises.at
+            jade-enterprises.at
           </Link>
           <br />
           [track 04: Cio D'Or - Kimono / Mavi's Traum Remix, track 06:
@@ -738,7 +770,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.astridsteiner.com/"
           >
-            https://www.astridsteiner.com
+            astridsteiner.com
           </Link>
           <br />
           [track 01: Mimikry - Wazzup Remix, track 11: Margaret Noble - Nufon]
@@ -764,7 +796,15 @@ export default async () => {
         <p>
           <span className={styles.dvdName}>Ni</span>
           <br />
-          http://www.nisignz.com
+          <Link
+            className="clickLink"
+            href="https://www.senf.tv/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.senf.tv/"
+          >
+            senf.tv
+          </Link>
           <br />
           [track 15: Chez Debs - Mind Out!, together with boesebertha]
           <br />
@@ -819,7 +859,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://db.musicaustria.at/en/node/163737"
           >
-            https://db.musicaustria.at/en/node/163737
+            db.musicaustria.at/en/node/163737
           </Link>
           <br />
           [track 17: Carola Pisaturo - Come Close, track 19: Clara Moto -
@@ -869,7 +909,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.youtube.com/user/vjazz"
           >
-            https://www.youtube.com/user/vjazz
+            youtube.com/user/vjazz
           </Link>
           ,{" "}
           <Link
@@ -879,7 +919,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://soundcloud.com/vj-azz"
           >
-            https://soundcloud.com/vj-azz
+            soundcloud.com/vj-azz
           </Link>
           <br />
           [track 08: irradiation - ridin' / Electric Indigo Remix]
@@ -917,7 +957,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.anginap.com/"
           >
-            https://www.anginap.com
+            anginap.com
           </Link>
           <br />
           [track 10: Geisteskind]
@@ -971,7 +1011,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.discogs.com/artist/1198467-BadFrench"
           >
-            https://www.discogs.com/artist/1198467-BadFrench
+            discogs.com/artist/1198467-BadFrench
           </Link>
           <br />
           [track 12: My Parisian Friend]
@@ -1023,7 +1063,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://soundcloud.com/carola-pisaturo"
           >
-            https://soundcloud.com/carola-pisaturo
+            soundcloud.com/carola-pisaturo
           </Link>
           <br />
           [track 17: Come Close]
@@ -1047,7 +1087,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.discogs.com/artist/7438-550-Rondy"
           >
-            https://www.discogs.com/artist/7438-550-Rondy
+            discogs.com/artist/7438-550-Rondy
           </Link>
           <br />
           [track 03: I Wanna Be A Machine]
@@ -1057,12 +1097,12 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="https://myspace.com/chezdebs"
+            href="https://soundcloud.com/chez_debs"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://myspace.com/chezdebs"
+            title="https://soundcloud.com/chez_debs"
           >
-            https://myspace.com/chezdebs
+            soundcloud.com/chez_debs
           </Link>
           <br />
           [track 15: Mind Out!]
@@ -1089,12 +1129,12 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="https://myspace.com/chraxtl"
+            href="https://www.trost.at/artist-chra.html"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://myspace.com/chraxtl"
+            title="https://www.trost.at/artist-chra.html"
           >
-            https://myspace.com/chraxtl
+            trost.at/artist-chra.html
           </Link>
           <br />
           [track 09: Dark Animals]
@@ -1151,7 +1191,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.ciodor.de/"
           >
-            https://www.ciodor.de
+            ciodor.de
           </Link>
           <br />
           [original of track 04: Kimono / Mavi's Traum Remix]
@@ -1180,7 +1220,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://ra.co/dj/claramoto"
           >
-            https://ra.co/dj/claramoto
+            ra.co/dj/claramoto
           </Link>
           <br />
           [track 19: Darkling]
@@ -1221,7 +1261,16 @@ export default async () => {
         <p>
           <span className={styles.dvdName}>DJ Da Cut</span>
           <br />
-          http://www.djdacut.de ,{" "}
+          <Link
+            className="clickLink"
+            href="https://www.discogs.com/artist/1013383-DJ-Da-Cut"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="https://www.discogs.com/artist/1013383-DJ-Da-Cut"
+          >
+            discogs.com/artist/1013383-DJ-Da-Cut
+          </Link>
+          ,{" "}
           <Link
             className="clickLink"
             href="https://www.discogs.com/label/103617-Rudel-Records"
@@ -1229,7 +1278,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.discogs.com/label/103617-Rudel-Records"
           >
-            https://www.discogs.com/label/103617-Rudel-Records
+            discogs.com/label/103617-Rudel-Records
           </Link>
           <br />
           [track 21: Foreshadows]
@@ -1276,17 +1325,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://indigo-inc.at/"
           >
-            https://indigo-inc.at
-          </Link>
-          ,{" "}
-          <Link
-            className="clickLink"
-            href="https://myspace.com/electricindigo"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://myspace.com/electricindigo"
-          >
-            https://myspace.com/electricindigo
+            indigo-inc.at
           </Link>
           <br />
           [track 08: irradiation - ridin' / Electric Indigo Remix]
@@ -1441,7 +1480,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="http://www.estroe.com/"
           >
-            http://www.estroe.com
+            estroe.com
           </Link>
           ,{" "}
           <Link
@@ -1451,7 +1490,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://myspace.com/djestroe"
           >
-            https://myspace.com/djestroe
+            myspace.com/djestroe
           </Link>
           <br />
           [track 07: Pending Issues]
@@ -1490,7 +1529,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://ra.co/dj/fauna"
           >
-            https://ra.co/dj/fauna
+            ra.co/dj/fauna
           </Link>
           <br />
           [track 05: L'Amour De Loin]
@@ -1528,12 +1567,12 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="https://myspace.com/irradiation"
+            href="https://www.facebook.com/irradiationTEMP/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://myspace.com/irradiation"
+            title="https://www.facebook.com/irradiationTEMP/"
           >
-            https://myspace.com/irradiation
+            facebook.com/irradiationTEMP
           </Link>
           <br />
           [track 06: ridin']
@@ -1561,10 +1600,10 @@ export default async () => {
           irradiation feat.{" "}
           <Link
             className="clickLink"
-            href="https://www.miezemedusa.com/"
+            href="https://miezemedusa.com/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.miezemedusa.com/"
+            title="https://miezemedusa.com/"
           >
             mieze medusa
           </Link>
@@ -1610,10 +1649,10 @@ export default async () => {
           brachte genregrenzen sprengend irradiation feat.{" "}
           <Link
             className="clickLink"
-            href="https://www.miezemedusa.com/"
+            href="https://miezemedusa.com/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.miezemedusa.com/"
+            title="https://miezemedusa.com/"
           >
             mieze medusa
           </Link>{" "}
@@ -1648,7 +1687,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.instagram.com/jencardini"
           >
-            https://www.instagram.com/jencardini
+            instagram.com/jencardini
           </Link>
           <br />
           [track 14: amoureux solitaires]
@@ -1663,7 +1702,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.margaretnoble.com/"
           >
-            https://www.margaretnoble.com/
+            margaretnoble.com
           </Link>
           <br />
           [track 11: Nufon]
@@ -1693,7 +1732,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://soundcloud.com/mavichan"
           >
-            https://soundcloud.com/mavichan
+            soundcloud.com/mavichan
           </Link>
           <br />
           [track 04: Cio D'Or - Kimono / Mavi's Traum Remix]
@@ -1733,17 +1772,17 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://mx3.ch/mimikry"
           >
-            https://mx3.ch/mimikry
+            mx3.ch/mimikry
           </Link>{" "}
           ,{" "}
           <Link
             className="clickLink"
-            href="https://myspace.com/grrrrrls"
+            href="https://lukasvollenweider.ch/other/mimikry/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://myspace.com/grrrrrls"
+            title="https://lukasvollenweider.ch/other/mimikry/"
           >
-            https://myspace.com/grrrrrls
+            lukasvollenweider.ch/other/mimikry
           </Link>
           <br />
           [track 01: Wazzup Remix]
@@ -1773,7 +1812,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://ra.co/dj/rebeccavonkalinowsky"
           >
-            https://ra.co/dj/rebeccavonkalinowsky
+            ra.co/dj/rebeccavonkalinowsky
           </Link>{" "}
           <br />
           [track 18: Hardly / Visual Mix]
@@ -1809,7 +1848,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="http://stereonucleose.free.fr/"
           >
-            http://stereonucleose.free.fr
+            stereonucleose.free.fr
           </Link>
           ,{" "}
           <Link
@@ -1819,7 +1858,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://soundcloud.com/stereonucleose"
           >
-            https://soundcloud.com/stereonucleose
+            soundcloud.com/stereonucleose
           </Link>
           <br />
           [track 13: On The Floor]
@@ -1837,40 +1876,31 @@ export default async () => {
           was working on her{" "}
           <Link
             className="clickLink"
-            href="https://myspace.com/mixher"
+            href="https://marinedrouan.eu/projects.html"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://myspace.com/mixher"
+            title="https://marinedrouan.eu/projects.html"
           >
             Mixher
           </Link>{" "}
           project and{" "}
           <Link
             className="clickLink"
-            href="https://www.last.fm/music/Miruna"
+            href="https://www.mixcloud.com/boruborusiade/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.last.fm/music/Miruna"
+            title="https://www.mixcloud.com/boruborusiade/"
           >
             Miruna
           </Link>{" "}
-          at the{" "}
-          <Link
-            className="clickLink"
-            href="https://myspace.com/robothector"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="https://myspace.com/robothector"
-          >
-            Hector
-          </Link>{" "}
-          project. Not long time ago, they decided to collaborate and they gave
-          birth to Stereonucleose. The name is a painfull memory of Miruna since
-          she was a teenager and caught the Mononucleosis. To avoid medical
-          names and low quality mono sound, the two members decided to change
-          the illness into a band called Stereonucleosis. The franco-romanian
-          project is born in Bucharest, Romania. The two members are now moving
-          to Berlin, the exact middle between their two countries.
+          at the Hector project. Not long time ago, they decided to collaborate
+          and they gave birth to Stereonucleose. The name is a painfull memory
+          of Miruna since she was a teenager and caught the Mononucleosis. To
+          avoid medical names and low quality mono sound, the two members
+          decided to change the illness into a band called Stereonucleosis. The
+          franco-romanian project is born in Bucharest, Romania. The two members
+          are now moving to Berlin, the exact middle between their two
+          countries.
           <br />
           Pr&eacute;c&eacute;dement{" "}
           <Link
@@ -1885,20 +1915,20 @@ export default async () => {
           travaillait seule sur le projet{" "}
           <Link
             className="clickLink"
-            href="https://myspace.com/mixher"
+            href="https://marinedrouan.eu/projects.html"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://myspace.com/mixher"
+            title="https://marinedrouan.eu/projects.html"
           >
             Mixher
           </Link>{" "}
           et{" "}
           <Link
             className="clickLink"
-            href="https://www.last.fm/music/Miruna"
+            href="https://www.mixcloud.com/boruborusiade/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.last.fm/music/Miruna"
+            title="https://www.mixcloud.com/boruborusiade/"
           >
             Miruna
           </Link>{" "}
@@ -1932,7 +1962,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://ra.co/dj/waterlilly"
           >
-            https://ra.co/dj/waterlilly
+            ra.co/dj/waterlilly
           </Link>
           <br />
           [track 16: Turbulent Tune]
@@ -1961,7 +1991,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.xyramat.de/"
           >
-            https://www.xyramat.de/
+            xyramat.de
           </Link>{" "}
           <br />
           [track 02: Fragen]
@@ -2021,7 +2051,7 @@ export default async () => {
             rel="noopener noreferrer"
             title="https://www.zoexenia.com/"
           >
-            https://www.zoexenia.com/
+            zoexenia.com
           </Link>
           <br />
           [track 20: Don't...]

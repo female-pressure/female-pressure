@@ -381,6 +381,7 @@ const CodeOfConduct = () => {
               className="clickLink"
               target="_blank"
               rel="noopener noreferrer"
+              title="https://mailman.femalepressure.net/postorius/lists/list.mailman.femalepressure.net/"
             >
               mailman settings page
             </Link>
@@ -391,6 +392,7 @@ const CodeOfConduct = () => {
               className="clickLink"
               target="_blank"
               rel="noopener noreferrer"
+              title="https://docs.mailman3.org/en/latest/userguide.html"
             >
               mailman 3 user guide
             </Link>
@@ -410,6 +412,7 @@ const CodeOfConduct = () => {
               style={{ fontStyle: "italic" }}
               target="_blank"
               rel="noopener noreferrer"
+              title="https://geekfeminism.fandom.com/wiki/Community_anti-harassment"
             >
               geek feminism community
             </Link>

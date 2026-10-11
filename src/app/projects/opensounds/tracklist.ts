@@ -79,7 +79,7 @@ export const cd1Tracks: Track[] = [
     artist: "Ravissa",
     artistHref: "https://soundcloud.com/djravissa",
     artist2: "Dunja",
-    artist2Href: "https://www.play.fm/dunja",
+    artist2Href: "https://www.discogs.com/artist/293339-Dunja-2",
     title: "JF",
     audio: "opensounds/cd1/11-Ravissa_Dunja-JF.mp3",
   },
@@ -93,7 +93,7 @@ export const cd1Tracks: Track[] = [
   {
     n: "13",
     artist: "Dunja",
-    artistHref: "https://www.play.fm/dunja",
+    artistHref: "https://www.discogs.com/artist/293339-Dunja-2",
     title: "1000 Miles",
     audio: "opensounds/cd1/13-Dunja-1000_Miles.mp3",
   },
