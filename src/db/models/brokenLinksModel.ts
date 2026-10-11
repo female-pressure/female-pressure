@@ -397,9 +397,112 @@ UPDATE brokenlinks
     return applied
   })
 
-export { applyRedirect, linkCheckRows, linkCheckSummary, setLinkOk }
+// the ninth source: one sources element per place, code:<path>:<line>, so it
+// is matched by prefix. no content table holds a code link, hence no lateral
+// joins. the ok clause is the link check's: a mark can be taken back
+const CODE_LINK_FROM = `
+  FROM brokenlinks_v v
+  JOIN brokenlinks b
+    ON b.link = v.link
+   AND b.rundate = v.rundate
+  LEFT JOIN httpcodes h
+    ON h.status = v.status
+ WHERE (v.ok IS DISTINCT FROM true
+        OR (b.comment IS NOT NULL AND b.okdate >= v.rundate))
+   AND EXISTS (SELECT 1 FROM unnest(v.sources) s WHERE s LIKE 'code:%')`
+
+interface CodeLinkRow {
+  link: string
+  ok: boolean | null
+  state: LinkCheckState
+  status: number | null
+  msg: string | null
+  status_msg: string | null
+  link_sm: string | null
+  redir: string | null
+  location: string | null
+  ok_h: string | null
+  old_cnt: number | null
+  old_days: number | null
+  rundate: string
+  display_names: string | null
+  // "src/app/projects/dvd1/page.tsx:692", the code: prefix stripped
+  places: string[]
+}
+
+// no repair from the admin, so no source joins and no redirect lookup; the
+// places are what it adds
+const codeLinkRows = async (): Promise<CodeLinkRow[]> => {
+  const query = `
+SELECT
+    v.link::text AS link,
+    v.ok,
+    ${STATE_SQL} AS state,
+    v.status,
+    b.msg,
+    h.msg AS status_msg,
+    v.link_sm,
+    v.redir,
+    v.location::text AS location,
+    v.ok_h,
+    v.old_cnt,
+    v.old_days,
+    v.rundate::text AS rundate,
+    v.display_names,
+    ARRAY(
+      SELECT substring(s FROM 6)
+        FROM unnest(v.sources) s
+       WHERE s LIKE 'code:%'
+       ORDER BY s
+    ) AS places
+  ${CODE_LINK_FROM}
+ ORDER BY CASE
+            WHEN v.ok IS NULL THEN 0
+            WHEN v.ok IS FALSE THEN 1
+            ELSE 2
+          END,
+          v.old_days DESC NULLS LAST,
+          v.link
+    `
+
+  return await runQuery<CodeLinkRow>(query)
+}
+
+// the date comes from the table, not the rows, so "0 to check" and a scan that
+// stopped running do not look alike
+const codeLinkSummary = async (): Promise<LinkCheckSummary> => {
+  const query = `
+SELECT
+    (SELECT max(rundate)::text FROM brokenlinks WHERE rundate <= CURRENT_DATE)
+      AS rundate,
+    count(*) FILTER (WHERE v.ok IS NULL)::int AS to_check,
+    count(*) FILTER (WHERE v.ok IS FALSE)::int AS broken
+  ${CODE_LINK_FROM}
+    `
+
+  const rows = await runQuery<{
+    rundate: string | null
+    to_check: number
+    broken: number
+  }>(query)
+
+  return {
+    rundate: rows[0]?.rundate ?? null,
+    toCheck: rows[0]?.to_check ?? 0,
+    broken: rows[0]?.broken ?? 0,
+  }
+}
+
+export {
+  applyRedirect,
+  codeLinkRows,
+  codeLinkSummary,
+  linkCheckRows,
+  linkCheckSummary,
+  setLinkOk,
+}
 
 // shared with the member link queue, so both piles are sorted and dated alike
 export { LAST_RUN_SQL, STATE_SQL, toHomepageSql }
 
-export type { LinkCheckRow, LinkCheckState }
+export type { CodeLinkRow, LinkCheckRow, LinkCheckState }

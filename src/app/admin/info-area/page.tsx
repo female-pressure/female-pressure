@@ -8,7 +8,7 @@ import {
   type TrendPoint,
   type TopTaxonomyMetric,
 } from "@/db/models/adminInfoModel"
-import { linkCheckSummary } from "@/db/models/brokenLinksModel"
+import { codeLinkSummary, linkCheckSummary } from "@/db/models/brokenLinksModel"
 import {
   memberLinkCheckSummary,
   memberLinkRepairSummary,
@@ -33,9 +33,10 @@ export default async function AdminInfoAreaPage() {
     session?.user?.role,
     ADMIN_SECTION_MIN_LEVEL["admin-members"]
   )
-  const [infoMetrics, linkCheck, memberLinkCheck, memberLinkRepair] =
+  const [infoMetrics, codeLinks, linkCheck, memberLinkCheck, memberLinkRepair] =
     await Promise.all([
       getAdminInfoMetrics(),
+      codeLinkSummary(),
       linkCheckSummary(),
       memberLinkCheckSummary(),
       memberLinkRepairSummary(),
@@ -143,18 +144,22 @@ export default async function AdminInfoAreaPage() {
       link: canSeeAdminMembers ? "/admin/admin-members" : undefined,
     },
     {
+      title: "code links to check",
+      value: `${codeLinks.toCheck}`,
+      note: codeLinks.rundate ? `${codeLinks.broken} to fix` : "no scan yet",
+      link: "/admin/info-area/code-links",
+    },
+    {
       title: "links to check",
       value: `${linkCheck.toCheck}`,
-      note: linkCheck.rundate
-        ? `${linkCheck.broken} broken, scan ${linkCheck.rundate}`
-        : "no scan yet",
+      note: linkCheck.rundate ? `${linkCheck.broken} broken` : "no scan yet",
       link: "/admin/info-area/link-check",
     },
     {
       title: "member links to check",
       value: `${memberLinkCheck.toCheck}`,
       note: memberLinkCheck.rundate
-        ? `${memberLinkCheck.broken} broken, scan ${memberLinkCheck.rundate}`
+        ? `${memberLinkCheck.broken} broken`
         : "no scan yet",
       link: "/admin/info-area/member-link-check",
     },
@@ -174,14 +179,13 @@ export default async function AdminInfoAreaPage() {
       value: `${infoMetrics.totalAdmins}`,
       link: "/admin/info-area/admins",
     },
-    { title: "number of continents", value: `${infoMetrics.continents}` },
-    { title: "number of countries", value: `${infoMetrics.countries}` },
-    { title: "number of cities", value: `${infoMetrics.cities}` },
     {
       title: "number of deceased members",
       value: `${infoMetrics.deceasedMembers}`,
       link: "/admin/info-area/deceased-members",
     },
+    { title: "number of countries", value: `${infoMetrics.countries}` },
+    { title: "number of cities", value: `${infoMetrics.cities}` },
     {
       title: "top 3 work fields",
       value: infoMetrics.topWorkFields,

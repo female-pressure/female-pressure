@@ -9,7 +9,6 @@ interface AdminInfoMetrics {
   adminAdmins: number
   superadmins: number
   totalAdmins: number
-  continents: number
   countries: number
   cities: number
   deceasedMembers: number
@@ -82,7 +81,6 @@ interface MemberAdminMetricsRow {
 }
 
 interface GeoCountMetricsRow {
-  continents: number
   countries: number
   cities: number
 }
@@ -136,8 +134,7 @@ const getMemberAdminMetrics = async (): Promise<MemberAdminMetricsRow> => {
 
 const getGeoCountMetrics = async (): Promise<GeoCountMetricsRow> => {
   const query = `
-    SELECT count(DISTINCT g.continent) AS continents
-         , count(DISTINCT g.country) AS countries
+    SELECT count(DISTINCT g.country) AS countries
          , count(DISTINCT (g.name, g.country, g.state_admin)) AS cities
     FROM geo_conn c
     JOIN members m using(member_id)
@@ -387,7 +384,6 @@ async function getAdminInfoMetrics(): Promise<AdminInfoMetrics> {
     adminAdmins: memberAdminMetrics.admin_admins,
     superadmins: memberAdminMetrics.superadmins,
     totalAdmins: memberAdminMetrics.total_admins,
-    continents: geoCountMetrics.continents,
     countries: geoCountMetrics.countries,
     cities: geoCountMetrics.cities,
     deceasedMembers: memberAdminMetrics.deceased_members,
