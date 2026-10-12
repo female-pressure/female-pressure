@@ -35,6 +35,10 @@ jobs:
       USER: ${{ github.actor }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'yarn'
       - name: setup ssh
         run: |
           install --mode=700 -d ~/.ssh
