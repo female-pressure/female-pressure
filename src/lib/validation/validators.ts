@@ -1,30 +1,16 @@
 import { nullable, string } from "zod"
 import {
+  linkCheck1Regex,
+  linkCheck2Regex,
+  matchesLinkDomain,
+} from "./linkDomain.js"
+import {
   credentialsInUrlError,
   invalidEmailError,
   invalidUrlError,
   linkDomainTooLongError,
   multipleFragmentsError,
 } from "./errorMessages"
-
-// verbatim copies of the two fp_admin.link constraints, so the app refuses
-// exactly what the database refuses — keep them in step. two translations:
-// postgres [^[:ascii:]] as [^\x00-\x7F], and its . as [\s\S], a javascript .
-// stopping at line breaks; the u flag counts characters, as postgres does.
-//
-// link_check1_auth_puny: scheme, no user:password, a : / ? # or the end within
-// 253 characters, labels of 1 to 63 that neither start with a hyphen or xn--
-// nor end with one, an optional port.
-const linkCheck1Regex =
-  /^https?:\/\/(?=[\s\S]{4,253}([:/?#]|$))(?:(?!(-|xn--))(?:[a-zA-Z0-9-]{1,63}|(?:[a-z0-9-]|[^\x00-\x7F]){1,63})(?<!-)\.)+(?!(-|xn--))(?:[a-zA-Z0-9-]{1,63}|(?:[a-z0-9-]|[^\x00-\x7F]){1,63})(?<!-)(?::[0-9]{1,5})?(?:[/?#]|$)/u
-// link_check2_percentdecode: no bare bracket, no percent escape outside the
-// reserved set, no second #.
-const linkCheck2Regex =
-  /([\][]|%(?!(25|3F|23|5B|5D|21|24|26|27|28|29|2A|2B|2C|3B|3D|3A|40|2F))|#[^#]*#)/i
-
-// whether the database would store this value: the domain, nothing else.
-const matchesLinkDomain = (value: string) =>
-  linkCheck1Regex.test(value) && !linkCheck2Regex.test(value)
 
 // a label only the server can decode (webLinkForStorage), counted as decoded:
 // the prefix swap keeps the encoded length, never shorter than the decoded.
