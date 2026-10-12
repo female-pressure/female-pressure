@@ -397,10 +397,10 @@ UPDATE brokenlinks
     return applied
   })
 
-// the ninth source: one sources element per place, code:<path>:<line>, so it
-// is matched by prefix. no content table holds a code link, hence no lateral
+// the ninth source: one sources element per place, static:<path>:<line>, so it
+// is matched by prefix. no content table holds a static link, hence no lateral
 // joins. the ok clause is the link check's: a mark can be taken back
-const CODE_LINK_FROM = `
+const STATIC_LINK_FROM = `
   FROM brokenlinks_v v
   JOIN brokenlinks b
     ON b.link = v.link
@@ -409,9 +409,9 @@ const CODE_LINK_FROM = `
     ON h.status = v.status
  WHERE (v.ok IS DISTINCT FROM true
         OR (b.comment IS NOT NULL AND b.okdate >= v.rundate))
-   AND EXISTS (SELECT 1 FROM unnest(v.sources) s WHERE s LIKE 'code:%')`
+   AND EXISTS (SELECT 1 FROM unnest(v.sources) s WHERE s LIKE 'static:%')`
 
-interface CodeLinkRow {
+interface StaticLinkRow {
   link: string
   ok: boolean | null
   state: LinkCheckState
@@ -426,13 +426,13 @@ interface CodeLinkRow {
   old_days: number | null
   rundate: string
   display_names: string | null
-  // "src/app/projects/dvd1/page.tsx:692", the code: prefix stripped
+  // "src/app/projects/dvd1/page.tsx:692", the static: prefix stripped
   places: string[]
 }
 
 // no repair from the admin, so no source joins and no redirect lookup; the
 // places are what it adds
-const codeLinkRows = async (): Promise<CodeLinkRow[]> => {
+const staticLinkRows = async (): Promise<StaticLinkRow[]> => {
   const query = `
 SELECT
     v.link::text AS link,
@@ -450,12 +450,12 @@ SELECT
     v.rundate::text AS rundate,
     v.display_names,
     ARRAY(
-      SELECT substring(s FROM 6)
+      SELECT substring(s FROM 8)
         FROM unnest(v.sources) s
-       WHERE s LIKE 'code:%'
+       WHERE s LIKE 'static:%'
        ORDER BY s
     ) AS places
-  ${CODE_LINK_FROM}
+  ${STATIC_LINK_FROM}
  ORDER BY CASE
             WHEN v.ok IS NULL THEN 0
             WHEN v.ok IS FALSE THEN 1
@@ -465,19 +465,19 @@ SELECT
           v.link
     `
 
-  return await runQuery<CodeLinkRow>(query)
+  return await runQuery<StaticLinkRow>(query)
 }
 
 // the date comes from the table, not the rows, so "0 to check" and a scan that
 // stopped running do not look alike
-const codeLinkSummary = async (): Promise<LinkCheckSummary> => {
+const staticLinkSummary = async (): Promise<LinkCheckSummary> => {
   const query = `
 SELECT
     (SELECT max(rundate)::text FROM brokenlinks WHERE rundate <= CURRENT_DATE)
       AS rundate,
     count(*) FILTER (WHERE v.ok IS NULL)::int AS to_check,
     count(*) FILTER (WHERE v.ok IS FALSE)::int AS broken
-  ${CODE_LINK_FROM}
+  ${STATIC_LINK_FROM}
     `
 
   const rows = await runQuery<{
@@ -495,8 +495,8 @@ SELECT
 
 export {
   applyRedirect,
-  codeLinkRows,
-  codeLinkSummary,
+  staticLinkRows,
+  staticLinkSummary,
   linkCheckRows,
   linkCheckSummary,
   setLinkOk,
@@ -505,4 +505,4 @@ export {
 // shared with the member link queue, so both piles are sorted and dated alike
 export { LAST_RUN_SQL, STATE_SQL, toHomepageSql }
 
-export type { CodeLinkRow, LinkCheckRow, LinkCheckState }
+export type { StaticLinkRow, LinkCheckRow, LinkCheckState }

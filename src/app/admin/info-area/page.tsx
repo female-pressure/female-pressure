@@ -8,7 +8,10 @@ import {
   type TrendPoint,
   type TopTaxonomyMetric,
 } from "@/db/models/adminInfoModel"
-import { codeLinkSummary, linkCheckSummary } from "@/db/models/brokenLinksModel"
+import {
+  staticLinkSummary,
+  linkCheckSummary,
+} from "@/db/models/brokenLinksModel"
 import {
   memberLinkCheckSummary,
   memberLinkRepairSummary,
@@ -33,14 +36,19 @@ export default async function AdminInfoAreaPage() {
     session?.user?.role,
     ADMIN_SECTION_MIN_LEVEL["admin-members"]
   )
-  const [infoMetrics, codeLinks, linkCheck, memberLinkCheck, memberLinkRepair] =
-    await Promise.all([
-      getAdminInfoMetrics(),
-      codeLinkSummary(),
-      linkCheckSummary(),
-      memberLinkCheckSummary(),
-      memberLinkRepairSummary(),
-    ])
+  const [
+    infoMetrics,
+    staticLinks,
+    linkCheck,
+    memberLinkCheck,
+    memberLinkRepair,
+  ] = await Promise.all([
+    getAdminInfoMetrics(),
+    staticLinkSummary(),
+    linkCheckSummary(),
+    memberLinkCheckSummary(),
+    memberLinkRepairSummary(),
+  ])
   const monthLabels = [
     "jan",
     "feb",
@@ -144,10 +152,12 @@ export default async function AdminInfoAreaPage() {
       link: canSeeAdminMembers ? "/admin/admin-members" : undefined,
     },
     {
-      title: "code links to check",
-      value: `${codeLinks.toCheck}`,
-      note: codeLinks.rundate ? `${codeLinks.broken} to fix` : "no scan yet",
-      link: "/admin/info-area/code-links",
+      title: "static links to check",
+      value: `${staticLinks.toCheck}`,
+      note: staticLinks.rundate
+        ? `${staticLinks.broken} to fix`
+        : "no scan yet",
+      link: "/admin/info-area/static-links",
     },
     {
       title: "links to check",

@@ -8,11 +8,11 @@ import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
-import type { CodeLinkRow } from "@/db/models/brokenLinksModel"
+import type { StaticLinkRow } from "@/db/models/brokenLinksModel"
 import styles from "./page.module.scss"
 
 type Props = {
-  rows: CodeLinkRow[]
+  rows: StaticLinkRow[]
   // superadmin: the second tab, where a link marked broken waits for a commit
   isSuperadmin: boolean
 }
@@ -42,7 +42,7 @@ const pageHrefFor = (place: string): string | null => {
   return `/${segments.join("/")}`
 }
 
-const CodeLinkManager = ({ rows, isSuperadmin }: Props) => {
+const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [items, setItems] = useState(rows)
   const [tab, setTab] = useState<TabKey>("check")
@@ -115,7 +115,7 @@ const CodeLinkManager = ({ rows, isSuperadmin }: Props) => {
   }
 
   // the row shows its new state in place
-  const decide = async (row: CodeLinkRow, ok: boolean | null) => {
+  const decide = async (row: StaticLinkRow, ok: boolean | null) => {
     setBusyLink(row.link)
     try {
       const response = await fetch("/api/admin/link-check", {
@@ -157,9 +157,9 @@ const CodeLinkManager = ({ rows, isSuperadmin }: Props) => {
         links from the last scan [{rundate ?? "no scan yet"}] that are written
         into the app&rsquo;s own code instead of the database. marking a link ok
         or broken is recorded in the scan, it does not change the link itself
-        &mdash; a code link is repaired by a commit and a deploy, so the places
-        below say which file and line to open, and link to the page they are on
-        where there is one.
+        &mdash; a static link is repaired by a commit and a deploy, so the
+        places below say which file and line to open, and link to the page they
+        are on where there is one.
       </p>
 
       <div className={styles.tabs}>
@@ -179,7 +179,7 @@ const CodeLinkManager = ({ rows, isSuperadmin }: Props) => {
           title={
             isSuperadmin
               ? undefined
-              : "a code link is fixed by a commit, so this list is for superadmins"
+              : "a static link is fixed by a commit, so this list is for superadmins"
           }
           onClick={() => handleTab("fix")}
         >
@@ -369,4 +369,4 @@ const CodeLinkManager = ({ rows, isSuperadmin }: Props) => {
   )
 }
 
-export default CodeLinkManager
+export default StaticLinkManager
