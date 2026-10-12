@@ -796,10 +796,10 @@ export default () => {
           <br />
           <Link
             className={styles.clickLinkJapan}
-            href="https://www.linkedin.com/in/regina-leibetseder-l%C3%B6w/"
+            href="https://www.linkedin.com/in/regina-leibetseder-löw/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.linkedin.com/in/regina-leibetseder-l%C3%B6w/"
+            title="https://www.linkedin.com/in/regina-leibetseder-löw/"
           >
             regina leibetseder l&ouml;w
           </Link>

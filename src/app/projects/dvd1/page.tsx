@@ -489,10 +489,10 @@ export default async () => {
           ] und elektronischer Tanzmusik. Sie ist Netznomadin, lebt in der{" "}
           <Link
             className="clickLink"
-            href="https://de.wikipedia.org/wiki/Europ%C3%A4ische_Union"
+            href="https://de.wikipedia.org/wiki/Europäische_Union"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://de.wikipedia.org/wiki/Europ%C3%A4ische_Union"
+            title="https://de.wikipedia.org/wiki/Europäische_Union"
           >
             EU
           </Link>{" "}
