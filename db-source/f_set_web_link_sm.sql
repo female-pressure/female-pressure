@@ -10,21 +10,42 @@ CREATE OR REPLACE FUNCTION fp_admin.set_web_link_sm()
  RETURNS trigger
  LANGUAGE plpgsql
 AS $function$
-/* on insert or update of names.web_link or brokenlinks.link.
+/* to be called on insert/update of names.web_link, names.web_link_sm, brokenlinks.link, brokenlinks.link_sm.
 	Details and what to do if logic changes, see comment */
 declare
 	m_name text;		-- the name of the social medium, e.g. facebook
 	new_link text;		-- value of the NEW link field in the calling table
+	new_sm text;		-- value of the NEW sm field in the calling table (before update)
+	old_sm text;		-- value of the OLD sm field in the calling table (before update)
+	sm_fld text;		-- name of the social media field for error message
 	search_dom_rv text;	-- reversed domain part of the link between dots (for easy search)
 	str_pos int;		-- the start of the reversed dom_part (embedded in dots) in search_dom_rv
 	labels text[];		-- array of domain labels, element 1 the TLD and so on
 begin
+	if TG_WHEN <> 'BEFORE' or TG_LEVEL <> 'ROW' or TG_OP <> all('{INSERT, UPDATE}') then
+		raise exception 'trigger function set_web_link_sm is supposed to be called by row level before triggers on insert/update';
+	end if;
 	if TG_TABLE_NAME = 'names'::name then
 		new_link := NEW.web_link;
+		new_sm := NEW.web_link_sm;
+		sm_fld = 'web_link_sm';
+		if TG_OP = 'UPDATE' then
+			old_sm := OLD.web_link_sm;
+		end if;
 	elsif TG_TABLE_NAME = 'brokenlinks'::name then
 		new_link := NEW.link;
+		new_sm := NEW.link_sm;
+		sm_fld = 'link_sm';
+		if TG_OP = 'UPDATE' then
+			old_sm := OLD.link_sm;
+		end if;
 	else
 		raise exception 'trigger function set_web_link_sm is not supposed to be called by table %', TG_TABLE_NAME::text;
+	end if;
+	-- prevent "manual" update of web_link_sm / link_sm 
+	if (TG_OP = 'INSERT' and new_sm is not null)
+	or (TG_OP = 'UPDATE' and new_sm is distinct from old_sm) then
+		raise exception 'the field % must not be updated (only by trigger) and must be null on insert', sm_fld;
 	end if;
 	-- return if there is no link
 	if new_link is null then
