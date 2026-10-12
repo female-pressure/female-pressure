@@ -93,8 +93,7 @@ const LogOutOtherDevicesForm = () => {
               className={classnames(
                 styles.submitButton,
                 styles.secondary,
-                styles.accountSettings,
-                styles.stacked
+                styles.accountSettings
               )}
               onClick={() => setConfirming(false)}
             >

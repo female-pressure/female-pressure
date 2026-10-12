@@ -316,15 +316,21 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     }
 
     startTransition(async () => {
-      const [slug, error, notice] = await slugPreviewForToken(token, value)
-      if (error) {
-        setErrors({ ...errors, ...error })
+      const result = await slugPreviewForToken(token, value)
+      if (result.error || result.displayNameError) {
+        setErrors({
+          ...errors,
+          ...(result.error && { general: [result.error] }),
+          ...(result.displayNameError && {
+            displayName: [result.displayNameError],
+          }),
+        })
         setPreviewSlug(null)
         setSlugNotice(null)
         return
       }
-      setPreviewSlug(slug)
-      setSlugNotice(notice)
+      setPreviewSlug(result.slug)
+      setSlugNotice(result.notice)
     })
   }
 

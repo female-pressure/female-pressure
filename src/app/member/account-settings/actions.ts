@@ -15,7 +15,11 @@ import {
   updateEmailSpelling,
   updateMember,
 } from "@/db/models/memberModel"
-import { BlockedUntilError, setDisplayName } from "@/db/models/nameModel"
+import {
+  AliasNameError,
+  BlockedUntilError,
+  setDisplayName,
+} from "@/db/models/nameModel"
 import {
   deleteAllSessionsForMember,
   deleteOtherSessionsForMember,
@@ -69,7 +73,10 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
 
     const result = await setDisplayName(memberId, data)
     if (result.isErr()) {
-      if (result.error instanceof BlockedUntilError) {
+      if (
+        result.error instanceof BlockedUntilError ||
+        result.error instanceof AliasNameError
+      ) {
         return {
           success: false,
           errors: { displayName: [result.error.message] },

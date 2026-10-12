@@ -132,6 +132,9 @@ const AdminDisplayNameForm = ({
       setNotice(null)
       return
     }
+    if (result.displayNameError) {
+      setErrors({ ...errors, displayName: [result.displayNameError] })
+    }
     setPreviewSlug(result.slug)
     setNotice(result.notice)
   }

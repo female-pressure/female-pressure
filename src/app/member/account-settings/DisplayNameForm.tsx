@@ -6,6 +6,7 @@ import classNames from "classnames"
 
 import { deleteKey } from "@/lib/object"
 import { isAlias } from "@/lib/validation/duplicates"
+import { displayNameIsAliasError } from "@/lib/validation/errorMessages"
 import InfoBubble from "@/components/shared/InfoBubble"
 import SubmitButton from "@/components/form/SubmitButton"
 import ProfileUrlCopy from "@/components/shared/ProfileUrlCopy"
@@ -37,6 +38,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
   const [showConfirmation, setShowConfirmation] = useState(false)
   const [errors, setErrors] = useState<FormError | undefined>()
+  const [previewError, setPreviewError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
   const [state, action, pending, reset] = useResettableActionState(
@@ -91,12 +93,16 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
       return
     }
 
-    const [, error, notice] = await slugPreview(inputDisplayName)
-    if (error) {
-      setErrors(error)
+    const result = await slugPreview(inputDisplayName)
+    if (result.error) {
+      setPreviewError(result.error)
       return
     }
-    setNotice(notice)
+    if (result.displayNameError) {
+      setErrors({ ...errors, displayName: [result.displayNameError] })
+      return
+    }
+    setNotice(result.notice)
 
     startTransition(reset)
     setShowConfirmation(true)
@@ -108,9 +114,18 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
     }
 
     startTransition(async () => {
-      const [slug, , notice] = await slugPreview(inputDisplayName)
-      setPreviewSlug(slug)
-      setNotice(notice)
+      const result = await slugPreview(inputDisplayName)
+      if (result.error) {
+        setPreviewError(result.error)
+        setPreviewSlug(null)
+        setNotice(null)
+        return
+      }
+      if (result.displayNameError) {
+        setErrors({ ...errors, displayName: [result.displayNameError] })
+      }
+      setPreviewSlug(result.slug)
+      setNotice(result.notice)
     })
   }
 
@@ -118,6 +133,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
     setInputDisplayName(ev.target.value)
     setShowConfirmation(false)
     setPreviewSlug("")
+    setPreviewError(null)
     if (errors && errors.displayName) {
       setErrors(deleteKey(errors, "displayName"))
     }
@@ -152,7 +168,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
     if (result.data && isAlias(result.data, profile.aliases)) {
       setErrors({
         ...errors,
-        displayName: ["this display name is already in your alias list"],
+        displayName: [displayNameIsAliasError],
       })
     }
   }
@@ -259,7 +275,7 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
             className={classNames(
               styles.submitButton,
               styles.warning,
-              styles.stacked
+              styles.accountSettings
             )}
             onClick={handleDisplayNameButtonClick}
             disabled={!!errors?.displayName}
@@ -270,9 +286,12 @@ const DisplayNameForm = ({ profile, slugChangeInterval }: Props) => {
           </button>
         )}
         <FormFlash
-          errorMessage={state?.error}
+          errorMessage={state?.error ?? previewError ?? undefined}
           success={state.success}
-          reset={reset}
+          reset={() => {
+            setPreviewError(null)
+            startTransition(reset)
+          }}
         >
           {`${isAdminOnly ? "display name" : "display / artist name"} updated`}
         </FormFlash>

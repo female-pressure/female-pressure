@@ -2,6 +2,7 @@
 
 import type { Member } from "@/interfaces/Member"
 import type FormError from "@/interfaces/FormError"
+import type SlugPreview from "@/interfaces/SlugPreview"
 import { requireSuperadmin, requireSuperadminSession } from "@/lib/auth-server"
 import { MemberNotFoundError } from "@/db/db"
 import {
@@ -9,8 +10,10 @@ import {
   memberAlreadyDeletedError,
 } from "@/lib/validation/errorMessages"
 import {
+  AliasNameError,
   BlockedUntilError,
   getSlugPreview,
+  isMemberAlias,
   memberExists,
   setDisplayName,
 } from "@/db/models/nameModel"
@@ -134,7 +137,10 @@ export async function updateDisplayNameAsAdmin(
     }
     // a block is expected, not a failure: the admin clears it via the
     // max_catalog interval procedure shown next to the field
-    if (result.error instanceof BlockedUntilError) {
+    if (
+      result.error instanceof BlockedUntilError ||
+      result.error instanceof AliasNameError
+    ) {
       return { success: false, errors: { displayName: [result.error.message] } }
     }
     return { success: false, error: "display name could not be updated" }
@@ -146,7 +152,7 @@ export async function updateDisplayNameAsAdmin(
 export async function previewSlugAsAdmin(
   memberId: string,
   displayName: string
-) {
+): Promise<SlugPreview> {
   const authError = await requireSuperadmin()
   if (authError) {
     return { slug: "", notice: null, error: authError, displayNameError: null }
@@ -160,6 +166,15 @@ export async function previewSlugAsAdmin(
       notice: null,
       error: memberDeletedDuringEditError,
       displayNameError: null,
+    }
+  }
+
+  if (await isMemberAlias(memberId, displayName)) {
+    return {
+      slug: "",
+      notice: null,
+      error: null,
+      displayNameError: new AliasNameError().message,
     }
   }
 

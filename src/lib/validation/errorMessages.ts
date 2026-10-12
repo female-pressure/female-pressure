@@ -26,6 +26,8 @@ const duplicateEntryError = "this value has already been added"
 const duplicateLinkError = "this link has already been added"
 const aliasMatchesDisplayNameError =
   "an alias can't be the same as the display name"
+const displayNameIsAliasError =
+  "this name is already an alias. to use it as the display name, remove the alias first."
 const nonEmptyNameError = "please enter a name"
 
 const invalidTokenError = "invalid token. please start the process again."
@@ -108,6 +110,7 @@ const emailExistsCode = "email-exists"
 
 export {
   aliasMatchesDisplayNameError,
+  displayNameIsAliasError,
   duplicateEntryError,
   duplicateLinkError,
   invalidEmailError,

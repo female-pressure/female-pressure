@@ -6,7 +6,10 @@ import {
   type Executor,
 } from "../db"
 import { isoDateFormat } from "@/lib/date"
-import { slugBlockedError } from "@/lib/validation/errorMessages"
+import {
+  displayNameIsAliasError,
+  slugBlockedError,
+} from "@/lib/validation/errorMessages"
 
 class BlockedUntilError extends Error {
   public blockedUntil: Date
@@ -21,6 +24,12 @@ class BlockedUntilError extends Error {
   }
 }
 
+class AliasNameError extends Error {
+  constructor() {
+    super(displayNameIsAliasError)
+  }
+}
+
 async function memberExists(
   memberId: string,
   executor?: Executor
@@ -31,6 +40,24 @@ async function memberExists(
     executor
   )
   return member_exists
+}
+
+async function isMemberAlias(
+  memberId: string,
+  name: string,
+  executor?: Executor
+): Promise<boolean> {
+  const [{ is_alias }] = await runQuery<{ is_alias: boolean }>(
+    `SELECT EXISTS (
+       SELECT FROM names
+        WHERE member_id = $1
+          AND name_type = 'alias'
+          AND name = $2::citext
+     ) AS is_alias`,
+    [memberId, name.trim()],
+    executor
+  )
+  return is_alias
 }
 
 async function getSlugPreview(
@@ -61,6 +88,10 @@ async function setDisplayName(
     return err(new MemberNotFoundError())
   }
 
+  if (await isMemberAlias(memberId, displayName, executor)) {
+    return err(new AliasNameError())
+  }
+
   const data = [memberId, [displayName]]
   const [slug, blockedUntil] = await getSlugPreview(
     memberId,
@@ -87,4 +118,11 @@ async function setDisplayName(
   return ok({ slug, displayName })
 }
 
-export { BlockedUntilError, getSlugPreview, memberExists, setDisplayName }
+export {
+  AliasNameError,
+  BlockedUntilError,
+  getSlugPreview,
+  isMemberAlias,
+  memberExists,
+  setDisplayName,
+}

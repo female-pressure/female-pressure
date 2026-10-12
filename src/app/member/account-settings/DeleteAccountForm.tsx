@@ -129,8 +129,7 @@ export default function DeleteAccountForm({ isAdminOnly = false }: Props) {
               disabled={pending}
               className={classnames(
                 styles.submitButton,
-                styles.accountSettings,
-                styles.stacked
+                styles.accountSettings
               )}
               onClick={() => setShowConfirmation(false)}
             >

@@ -214,11 +214,6 @@ textarea.inputError {
     color: var(--fp-accent-text, #{v.$teal});
   }
 
-  // second button of a stacked pair (the "no, don't ..." half of a confirm)
-  &.stacked {
-    margin-top: 10px;
-  }
-
   &.noTopMargin {
     margin-top: 0;
     margin-bottom: v.$mini-gap;

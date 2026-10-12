@@ -1,8 +1,13 @@
 "use server"
 
-import type FormError from "@/interfaces/FormError"
+import type SlugPreview from "@/interfaces/SlugPreview"
 
-import { BlockedUntilError, getSlugPreview } from "@/db/models/nameModel"
+import {
+  AliasNameError,
+  BlockedUntilError,
+  getSlugPreview,
+  isMemberAlias,
+} from "@/db/models/nameModel"
 import { checkAccountHash } from "@/db/models/memberApplicationModel"
 import { auth } from "@/lib/auth-server"
 import { genericDatabaseError } from "@/lib/validation/databaseErrors"
@@ -11,40 +16,50 @@ import {
   accountLinkInvalidError,
 } from "@/lib/validation/errorMessages"
 
-type Preview = [string, FormError | null, string | null]
+const refused = (error: string): SlugPreview => ({
+  slug: "",
+  notice: null,
+  error,
+  displayNameError: null,
+})
 
-const refused = (message: string): Preview => [
-  "",
-  { displayName: [message] },
-  null,
-]
-
-// runs while the name is typed, so it must not throw: the error slot is what
-// the field renders
+// runs while the name is typed, so it must not throw
 async function preview(
   memberId: string,
   displayName: string
-): Promise<Preview> {
+): Promise<SlugPreview> {
   try {
+    if (await isMemberAlias(memberId, displayName)) {
+      return {
+        slug: "",
+        notice: null,
+        error: null,
+        displayNameError: new AliasNameError().message,
+      }
+    }
     const [slug, blockedUntil, slugCount] = await getSlugPreview(
       memberId,
       displayName.trim()
     )
-    const error = blockedUntil
-      ? { displayName: [new BlockedUntilError(blockedUntil).message] }
-      : null
     const notice =
       slugCount !== null
         ? "your display name results in a profile url that’s already taken, so we added a number to make it unique."
         : null
-    return [slug, error, notice]
+    return {
+      slug,
+      notice,
+      error: null,
+      displayNameError: blockedUntil
+        ? new BlockedUntilError(blockedUntil).message
+        : null,
+    }
   } catch (error) {
     return refused(genericDatabaseError(error))
   }
 }
 
 // the logged-in member's own preview
-export async function slugPreview(displayName: string): Promise<Preview> {
+export async function slugPreview(displayName: string): Promise<SlugPreview> {
   const session = await auth()
   if (!session?.user.memberId) {
     return refused("not logged in")
@@ -56,7 +71,7 @@ export async function slugPreview(displayName: string): Promise<Preview> {
 export async function slugPreviewForToken(
   token: string,
   displayName: string
-): Promise<Preview> {
+): Promise<SlugPreview> {
   try {
     const account = await checkAccountHash(token)
     if (!account) {
