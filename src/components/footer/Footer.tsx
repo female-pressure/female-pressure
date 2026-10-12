@@ -75,11 +75,6 @@ const footerLinks: FooterLinks = {
       link: "https://soundcloud.com/femalepressure",
     },
     {
-      name: "wordpress",
-      icon: "/icons/wordpress.svg",
-      link: "https://femalepressure.wordpress.com/",
-    },
-    {
       name: "bandcamp",
       icon: "/icons/bandcamp.svg",
       link: "https://femalepressure.bandcamp.com/",

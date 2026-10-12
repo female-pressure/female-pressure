@@ -173,13 +173,7 @@ export default () => {
           </h2>
           <p>
             Starting in{" "}
-            <Link
-              href="https://femalepressure.wordpress.com/facts-graphic/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.clickLinkFacts}
-              title="https://femalepressure.wordpress.com/facts-graphic/"
-            >
+            <Link href="/projects/facts-2013" className={styles.clickLinkFacts}>
               2013
             </Link>
             , the FACTS survey was initiated to address and quantify the deficit
@@ -189,11 +183,11 @@ export default () => {
             worldwide are female–and opened up an international discussion about
             the state of women in electronic music. In{" "}
             <Link
-              href="https://femalepressure.wordpress.com/facts-2015-statement/facts-survey2015/"
+              href="https://archive.femalepressure.net/wordpress/facts-2015-statement/facts-survey2015/"
               target="_blank"
               rel="noopener noreferrer"
               className={styles.clickLinkFacts}
-              title="https://femalepressure.wordpress.com/facts-2015-statement/facts-survey2015/"
+              title="https://archive.femalepressure.net/wordpress/facts-2015-statement/facts-survey2015/"
             >
               2015
             </Link>
@@ -228,11 +222,11 @@ export default () => {
             In surveying more festivals in more countries than ever before, we
             may see the extent to which inequity is a systemic issue.{" "}
             <Link
-              href="https://femalepressure.wordpress.com/2017/08/22/womens-representation-in-music/"
+              href="https://archive.femalepressure.net/wordpress/blog/2017/08/22/womens-representation-in-music/"
               target="_blank"
               rel="noopener noreferrer"
               className={styles.clickLinkFacts}
-              title="https://femalepressure.wordpress.com/2017/08/22/womens-representation-in-music/"
+              title="https://archive.femalepressure.net/wordpress/blog/2017/08/22/womens-representation-in-music/"
             >
               Structural sexism perpetuates inequality by creating barriers and
               disincentives for women

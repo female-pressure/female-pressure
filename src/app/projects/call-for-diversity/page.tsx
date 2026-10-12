@@ -67,12 +67,7 @@ export default () => {
         <div className={styles.centerPressrelease}>
           <p>ČEŠTINA </p>
           <div className={styles.containerPressrelease}>
-            <Link
-              href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-            >
+            <Link href="/projects/facts-2013?tab=numbers">
               <AnimatedEye className={styles.dotsPressrelease} />
             </Link>
             <div className={styles.valignPressrelease}>
@@ -80,12 +75,7 @@ export default () => {
                 #femalepressure
               </span>{" "}
             </div>
-            <Link
-              href="http://femalepressure.wordpress.com/facts-graphic/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="http://femalepressure.wordpress.com/facts-graphic/"
-            >
+            <Link href="/projects/facts-2013">
               <AnimatedEye
                 className={classNames(styles.dotsPressrelease, styles.mirrored)}
               />
@@ -253,12 +243,12 @@ export default () => {
           <br />
           <Link
             className="clickLink"
-            href="http://femalepressure.wordpress.com/"
+            href="https://archive.femalepressure.net/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://femalepressure.wordpress.com/"
+            title="https://archive.femalepressure.net/"
           >
-            femalepressure.wordpress.com
+            archive.femalepressure.net
           </Link>
           <br />
           <Link
@@ -299,12 +289,7 @@ export default () => {
         <div className={styles.centerPressrelease}>
           <p>DEUTSCH </p>
           <div className={styles.containerPressrelease}>
-            <Link
-              href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-            >
+            <Link href="/projects/facts-2013?tab=numbers">
               <AnimatedEye className={styles.dotsPressrelease} />
             </Link>
             <div className={styles.valignPressrelease}>
@@ -312,12 +297,7 @@ export default () => {
                 #femalepressure
               </span>{" "}
             </div>
-            <Link
-              href="http://femalepressure.wordpress.com/facts-graphic/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="http://femalepressure.wordpress.com/facts-graphic/"
-            >
+            <Link href="/projects/facts-2013">
               <AnimatedEye
                 className={classNames(styles.dotsPressrelease, styles.mirrored)}
               />
@@ -490,12 +470,12 @@ export default () => {
           <br />
           <Link
             className="clickLink"
-            href="http://femalepressure.wordpress.com/"
+            href="https://archive.femalepressure.net/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://femalepressure.wordpress.com/"
+            title="https://archive.femalepressure.net/"
           >
-            femalepressure.wordpress.com
+            archive.femalepressure.net
           </Link>
           <br />
           <Link
@@ -536,12 +516,7 @@ export default () => {
         <div className={styles.centerPressrelease}>
           <p>ΕΛΛΗΝΙΚA </p>
           <div className={styles.containerPressrelease}>
-            <Link
-              href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-            >
+            <Link href="/projects/facts-2013?tab=numbers">
               <AnimatedEye className={styles.dotsPressrelease} />
             </Link>
             <div className={styles.valignPressrelease}>
@@ -549,12 +524,7 @@ export default () => {
                 #femalepressure
               </span>{" "}
             </div>
-            <Link
-              href="http://femalepressure.wordpress.com/facts-graphic/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="http://femalepressure.wordpress.com/facts-graphic/"
-            >
+            <Link href="/projects/facts-2013">
               <AnimatedEye
                 className={classNames(styles.dotsPressrelease, styles.mirrored)}
               />
@@ -745,12 +715,12 @@ export default () => {
           <br />
           <Link
             className="clickLink"
-            href="http://femalepressure.wordpress.com/"
+            href="https://archive.femalepressure.net/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://femalepressure.wordpress.com/"
+            title="https://archive.femalepressure.net/"
           >
-            femalepressure.wordpress.com
+            archive.femalepressure.net
           </Link>
           <br />
           <Link
@@ -791,12 +761,7 @@ export default () => {
         <div className={styles.centerPressrelease}>
           <p>ENGLISH </p>
           <div className={styles.containerPressrelease}>
-            <Link
-              href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-            >
+            <Link href="/projects/facts-2013?tab=numbers">
               <AnimatedEye className={styles.dotsPressrelease} />
             </Link>
             <div className={styles.valignPressrelease}>
@@ -804,12 +769,7 @@ export default () => {
                 #femalepressure
               </span>{" "}
             </div>
-            <Link
-              href="http://femalepressure.wordpress.com/facts-graphic/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="http://femalepressure.wordpress.com/facts-graphic/"
-            >
+            <Link href="/projects/facts-2013">
               <AnimatedEye
                 className={classNames(styles.dotsPressrelease, styles.mirrored)}
               />
@@ -982,12 +942,12 @@ export default () => {
           <br />
           <Link
             className="clickLink"
-            href="http://femalepressure.wordpress.com/"
+            href="https://archive.femalepressure.net/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://femalepressure.wordpress.com/"
+            title="https://archive.femalepressure.net/"
           >
-            femalepressure.wordpress.com
+            archive.femalepressure.net
           </Link>
           <br />
           <Link
@@ -1028,12 +988,7 @@ export default () => {
         <div className={styles.centerPressrelease}>
           <p>ESPAÑOL </p>
           <div className={styles.containerPressrelease}>
-            <Link
-              href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-            >
+            <Link href="/projects/facts-2013?tab=numbers">
               <AnimatedEye className={styles.dotsPressrelease} />
             </Link>
             <div className={styles.valignPressrelease}>
@@ -1041,12 +996,7 @@ export default () => {
                 #femalepressure
               </span>{" "}
             </div>
-            <Link
-              href="http://femalepressure.wordpress.com/facts-graphic/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="http://femalepressure.wordpress.com/facts-graphic/"
-            >
+            <Link href="/projects/facts-2013">
               <AnimatedEye
                 className={classNames(styles.dotsPressrelease, styles.mirrored)}
               />
@@ -1233,12 +1183,12 @@ export default () => {
           <br />
           <Link
             className="clickLink"
-            href="http://femalepressure.wordpress.com/"
+            href="https://archive.femalepressure.net/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://femalepressure.wordpress.com/"
+            title="https://archive.femalepressure.net/"
           >
-            femalepressure.wordpress.com
+            archive.femalepressure.net
           </Link>
           <br />
           <Link
@@ -1279,12 +1229,7 @@ export default () => {
         <div className={styles.centerPressrelease}>
           <p>FRANÇAIS </p>
           <div className={styles.containerPressrelease}>
-            <Link
-              href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-            >
+            <Link href="/projects/facts-2013?tab=numbers">
               <AnimatedEye className={styles.dotsPressrelease} />
             </Link>
             <div className={styles.valignPressrelease}>
@@ -1292,12 +1237,7 @@ export default () => {
                 #femalepressure
               </span>{" "}
             </div>
-            <Link
-              href="http://femalepressure.wordpress.com/facts-graphic/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="http://femalepressure.wordpress.com/facts-graphic/"
-            >
+            <Link href="/projects/facts-2013">
               <AnimatedEye
                 className={classNames(styles.dotsPressrelease, styles.mirrored)}
               />
@@ -1491,12 +1431,12 @@ export default () => {
           <br />
           <Link
             className="clickLink"
-            href="http://femalepressure.wordpress.com/"
+            href="https://archive.femalepressure.net/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://femalepressure.wordpress.com/"
+            title="https://archive.femalepressure.net/"
           >
-            femalepressure.wordpress.com
+            archive.femalepressure.net
           </Link>
           <br />
           <Link
@@ -1537,12 +1477,7 @@ export default () => {
         <div className={styles.centerPressrelease}>
           <p>ITALIANO </p>
           <div className={styles.containerPressrelease}>
-            <Link
-              href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-            >
+            <Link href="/projects/facts-2013?tab=numbers">
               <AnimatedEye className={styles.dotsPressrelease} />
             </Link>
             <div className={styles.valignPressrelease}>
@@ -1550,12 +1485,7 @@ export default () => {
                 #femalepressure
               </span>{" "}
             </div>
-            <Link
-              href="http://femalepressure.wordpress.com/facts-graphic/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="http://femalepressure.wordpress.com/facts-graphic/"
-            >
+            <Link href="/projects/facts-2013">
               <AnimatedEye
                 className={classNames(styles.dotsPressrelease, styles.mirrored)}
               />
@@ -1733,12 +1663,12 @@ export default () => {
           <br />
           <Link
             className="clickLink"
-            href="http://femalepressure.wordpress.com/"
+            href="https://archive.femalepressure.net/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://femalepressure.wordpress.com/"
+            title="https://archive.femalepressure.net/"
           >
-            femalepressure.wordpress.com
+            archive.femalepressure.net
           </Link>
           <br />
           <Link
@@ -1779,12 +1709,7 @@ export default () => {
         <div className={styles.centerPressrelease}>
           <p>日本語 </p>
           <div className={styles.containerPressrelease}>
-            <Link
-              href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-            >
+            <Link href="/projects/facts-2013?tab=numbers">
               <AnimatedEye className={styles.dotsPressrelease} />
             </Link>
             <div className={styles.valignPressrelease}>
@@ -1792,12 +1717,7 @@ export default () => {
                 #femalepressure
               </span>{" "}
             </div>
-            <Link
-              href="http://femalepressure.wordpress.com/facts-graphic/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="http://femalepressure.wordpress.com/facts-graphic/"
-            >
+            <Link href="/projects/facts-2013">
               <AnimatedEye
                 className={classNames(styles.dotsPressrelease, styles.mirrored)}
               />
@@ -1944,12 +1864,12 @@ export default () => {
           <br />
           <Link
             className="clickLink"
-            href="http://femalepressure.wordpress.com/"
+            href="https://archive.femalepressure.net/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://femalepressure.wordpress.com/"
+            title="https://archive.femalepressure.net/"
           >
-            femalepressure.wordpress.com
+            archive.femalepressure.net
           </Link>
           <br />
           <Link
@@ -1990,12 +1910,7 @@ export default () => {
         <div className={styles.centerPressrelease}>
           <p>POLSKI </p>
           <div className={styles.containerPressrelease}>
-            <Link
-              href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-            >
+            <Link href="/projects/facts-2013?tab=numbers">
               <AnimatedEye className={styles.dotsPressrelease} />
             </Link>
             <div className={styles.valignPressrelease}>
@@ -2003,12 +1918,7 @@ export default () => {
                 #femalepressure
               </span>{" "}
             </div>
-            <Link
-              href="http://femalepressure.wordpress.com/facts-graphic/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="http://femalepressure.wordpress.com/facts-graphic/"
-            >
+            <Link href="/projects/facts-2013">
               <AnimatedEye
                 className={classNames(styles.dotsPressrelease, styles.mirrored)}
               />
@@ -2184,12 +2094,12 @@ export default () => {
           <br />
           <Link
             className="clickLink"
-            href="http://femalepressure.wordpress.com/"
+            href="https://archive.femalepressure.net/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://femalepressure.wordpress.com/"
+            title="https://archive.femalepressure.net/"
           >
-            femalepressure.wordpress.com
+            archive.femalepressure.net
           </Link>
           <br />
           <Link
@@ -2230,12 +2140,7 @@ export default () => {
         <div className={styles.centerPressrelease}>
           <p>PORTUGÊS </p>
           <div className={styles.containerPressrelease}>
-            <Link
-              href="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="https://femalepressure.wordpress.com/facts-graphic/facts2013/"
-            >
+            <Link href="/projects/facts-2013?tab=numbers">
               <AnimatedEye className={styles.dotsPressrelease} />
             </Link>
             <div className={styles.valignPressrelease}>
@@ -2243,12 +2148,7 @@ export default () => {
                 #femalepressure
               </span>{" "}
             </div>
-            <Link
-              href="http://femalepressure.wordpress.com/facts-graphic/"
-              target="_blank"
-              rel="noopener noreferrer"
-              title="http://femalepressure.wordpress.com/facts-graphic/"
-            >
+            <Link href="/projects/facts-2013">
               <AnimatedEye
                 className={classNames(styles.dotsPressrelease, styles.mirrored)}
               />
@@ -2429,12 +2329,12 @@ export default () => {
           <br />
           <Link
             className="clickLink"
-            href="http://femalepressure.wordpress.com/"
+            href="https://archive.femalepressure.net/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://femalepressure.wordpress.com/"
+            title="https://archive.femalepressure.net/"
           >
-            femalepressure.wordpress.com
+            archive.femalepressure.net
           </Link>
           <br />
           <Link

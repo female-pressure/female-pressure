@@ -919,11 +919,11 @@ export default () => {
 
         <p>
           <Link
-            href="https://femalepressure.wordpress.com/2019/10/04/female-artists-representation-within-the-electronic-music-industry-a-preliminary-study-by-lappel-du-8-mars/"
+            href="https://archive.femalepressure.net/wordpress/blog/2019/10/04/female-artists-representation-within-the-electronic-music-industry-a-preliminary-study-by-lappel-du-8-mars/"
             target="_blank"
             rel="noopener noreferrer"
             className={styles.clickLinkFacts}
-            title="https://femalepressure.wordpress.com/2019/10/04/female-artists-representation-within-the-electronic-music-industry-a-preliminary-study-by-lappel-du-8-mars/"
+            title="https://archive.femalepressure.net/wordpress/blog/2019/10/04/female-artists-representation-within-the-electronic-music-industry-a-preliminary-study-by-lappel-du-8-mars/"
           >
             Female artists representation within the electronic music industry
           </Link>{" "}

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useSearchParams } from "next/navigation"
 import Image from "next/image"
 import classnames from "classnames"
 
@@ -147,7 +148,11 @@ const Comments = ({ comments }: { comments: FactsComment[] }) => {
 }
 
 const Facts2013Client = () => {
-  const [activeTab, setActiveTab] = useState<"graphics" | "numbers">("graphics")
+  // ?tab=numbers links the numbers tab, the old facts-graphic/facts2013 page
+  const searchParams = useSearchParams()
+  const [activeTab, setActiveTab] = useState<"graphics" | "numbers">(
+    searchParams.get("tab") === "numbers" ? "numbers" : "graphics"
+  )
 
   return (
     <>
