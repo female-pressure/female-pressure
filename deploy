@@ -29,6 +29,11 @@ main() {
             environment="prod"
             config_env="prod"
             ;;
+        staging)
+            export NEXT_PUBLIC_BASE_URL=https://stage.femalepressure.net
+            environment="stage"
+            config_env="stage"
+            ;;
         *)
             usage
             exit 1
@@ -108,6 +113,7 @@ Usage: $0 <environment> [<command>]
 Environments:
 
     production
+    staging
 
 Commands:
 
@@ -164,7 +170,12 @@ copy-maintenance-pages() {
 restart-app() {
     log "restart the node app"
 
-    run-remote "$monit restart node-server"
+    if [ "$environment" = "prod" ]
+    then
+        run-remote "$monit restart node-server"
+    else
+        run-remote "$remote_home/$config_env/node_server/node-server.sh restart"
+    fi
 }
 
 

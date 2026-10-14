@@ -220,11 +220,13 @@ deploy() {
 
     [ -z "$target" ] && missing_argument_error "target"
 
-    if [ "$target" != "production" ]
-    then
-        error "unknown deploy target: $target"
-        return
-    fi
+    case "$target" in
+        production|staging) ;;
+        *)
+            error "unknown deploy target: $target"
+            return
+            ;;
+    esac
 
     ./deploy "$target"
 }
