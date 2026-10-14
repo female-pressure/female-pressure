@@ -19,7 +19,7 @@ END) STORED,
   CONSTRAINT projects_check CHECK ((COALESCE(year_to, year_from) >= year_from)),
   CONSTRAINT projects_description_check CHECK (((description <> ''::text) AND (description = btrim(description)))),
   CONSTRAINT projects_img_check CHECK ((img ~ '^\S+.*\.[A-Za-z0-9]{2,4}$'::text)),
-  CONSTRAINT projects_link_check CHECK (((link <> ''::text) AND (link = btrim(link)) AND ((link !~ '^http'::text) OR check_cast(link, 'link'::text)))),
+  CONSTRAINT projects_link_check CHECK (((link <> ''::text) AND (link = btrim(link)) AND ((link ~ '^/'::text) OR check_cast(link, 'link'::text)))),
   CONSTRAINT projects_project_check CHECK (((project <> ''::text) AND (project = btrim(project)))),
   CONSTRAINT projects_year_from_check CHECK ((year_from < ((date_part('year'::text, CURRENT_DATE))::integer + 3)))
 );
