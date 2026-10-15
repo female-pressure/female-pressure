@@ -14,7 +14,7 @@
  * them on both sides anyway.
  *
  * Connection from PGHOST, PGUSER, PGDATABASE, PGOPTIONS and .pgpass.
- * Usage: node scripts/generate-unaccent-map.js [--check]
+ * Usage: node scripts-dev/generate-unaccent-map.js [--check]
  *
  * --check regenerates in memory and exits 1 if the committed file differs —
  * the drift check for CI once CI has a database, and worth running by hand

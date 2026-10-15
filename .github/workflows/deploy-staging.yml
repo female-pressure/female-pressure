@@ -49,6 +49,7 @@ jobs:
       - name: build
         run: |
           yarn build
+          node scripts-dev/extract-static-links.js > staticlinks.txt
       - name: deploy
         run: |
           ./deploy staging

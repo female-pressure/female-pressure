@@ -22,7 +22,6 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev rebuild [container]` - Rebuild specific container or all containers
 - `./dev migrate <command>` - node-pg-migrate wrapper (dormant: the `migrations/` folder no longer exists)
 - `./dev db-export` - Export source of database functions, procedures, types, and views to db-source/
-- `./dev detect-links` - Detect the language of each link and write a review CSV to your Desktop (reads the local dev database via `scripts/detect-links-language.js`; read-only)
 - `./dev deploy <target>` - Deploy to `production` or `staging`. Not the normal path and not to be suggested: it builds from the working tree, uncommitted changes included, and runs none of the CI checks. Production deploys on merge to `main`
 
 Raw yarn scripts are in `package.json`. Prefer `./dev`, which wraps them with the right container and environment.

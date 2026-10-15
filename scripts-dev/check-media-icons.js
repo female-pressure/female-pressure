@@ -10,7 +10,7 @@
  * web.svg is one on purpose [links of no known medium].
  *
  * Connection from PGHOST, PGUSER, PGDATABASE, PGOPTIONS and .pgpass.
- * Usage: node scripts/check-media-icons.js
+ * Usage: node scripts-dev/check-media-icons.js
  */
 
 import pg from "pg"

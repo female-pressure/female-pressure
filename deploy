@@ -75,6 +75,7 @@ deploy() {
     setup-remote
     copy-files
     copy-maintenance-pages
+    load-static-links
     switch-alias
     restart-app
 
@@ -139,6 +140,9 @@ build-local() {
     log "build the next app"
 
     run yarn build
+    # the list the deploy ships and loads; the CI does this in its own step,
+    # which is why it sets SKIP_BUILD and never reaches here
+    run node scripts-dev/extract-static-links.js > staticlinks.txt
 }
 
 
@@ -157,6 +161,34 @@ copy-files() {
     transfer-dir .next/standalone "$remote_install_dir/standalone"
     transfer-dir public "$remote_install_dir/standalone/public"
     transfer-dir .next/static "$remote_install_dir/standalone/.next/static"
+
+    # the static links in the app's pages, for brokenlinks.sh: it ships with
+    # the version it was read from, so current/ always has the matching list.
+    # absent when the build did not write one - not worth failing a deploy for
+    if [ -f staticlinks.txt ]
+    then transfer-file staticlinks.txt "$remote_install_dir/standalone/staticlinks.txt"
+    else log "no staticlinks.txt - skipping"
+    fi
+}
+
+
+# the static links list is shipped with the build it was read from, so loading it
+# here keeps the table and the running version in step. loaded is left out of the
+# column list so it times the load, not the file
+load-static-links() {
+    log "load the static links into the database"
+
+    local list="$remote_install_dir/standalone/staticlinks.txt"
+    if ! run-remote "[ -s $list ]"
+    then log "no staticlinks.txt - skipping the load"
+         return 0
+    fi
+    # the environment's own config, the file node-server.sh sources too, so the
+    # loader and the app always address the same database - never a hardcoded
+    # one. one argument: run-remote joins its arguments with IFS, which is a
+    # newline here, and psql's flags must stay on one line. one transaction: a
+    # failed copy must not leave the table empty
+    run-remote "cd $remote_install_dir/standalone && . $remote_config_dir/env && psql -v ON_ERROR_STOP=1 --single-transaction -c 'truncate fp_admin.staticlinks' -c '\\copy fp_admin.staticlinks (link, file, cnt) from staticlinks.txt'"
 }
 
 
@@ -188,6 +220,16 @@ run-remote() {
     local command="$*"
 
     ssh -o StrictHostKeyChecking=off "$host" -l "$user" -p "$port" "$command"
+}
+
+
+transfer-file() {
+    local file="$1"
+    local target="$2"
+
+    log "transfer $file"
+
+    scp -o StrictHostKeyChecking=off -P "$port" -q "$file" "$user@$host:$target"
 }
 
 

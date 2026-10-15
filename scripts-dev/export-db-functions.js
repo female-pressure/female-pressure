@@ -10,7 +10,7 @@
  * files differ from a pg_dump, where the search_path is blank.
  *
  * Connection from PGHOST, PGUSER, PGDATABASE, PGOPTIONS and .pgpass.
- * Usage: node scripts/export-db-functions.js
+ * Usage: node scripts-dev/export-db-functions.js
  */
 
 import pg from "pg"
