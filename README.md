@@ -105,15 +105,17 @@ synchronize the project dependencies with your dev-container.
 ## Deployment
 
 CI/CD runs on github actions. Every push runs the checks: format, lint,
-typecheck and tests. Opening, updating or reopening a pull request runs
-the checks, builds the app and deploys it to staging.
+typecheck and tests. Pull requests run the checks only; they are not
+deployed anywhere.
 
-Dependabot pull requests are the exception: they skip the staging deploy and
-run a build-only job instead. github actions does not give Dependabot runs
-access to the repository secrets that the deploy step needs.
+Every merge to main deploys to production: the checks run again, the app is
+built, and ./deploy production copies the release to the server and restarts
+it through monit.
 
-The production workflow is not live yet: its deploy step still calls
-./deploy staging.
+A staging deploy is manual: Actions -> deploy to staging -> Run workflow,
+from any branch. It runs the same checks and build, then ./deploy staging.
+The result is served at https://stage.femalepressure.net from its own
+database. Nothing triggers it automatically.
 
 See the directory .github/workflows for the details of the setup and
 https://github.com/female-pressure/female-pressure/deployments for an overview of the processed actions.
@@ -126,7 +128,9 @@ with secrets sourced from a separate section.
 #### secrets
 
     APP_SECRET_KEY: RandomString
-    AUTH_SECRET: RandomString https://authjs.dev/guides/environment-variables
+    BETTER_AUTH_SECRET: RandomString, signs the session cookies
+    BETTER_AUTH_URL: same value as BASE_URL
+    MAINTENANCE_SECRET: shared with maintenance.sh, which sends it as the x-maintenance-secret header
     MAIL_HOST: hetzner smtp server
     MAIL_USER: hetzner smtp user
     MAIL_PASS: hetzner smtp password
@@ -144,7 +148,7 @@ running the app, read from $HOME/.pgpass
 #### application settings
 
     NODE_ENV: production
-    BASE_URL: the root URL of the deployed application, for staging that is: https://test.femalepressure.net
+    BASE_URL: the root URL of the deployed application. production: https://test.femalepressure.net (https://femalepressure.net after go-live), staging: https://stage.femalepressure.net
     ASSETS_DIR: absolute path of the assets doc-root behind assets.femalepressure.net, where uploaded project logos and podcast covers are written
     FEEDBACK_EMAIL: recipient of the feedback form, defaults to info@femalepressure.net
 

@@ -38,7 +38,8 @@ export async function signOut(options?: { redirectTo?: string }) {
   }
 }
 
-// keeps the shape of NextAuth's useSession
+// one shared session hook: survives the undefined session during ssr and puts
+// the member fields on the user. the { data, status } shape is historical.
 export function useSession() {
   const session = useBetterAuthSession()
 

@@ -20,10 +20,10 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev shell` - Drop into a bash shell in the dev container
 - `./dev sync` - Sync/install JavaScript dependencies in the dev container
 - `./dev rebuild [container]` - Rebuild specific container or all containers
-- `./dev migrate <command>` - Run database migrations via node-pg-migrate (create, up, down, redo)
+- `./dev migrate <command>` - node-pg-migrate wrapper (dormant: the `migrations/` folder no longer exists)
 - `./dev db-export` - Export source of database functions, procedures, types, and views to db-source/
 - `./dev detect-links` - Detect the language of each link and write a review CSV to your Desktop (reads the local dev database via `scripts/detect-links-language.js`; read-only)
-- `./dev deploy <target>` - Deploy to staging (production deployment via separate script)
+- `./dev deploy <target>` - Deploy to `production` or `staging`. Not the normal path and not to be suggested: it builds from the working tree, uncommitted changes included, and runs none of the CI checks. Production deploys on merge to `main`
 
 Raw yarn scripts are in `package.json`. Prefer `./dev`, which wraps them with the right container and environment.
 
@@ -121,7 +121,7 @@ How the network describes itself (the identity line, the realms it names) is dec
 
 Node is pinned to v24.14.0 in three places that must stay in agreement: `.nvmrc`, the Dockerfile `NODE_VERSION` arg, and the CI workflow.
 
-Environment variables come from `.envrc` via direnv (PGHOST, PGPORT, PGUSER, PGDATABASE, PGOPTIONS, DB_PASSWORD, APP_SECRET_KEY, AUTH_SECRET). The app reads the `PG*` names directly, so local dev and the server describe the connection the same way.
+Environment variables come from `.envrc` via direnv (PGHOST, PGPORT, PGUSER, PGDATABASE, PGOPTIONS, DB_PASSWORD, APP_SECRET_KEY, BETTER_AUTH_SECRET). The app reads the `PG*` names directly, so local dev and the server describe the connection the same way.
 
 #### Testing
 
@@ -142,7 +142,7 @@ Two rules that are deliberate and easy to trip over:
 
 - **Base URL**: `BASE_URL` is set in local dev via `.envrc`; `NEXT_PUBLIC_BASE_URL` is set per environment at build time by `./deploy`. `src/lib/app.ts` reads the first and falls back to the second. Used for email links and redirects.
 - **Environment Management**: direnv (`.envrc`) for local development
-- **Secrets**: APP_SECRET_KEY, AUTH_SECRET and the database password come from environment variables and Docker secrets, never from the repository
+- **Secrets**: APP_SECRET_KEY, BETTER_AUTH_SECRET and the database password come from environment variables and Docker secrets, never from the repository
 
 ### Key Features & Utilities
 
@@ -167,7 +167,7 @@ Two rules that are deliberate and easy to trip over:
 - **Build Output**: standalone mode (`output: "standalone"`)
 - **Turbopack**: used for both development and production builds
 - **Package Manager**: Yarn (version pinned in the `packageManager` field)
-- **Deployment**: `./deploy` script; production deployment runs through the GitHub Actions workflow
+- **Deployment**: the `./deploy` script, run by GitHub Actions. Production deploys on every merge to `main`; staging only when `deploy to staging` is dispatched by hand. Running `./deploy` by hand is for rollback (`./deploy production rollback`) or when Actions is unavailable, never for ordinary deploys
 - **Remote Access**: production server access is required for database dumps (PRODUCTION_HOST, PRODUCTION_PORT, PRODUCTION_USER)
 
 ### Assets

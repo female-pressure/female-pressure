@@ -6,15 +6,17 @@ services:
       target: dev
     environment:
       NEXT_TELEMETRY_DISABLED: 1
-      BASE_URL: http://localhost:3000
+      BASE_URL: ${BASE_URL}
       APP_SECRET_KEY: ${APP_SECRET_KEY}
-      AUTH_SECRET: ${AUTH_SECRET}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BASE_URL}
       PGHOST: ${PGHOST}
       PGPORT: ${PGPORT}
       PGUSER: ${PGUSER}
       PGDATABASE: ${PGDATABASE}
       PGOPTIONS: ${PGOPTIONS}
       ASSETS_DIR: ${ASSETS_DIR:-/workspace/public/assets}
+      # MAIL_* and MAINTENANCE_SECRET are left out on purpose for the container
     ports:
       - 3000:3000
     depends_on:

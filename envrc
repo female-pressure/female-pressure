@@ -4,7 +4,7 @@ export BASE_URL=http://localhost:3000
 
 # app secrets
 export APP_SECRET_KEY=app-secret-required-for-next
-export AUTH_SECRET=auth-secret-required-for-authjs
+export BETTER_AUTH_SECRET=better-auth-secret-required-for-dev-only
 
 # database connection, same names the production environment uses
 export PGHOST=db
