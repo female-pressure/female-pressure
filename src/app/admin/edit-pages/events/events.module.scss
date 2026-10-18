@@ -294,6 +294,17 @@ $event-column-gap: 20px;
   cursor: pointer;
 }
 
+.saveButtons {
+  display: flex;
+  gap: $event-column-gap;
+  margin-top: v.$mid-gap;
+  margin-bottom: v.$small-gap;
+
+  button {
+    margin: 0;
+  }
+}
+
 @media (max-width: v.$tablet) {
   .fieldGrid {
     grid-template-columns: 1fr;

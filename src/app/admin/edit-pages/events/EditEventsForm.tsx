@@ -73,6 +73,9 @@ type Props = {
   mediaDomains: MediaDomain[]
 }
 
+// date, title and venue are refused together as a duplicate
+const EVENT_KEY_FIELDS = ["date", "event", "location"]
+
 const INTRO_OPTIONS = [
   { value: "w/", label: "w/" },
   { value: "by", label: "by" },
@@ -141,22 +144,33 @@ const EditEventsForm = ({
   const { scrollToFirstField } = useScrollToField(formRef)
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [isSaving, setIsSaving] = useState(false)
+  // set by "copy", so leaving edit mode keeps the form instead of emptying it
+  const copiedFormRef = useRef<EventFormState | null>(null)
 
   useEffect(() => {
-    setForm(eventToEdit ? eventToForm(eventToEdit) : emptyForm())
+    const copied = copiedFormRef.current
+    copiedFormRef.current = null
+    setForm(eventToEdit ? eventToForm(eventToEdit) : (copied ?? emptyForm()))
     setDraft(emptyDraft())
     setErrors({})
     setRefusedArtists({})
     clearFlash()
+    if (copied) {
+      formRef.current?.querySelector<HTMLInputElement>("#event_date")?.focus()
+    }
   }, [eventToEdit])
 
   const clearError = (key: string) => {
     setErrors((current) => {
-      if (!current[key]) {
+      const keys =
+        EVENT_KEY_FIELDS.includes(key) && current[key]?.length === 0
+          ? EVENT_KEY_FIELDS.filter((field) => current[field]?.length === 0)
+          : [key]
+      if (!keys.some((field) => current[field])) {
         return current
       }
       const next = { ...current }
-      delete next[key]
+      keys.forEach((field) => delete next[field])
       return next
     })
   }
@@ -195,8 +209,8 @@ const EditEventsForm = ({
     }))
   }
 
-  const commitDraft = () => {
-    const name = draft.artist.trim()
+  const commitDraft = (next: Draft = draft) => {
+    const name = next.artist.trim()
     if (!name) {
       return
     }
@@ -213,7 +227,7 @@ const EditEventsForm = ({
           id: makeId(),
           artist: name,
           delimiter: null,
-          selectedMember: draft.selectedMember,
+          selectedMember: next.selectedMember,
         },
       ],
     }))
@@ -699,7 +713,7 @@ const EditEventsForm = ({
                 clearError("artists")
               }}
               onSelect={(selectedMember) =>
-                setDraft({
+                commitDraft({
                   artist: selectedMember.display_name,
                   selectedMember,
                 })
@@ -717,7 +731,7 @@ const EditEventsForm = ({
                   className={classnames(styles.addArtistButton, {
                     [styles.addArtistButtonError]: artistsMissing,
                   })}
-                  onClick={commitDraft}
+                  onClick={() => commitDraft()}
                   aria-label="add artist"
                 >
                   <MaskedIcon
@@ -818,13 +832,35 @@ const EditEventsForm = ({
         </div>
       )}
 
-      <button
-        type="submit"
-        className={formStyles.submitButton}
-        disabled={isSaving}
-      >
-        {isSaving ? "saving…" : eventToEdit ? "save changes" : "save event"}
-      </button>
+      <div className={styles.saveButtons}>
+        <button
+          type="submit"
+          className={formStyles.submitButton}
+          disabled={isSaving}
+        >
+          {isSaving ? "saving…" : eventToEdit ? "save changes" : "save event"}
+        </button>
+        {eventToEdit && (
+          <button
+            type="button"
+            className={classnames(
+              formStyles.submitButton,
+              formStyles.secondary
+            )}
+            onClick={() => {
+              copiedFormRef.current = {
+                ...form,
+                date:
+                  form.date === eventToEdit.date.slice(0, 10) ? "" : form.date,
+              }
+              onCancelEdit()
+            }}
+            disabled={isSaving}
+          >
+            copy
+          </button>
+        )}
+      </div>
       {eventToEdit && (
         <button
           type="button"
