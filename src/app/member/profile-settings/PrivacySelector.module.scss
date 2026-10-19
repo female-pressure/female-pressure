@@ -20,6 +20,12 @@
   text-align: center;
 }
 
+// above its overlapping neighbours and .selected, so the ring shows in full
+.privacyButton:focus-visible {
+  position: relative;
+  z-index: 2;
+}
+
 .privacyButton:first-child {
   margin-left: 0;
   border-top-right-radius: 0;

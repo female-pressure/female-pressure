@@ -48,7 +48,9 @@
 
 .revealRow {
   position: absolute;
-  left: 10px;
+  // 2px room inside overflow: hidden for the focus ring
+  left: 8px;
+  padding-left: 2px;
   right: 50px;
   bottom: 5px;
   height: 40px;

@@ -47,7 +47,7 @@
 }
 
 .topDropdownWrapper.focused {
-  outline: 1px solid var(--fp-accent, #{v.$mint});
+  outline: 1px solid v.$focus;
 }
 
 .dropdownWrapper {
@@ -92,7 +92,7 @@
 }
 
 .filterBlock.focused {
-  outline: 1px solid var(--fp-accent, #{v.$mint});
+  outline: 1px solid v.$focus;
 }
 
 .filterBlock.error {
@@ -108,12 +108,7 @@
   align-self: flex-end;
 }
 
-.noFocus *:focus,
-.noFocus *:focus-visible {
-  outline: none;
-}
-
-.noFocus .focused {
+.noFocus .focused:not(:focus-visible) {
   outline: none;
 }
 
@@ -162,8 +157,12 @@
   -webkit-appearance: initial;
   appearance: initial;
   display: flex;
+  box-sizing: content-box;
   width: 15px;
   height: 15px;
+  padding: 0;
+  background: transparent;
+  font: inherit;
   border: 1px solid var(--fp-accent, #{v.$mint});
   margin-left: 10px;
   cursor: pointer;
@@ -171,6 +170,11 @@
   align-items: center;
   justify-content: center;
   color: var(--fp-accent, #{v.$mint});
+}
+
+// inside, so the scroll container doesn't clip it
+.arrow:focus-visible {
+  outline-offset: -2px;
 }
 
 .selectedMark {
@@ -189,6 +193,9 @@
 
 .arrow {
   cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: transparent;
   width: 20px;
   height: 20px;
   margin-right: 0;

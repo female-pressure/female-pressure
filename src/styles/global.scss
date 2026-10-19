@@ -84,6 +84,12 @@ textarea {
   outline: none;
 }
 
+// keyboard focus; fields show it with their border
+*:focus-visible:not(input, textarea, select) {
+  outline: 2px solid v.$focus;
+  outline-offset: 0;
+}
+
 a {
   color: black;
   text-decoration: none;

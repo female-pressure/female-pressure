@@ -38,7 +38,7 @@ form.inputForm {
     font-size: 14px;
   }
   &:focus {
-    outline: 1px solid var(--fp-accent, #{v.$mint});
+    outline: 1px solid v.$focus;
   }
 }
 
@@ -246,7 +246,7 @@ textarea.inputError {
       background-size: 18px;
     }
     &:focus {
-      outline: 1px solid var(--fp-accent, #{v.$mint});
+      outline: 1px solid v.$focus;
     }
 
     &:checked::after {
@@ -392,7 +392,7 @@ textarea.inputError {
     color: var(--fp-placeholder-text, #{v.$old-logo});
   }
   &:focus {
-    outline: 1px solid var(--fp-accent, #{v.$mint});
+    outline: 1px solid v.$focus;
   }
 
   &.leave {

@@ -196,6 +196,7 @@ const LocationFilterTree = (props: Props) => {
         />
       </button>
       <div
+        inert={!props.isOpen}
         className={classnames(
           styles.filterBlock,
           props.isOpen && styles.open,
@@ -227,7 +228,7 @@ const LocationFilterTree = (props: Props) => {
             type="embedded"
           />
         </div>
-        <div className={styles.dropdownContainer}>
+        <div className={styles.dropdownContainer} tabIndex={-1}>
           {displayedLocations.continents.map((continent) => (
             <RecursiveDropdownField
               key={continent.code}

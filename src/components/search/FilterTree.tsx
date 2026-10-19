@@ -220,6 +220,7 @@ const FilterTree = (props: Props) => {
         />
       </button>
       <div
+        inert={!props.isOpen}
         className={classnames(
           styles.filterBlock,
           props.isOpen && styles.open,
@@ -268,7 +269,7 @@ const FilterTree = (props: Props) => {
             type="embedded"
           />
         </div>
-        <div className={styles.dropdownContainer}>
+        <div className={styles.dropdownContainer} tabIndex={-1}>
           {displayedParents.map((parentGenre) => (
             <DropdownField
               key={parentGenre}
