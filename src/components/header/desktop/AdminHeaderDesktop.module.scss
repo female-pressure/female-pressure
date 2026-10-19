@@ -41,6 +41,12 @@
   color: black;
 }
 
+// inside: the dropdown's overflow would cut it off
+.adminDropdownButton:focus-visible {
+  outline-color: black;
+  outline-offset: -1px;
+}
+
 .adminDropdownButton:hover {
   font-weight: bold;
   background-color: v.$pale-blue;

@@ -47,7 +47,7 @@
 }
 
 .topDropdownWrapper.focused {
-  outline: 2px solid var(--fp-focus, #{v.$focus});
+  outline: 1px solid var(--fp-focus, #{v.$focus});
 }
 
 .dropdownWrapper {
@@ -92,12 +92,12 @@
 }
 
 .filterBlock.focused {
-  outline: 2px solid var(--fp-focus, #{v.$focus});
+  outline: 1px solid var(--fp-focus, #{v.$focus});
 }
 
 // member search: the filters' frames like its search box
 .searchWrapper .focused {
-  outline-color: var(--fp-search-focus, #{v.$mint});
+  outline: 1px solid var(--fp-search-focus, #{v.$mint});
 }
 
 .filterBlock.error {
@@ -179,7 +179,7 @@
 
 // inside, so the scroll container doesn't clip it
 .arrow:focus-visible {
-  outline-offset: -2px;
+  outline-offset: -1px;
 }
 
 .selectedMark {

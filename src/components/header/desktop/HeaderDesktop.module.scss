@@ -74,9 +74,25 @@
   }
 }
 
-// inside, so neighbouring tabs and the window edge don't cut it
+// on the wrapper, so it grows with the tab on hover; inside, so neighbouring
+// tabs and the window edge don't cut it
+.buttonWrapper:has(> .menuButton:focus-visible) {
+  outline: 1px solid black;
+  outline-offset: -1px;
+}
+
 .menuButton:focus-visible {
-  outline-offset: -2px;
+  outline: none;
+}
+
+// tabs whose button sits deeper: admin dropdowns and the member tab
+.buttonWrapper:has([aria-expanded]:focus-visible) {
+  outline: 1px solid black;
+  outline-offset: -1px;
+
+  [aria-expanded]:focus-visible {
+    outline: none;
+  }
 }
 
 .menuButtonActive {

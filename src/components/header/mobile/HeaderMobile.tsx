@@ -47,11 +47,12 @@ const HeaderMobile = memo(function HeaderMobile({
   return (
     <div className={headerStyles.header}>
       <div className={headerStyles.menuWrapper}>
-        <div className={headerStyles.buttonWrapper} onClick={toggleHamburger}>
+        <div className={headerStyles.buttonWrapper}>
           <Hamburger
             isMenuOpen={isMenuOpen}
             isLoggedIn={isLoggedIn}
             isLoginOpen={isMemberAreaOpen}
+            onToggle={toggleHamburger}
             onCloseMenu={handleCloseMenu}
           />
         </div>

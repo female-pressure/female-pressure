@@ -12,7 +12,12 @@ interface FPLogoProps {
 const FPLogo: React.FC<FPLogoProps> = ({ anythingOpen }) => {
   return (
     <div className={headerStyles.buttonWrapper}>
-      <Link className={headerStyles.menuButton} href={"/"}>
+      <Link
+        className={`${headerStyles.menuButton} ${headerStyles.logoLink}`}
+        href={"/"}
+        // the logo fades out while the menu or member area is open
+        inert={anythingOpen}
+      >
         <Image
           src={fpLogo}
           width={100}

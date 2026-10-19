@@ -42,7 +42,7 @@
 
   // mint on member pages: the outline just thickens the mint border
   &:focus-within {
-    outline: 2px solid var(--fp-search-focus, #{v.$mint});
+    outline: 1px solid var(--fp-search-focus, #{v.$mint});
   }
 }
 

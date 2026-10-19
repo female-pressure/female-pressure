@@ -49,6 +49,13 @@
   text-align: right;
 }
 
+// inside: the dropdown's overflow would cut it off
+.dropdownButton:focus-visible,
+.logoutButton:focus-visible {
+  outline-color: black;
+  outline-offset: -1px;
+}
+
 .logoutButton {
   all: unset;
   width: 100%;

@@ -59,9 +59,19 @@ const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
         [styles.hide]: hideMenuItem,
       })}
       ref={dropdownRef}
+      // keyboard focus moved on; clicks outside are handled above
+      onBlur={(ev) => {
+        const next = ev.relatedTarget
+        if (isOpen && next && !ev.currentTarget.contains(next)) {
+          setOpen(false)
+        }
+      }}
     >
       <div className={styles.buttonWrapper}>
-        <div
+        <button
+          type="button"
+          aria-expanded={isOpen}
+          aria-label={isLoggedIn ? "member menu" : undefined}
           onClick={(e) => {
             e.stopPropagation()
             clickMenuItem?.()
@@ -76,17 +86,18 @@ const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
                 src="/symbols/member-symbol.svg"
                 width={30}
                 height={30}
-                alt="Member icon"
+                alt=""
               />
               {isOpen && <CloseIcon className={styles.closeIcon} />}
             </>
           ) : (
             <span className={styles.loginText}>login</span>
           )}
-        </div>
+        </button>
       </div>
 
       <div
+        inert={!isOpen}
         className={classnames(styles.dropdownWrapper, {
           [styles.open]: isOpen,
           [styles.loggedIn]: isLoggedIn,

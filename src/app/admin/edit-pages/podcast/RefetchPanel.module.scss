@@ -13,7 +13,7 @@
 
 // the panel's frame shows the summary's focus
 .panel:has(> .summary:focus-visible) {
-  outline: 2px solid var(--fp-focus, #{v.$focus});
+  outline: 1px solid var(--fp-focus, #{v.$focus});
 }
 
 .summary:focus-visible {

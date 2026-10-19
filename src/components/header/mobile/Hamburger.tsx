@@ -11,6 +11,7 @@ interface HamburgerProps {
   isMenuOpen: boolean
   isLoginOpen: boolean
   isLoggedIn: boolean
+  onToggle: () => void
   onCloseMenu: () => void
 }
 
@@ -22,22 +23,30 @@ const Hamburger: React.FC<HamburgerProps> = ({
   isMenuOpen,
   isLoginOpen,
   isLoggedIn,
+  onToggle,
   onCloseMenu,
 }) => (
   <>
-    <div
+    <button
+      type="button"
+      aria-expanded={isMenuOpen}
+      aria-label="menu"
+      // hidden while the member area is open
+      inert={isLoginOpen}
+      onClick={onToggle}
       className={classnames(
         styles.hamburger,
         isMenuOpen && styles.open,
         isLoginOpen && styles.hide
       )}
     >
-      <div className={styles.line}></div>
-      <div className={styles.line}></div>
-      <div className={styles.line}></div>
-    </div>
+      <span className={styles.line}></span>
+      <span className={styles.line}></span>
+      <span className={styles.line}></span>
+    </button>
 
     <div
+      inert={!isMenuOpen}
       className={classnames(
         headerStyles.dropdownWrapper,
         isMenuOpen && headerStyles.open
@@ -50,7 +59,14 @@ const Hamburger: React.FC<HamburgerProps> = ({
             headerStyles.menuItemWrapper,
             headerStyles.addHover
           )}
-          style={{ backgroundColor: item.color }}
+          style={
+            {
+              backgroundColor: item.color,
+              ...(item.id !== "home-mobile" && {
+                "--fp-focus": "black",
+              }),
+            } as React.CSSProperties
+          }
         >
           <Link
             key={item.id}

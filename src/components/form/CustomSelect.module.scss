@@ -25,16 +25,16 @@
 // trigger and open list framed together, like the filter trees
 .customSelectContainer:focus-within {
   .selectTrigger {
-    outline: 2px solid var(--fp-focus, #{v.$focus});
+    outline: 1px solid var(--fp-focus, #{v.$focus});
   }
 
   // shadows, not an outline: the list's frame leaves out the top
   .dropdown {
     box-shadow:
-      -2px 0 0 var(--fp-focus, #{v.$focus}),
-      2px 0 0 var(--fp-focus, #{v.$focus}),
-      -2px 2px 0 var(--fp-focus, #{v.$focus}),
-      2px 2px 0 var(--fp-focus, #{v.$focus}),
+      -1px 0 0 var(--fp-focus, #{v.$focus}),
+      1px 0 0 var(--fp-focus, #{v.$focus}),
+      -1px 1px 0 var(--fp-focus, #{v.$focus}),
+      1px 1px 0 var(--fp-focus, #{v.$focus}),
       0 4px 4px 1px rgba(0, 0, 0, 0.23);
   }
 }

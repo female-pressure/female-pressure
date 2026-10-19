@@ -193,9 +193,10 @@ export default function AdminHeaderDesktop({
     <div className={headerStyles.header}>
       <div
         key={`admin-home`}
-        className={`${headerStyles.buttonWrapper} ${
-          activeMenuItem === "admin" ? headerStyles.menuButtonActive : ""
-        }`}
+        className={classnames(
+          headerStyles.buttonWrapper,
+          activeMenuItem === "admin" && headerStyles.menuButtonActive
+        )}
         style={{ backgroundColor: homeItem?.color }}
       >
         <Link className={headerStyles.menuButton} href={"/"} passHref>
@@ -228,12 +229,24 @@ export default function AdminHeaderDesktop({
                 !accessible && adminStyles.adminLocked
               )}
               ref={openDropdownId === item.id ? openItemRef : undefined}
+              // keyboard focus moved on; clicks outside are handled above
+              onBlur={(ev) => {
+                const next = ev.relatedTarget
+                if (
+                  isDropdownOpen &&
+                  next &&
+                  !ev.currentTarget.contains(next)
+                ) {
+                  setOpenDropdownId(null)
+                }
+              }}
               style={{ backgroundColor: item.color }}
             >
               {item.dropdownItems ? (
                 <div style={{ width: "100%", height: "100%" }}>
                   <button
                     type="button"
+                    aria-expanded={isDropdownOpen}
                     className={classnames(
                       headerStyles.menuButton,
                       adminStyles.adminMenuButton
@@ -255,6 +268,7 @@ export default function AdminHeaderDesktop({
 
                   {accessible && (
                     <div
+                      inert={!isDropdownOpen}
                       className={classnames(
                         memberAreaStyles.dropdownWrapper,
                         memberAreaStyles.loggedIn,
