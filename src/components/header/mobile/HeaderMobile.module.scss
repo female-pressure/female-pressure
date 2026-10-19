@@ -50,14 +50,15 @@
 
 // the three header tabs (menu, logo, member area) show focus on the whole
 // tab, like the menu tabs; their buttons and links inside draw none
-.menuWrapper
-  > .buttonWrapper:has([aria-expanded]:focus-visible, .logoLink:focus-visible) {
-  outline: 1px solid var(--fp-focus, #{v.$focus});
-  outline-offset: -1px;
+.menuWrapper > .buttonWrapper {
+  &:has([aria-expanded]:focus-visible, .logoLink:focus-visible) {
+    outline: 1px solid var(--fp-focus, #{v.$focus});
+    outline-offset: -1px;
 
-  [aria-expanded]:focus-visible,
-  .logoLink:focus-visible {
-    outline: none;
+    [aria-expanded]:focus-visible,
+    .logoLink:focus-visible {
+      outline: none;
+    }
   }
 }
 
