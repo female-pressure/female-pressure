@@ -217,7 +217,7 @@ const EditLinkForm = ({
       <div className={styles.fieldRow}>
         <div className={classnames(formStyles.formGroup, styles.categoryField)}>
           <div className={formStyles.labelGroup}>
-            <span className={formStyles.label}>
+            <span id={aria.labelId("category")} className={formStyles.label}>
               category
               <span className={formStyles.asterisk}>*</span>
             </span>
@@ -239,6 +239,7 @@ const EditLinkForm = ({
             optionListMaxHeight={500}
             error={!!errors.category}
             errorId={aria.id("category")}
+            labelId={aria.labelId("category")}
           />
           {errors.category && (
             <InputError id={aria.id("category")} error={errors.category[0]} />

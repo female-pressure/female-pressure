@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { useClickOutside } from "@/hooks/useClickOutside"
 import classnames from "classnames"
 import MaskedIcon from "@/components/shared/MaskedIcon"
@@ -22,6 +22,9 @@ interface Props {
   optionListMaxHeight?: number
   // the trigger is not a native control, so a disabled fieldset does not reach it
   disabled?: boolean
+  labelId?: string
+  // name for a select without a visible label
+  ariaLabel?: string
 }
 
 const CustomSelect = ({
@@ -37,6 +40,8 @@ const CustomSelect = ({
   searchPlaceholder = "type to search",
   optionListMaxHeight,
   disabled = false,
+  labelId,
+  ariaLabel,
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false)
   const [query, setQuery] = useState("")
@@ -45,6 +50,8 @@ const CustomSelect = ({
   const dropdownRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const activeItemRef = useRef<HTMLDivElement>(null)
+  const listId = useId()
+  const optionId = (index: number) => `${listId}-${index}`
 
   const close = () => {
     setIsOpen(false)
@@ -131,6 +138,18 @@ const CustomSelect = ({
     }
   }
 
+  const showList = isOpen && !disabled
+  const hasActive =
+    showList && activeIndex >= 0 && !!filteredOptions[activeIndex]
+  const comboboxAria = {
+    role: "combobox",
+    "aria-expanded": showList,
+    "aria-controls": showList ? listId : undefined,
+    "aria-labelledby": labelId,
+    "aria-label": labelId ? undefined : ariaLabel,
+    "aria-activedescendant": hasActive ? optionId(activeIndex) : undefined,
+  }
+
   const arrow = (
     <MaskedIcon
       src={dropdownArrow}
@@ -148,6 +167,8 @@ const CustomSelect = ({
 
   const optionList = (
     <div
+      id={listId}
+      role="listbox"
       className={styles.optionList}
       style={
         optionListMaxHeight ? { maxHeight: optionListMaxHeight } : undefined
@@ -156,6 +177,9 @@ const CustomSelect = ({
       {placeholder && !isFiltering && (
         <div
           key="__placeholder__"
+          id={`${listId}-none`}
+          role="option"
+          aria-selected={selected === null}
           className={classnames(styles.dropdownItem, {
             [styles.selected]: selected === null,
           })}
@@ -171,6 +195,9 @@ const CustomSelect = ({
           <div
             key={value}
             ref={index === activeIndex ? activeItemRef : undefined}
+            id={optionId(index)}
+            role="option"
+            aria-selected={value === selected}
             className={classnames(styles.dropdownItem, {
               [styles.selected]: value === selected,
               [styles.active]: index === activeIndex,
@@ -211,6 +238,8 @@ const CustomSelect = ({
             }
             autoComplete="off"
             disabled={disabled}
+            {...comboboxAria}
+            aria-autocomplete="list"
             aria-invalid={error || undefined}
             aria-describedby={error ? errorId : undefined}
             onFocus={(event) => {
@@ -227,9 +256,7 @@ const CustomSelect = ({
           />
           {arrow}
         </div>
-        {isOpen && !disabled && (
-          <div className={styles.dropdown}>{optionList}</div>
-        )}
+        {showList && <div className={styles.dropdown}>{optionList}</div>}
       </div>
     )
   }
@@ -243,6 +270,7 @@ const CustomSelect = ({
           [styles.disabled]: disabled,
         })}
         tabIndex={disabled ? -1 : 0}
+        {...comboboxAria}
         aria-disabled={disabled || undefined}
         aria-invalid={error || undefined}
         aria-describedby={error ? errorId : undefined}
@@ -260,9 +288,7 @@ const CustomSelect = ({
         </span>
         {arrow}
       </div>
-      {isOpen && !disabled && (
-        <div className={styles.dropdown}>{optionList}</div>
-      )}
+      {showList && <div className={styles.dropdown}>{optionList}</div>}
     </div>
   )
 }

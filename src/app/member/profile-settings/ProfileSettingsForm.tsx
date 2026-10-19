@@ -715,7 +715,9 @@ const ProfileSettingsForm = ({
 
           <div className={styles.formGroup}>
             <div className={styles.labelGroup} data-field="pronouns">
-              <label className={styles.label}>pronouns</label>
+              <label id={aria.labelId("pronouns")} className={styles.label}>
+                pronouns
+              </label>
               {isAdminOnly ? (
                 <InfoBubble>
                   this info is only shown to other admins.
@@ -740,6 +742,7 @@ const ProfileSettingsForm = ({
               options={availablePronouns.map((p) => ({ label: p, value: p }))}
               className={styles.input}
               placeholder="select your pronouns"
+              labelId={aria.labelId("pronouns")}
               optionListMaxHeight={500}
             />
             {errors?.pronouns && (

@@ -232,7 +232,9 @@ const EditPressReviewForm = ({
         </div>
 
         <div className={formStyles.formGroup}>
-          <span className={formStyles.label}>country iso code</span>
+          <span id={aria.labelId("iso2")} className={formStyles.label}>
+            country iso code
+          </span>
           <CustomSelect
             options={countryOptions}
             selected={form.iso2 || null}
@@ -240,6 +242,7 @@ const EditPressReviewForm = ({
             placeholder="select country"
             searchable
             searchPlaceholder="type to search countries"
+            labelId={aria.labelId("iso2")}
           />
         </div>
       </div>

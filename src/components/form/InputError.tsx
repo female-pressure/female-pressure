@@ -33,9 +33,10 @@ const invalidAria = (marked: boolean, messageId?: string) =>
 /** `form` keeps the ids of two forms on one page apart */
 const fieldAria = (form: string) => {
   const id = (field: string) => `${form}-${field}-error`
+  const labelId = (field: string) => `${form}-${field}-label`
   const props = (field: string, error: unknown) =>
     invalidAria(!!error, hasMessage(error) ? id(field) : undefined)
-  return { id, props }
+  return { id, labelId, props }
 }
 
 export default InputError

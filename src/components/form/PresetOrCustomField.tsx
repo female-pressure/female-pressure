@@ -22,6 +22,8 @@ interface Props {
   size?: "narrow" | "wide"
   error?: boolean
   errorId?: string
+  labelId?: string
+  ariaLabel?: string
 }
 
 // keeps the field a controlled vocabulary but allows a one-off free-text value;
@@ -36,6 +38,8 @@ const PresetOrCustomField = ({
   size = "wide",
   error = false,
   errorId,
+  labelId,
+  ariaLabel,
 }: Props) => {
   const isPreset =
     value != null && options.some((option) => option.value === value)
@@ -79,6 +83,8 @@ const PresetOrCustomField = ({
             { [formStyles.inputError]: error }
           )}
           {...invalidAria(error, errorId)}
+          aria-labelledby={labelId}
+          aria-label={labelId ? undefined : ariaLabel}
         />
         <button
           type="button"
@@ -103,6 +109,8 @@ const PresetOrCustomField = ({
         placeholder={placeholder}
         error={error}
         errorId={errorId}
+        labelId={labelId}
+        ariaLabel={ariaLabel}
       />
     </div>
   )

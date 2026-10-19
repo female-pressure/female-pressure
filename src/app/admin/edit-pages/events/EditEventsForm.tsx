@@ -573,7 +573,7 @@ const EditEventsForm = ({
         className={classnames(formStyles.formGroup, styles.fieldBlock)}
         data-field="start_word"
       >
-        <span className={formStyles.label}>
+        <span id={aria.labelId("start_word")} className={formStyles.label}>
           lineup intro
           <span className={formStyles.asterisk}>*</span>
         </span>
@@ -587,6 +587,7 @@ const EditEventsForm = ({
           size="wide"
           placeholder="select intro"
           customPlaceholder="type a custom intro"
+          labelId={aria.labelId("start_word")}
           error={!!errors.start_word}
           errorId={aria.id("start_word")}
         />
@@ -692,6 +693,11 @@ const EditEventsForm = ({
                           options={connectorOptions}
                           size="narrow"
                           placeholder="connector"
+                          ariaLabel={
+                            item.artist.trim()
+                              ? `connector after ${item.artist.trim()}`
+                              : "connector"
+                          }
                           customPlaceholder="custom"
                         />
                       )}

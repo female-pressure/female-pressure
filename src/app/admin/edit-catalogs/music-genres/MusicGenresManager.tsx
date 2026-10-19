@@ -610,7 +610,10 @@ const MusicGenresManager = ({ categories }: Props) => {
                 )}
               </div>
               <div className={styles.addField}>
-                <span className={formStyles.label}>
+                <span
+                  id={addGenreAria.labelId("parent")}
+                  className={formStyles.label}
+                >
                   category<span className={formStyles.asterisk}>*</span>
                 </span>
                 <CustomSelect
@@ -626,6 +629,7 @@ const MusicGenresManager = ({ categories }: Props) => {
                   optionListMaxHeight={500}
                   error={!!genreErrors.parent}
                   errorId={addGenreAria.id("parent")}
+                  labelId={addGenreAria.labelId("parent")}
                 />
                 {genreErrors.parent && (
                   <InputError
@@ -745,6 +749,7 @@ const MusicGenresManager = ({ categories }: Props) => {
                               <CustomSelect
                                 options={categoryOptions}
                                 selected={genreParent}
+                                ariaLabel={`category of ${genre.name}`}
                                 onChange={(value) =>
                                   setParents((prev) => ({
                                     ...prev,

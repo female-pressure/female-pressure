@@ -562,7 +562,10 @@ const WorkFieldsManager = ({ categories }: Props) => {
                 )}
               </div>
               <div className={styles.addField}>
-                <span className={formStyles.label}>
+                <span
+                  id={addFieldAria.labelId("parent")}
+                  className={formStyles.label}
+                >
                   category<span className={formStyles.asterisk}>*</span>
                 </span>
                 <CustomSelect
@@ -578,6 +581,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
                   optionListMaxHeight={500}
                   error={!!fieldErrors.parent}
                   errorId={addFieldAria.id("parent")}
+                  labelId={addFieldAria.labelId("parent")}
                 />
                 {fieldErrors.parent && (
                   <InputError
@@ -700,6 +704,7 @@ const WorkFieldsManager = ({ categories }: Props) => {
                               <CustomSelect
                                 options={categoryOptions}
                                 selected={fieldParent}
+                                ariaLabel={`category of ${field.name}`}
                                 onChange={(value) =>
                                   setParents((prev) => ({
                                     ...prev,

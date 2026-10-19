@@ -9,11 +9,14 @@ import { useResettableActionState } from "@/hooks/action"
 import { updateAdminStatusAsAdmin } from "./adminAccountActions"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
 import CustomSelect from "@/components/form/CustomSelect"
+import { fieldAria } from "@/components/form/InputError"
 import FormFlash from "@/components/shared/FormFlash"
 import SubmitButton from "@/components/form/SubmitButton"
 
 import formStyles from "@/components/form/Form.module.scss"
 import layout from "./AdminAccountEditForm.module.scss"
+
+const aria = fieldAria("admin-status")
 
 interface Props {
   memberId: string
@@ -81,13 +84,16 @@ const AdminStatusForm = ({
     <form action={action} noValidate>
       <div className={layout.field}>
         <div className={layout.control}>
-          <label className={formStyles.label}>admin status</label>
+          <label id={aria.labelId("adminStatus")} className={formStyles.label}>
+            admin status
+          </label>
           <CustomSelect
             selected={value}
             onChange={(value) => setValue(value ?? NONE)}
             options={options}
             className={formStyles.input}
             disabled={disabled}
+            labelId={aria.labelId("adminStatus")}
           />
         </div>
       </div>

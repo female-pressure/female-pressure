@@ -856,7 +856,9 @@ const AdminProfileEditForm = ({
           {show(hasPronouns) && (
             <div className={styles.formGroup}>
               <div className={styles.labelGroup} data-field="pronouns">
-                <label className={styles.label}>pronouns</label>
+                <label id={aria.labelId("pronouns")} className={styles.label}>
+                  pronouns
+                </label>
                 {isAdminOnly && <InfoBubble>{DISCLOSURE_NOTE}</InfoBubble>}
               </div>
               <CustomSelect
@@ -866,6 +868,7 @@ const AdminProfileEditForm = ({
                 options={availablePronouns.map((p) => ({ label: p, value: p }))}
                 className={styles.input}
                 placeholder="select pronouns"
+                labelId={aria.labelId("pronouns")}
                 optionListMaxHeight={500}
               />
               {errors?.pronouns && (

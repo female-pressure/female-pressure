@@ -161,13 +161,14 @@ const InviteAdminOnlyForm = () => {
       </div>
 
       <div className={styles.formGroup}>
-        <label className={styles.label}>
+        <label id={aria.labelId("adminStatus")} className={styles.label}>
           admin status<span className={styles.asterisk}>*</span>
         </label>
         <CustomSelect
           placeholder="select admin status"
           error={!!errors.adminStatus}
           errorId={aria.id("adminStatus")}
+          labelId={aria.labelId("adminStatus")}
           selected={adminStatus}
           onChange={(value) => {
             setAdminStatus(value)
