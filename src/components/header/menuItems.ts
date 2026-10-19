@@ -24,7 +24,6 @@ const getMenuItems = (forMobile: boolean): MenuItem[] => [
   },
   { id: "projects", label: "projects", path: "projects", color: "#4BE18D" },
   { id: "events", label: "events", path: "events", color: "#00FE77" },
-  // { id: "merch", label: "merch", path: "merch", color: "#ADFF29" },
   { id: "links", label: "links", path: "links", color: "#00FFC5" },
   { id: "about", label: "about", path: "about", color: "#00FFFD" },
   { id: "login", label: "login", path: "login", color: "#D8F2F6" },

@@ -691,7 +691,6 @@
   }
 
   .showResultsButton {
-    // display: block; overwritten by next display declaration
     margin-top: 20px;
     height: 40px;
     background-color: var(--fp-accent, #{v.$mint});

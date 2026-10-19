@@ -66,11 +66,15 @@ export default function PressReviewClient({ items }: Props) {
       </div>
 
       {!isSearching && (
-        <div className={styles.pressFilter}>
-          {/*<span>filter by year:</span>*/}
+        <div
+          className={styles.pressFilter}
+          role="group"
+          aria-label="filter by year"
+        >
           <button
             onClick={() => setSelectedYear(null)}
             className={!selectedYear ? styles.active : ""}
+            aria-pressed={!selectedYear}
           >
             all years
           </button>
@@ -79,6 +83,7 @@ export default function PressReviewClient({ items }: Props) {
               key={year}
               onClick={() => setSelectedYear(year)}
               className={selectedYear === year ? styles.active : ""}
+              aria-pressed={selectedYear === year}
             >
               {year}
             </button>
