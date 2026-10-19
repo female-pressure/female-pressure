@@ -199,8 +199,10 @@ ul {
 
     &::before {
       content: "●";
-      // not read aloud; browsers without alt text keep the line above
-      content: "●" / "";
+      // not read aloud, where the browser supports alt text for content
+      @supports (content: "●" / "") {
+        content: "●" / "";
+      }
       color: v.$teal;
       position: absolute;
       left: 0;
@@ -303,26 +305,7 @@ h2[id] {
   scroll-margin-top: 120px;
 }
 
-/* === Firefox & WebKit Autofill Fix === */
-
-/* stylelint-disable selector-pseudo-class-no-unknown, property-no-unknown */
-
-input:-moz-autofill,
-textarea:-moz-autofill,
-select:-moz-autofill {
-  box-shadow: 0 0 0 1000px white inset !important;
-  -moz-text-fill-color: rgb(var(--foreground-rgb)) !important;
-  caret-color: rgb(var(--foreground-rgb)) !important;
-  transition: background-color 9999s ease-in-out 0s; /* override yellow autofill */
-}
-
-/* Firefox placeholder fix */
-input:-moz-placeholder-shown,
-textarea:-moz-placeholder-shown {
-  color: var(--fp-placeholder-text, #{v.$old-logo}) !important;
-  opacity: 1 !important;
-}
-
+// autofill: white background and normal text instead of the browser's tint
 input:-webkit-autofill,
 textarea:-webkit-autofill,
 select:-webkit-autofill {
@@ -330,8 +313,6 @@ select:-webkit-autofill {
   -webkit-text-fill-color: rgb(var(--foreground-rgb)) !important;
   caret-color: rgb(var(--foreground-rgb)) !important;
 }
-
-/* stylelint-enable selector-pseudo-class-no-unknown, property-no-unknown */
 
 // read by screen readers, not shown
 .visuallyHidden {
