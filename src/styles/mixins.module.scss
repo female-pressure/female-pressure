@@ -19,6 +19,21 @@
   }
 }
 
+// a button in a row of toggle buttons: neighbours share one 2px seam. the
+// focus ring sits outside the button's border, as elsewhere, above the
+// neighbours' borders
+@mixin toggle-button {
+  position: relative;
+
+  & + & {
+    margin-left: -2px;
+  }
+
+  &:focus-visible {
+    z-index: 2;
+  }
+}
+
 @mixin search-box {
   border: 2px solid var(--fp-accent, #{v.$mint});
   background: white;

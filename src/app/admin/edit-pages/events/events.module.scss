@@ -238,32 +238,22 @@ $event-column-gap: 20px;
   align-items: stretch;
   width: fit-content;
   height: 26px;
-  box-sizing: border-box;
-  border: 2px solid v.$admin-accent;
   margin-bottom: 0.5rem;
 }
 
 .infoModeButton {
   display: inline-flex;
   align-items: center;
+  box-sizing: border-box;
   padding: 0 14px;
-  border: 0;
+  border: 2px solid v.$admin-accent;
   background: none;
   color: inherit;
   font-family: inherit;
   font-size: 14px;
   text-transform: lowercase;
   cursor: pointer;
-
-  & + & {
-    border-left: 2px solid v.$admin-accent;
-  }
-}
-
-// on the toggle's border; above the neighbour, which would cover it
-.infoModeButton:focus-visible {
-  position: relative;
-  z-index: 1;
+  @include m.toggle-button;
 }
 
 .infoModeButtonActive {

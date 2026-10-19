@@ -1,5 +1,6 @@
 @use "../../../styles/facts-shared" as *;
 @use "../../../styles/variables.module" as v;
+@use "../../../styles/mixins.module" as m;
 
 $facts-teal: #008183;
 $eyes-green: #35ce50;
@@ -61,16 +62,11 @@ $eyes-green: #35ce50;
   text-transform: lowercase;
   font-size: 20px;
   cursor: pointer;
-
-  // the two buttons share one seam instead of stacking two 2px borders
-  + .tabButton {
-    margin-left: -2px;
-  }
+  @include m.toggle-button;
 }
 
 .tabButtonActive {
-  // sits above its neighbour so the shared seam takes the active colour
-  position: relative;
+  // above its neighbour, so the shared seam takes the active colour
   z-index: 1;
   background: $facts-teal;
   border-color: $facts-teal;

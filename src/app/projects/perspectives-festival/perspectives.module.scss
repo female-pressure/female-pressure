@@ -1,4 +1,5 @@
 @use "../../../styles/variables.module" as v;
+@use "../../../styles/mixins.module" as m;
 
 // the FACTS caption teal and the facts-2013 tabs, so the two archive pages
 // read as a pair
@@ -86,11 +87,7 @@ $eyes-green: #35ce50;
   text-transform: lowercase;
   font-size: 20px;
   cursor: pointer;
-
-  // the two buttons share one seam instead of stacking two 2px borders
-  + .tabButton {
-    margin-left: -2px;
-  }
+  @include m.toggle-button;
 }
 
 // under an h3, so it steps down from the edition toggle instead of competing
@@ -105,8 +102,7 @@ $eyes-green: #35ce50;
 }
 
 .tabButtonActive {
-  // sits above its neighbour so the shared seam takes the active colour
-  position: relative;
+  // above its neighbour, so the shared seam takes the active colour
   z-index: 1;
   background: $facts-teal;
   border-color: $facts-teal;

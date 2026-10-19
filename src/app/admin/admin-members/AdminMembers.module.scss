@@ -189,7 +189,6 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   align-self: stretch;
   flex: 1 1 0;
   box-sizing: border-box;
-  position: relative;
   height: 35px;
   padding: 0 12px;
   border: 2px solid black;
@@ -198,10 +197,7 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   font-size: 16px;
   text-transform: lowercase;
   cursor: pointer;
-}
-
-.settingsToggleButton + .settingsToggleButton {
-  margin-left: -2px;
+  @include m.toggle-button;
 }
 
 .settingsBackButton + .settingsToggleButton {
