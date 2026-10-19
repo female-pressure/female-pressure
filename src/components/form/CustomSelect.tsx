@@ -150,7 +150,7 @@ const CustomSelect = ({
     "aria-activedescendant": hasActive ? optionId(activeIndex) : undefined,
   }
 
-  const arrow = (
+  const renderArrow = (onClick?: (event: React.MouseEvent) => void) => (
     <MaskedIcon
       src={dropdownArrow}
       alt="dropdown arrow"
@@ -162,6 +162,7 @@ const CustomSelect = ({
       className={classnames(styles.dropdownArrow, {
         [styles.rotated180]: isOpen,
       })}
+      onClick={onClick}
     />
   )
 
@@ -180,9 +181,7 @@ const CustomSelect = ({
           id={`${listId}-none`}
           role="option"
           aria-selected={selected === null}
-          className={classnames(styles.dropdownItem, {
-            [styles.selected]: selected === null,
-          })}
+          className={styles.dropdownItem}
           onClick={() => handleOptionClick(null)}
         >
           {placeholder}
@@ -199,7 +198,6 @@ const CustomSelect = ({
             role="option"
             aria-selected={value === selected}
             className={classnames(styles.dropdownItem, {
-              [styles.selected]: value === selected,
               [styles.active]: index === activeIndex,
             })}
             onMouseEnter={() => setActiveIndex(index)}
@@ -213,7 +211,8 @@ const CustomSelect = ({
   )
 
   if (searchable) {
-    const inputValue = isFiltering ? query : (selectedOption?.label ?? "")
+    // empty while open, so the search placeholder shows it can be searched
+    const inputValue = showList ? query : (selectedOption?.label ?? "")
     return (
       <div className={styles.customSelectContainer} ref={dropdownRef}>
         <div
@@ -242,10 +241,7 @@ const CustomSelect = ({
             aria-autocomplete="list"
             aria-invalid={error || undefined}
             aria-describedby={error ? errorId : undefined}
-            onFocus={(event) => {
-              openList()
-              event.target.select()
-            }}
+            onFocus={openList}
             onChange={(event) => {
               setQuery(event.target.value)
               setIsFiltering(true)
@@ -254,7 +250,16 @@ const CustomSelect = ({
             }}
             onKeyDown={handleKeyDown}
           />
-          {arrow}
+          {renderArrow((event) => {
+            // the trigger only opens; the arrow also closes
+            event.stopPropagation()
+            if (isOpen) {
+              close()
+            } else {
+              openList()
+              inputRef.current?.focus()
+            }
+          })}
         </div>
         {showList && <div className={styles.dropdown}>{optionList}</div>}
       </div>
@@ -286,7 +291,7 @@ const CustomSelect = ({
         >
           {displayValue}
         </span>
-        {arrow}
+        {renderArrow()}
       </div>
       {showList && <div className={styles.dropdown}>{optionList}</div>}
     </div>

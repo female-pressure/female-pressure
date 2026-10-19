@@ -74,6 +74,11 @@
   }
 }
 
+// inside, so neighbouring tabs and the window edge don't cut it
+.menuButton:focus-visible {
+  outline-offset: -2px;
+}
+
 .menuButtonActive {
   height: 65px;
   box-shadow: 0 7px 5px -2px rgba(0, 0, 0, 0.1);

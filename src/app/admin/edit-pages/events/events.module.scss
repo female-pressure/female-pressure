@@ -1,4 +1,5 @@
 @use "../../../../styles/variables.module" as v;
+@use "../../../../styles/mixins.module" as m;
 
 // form, existing-events list and preview all share this width (2 x 400 + gap)
 $event-content-width: 820px;
@@ -136,10 +137,7 @@ $event-column-gap: 20px;
 }
 
 .searchControl {
-  border: 2px solid v.$admin-accent;
-  background: white;
-  padding: 8px 10px;
-  height: 40px;
+  @include m.search-box;
 }
 
 .searchCount {
@@ -260,6 +258,12 @@ $event-column-gap: 20px;
   & + & {
     border-left: 2px solid v.$admin-accent;
   }
+}
+
+// on the toggle's border; above the neighbour, which would cover it
+.infoModeButton:focus-visible {
+  position: relative;
+  z-index: 1;
 }
 
 .infoModeButtonActive {

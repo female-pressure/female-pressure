@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useId, useRef, useState } from "react"
 import classnames from "classnames"
 
 import type Podcast from "@/interfaces/models/podcast"
@@ -50,7 +50,9 @@ const RefetchPanel = ({
   const [progress, setProgress] = useState({ done: 0, total: 0 })
   const [results, setResults] = useState<EpisodeResult[]>([])
   const [error, setError] = useState<string | null>(null)
-  const panelRef = useRef<HTMLDetailsElement>(null)
+  const [isOpen, setIsOpen] = useState(false)
+  const bodyId = useId()
+  const panelRef = useRef<HTMLDivElement>(null)
   // a ref rather than state: the loop has to see a stop that arrives mid-run
   const stopRequested = useRef(false)
 
@@ -134,18 +136,14 @@ const RefetchPanel = ({
   const notUpdated = results.filter((result) => result.status !== "updated")
 
   return (
-    <details
-      ref={panelRef}
-      className={styles.panel}
-      // opening it reveals a panel taller than the space left below the
-      // summary, so bring it into view instead of leaving it off screen
-      onToggle={(event) => {
-        if (event.currentTarget.open) {
-          scrollToRef(panelRef)
-        }
-      }}
-    >
-      <summary className={styles.summary}>
+    <div ref={panelRef} className={styles.panel}>
+      <button
+        type="button"
+        className={styles.summary}
+        aria-expanded={isOpen}
+        aria-controls={bodyId}
+        onClick={() => setIsOpen(!isOpen)}
+      >
         re-fetch from soundcloud
         <MaskedIcon
           className={styles.arrow}
@@ -154,158 +152,175 @@ const RefetchPanel = ({
           height={10}
           color="var(--fp-accent-text, #19b8d0)"
         />
-      </summary>
+      </button>
 
-      <div className={styles.body}>
-        <fieldset className={styles.group} disabled={isRunning}>
-          <legend className={styles.legend}>which episodes</legend>
-          <label className={styles.choice}>
-            <input
-              type="radio"
-              className={styles.radio}
-              name="refetch-scope"
-              checked={scope === "missing-cover"}
-              onChange={() => setScope("missing-cover")}
-            />
-            without a cover [{withoutCover.length}]
-          </label>
-          <label className={styles.choice}>
-            <input
-              type="radio"
-              className={styles.radio}
-              name="refetch-scope"
-              checked={scope === "range"}
-              onChange={() => setScope("range")}
-            />
-            episodes
-            <input
-              type="number"
-              min={1}
-              value={from}
-              onChange={(event) => setFrom(event.target.value)}
-              onFocus={() => setScope("range")}
-              className={classnames(formStyles.input, styles.numberInput)}
-            />
-            to
-            <input
-              type="number"
-              min={1}
-              value={to}
-              onChange={(event) => setTo(event.target.value)}
-              onFocus={() => setScope("range")}
-              className={classnames(formStyles.input, styles.numberInput)}
-            />
-          </label>
-        </fieldset>
+      <div
+        id={bodyId}
+        inert={!isOpen}
+        className={classnames(styles.collapse, isOpen && styles.open)}
+        // opening reveals a panel taller than the space below the summary, so
+        // bring it into view once it has grown: before, the page is too short
+        // to scroll that far
+        onTransitionEnd={(event) => {
+          if (isOpen && event.target === event.currentTarget) {
+            scrollToRef(panelRef)
+          }
+        }}
+      >
+        <div className={styles.collapseInner}>
+          <div className={styles.body}>
+            <fieldset className={styles.group} disabled={isRunning}>
+              <legend className={styles.legend}>which episodes</legend>
+              <label className={styles.choice}>
+                <input
+                  type="radio"
+                  className={styles.radio}
+                  name="refetch-scope"
+                  checked={scope === "missing-cover"}
+                  onChange={() => setScope("missing-cover")}
+                />
+                without a cover [{withoutCover.length}]
+              </label>
+              <label className={styles.choice}>
+                <input
+                  type="radio"
+                  className={styles.radio}
+                  name="refetch-scope"
+                  checked={scope === "range"}
+                  onChange={() => setScope("range")}
+                />
+                episodes
+                <input
+                  type="number"
+                  min={1}
+                  value={from}
+                  onChange={(event) => setFrom(event.target.value)}
+                  onFocus={() => setScope("range")}
+                  className={classnames(formStyles.input, styles.numberInput)}
+                />
+                to
+                <input
+                  type="number"
+                  min={1}
+                  value={to}
+                  onChange={(event) => setTo(event.target.value)}
+                  onFocus={() => setScope("range")}
+                  className={classnames(formStyles.input, styles.numberInput)}
+                />
+              </label>
+            </fieldset>
 
-        <fieldset className={styles.group} disabled={isRunning}>
-          <legend className={styles.legend}>what to write</legend>
-          <label className={styles.choice}>
-            <input
-              type="radio"
-              className={styles.radio}
-              name="refetch-mode"
-              checked={mode === "cover"}
-              onChange={() => setMode("cover")}
-            />
-            the cover only
-          </label>
-          <label className={styles.choice}>
-            <input
-              type="radio"
-              className={styles.radio}
-              name="refetch-mode"
-              checked={mode === "cover-and-text"}
-              onChange={() => setMode("cover-and-text")}
-            />
-            the cover, the description and the tracklist
-          </label>
-          {mode === "cover-and-text" && (
-            <p className={styles.warning}>
-              this replaces the description and the tracklist of every episode
-              in the run with what soundcloud has now. anything edited by hand
-              in those two fields is lost. the recording artist, the linked
-              member, the special edition title and the comment are not touched.
-            </p>
-          )}
-        </fieldset>
-
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={formStyles.submitButton}
-            onClick={run}
-            disabled={isRunning || selected.length === 0}
-          >
-            {isRunning
-              ? `re-fetching ${progress.done} of ${progress.total}…`
-              : `re-fetch ${selected.length} ${selected.length === 1 ? "episode" : "episodes"}`}
-          </button>
-          {isRunning && (
-            <button
-              type="button"
-              className={classnames(
-                formStyles.submitButton,
-                formStyles.warning,
-                formStyles.noTopMargin
+            <fieldset className={styles.group} disabled={isRunning}>
+              <legend className={styles.legend}>what to write</legend>
+              <label className={styles.choice}>
+                <input
+                  type="radio"
+                  className={styles.radio}
+                  name="refetch-mode"
+                  checked={mode === "cover"}
+                  onChange={() => setMode("cover")}
+                />
+                the cover only
+              </label>
+              <label className={styles.choice}>
+                <input
+                  type="radio"
+                  className={styles.radio}
+                  name="refetch-mode"
+                  checked={mode === "cover-and-text"}
+                  onChange={() => setMode("cover-and-text")}
+                />
+                the cover, the description and the tracklist
+              </label>
+              {mode === "cover-and-text" && (
+                <p className={styles.warning}>
+                  this replaces the description and the tracklist of every
+                  episode in the run with what soundcloud has now. anything
+                  edited by hand in those two fields is lost. the recording
+                  artist, the linked member, the special edition title and the
+                  comment are not touched.
+                </p>
               )}
-              onClick={() => {
-                stopRequested.current = true
-              }}
-            >
-              stop
-            </button>
-          )}
-        </div>
+            </fieldset>
 
-        {error && (
-          <p
-            className={classnames(
-              formStyles.errorMessage,
-              formStyles.multiLine
-            )}
-          >
-            {error}
-          </p>
-        )}
-
-        {results.length > 0 && (
-          <div className={styles.results}>
-            <p className={styles.counts}>
-              {counted("updated")} updated, {counted("skipped")} skipped,{" "}
-              {counted("failed")} failed
-            </p>
-            {notUpdated.map((result) => (
-              <p
-                key={`${result.number}-${result.is_special}`}
-                className={classnames(
-                  styles.resultRow,
-                  result.status === "failed" && styles.resultFailed
-                )}
+            <div className={styles.actions}>
+              <button
+                type="button"
+                className={formStyles.submitButton}
+                onClick={run}
+                disabled={isRunning || selected.length === 0}
               >
+                {isRunning
+                  ? `re-fetching ${progress.done} of ${progress.total}…`
+                  : `re-fetch ${selected.length} ${selected.length === 1 ? "episode" : "episodes"}`}
+              </button>
+              {isRunning && (
                 <button
                   type="button"
                   className={classnames(
-                    formStyles.fieldLinkButton,
-                    styles.episodeLink
+                    formStyles.submitButton,
+                    formStyles.warning,
+                    formStyles.noTopMargin
                   )}
-                  onClick={() =>
-                    onShowEpisode({
-                      number: result.number,
-                      is_special: result.is_special,
-                    })
-                  }
+                  onClick={() => {
+                    stopRequested.current = true
+                  }}
                 >
-                  {episodeLabel(result)}
-                </button>{" "}
-                {result.status}
-                {result.reason ? `: ${result.reason}` : ""}
+                  stop
+                </button>
+              )}
+            </div>
+
+            {error && (
+              <p
+                className={classnames(
+                  formStyles.errorMessage,
+                  formStyles.multiLine
+                )}
+              >
+                {error}
               </p>
-            ))}
+            )}
+
+            {results.length > 0 && (
+              <div className={styles.results}>
+                <p className={styles.counts}>
+                  {counted("updated")} updated, {counted("skipped")} skipped,{" "}
+                  {counted("failed")} failed
+                </p>
+                {notUpdated.map((result) => (
+                  <p
+                    key={`${result.number}-${result.is_special}`}
+                    className={classnames(
+                      styles.resultRow,
+                      result.status === "failed" && styles.resultFailed
+                    )}
+                  >
+                    <button
+                      type="button"
+                      className={classnames(
+                        formStyles.fieldLinkButton,
+                        styles.episodeLink
+                      )}
+                      onClick={() =>
+                        onShowEpisode({
+                          number: result.number,
+                          is_special: result.is_special,
+                        })
+                      }
+                    >
+                      {episodeLabel(result)}
+                    </button>{" "}
+                    {result.status}
+                    {result.reason ? `: ${result.reason}` : ""}
+                  </p>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
-    </details>
+    </div>
   )
 }
 

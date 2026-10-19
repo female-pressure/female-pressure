@@ -47,7 +47,7 @@
 }
 
 .topDropdownWrapper.focused {
-  outline: 1px solid v.$focus;
+  outline: 2px solid var(--fp-focus, #{v.$focus});
 }
 
 .dropdownWrapper {
@@ -92,7 +92,12 @@
 }
 
 .filterBlock.focused {
-  outline: 1px solid v.$focus;
+  outline: 2px solid var(--fp-focus, #{v.$focus});
+}
+
+// member search: the filters' frames like its search box
+.searchWrapper .focused {
+  outline-color: var(--fp-search-focus, #{v.$mint});
 }
 
 .filterBlock.error {

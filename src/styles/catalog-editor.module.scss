@@ -1,4 +1,5 @@
 @use "variables.module" as v;
+@use "mixins.module" as m;
 
 // entry row: name | move-category | member count | save | delete. name and
 // category share the space, as in the add row
@@ -82,10 +83,7 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
 }
 
 .searchControl {
-  border: 2px solid v.$admin-accent;
-  background: white;
-  padding: 8px 10px;
-  height: 40px;
+  @include m.search-box;
 }
 
 .searchCount {

@@ -9,9 +9,17 @@
   font-family: inherit;
   resize: none;
 
+  &:focus {
+    outline: 2px solid var(--fp-focus, #{v.$focus});
+  }
+
   // two classes: wins over the 1px whichever stylesheet loads last
   &.error {
     border: 2px solid v.$error;
+  }
+
+  &.error:focus {
+    outline-color: v.$error;
   }
 }
 

@@ -11,19 +11,29 @@
   scroll-margin-top: 120px;
 }
 
+// the panel's frame shows the summary's focus
+.panel:has(> .summary:focus-visible) {
+  outline: 2px solid var(--fp-focus, #{v.$focus});
+}
+
+.summary:focus-visible {
+  outline: none;
+}
+
 .summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
   cursor: pointer;
   font-weight: bold;
-  // the native marker, replaced by the house dropdown arrow below
-  list-style: none;
-
-  &::-webkit-details-marker {
-    display: none;
-  }
 }
 
 // the filter tree's dropdown opener, which turns over rather than a quarter
@@ -31,8 +41,25 @@
   transition: transform 0.5s ease;
 }
 
-.panel[open] > .summary .arrow {
+.summary[aria-expanded="true"] .arrow {
   transform: rotate(-180deg);
+}
+
+// grid rows animate from 0 to the content's height, which max-height cannot
+// without a fixed value
+.collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s ease;
+
+  &.open {
+    grid-template-rows: 1fr;
+  }
+}
+
+.collapseInner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .body {

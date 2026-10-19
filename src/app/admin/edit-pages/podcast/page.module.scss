@@ -1,4 +1,5 @@
 @use "../../../../styles/variables.module" as v;
+@use "../../../../styles/mixins.module" as m;
 
 // fills the height of the stacked edit/delete buttons
 $cover-size: 80px;
@@ -42,10 +43,7 @@ $number-width: 60px;
 }
 
 .searchControl {
-  border: 2px solid v.$admin-accent;
-  background: white;
-  padding: 8px 10px;
-  height: 40px;
+  @include m.search-box;
 }
 
 .searchCount {

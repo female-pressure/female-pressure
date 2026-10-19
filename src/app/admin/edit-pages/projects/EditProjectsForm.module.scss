@@ -65,6 +65,11 @@
   cursor: pointer;
 }
 
+// the file input is hidden, so its label shows the focus
+.browseButton:has(:focus-visible) {
+  outline: 2px solid var(--fp-focus, #{v.$focus});
+}
+
 // keep the native input accessible/tabbable but visually hidden; the label is
 // the button, and clicking it opens the picker
 .hiddenFileInput {

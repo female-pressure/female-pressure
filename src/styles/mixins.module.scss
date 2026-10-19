@@ -24,6 +24,11 @@
   background: white;
   padding: 8px 10px;
   height: 40px;
+
+  // mint on member pages: the outline just thickens the mint border
+  &:focus-within {
+    outline: 2px solid var(--fp-search-focus, #{v.$mint});
+  }
 }
 
 // Paints over the body gradient. Tied to an element, so it ends with it; a rule

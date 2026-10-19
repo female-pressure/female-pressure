@@ -200,7 +200,7 @@ const LocationFilterTree = (props: Props) => {
         className={classnames(
           styles.filterBlock,
           props.isOpen && styles.open,
-          isFocused && styles.focused
+          props.isOpen && isFocused && styles.focused
         )}
       >
         <div className={`${styles.mobileHeader} mobileShow`}>

@@ -11,7 +11,6 @@ import type {
 } from "@/interfaces/models/search"
 
 import { useState, useEffect, useMemo, useRef } from "react"
-import classnames from "classnames"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useSession } from "@/lib/auth-client"
 import {
@@ -309,7 +308,7 @@ const MemberSearch = (props: Props) => {
   }
 
   return (
-    <div className={classnames(styles.searchWrapper, styles.noFocus)}>
+    <div className={styles.searchWrapper}>
       {/* duration 0: it holds as long as the failure does, instead of timing
           out and leaving the old results unexplained */}
       <FlashMessage

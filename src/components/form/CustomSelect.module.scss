@@ -22,6 +22,27 @@
   color: var(--fp-placeholder-text, #{v.$old-logo});
 }
 
+// trigger and open list framed together, like the filter trees
+.customSelectContainer:focus-within {
+  .selectTrigger {
+    outline: 2px solid var(--fp-focus, #{v.$focus});
+  }
+
+  // shadows, not an outline: the list's frame leaves out the top
+  .dropdown {
+    box-shadow:
+      -2px 0 0 var(--fp-focus, #{v.$focus}),
+      2px 0 0 var(--fp-focus, #{v.$focus}),
+      -2px 2px 0 var(--fp-focus, #{v.$focus}),
+      2px 2px 0 var(--fp-focus, #{v.$focus}),
+      0 4px 4px 1px rgba(0, 0, 0, 0.23);
+  }
+}
+
+.selectTrigger:focus-visible {
+  outline: none;
+}
+
 .selectTrigger.disabled {
   opacity: 0.55;
   cursor: default;
@@ -59,7 +80,14 @@
 
 .dropdownArrow {
   transition: transform 0.5s ease;
-  margin-left: 8px;
+  // a bigger hit area around the small icon; the mask stays on the icon itself
+  box-sizing: content-box;
+  padding: 10px;
+  margin: -10px -10px -10px -2px;
+  mask-origin: content-box;
+  mask-clip: content-box;
+  -webkit-mask-origin: content-box;
+  -webkit-mask-clip: content-box;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -133,22 +161,15 @@
 .dropdownItem {
   padding: 8px 16px;
   font-size: 14px;
+  // fixed, so a row keeps its height when its text grows
+  line-height: 20px;
   cursor: pointer;
   transition: font-weight 0.2s ease;
 
-  &:hover {
-    font-weight: bold;
-    color: black;
-  }
-
+  &:hover,
   &.active {
     font-weight: bold;
-    color: black;
-    background-color: rgba(v.$admin-accent, 0.25);
-  }
-
-  &.selected {
-    font-weight: 700;
+    font-size: 16px;
     color: black;
   }
 }
