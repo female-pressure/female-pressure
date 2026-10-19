@@ -193,6 +193,8 @@ ul {
 
     &::before {
       content: "●";
+      // not read aloud; browsers without alt text keep the line above
+      content: "●" / "";
       color: v.$teal;
       position: absolute;
       left: 0;
