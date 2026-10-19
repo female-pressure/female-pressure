@@ -34,7 +34,7 @@ form.inputForm {
   box-sizing: border-box;
   border-radius: 0;
   &::placeholder {
-    color: var(--fp-accent-text, #{v.$teal});
+    color: var(--fp-placeholder-text, #{v.$old-logo});
     font-size: 14px;
   }
   &:focus {
@@ -389,7 +389,7 @@ textarea.inputError {
   resize: none;
   &::placeholder {
     font-style: italic;
-    color: var(--fp-accent-text, #{v.$teal});
+    color: var(--fp-placeholder-text, #{v.$old-logo});
   }
   &:focus {
     outline: 1px solid var(--fp-accent, #{v.$mint});

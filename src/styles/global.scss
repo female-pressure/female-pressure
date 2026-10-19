@@ -311,7 +311,7 @@ select:-moz-autofill {
 /* Firefox placeholder fix */
 input:-moz-placeholder-shown,
 textarea:-moz-placeholder-shown {
-  color: v.$teal !important;
+  color: var(--fp-placeholder-text, #{v.$old-logo}) !important;
   opacity: 1 !important;
 }
 

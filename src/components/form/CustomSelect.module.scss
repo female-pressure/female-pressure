@@ -19,7 +19,7 @@
   font-family: inherit;
   font-size: 14px;
   font-style: italic;
-  color: var(--fp-accent-text, #{v.$teal});
+  color: var(--fp-placeholder-text, #{v.$old-logo});
 }
 
 .selectTrigger.disabled {
@@ -30,7 +30,7 @@
 .selectValue {
   flex: 1;
   text-align: left;
-  color: var(--fp-accent-text, #{v.$teal});
+  color: var(--fp-placeholder-text, #{v.$old-logo});
 }
 
 .selectValue.hasValue {
@@ -81,7 +81,7 @@
   box-shadow: 0 4px 4px 1px rgba(0, 0, 0, 0.23);
   z-index: 20;
   border: 1px solid var(--fp-accent, #{v.$mint});
-  color: var(--fp-accent-text, #{v.$teal});
+  color: var(--fp-secondary-text, #{v.$logo});
   border-top: none;
   border-radius: 0;
 }
@@ -100,7 +100,7 @@
   color: black;
 
   &::placeholder {
-    color: var(--fp-accent-text, #{v.$teal});
+    color: var(--fp-placeholder-text, #{v.$old-logo});
     font-style: italic;
     font-size: 14px;
   }
@@ -127,7 +127,7 @@
   padding: 8px 16px;
   font-size: 14px;
   font-style: italic;
-  color: var(--fp-accent-text, #{v.$teal});
+  color: var(--fp-secondary-text, #{v.$logo});
 }
 
 .dropdownItem {

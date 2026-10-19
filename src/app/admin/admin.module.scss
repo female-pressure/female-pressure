@@ -9,6 +9,8 @@
   // set once here so shared components inside the admin area inherit it
   --fp-accent: #{$admin-accent};
   --fp-accent-text: #{$admin-accent-text};
+  --fp-secondary-text: #{$admin-text};
+  --fp-placeholder-text: #{$admin-tab-info-area};
   --fp-tinted-bg: #e8f8fa;
   --admin-chart-new-profiles: #{$admin-chart-new-profiles};
   --admin-chart-deleted-profiles: #{$admin-chart-deleted-profiles};

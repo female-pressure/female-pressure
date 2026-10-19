@@ -52,7 +52,7 @@
 // all three are the same white block; the words carry the difference
 .save {
   background-color: white;
-  color: var(--fp-accent-text, #{v.$admin-accent-text});
+  color: v.$admin-text;
   font-weight: bold;
 }
 

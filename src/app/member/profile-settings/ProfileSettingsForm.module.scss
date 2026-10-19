@@ -61,7 +61,7 @@
   font-size: 14px;
   font-weight: normal;
   font-style: italic;
-  color: var(--fp-accent-text, #{v.$teal});
+  color: var(--fp-placeholder-text, #{v.$old-logo});
 }
 
 .filterTreeHeaderError {

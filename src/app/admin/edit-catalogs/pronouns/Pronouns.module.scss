@@ -68,7 +68,8 @@ $pronouns-grid: minmax(0, 1fr) 120px 150px;
 }
 
 .memberLink {
-  color: v.$admin-accent-text;
+  color: v.$admin-text;
+  font-weight: normal;
   text-decoration: underline;
 
   &:hover {

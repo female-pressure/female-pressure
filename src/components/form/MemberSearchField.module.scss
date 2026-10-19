@@ -34,7 +34,7 @@
     font-size: 14px;
     border: 0;
     background: transparent;
-    color: v.$admin-accent-text;
+    color: v.$admin-text;
     text-align: left;
     cursor: pointer;
 
@@ -51,7 +51,7 @@
 
 .status {
   padding: 8px;
-  color: v.$admin-accent-text;
+  color: v.$admin-text;
 }
 
 .selectedMember {
@@ -67,7 +67,7 @@
   background: none;
   font: inherit;
   font-size: 14px;
-  color: v.$admin-accent-text;
+  color: v.$admin-text;
   cursor: pointer;
 }
 

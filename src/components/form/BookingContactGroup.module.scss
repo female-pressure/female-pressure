@@ -65,7 +65,7 @@
   font: inherit;
   font-size: 16px;
   line-height: 1;
-  color: var(--fp-accent-text, #{v.$teal});
+  color: var(--fp-secondary-text, #{v.$logo});
   white-space: nowrap;
   cursor: pointer;
 }

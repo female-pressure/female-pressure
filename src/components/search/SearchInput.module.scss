@@ -18,7 +18,7 @@
   text-overflow: ellipsis;
 
   &::placeholder {
-    color: var(--fp-accent-text, #{v.$teal});
+    color: var(--fp-placeholder-text, #{v.$old-logo});
     font-style: italic;
     white-space: nowrap;
     overflow: hidden;

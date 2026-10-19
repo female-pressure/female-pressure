@@ -87,12 +87,12 @@ $entry-grid-narrow: minmax(0, 310px) v.$short-input-width 150px minmax(0, 260px)
 
 .entryCaution {
   font-size: 12px;
-  color: v.$admin-accent-text;
+  color: v.$admin-text;
 }
 
 // opens in a new tab: the page is mid-edit and navigating away loses the field
 .cautionLink {
-  color: v.$admin-accent-text;
+  color: v.$admin-text;
   text-decoration: underline;
 
   &:hover {

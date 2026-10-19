@@ -9,7 +9,9 @@ $turquoise: #00fffd;
 $pale-blue: #d8f2f6;
 $green: #4be18d;
 $limegreen: #adff29;
+// text: 5.6 : 1 on white
 $logo: #077377;
+// 3.6 : 1 on white
 $old-logo: #0d9690;
 
 $footer: #54f54c;
@@ -24,11 +26,12 @@ $alias: #1cd0cf;
 $dropdown-background: #ecf9f6;
 
 //admin color scheme:
-$admin-background: #f3f9fb;
 // core accent — buttons, field borders, table-row hover, line separators
 $admin-accent: #50e0e5;
-// secondary accent — h1, info + placeholder text, icons (copy, magnifier…)
+// secondary accent — h1, icons (copy, magnifier…)
 $admin-accent-text: #19b8d0;
+// placeholders, dropdown items, small text: 5 : 1 on white
+$admin-text: #007999;
 
 // section menu tabs
 $admin-tab-info-area: #0083a5;

@@ -199,7 +199,8 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
 }
 
 .memberLink {
-  color: v.$admin-accent-text;
+  color: v.$admin-text;
+  font-weight: normal;
   text-decoration: underline;
 
   &:hover {
