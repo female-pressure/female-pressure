@@ -27,7 +27,7 @@ export default () => {
           alt="FACTS 2020 logo"
           width={100}
           height={100}
-          className="logoImage"
+          className={classnames("logoImage", styles.factsLogo)}
         />
       </div>
       <section>

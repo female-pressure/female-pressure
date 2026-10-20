@@ -402,6 +402,7 @@ export default async function AboutPage() {
             <div
               style={{
                 display: "flex",
+                flexWrap: "wrap",
                 gap: "60px",
                 alignItems: "center",
               }}
