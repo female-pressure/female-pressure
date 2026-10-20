@@ -1,4 +1,11 @@
+@use "./breakpoints.module" as b;
 @use "./variables.module" as v;
+
+.factsLogo {
+  @media #{b.$tablet} {
+    display: none;
+  }
+}
 
 .factsCover {
   width: 100%;
@@ -161,6 +168,11 @@
   }
 }
 
+.factsTableImageHalf {
+  max-width: 100%;
+  height: auto;
+}
+
 .factsTableImageThird {
   width: 100%;
   height: auto;
@@ -241,6 +253,7 @@
 
     li {
       color: black;
+      overflow-wrap: anywhere;
 
       &::before {
         color: #fe644f;
