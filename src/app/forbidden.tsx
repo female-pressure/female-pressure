@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { connection } from "next/server"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import AdminHeaderDesktop from "@/components/header/desktop/AdminHeaderDesktop"
+import headerStyles from "@/components/header/Header.module.scss"
 import Footer from "@/components/footer/Footer"
 import { redirect } from "next/navigation"
 import { auth, requestedPath } from "@/lib/auth-server"
@@ -49,12 +50,14 @@ export default async function ForbiddenPage() {
       <ScrollToTopOnMount />
 
       {adminFace && (
-        <AdminHeaderDesktop
-          isLoggedIn
-          isLoading={false}
-          isAdmin
-          role={session?.user?.role ?? null}
-        />
+        <div className={headerStyles.desktopOnly}>
+          <AdminHeaderDesktop
+            isLoggedIn
+            isLoading={false}
+            isAdmin
+            role={session?.user?.role ?? null}
+          />
+        </div>
       )}
 
       {adminFace ? (

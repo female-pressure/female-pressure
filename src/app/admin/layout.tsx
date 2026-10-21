@@ -2,6 +2,7 @@ import { Suspense } from "react"
 import { connection } from "next/server"
 import { forbidden, redirect } from "next/navigation"
 import AdminHeaderDesktop from "@/components/header/desktop/AdminHeaderDesktop"
+import headerStyles from "@/components/header/Header.module.scss"
 import { auth, requestedPath } from "@/lib/auth-server"
 import { endedSessionLoginUrl } from "@/lib/returnPath"
 
@@ -41,12 +42,14 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
   const role = session.user.role
   return (
     <>
-      <AdminHeaderDesktop
-        isLoggedIn={true}
-        isLoading={false}
-        isAdmin={true}
-        role={role}
-      />
+      <div className={headerStyles.desktopOnly}>
+        <AdminHeaderDesktop
+          isLoggedIn={true}
+          isLoading={false}
+          isAdmin={true}
+          role={role}
+        />
+      </div>
       <main>{children}</main>
     </>
   )
