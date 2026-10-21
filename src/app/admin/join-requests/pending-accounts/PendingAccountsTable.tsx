@@ -24,6 +24,8 @@ import {
   withReference,
   recordLockedError,
   lockExpiredMessage,
+  lockInOtherTabNote,
+  lockNotHeldError,
   pendingAccountGoneError,
   sessionEndedError,
 } from "@/lib/validation/errorMessages"
@@ -157,6 +159,7 @@ const PendingAccountsTable = (props: Props) => {
   const {
     lockLost,
     lockTakenByOther,
+    lockInOtherTab,
     relock,
     markLost: markLockLost,
   } = useEditLock(selectedId, {
@@ -167,13 +170,17 @@ const PendingAccountsTable = (props: Props) => {
     onError: showError,
     onClosedAndReleased: () => router.refresh(),
     onLockExpired: () => showWarning(lockExpiredMessage, 0),
+    onTakenOver: () => showWarning(lockInOtherTabNote, 0),
     onRelocked: () => {
       setReloadKey((key) => key + 1)
       refreshWithOpenAccount()
     },
     // the red bar replaces the button; the yellow warning would contradict it
     onLockTaken: () => {
-      if (flash?.message === lockExpiredMessage) {
+      if (
+        flash?.message === lockExpiredMessage ||
+        flash?.message === lockInOtherTabNote
+      ) {
         clearFlash()
       }
       refreshWithOpenAccount()
@@ -238,10 +245,14 @@ const PendingAccountsTable = (props: Props) => {
     setSelectedId(memberId)
   }
 
+  // yellow while "lock again" is possible, red while another admin holds it
+  const showLockRefusal = (message: string) =>
+    message === lockNotHeldError ? showWarning(message, 0) : showError(message)
+
   // a write refused for the lock, reported from inside the panel
   const refuseLock = (message: string) => {
     markLockLost()
-    showError(message)
+    showLockRefusal(message)
   }
 
   return (
@@ -451,6 +462,7 @@ const PendingAccountsTable = (props: Props) => {
                       onRevoked={() => deleteSuccess("approval revoked")}
                       lockLost={lockLost}
                       lockTakenByOther={lockTakenByOther}
+                      lockInOtherTab={lockInOtherTab}
                       onRelock={relock}
                       reloadKey={reloadKey}
                       onError={showError}

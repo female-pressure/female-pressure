@@ -7,7 +7,7 @@ import classnames from "classnames"
 
 import { useResettableActionState } from "@/hooks/action"
 import { updateAdminStatusAsAdmin } from "./adminAccountActions"
-import { useLockRefusal } from "@/hooks/useLockRefusal"
+import { useLockCheckWhenDirty, useLockRefusal } from "@/hooks/useLockRefusal"
 import CustomSelect from "@/components/form/CustomSelect"
 import { fieldAria } from "@/components/form/InputError"
 import FormFlash from "@/components/shared/FormFlash"
@@ -79,6 +79,7 @@ const AdminStatusForm = ({
   }, [state.success, state.member])
 
   const changed = value !== savedValue
+  useLockCheckWhenDirty(changed)
 
   return (
     <form action={action} noValidate>

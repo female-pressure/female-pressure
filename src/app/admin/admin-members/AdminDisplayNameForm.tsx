@@ -16,7 +16,7 @@ import FormFlash from "@/components/shared/FormFlash"
 import InputError, { fieldAria } from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import AdminInfoBubble from "./AdminInfoBubble"
-import { useLockRefusal } from "@/hooks/useLockRefusal"
+import { useLockCheckWhenDirty, useLockRefusal } from "@/hooks/useLockRefusal"
 
 import {
   previewSlugAsAdmin,
@@ -56,6 +56,7 @@ const AdminDisplayNameForm = ({
     inputDisplayName
   )
   const refuseLock = useLockRefusal()
+  useLockCheckWhenDirty(!!inputDisplayName)
   const [state, action, pending, reset] = useResettableActionState(
     boundUpdate,
     {

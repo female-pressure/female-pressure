@@ -35,6 +35,8 @@ interface Props {
   lockLost: boolean
   // another admin holds the record meanwhile: a note instead of the button
   lockTakenByOther: boolean
+  // another tab or window of hers has the record: "edit here" for "lock again"
+  lockInOtherTab: boolean
   onRelock: () => void
   mediaDomains: MediaDomain[]
   // an unexpected error, shown in the page's flash
@@ -59,6 +61,7 @@ const AdminMemberEditPanel = ({
   onRevoked,
   lockLost,
   lockTakenByOther,
+  lockInOtherTab,
   onRelock,
   mediaDomains,
   onError,
@@ -128,6 +131,7 @@ const AdminMemberEditPanel = ({
         <LockAgainButton
           onClick={onRelock}
           takenByOther={lockTakenByOther}
+          inOtherTab={lockInOtherTab}
           className={styles.lockAgain}
         />
       )}

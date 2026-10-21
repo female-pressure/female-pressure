@@ -16,6 +16,8 @@ type Callbacks = {
   onClosedAndReleased: () => void
   // the lock ran out while the panel is still open: say so
   onLockExpired: () => void
+  // another tab or window of hers opened the record and took the lock: say so
+  onTakenOver: () => void
   // "lock again" worked: reload, another admin may have changed the record
   onRelocked: () => void
   // while the lock is lost, another admin has taken the record: reload so
@@ -28,6 +30,11 @@ type Callbacks = {
 // how often a lost lock is checked for another admin while the tab is visible
 const LOST_LOCK_CHECK_SECONDS = 30
 
+// tabs of this browser tell each other which lock they took; the tab with the
+// older lock on the same record becomes read-only
+const LOCK_CHANNEL = "fp-edit-lock"
+type LockMessage = { memberId: number; token: string }
+
 // a release still in flight; a new lock for that record waits for it, because
 // cleanup and effect run back to back in strict mode and under <Activity>, and
 // a POST overtaking the DELETE locks nothing
@@ -39,8 +46,10 @@ const pendingReleases = new Map<number, Promise<unknown>>()
  * <Activity>). A failed release keeps other admins out until the lock expires,
  * so failures are reported both ways.
  *
- * Once the lock runs out or a write is refused for it, the panel is read-only
- * and only relock() locks again, not back navigation or a cached page.
+ * Once the lock runs out, a write is refused for it or another tab of hers
+ * opens the record, the panel is read-only and only relock() locks again, not
+ * back navigation or a cached page. A release only frees the lock this page
+ * took (its token), never a newer one of another tab or of the reloaded page.
  */
 export function useEditLock(memberId: number | null, callbacks: Callbacks) {
   const callbacksRef = useRef(callbacks)
@@ -60,6 +69,8 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
   const [takenId, setTakenId] = useState<number | null>(null)
   const takenIdRef = useRef(takenId)
   takenIdRef.current = takenId
+  // the lost record another tab of hers has taken over
+  const [otherTabId, setOtherTabId] = useState<number | null>(null)
 
   // records who holds a lost lock; the callbacks only run when that changes
   const markTaken = (id: number, taken: boolean) => {
@@ -83,6 +94,7 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
     relockRequestedRef.current = false
     setLostId(null)
     setTakenId(null)
+    setOtherTabId(null)
   }
 
   useEffect(() => {
@@ -92,6 +104,36 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
     const url = `/api/admin/member/${memberId}/lock`
     let active = true
     let expiryTimer: ReturnType<typeof setTimeout> | undefined
+    // the lock this page holds; null when it holds none, so nothing to release
+    let token: string | null = null
+    const channel =
+      typeof BroadcastChannel === "undefined"
+        ? null
+        : new BroadcastChannel(LOCK_CHANNEL)
+
+    // another tab took a newer lock on this record: read-only, and this page's
+    // release would match nothing anyway
+    const takenOver = () => {
+      token = null
+      clearTimeout(expiryTimer)
+      setOtherTabId(memberId)
+      setLostId(memberId)
+      callbacksRef.current.onTakenOver()
+    }
+
+    if (channel) {
+      channel.onmessage = (event: MessageEvent<LockMessage>) => {
+        const message = event.data
+        if (
+          active &&
+          token !== null &&
+          message.memberId === memberId &&
+          BigInt(message.token) > BigInt(token)
+        ) {
+          takenOver()
+        }
+      }
+    }
 
     const failureMessage = async (response: Response, message: string) =>
       response.status === 401
@@ -125,11 +167,13 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
           callbacksRef.current.onError(await failureMessage(response, failure))
           return
         }
-        const { result, secondsLeft } = await response.json()
+        const { result, secondsLeft, token: newToken } = await response.json()
         if (!active) {
           return
         }
         if (typeof secondsLeft === "number") {
+          token = newToken
+          channel?.postMessage({ memberId, token: newToken } as LockMessage)
           // the seconds come from the database, so the local clock does not
           // matter; a background tab runs the timer late, never early
           clearTimeout(expiryTimer)
@@ -145,8 +189,8 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
         if (result) {
           return
         }
-        // nothing was locked: either this admin already holds it, or another
-        // admin took it in the meantime - only the check can tell
+        // nothing was locked (her own lock would have been renewed): another
+        // admin holds it, or the row is gone - only the check can tell
         const check = await fetch(url)
         if (!active) {
           return
@@ -185,7 +229,17 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
 
     const release = () => {
       const releaseFailure = "the lock on this record could not be released"
-      const pending = fetch(url, { method: "DELETE", keepalive: true })
+      if (token === null) {
+        // nothing of this page's to free; a closed panel still reloads
+        return Promise.resolve().then(() => {
+          if (openIdRef.current === null) {
+            callbacksRef.current.onClosedAndReleased()
+          }
+        })
+      }
+      const releaseUrl = `${url}?token=${token}`
+      token = null
+      const pending = fetch(releaseUrl, { method: "DELETE", keepalive: true })
         .then(async (response) => {
           if (!response.ok) {
             callbacksRef.current.onError(
@@ -224,6 +278,7 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
     return () => {
       active = false
       clearTimeout(expiryTimer)
+      channel?.close()
       window.removeEventListener("pagehide", release)
       window.removeEventListener("pageshow", relockAfterRestore)
       void release()
@@ -284,6 +339,7 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
   return {
     lockLost,
     lockTakenByOther: lockLost && takenId === memberId,
+    lockInOtherTab: lockLost && otherTabId === memberId,
     // the "lock again" button
     relock: () => {
       relockRequestedRef.current = true
@@ -291,5 +347,22 @@ export function useEditLock(memberId: number | null, callbacks: Callbacks) {
     },
     // a write was refused because the lock is gone
     markLost: () => setLostId(memberId),
+    // whether her lock still holds; null when lost already, closed or the
+    // check failed
+    checkLock: async (): Promise<"held" | "taken" | "expired" | null> => {
+      if (memberId === null || lostIdRef.current === memberId) {
+        return null
+      }
+      try {
+        const response = await fetch(`/api/admin/member/${memberId}/lock?own=1`)
+        if (!response.ok) {
+          return null
+        }
+        const { state } = await response.json()
+        return openIdRef.current === memberId ? state : null
+      } catch {
+        return null
+      }
+    },
   }
 }

@@ -1147,14 +1147,13 @@ async function lockMemberRecord(
   adminMemberId: string,
   executor?: Executor
 ) {
-  // clear her own expired lock first: re-setting the same admin_id would
-  // stamp no fresh locked_until. an active lock is not renewed
-  const clearOwnExpired = `
+  // clear the own lock first, expired or not: the trigger only stamps a new
+  // locked_until when admin_id changes, and that value is the page's token
+  const clearOwn = `
     UPDATE members
        SET admin_id = NULL
      WHERE member_id = $1
        AND admin_id = $2
-       AND locked_until <= current_timestamp
   `
   const lock = `
     UPDATE members
@@ -1166,30 +1165,37 @@ async function lockMemberRecord(
        )
   `
   const run = async (client: Executor) => {
-    await runUpdateQuery(clearOwnExpired, [memberId, adminMemberId], client)
+    await runUpdateQuery(clearOwn, [memberId, adminMemberId], client)
     return await runUpdateQuery(lock, [memberId, adminMemberId], client)
   }
   return executor ? await run(executor) : await withTransaction(run)
 }
 
-async function lockSecondsLeft(
+type OwnLock = { secondsLeft: number; token: string }
+
+// the token is locked_until in microseconds since the epoch, as a string: a
+// js number would round it, and tabs compare tokens to find the newer lock
+async function ownLock(
   memberId: string,
   adminMemberId: string,
   executor?: Executor
-): Promise<number | null> {
+): Promise<OwnLock | null> {
   const query = `
-    SELECT ceil(extract(epoch FROM locked_until - current_timestamp))::int AS seconds_left
+    SELECT ceil(extract(epoch FROM locked_until - current_timestamp))::int AS seconds_left,
+           (extract(epoch FROM locked_until) * 1000000)::bigint::text AS token
       FROM members
      WHERE member_id = $1
        AND admin_id = $2
        AND locked_until > current_timestamp
   `
-  const result = await runQuery<{ seconds_left: number }>(
+  const result = await runQuery<{ seconds_left: number; token: string }>(
     query,
     [memberId, adminMemberId],
     executor
   )
-  return result.length > 0 ? result[0].seconds_left : null
+  return result.length > 0
+    ? { secondsLeft: result[0].seconds_left, token: result[0].token }
+    : null
 }
 
 type MemberLockState = "held" | "taken" | "expired"
@@ -1217,9 +1223,12 @@ async function memberLockState(
   return result.length > 0 ? result[0].lock_state : null
 }
 
+// only the lock the page took: a newer lock of hers (another tab, or the page
+// after a reload) has another token and stays
 async function unlockMemberRecord(
   memberId: string,
   adminMemberId: string,
+  token: string,
   executor?: Executor
 ) {
   const query = `
@@ -1227,8 +1236,9 @@ async function unlockMemberRecord(
        SET admin_id = NULL
      WHERE member_id = $1
        AND admin_id = $2
+       AND (extract(epoch FROM locked_until) * 1000000)::bigint = $3::bigint
   `
-  return await runUpdateQuery(query, [memberId, adminMemberId], executor)
+  return await runUpdateQuery(query, [memberId, adminMemberId, token], executor)
 }
 
 // for when all her sessions end
@@ -1280,7 +1290,7 @@ export {
   isMemberRecordLocked,
   isRecordLockedByAdmin,
   lockMemberRecord,
-  lockSecondsLeft,
+  ownLock,
   memberLockState,
   unlockMemberRecord,
   unlockAllRecordsOfAdmin,

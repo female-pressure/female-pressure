@@ -8,7 +8,7 @@ import Link from "next/link"
 
 import { useResettableActionState } from "@/hooks/action"
 import { updateMemberSlugAsAdmin } from "./adminAccountActions"
-import { useLockRefusal } from "@/hooks/useLockRefusal"
+import { useLockCheckWhenDirty, useLockRefusal } from "@/hooks/useLockRefusal"
 import AdminInfoBubble from "./AdminInfoBubble"
 import InfoBubble from "@/components/shared/InfoBubble"
 import FormFlash from "@/components/shared/FormFlash"
@@ -116,6 +116,7 @@ const AdminSlugEditForm = ({
 
   const changed =
     slugRawValue !== savedSlugRaw || slugCountValue !== savedSlugCount
+  useLockCheckWhenDirty(changed)
 
   return (
     <form

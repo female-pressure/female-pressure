@@ -7,6 +7,8 @@ interface Props {
   onClick: () => void
   // another admin holds the record now, so locking again is not possible
   takenByOther?: boolean
+  // another tab or window of hers has the record now; the button takes it back
+  inOtherTab?: boolean
   className?: string
 }
 
@@ -15,6 +17,7 @@ interface Props {
 export default function LockAgainButton({
   onClick,
   takenByOther = false,
+  inOtherTab = false,
   className,
 }: Props) {
   if (takenByOther) {
@@ -30,7 +33,7 @@ export default function LockAgainButton({
       className={classnames(styles.lockAgainButton, className)}
       onClick={onClick}
     >
-      lock again
+      {inOtherTab ? "edit here" : "lock again"}
     </button>
   )
 }

@@ -41,12 +41,15 @@ import AdminInfoBubble from "./AdminInfoBubble"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
 import { useEditLock } from "@/hooks/useEditLock"
-import { LockRefusalProvider } from "@/hooks/useLockRefusal"
+import { LockCheckProvider, LockRefusalProvider } from "@/hooks/useLockRefusal"
 import {
   lockCheckFailedError,
   withReference,
   recordLockedError,
   lockExpiredMessage,
+  lockInOtherTabNote,
+  lockNotHeldError,
+  lockTakenError,
   memberDeletedDuringEditError,
   sessionEndedError,
 } from "@/lib/validation/errorMessages"
@@ -694,8 +697,10 @@ const AdminMembersTable = ({
   const {
     lockLost,
     lockTakenByOther,
+    lockInOtherTab,
     relock,
     markLost: markLockLost,
+    checkLock,
   } = useEditLock(selectedMemberId, {
     onLockedByOther: () => {
       closeEditPanel()
@@ -704,6 +709,7 @@ const AdminMembersTable = ({
     onError: showError,
     onClosedAndReleased: () => router.refresh(),
     onLockExpired: () => showWarning(lockExpiredMessage, 0),
+    onTakenOver: () => showWarning(lockInOtherTabNote, 0),
     onRelocked: () => {
       if (selectedMemberId !== null) {
         void reloadSelectedMember(selectedMemberId)
@@ -712,7 +718,10 @@ const AdminMembersTable = ({
     // the red bar replaces the button; the yellow warning would contradict it.
     // the table behind the panel is refreshed for the way back
     onLockTaken: () => {
-      if (flash?.message === lockExpiredMessage) {
+      if (
+        flash?.message === lockExpiredMessage ||
+        flash?.message === lockInOtherTabNote
+      ) {
         clearFlash()
       }
       router.refresh()
@@ -747,412 +756,439 @@ const AdminMembersTable = ({
     deleteSuccess("invite revoked")
   }
 
+  // yellow while "lock again" is possible, red while another admin holds it
+  const showLockRefusal = (message: string) =>
+    message === lockNotHeldError ? showWarning(message, 0) : showError(message)
+
   // a write refused for the lock, reported from inside the panel
   const refuseLock = (message: string) => {
     markLockLost()
-    showError(message)
+    showLockRefusal(message)
+  }
+
+  // a form turned dirty: say now if the lock is gone, not on save
+  const checkLockOnEdit = async () => {
+    const state = await checkLock()
+    if (state === "expired") {
+      refuseLock(lockNotHeldError)
+    } else if (state === "taken") {
+      refuseLock(lockTakenError)
+    }
   }
 
   return (
     <LockRefusalProvider value={refuseLock}>
-      <div
-        className={classnames(tableStyles.wrapper, tableStyles.wrapperRoomy)}
-      >
-        {selectedMemberId !== null ? (
-          selectedMember ? (
-            <AdminMemberEditPanel
-              mediaDomains={mediaDomains}
-              key={panelKey}
-              member={selectedMember}
-              availableGenres={availableGenres}
-              availablePronouns={availablePronouns}
-              availableWorkFields={availableWorkFields}
-              maxCatalogLimits={maxCatalogLimits}
-              slugChangeInterval={slugChangeInterval}
-              inviteValidity={inviteValidity}
-              adminStatuses={availableStatuses.admin}
-              initialPanel={initialPanel}
-              onPanelChange={(panel) => {
-                // a reload after locking again reopens the tab in use
-                setInitialPanel(panel)
-                writePanelParams(selectedMemberId, panel)
-              }}
-              onBack={closeEditPanel}
-              onDeleted={handleMemberDeleted}
-              onRevoked={handleInviteRevoked}
-              lockLost={lockLost}
-              lockTakenByOther={lockTakenByOther}
-              onRelock={relock}
-              onError={showError}
-            />
+      <LockCheckProvider value={() => void checkLockOnEdit()}>
+        <div
+          className={classnames(tableStyles.wrapper, tableStyles.wrapperRoomy)}
+        >
+          {selectedMemberId !== null ? (
+            selectedMember ? (
+              <AdminMemberEditPanel
+                mediaDomains={mediaDomains}
+                key={panelKey}
+                member={selectedMember}
+                availableGenres={availableGenres}
+                availablePronouns={availablePronouns}
+                availableWorkFields={availableWorkFields}
+                maxCatalogLimits={maxCatalogLimits}
+                slugChangeInterval={slugChangeInterval}
+                inviteValidity={inviteValidity}
+                adminStatuses={availableStatuses.admin}
+                initialPanel={initialPanel}
+                onPanelChange={(panel) => {
+                  // a reload after locking again reopens the tab in use
+                  setInitialPanel(panel)
+                  writePanelParams(selectedMemberId, panel)
+                }}
+                onBack={closeEditPanel}
+                onDeleted={handleMemberDeleted}
+                onRevoked={handleInviteRevoked}
+                lockLost={lockLost}
+                lockTakenByOther={lockTakenByOther}
+                lockInOtherTab={lockInOtherTab}
+                onRelock={relock}
+                onError={showError}
+              />
+            ) : (
+              <div className={styles.editPanel}>
+                <button
+                  type="button"
+                  className={styles.backButton}
+                  onClick={closeEditPanel}
+                >
+                  back to member list
+                </button>
+                <p>{isLoadingMember ? "loading member..." : loadMemberError}</p>
+              </div>
+            )
           ) : (
-            <div className={styles.editPanel}>
-              <button
-                type="button"
-                className={styles.backButton}
-                onClick={closeEditPanel}
+            <>
+              <h1>admin members</h1>
+              <div className={styles.searchControl}>
+                <SearchInput
+                  autoFocus
+                  placeholder="search members by names, location, work field, genre, affiliation, member id, status, email…"
+                  value={term}
+                  onChange={setTerm}
+                  type="full-width"
+                />
+              </div>
+
+              <div
+                className={classnames(
+                  styles.filterGrid,
+                  selectorStyles.noFocus
+                )}
               >
-                back to member list
-              </button>
-              <p>{isLoadingMember ? "loading member..." : loadMemberError}</p>
-            </div>
-          )
-        ) : (
-          <>
-            <h1>admin members</h1>
-            <div className={styles.searchControl}>
-              <SearchInput
-                autoFocus
-                placeholder="search members by names, location, work field, genre, affiliation, member id, status, email…"
-                value={term}
-                onChange={setTerm}
-                type="full-width"
-              />
-            </div>
+                <LocationFilterTree
+                  title="location"
+                  isOpen={openFilter === "location"}
+                  toggleOpen={() => toggleFilter("location")}
+                  availableLocations={availableLocations}
+                  selectedContinents={selectedContinents}
+                  selectedCountries={selectedCountries}
+                  selectedCities={selectedCities}
+                  setSelectedContinents={setSelectedContinents}
+                  setSelectedCountries={setSelectedCountries}
+                  setSelectedCities={setSelectedCities}
+                  resultCount={filteredMembers.length}
+                />
+                <FilterTree
+                  title="work field"
+                  isOpen={openFilter === "workfield"}
+                  toggleOpen={() => toggleFilter("workfield")}
+                  isParentSelectable={false}
+                  availableFilters={availableWorkFields}
+                  selectedParents={[]}
+                  selectedChildren={selectedWorkFields}
+                  setSelectedParents={() => undefined}
+                  setSelectedChildren={setSelectedWorkFields}
+                  resultCount={filteredMembers.length}
+                />
+                <FilterTree
+                  title="music genre"
+                  isOpen={openFilter === "genre"}
+                  toggleOpen={() => toggleFilter("genre")}
+                  isParentSelectable
+                  availableFilters={availableGenres}
+                  injectParentAsChildren
+                  selectedParents={selectedGenreCategories}
+                  selectedChildren={selectedGenres}
+                  setSelectedParents={setSelectedGenreCategories}
+                  setSelectedChildren={setSelectedGenres}
+                  resultCount={filteredMembers.length}
+                />
+              </div>
 
-            <div
-              className={classnames(styles.filterGrid, selectorStyles.noFocus)}
-            >
-              <LocationFilterTree
-                title="location"
-                isOpen={openFilter === "location"}
-                toggleOpen={() => toggleFilter("location")}
-                availableLocations={availableLocations}
-                selectedContinents={selectedContinents}
-                selectedCountries={selectedCountries}
-                selectedCities={selectedCities}
-                setSelectedContinents={setSelectedContinents}
-                setSelectedCountries={setSelectedCountries}
-                setSelectedCities={setSelectedCities}
-                resultCount={filteredMembers.length}
-              />
-              <FilterTree
-                title="work field"
-                isOpen={openFilter === "workfield"}
-                toggleOpen={() => toggleFilter("workfield")}
-                isParentSelectable={false}
-                availableFilters={availableWorkFields}
-                selectedParents={[]}
-                selectedChildren={selectedWorkFields}
-                setSelectedParents={() => undefined}
-                setSelectedChildren={setSelectedWorkFields}
-                resultCount={filteredMembers.length}
-              />
-              <FilterTree
-                title="music genre"
-                isOpen={openFilter === "genre"}
-                toggleOpen={() => toggleFilter("genre")}
-                isParentSelectable
-                availableFilters={availableGenres}
-                injectParentAsChildren
-                selectedParents={selectedGenreCategories}
-                selectedChildren={selectedGenres}
-                setSelectedParents={setSelectedGenreCategories}
-                setSelectedChildren={setSelectedGenres}
-                resultCount={filteredMembers.length}
-              />
-            </div>
-
-            <div className={styles.controls}>
-              <div className={styles.resultsSummary}>
-                <div>
-                  {filteredMembers.length}{" "}
-                  {filteredMembers.length === 1 ? "result" : "results"}
-                </div>
-                {(term ||
-                  filters.length > 0 ||
-                  selectedStatusFilters.length > 0 ||
-                  selectedPronouns.length > 0 ||
-                  overIds.length > 0) && (
-                  <div className={styles.filterPills}>
-                    {term && (
-                      <div
-                        className={classnames(
-                          selectorStyles.tag,
-                          selectorStyles.textTag
-                        )}
-                      >
-                        <span>{term} </span>
-                        <MaskedIcon
-                          src={clearSymbol}
-                          alt="clear symbol"
-                          className={selectorStyles.removeTagButton}
-                          size={15}
-                          color="black"
-                          onClick={() => setTerm("")}
-                        />
-                      </div>
-                    )}
-                    {filters.map((tag) => {
-                      const isGenreCategory =
-                        selectedGenreCategories.includes(tag)
-                      const isGenre =
-                        isGenreCategory || selectedGenres.includes(tag)
-                      const isWorkField = selectedWorkFields.includes(tag)
-                      const isCity = selectedCities.includes(tag)
-                      const isCountry = selectedCountries.includes(tag)
-                      const isContinent = selectedContinents.includes(tag)
-                      const isLocation = isCity || isCountry || isContinent
-                      const label = isCity
-                        ? getCityName(availableLocations, tag) || tag
-                        : isCountry
-                          ? getCountryName(availableLocations, tag) || tag
-                          : isContinent
-                            ? getContinentName(availableLocations, tag) || tag
-                            : isGenreCategory
-                              ? `[${tag}]`
-                              : tag
-
-                      return (
+              <div className={styles.controls}>
+                <div className={styles.resultsSummary}>
+                  <div>
+                    {filteredMembers.length}{" "}
+                    {filteredMembers.length === 1 ? "result" : "results"}
+                  </div>
+                  {(term ||
+                    filters.length > 0 ||
+                    selectedStatusFilters.length > 0 ||
+                    selectedPronouns.length > 0 ||
+                    overIds.length > 0) && (
+                    <div className={styles.filterPills}>
+                      {term && (
                         <div
-                          key={tag}
                           className={classnames(
                             selectorStyles.tag,
-                            isGenre && selectorStyles.genreTag,
-                            isWorkField && selectorStyles.workFieldTag,
-                            isLocation && selectorStyles.locationTag
+                            selectorStyles.textTag
                           )}
                         >
-                          <span>{label}</span>
+                          <span>{term} </span>
                           <MaskedIcon
                             src={clearSymbol}
                             alt="clear symbol"
                             className={selectorStyles.removeTagButton}
                             size={15}
                             color="black"
-                            onClick={() => removeFilter(tag)}
+                            onClick={() => setTerm("")}
                           />
                         </div>
-                      )
-                    })}
-                    {selectedStatusFilters.map((statusFilter) => {
-                      const [, statusValue] = statusFilter.split(":")
-                      return (
-                        <div key={statusFilter} className={selectorStyles.tag}>
-                          <span>{formatStatusLabel(statusValue)}</span>
+                      )}
+                      {filters.map((tag) => {
+                        const isGenreCategory =
+                          selectedGenreCategories.includes(tag)
+                        const isGenre =
+                          isGenreCategory || selectedGenres.includes(tag)
+                        const isWorkField = selectedWorkFields.includes(tag)
+                        const isCity = selectedCities.includes(tag)
+                        const isCountry = selectedCountries.includes(tag)
+                        const isContinent = selectedContinents.includes(tag)
+                        const isLocation = isCity || isCountry || isContinent
+                        const label = isCity
+                          ? getCityName(availableLocations, tag) || tag
+                          : isCountry
+                            ? getCountryName(availableLocations, tag) || tag
+                            : isContinent
+                              ? getContinentName(availableLocations, tag) || tag
+                              : isGenreCategory
+                                ? `[${tag}]`
+                                : tag
+
+                        return (
+                          <div
+                            key={tag}
+                            className={classnames(
+                              selectorStyles.tag,
+                              isGenre && selectorStyles.genreTag,
+                              isWorkField && selectorStyles.workFieldTag,
+                              isLocation && selectorStyles.locationTag
+                            )}
+                          >
+                            <span>{label}</span>
+                            <MaskedIcon
+                              src={clearSymbol}
+                              alt="clear symbol"
+                              className={selectorStyles.removeTagButton}
+                              size={15}
+                              color="black"
+                              onClick={() => removeFilter(tag)}
+                            />
+                          </div>
+                        )
+                      })}
+                      {selectedStatusFilters.map((statusFilter) => {
+                        const [, statusValue] = statusFilter.split(":")
+                        return (
+                          <div
+                            key={statusFilter}
+                            className={selectorStyles.tag}
+                          >
+                            <span>{formatStatusLabel(statusValue)}</span>
+                            <MaskedIcon
+                              src={checkboxXThin}
+                              alt="clear symbol"
+                              className={selectorStyles.removeTagButton}
+                              size={16}
+                              color="black"
+                              onClick={() => toggleStatusFilter(statusFilter)}
+                            />
+                          </div>
+                        )
+                      })}
+                      {overIds.length > 0 && overLabel && (
+                        <div className={selectorStyles.tag}>
+                          <span>
+                            over the {overLabelText(overLabel)} maximum
+                          </span>
                           <MaskedIcon
                             src={checkboxXThin}
                             alt="clear symbol"
                             className={selectorStyles.removeTagButton}
                             size={16}
                             color="black"
-                            onClick={() => toggleStatusFilter(statusFilter)}
+                            onClick={clearOverFilter}
                           />
                         </div>
-                      )
-                    })}
-                    {overIds.length > 0 && overLabel && (
-                      <div className={selectorStyles.tag}>
-                        <span>over the {overLabelText(overLabel)} maximum</span>
-                        <MaskedIcon
-                          src={checkboxXThin}
-                          alt="clear symbol"
-                          className={selectorStyles.removeTagButton}
-                          size={16}
-                          color="black"
-                          onClick={clearOverFilter}
-                        />
-                      </div>
-                    )}
-                    {selectedPronouns.map((pronouns) => (
-                      <div key={pronouns} className={selectorStyles.tag}>
-                        <span>{pronouns}</span>
-                        <MaskedIcon
-                          src={checkboxXThin}
-                          alt="clear symbol"
-                          className={selectorStyles.removeTagButton}
-                          size={16}
-                          color="black"
-                          onClick={() => togglePronounsFilter(pronouns)}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
+                      )}
+                      {selectedPronouns.map((pronouns) => (
+                        <div key={pronouns} className={selectorStyles.tag}>
+                          <span>{pronouns}</span>
+                          <MaskedIcon
+                            src={checkboxXThin}
+                            alt="clear symbol"
+                            className={selectorStyles.removeTagButton}
+                            size={16}
+                            color="black"
+                            onClick={() => togglePronounsFilter(pronouns)}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className={styles.controlSelectors}>
+                  <StatusFilterSelector
+                    selectedStatusFilters={selectedStatusFilters}
+                    memberStatusFilters={memberStatusFilters}
+                    adminStatusFilters={adminStatusFilters}
+                    toggleStatusFilter={toggleStatusFilter}
+                  />
+                  <PronounsFilterSelector
+                    availablePronouns={availablePronouns}
+                    selectedPronouns={selectedPronouns}
+                    togglePronounsFilter={togglePronounsFilter}
+                  />
+                  <PageSizeControl
+                    pageSize={pageSize}
+                    setPageSize={handlePageSizeChange}
+                  />
+                </div>
               </div>
-              <div className={styles.controlSelectors}>
-                <StatusFilterSelector
-                  selectedStatusFilters={selectedStatusFilters}
-                  memberStatusFilters={memberStatusFilters}
-                  adminStatusFilters={adminStatusFilters}
-                  toggleStatusFilter={toggleStatusFilter}
-                />
-                <PronounsFilterSelector
-                  availablePronouns={availablePronouns}
-                  selectedPronouns={selectedPronouns}
-                  togglePronounsFilter={togglePronounsFilter}
-                />
-                <PageSizeControl
-                  pageSize={pageSize}
-                  setPageSize={handlePageSizeChange}
-                />
-              </div>
-            </div>
 
-            <div className={tableStyles.tableContainer}>
-              <div
-                className={classnames(
-                  tableStyles.tableHeader,
-                  styles.tableHeader
-                )}
-              >
-                {HEADERS.map((header) => (
-                  <div
-                    key={header.key}
-                    className={classnames(
-                      tableStyles.tableCell,
-                      header.icon
-                        ? tableStyles.headerIconCell
-                        : tableStyles.headerCellWithSort
-                    )}
-                  >
-                    {header.icon ? (
-                      <button
-                        type="button"
-                        onClick={(event) => {
-                          event.stopPropagation()
-                          handleCommentSort()
-                        }}
-                        className={tableStyles.sortIconButton}
-                        aria-label="sort by comment"
-                        aria-pressed={commentActive}
-                      >
-                        <MaskedIcon
-                          src={commentIcon}
-                          width={22}
-                          height={22}
-                          color={
-                            commentActive ? "var(--fp-accent-text)" : "black"
-                          }
-                          alt=""
-                        />
-                      </button>
-                    ) : header.sortable === false ? (
-                      <span className={tableStyles.headerLabel}>
-                        {header.label}
-                      </span>
-                    ) : (
-                      <>
-                        <span className={tableStyles.headerLabel}>
-                          {header.label}
-                        </span>
+              <div className={tableStyles.tableContainer}>
+                <div
+                  className={classnames(
+                    tableStyles.tableHeader,
+                    styles.tableHeader
+                  )}
+                >
+                  {HEADERS.map((header) => (
+                    <div
+                      key={header.key}
+                      className={classnames(
+                        tableStyles.tableCell,
+                        header.icon
+                          ? tableStyles.headerIconCell
+                          : tableStyles.headerCellWithSort
+                      )}
+                    >
+                      {header.icon ? (
                         <button
                           type="button"
                           onClick={(event) => {
                             event.stopPropagation()
-                            toggleSort(header.key as SortKey)
+                            handleCommentSort()
                           }}
                           className={tableStyles.sortIconButton}
-                          aria-label={`sort by ${header.label}`}
+                          aria-label="sort by comment"
+                          aria-pressed={commentActive}
                         >
-                          <AdminSortIcon
-                            active={sortKey === header.key}
-                            direction={sortDirection}
+                          <MaskedIcon
+                            src={commentIcon}
+                            width={22}
+                            height={22}
+                            color={
+                              commentActive ? "var(--fp-accent-text)" : "black"
+                            }
+                            alt=""
                           />
                         </button>
-                      </>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <div className={tableStyles.tableBody}>
-                {pagedMembers.length === 0 && (
-                  <div className={tableStyles.emptyState}>no members found</div>
-                )}
-                {pagedMembers.map((member) => {
-                  const hasComment = !!(member.comment ?? "")
-
-                  return (
-                    <div
-                      className={classnames(
-                        tableStyles.tableRow,
-                        styles.tableRow,
-                        member.year_deceased != null && "deceased",
-                        isLockedByOther(member) && [
-                          tableStyles.tableRowLocked,
-                          styles.tableRowLocked,
-                        ]
+                      ) : header.sortable === false ? (
+                        <span className={tableStyles.headerLabel}>
+                          {header.label}
+                        </span>
+                      ) : (
+                        <>
+                          <span className={tableStyles.headerLabel}>
+                            {header.label}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              toggleSort(header.key as SortKey)
+                            }}
+                            className={tableStyles.sortIconButton}
+                            aria-label={`sort by ${header.label}`}
+                          >
+                            <AdminSortIcon
+                              active={sortKey === header.key}
+                              direction={sortDirection}
+                            />
+                          </button>
+                        </>
                       )}
-                      key={member.member_id}
-                      onClick={() => void handleRowSelect(member.member_id)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          void handleRowSelect(member.member_id)
-                        }
-                      }}
-                    >
-                      <div className={tableStyles.tableCell}>
-                        {member.member_id}
-                      </div>
-                      <div className={tableStyles.tableCell}>
-                        {member.display_name ?? "-"}
-                      </div>
-                      <div className={tableStyles.tableCell}>
-                        {member.name ?? "-"}
-                      </div>
-                      <div className={tableStyles.tableCell}>
-                        {member.city ?? "-"}
-                      </div>
-                      <div className={tableStyles.tableCell}>
-                        {member.country ?? "-"}
-                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className={tableStyles.tableBody}>
+                  {pagedMembers.length === 0 && (
+                    <div className={tableStyles.emptyState}>
+                      no members found
+                    </div>
+                  )}
+                  {pagedMembers.map((member) => {
+                    const hasComment = !!(member.comment ?? "")
+
+                    return (
                       <div
                         className={classnames(
-                          tableStyles.tableCell,
-                          tableStyles.headerIconCell
+                          tableStyles.tableRow,
+                          styles.tableRow,
+                          member.year_deceased != null && "deceased",
+                          isLockedByOther(member) && [
+                            tableStyles.tableRowLocked,
+                            styles.tableRowLocked,
+                          ]
                         )}
+                        key={member.member_id}
+                        onClick={() => void handleRowSelect(member.member_id)}
+                        role="button"
+                        tabIndex={0}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            void handleRowSelect(member.member_id)
+                          }
+                        }}
                       >
-                        {hasComment ? (
-                          <TableTooltip text={member.comment ?? ""} verbatim>
-                            <Image
-                              src={commentIcon}
-                              alt="has comment"
-                              width={22}
-                              height={22}
-                              className={tableStyles.commentIndicator}
-                            />
-                          </TableTooltip>
-                        ) : null}
-                      </div>
-                      <div className={tableStyles.tableCell}>
-                        <span className={styles.statusWithFlag}>
-                          {formatStatusLabel(member.member_status)}
-                          {member.invited && (
-                            <AdminInfoBubble
-                              variant="invited"
-                              title={invitedNote(member) ?? undefined}
-                            />
+                        <div className={tableStyles.tableCell}>
+                          {member.member_id}
+                        </div>
+                        <div className={tableStyles.tableCell}>
+                          {member.display_name ?? "-"}
+                        </div>
+                        <div className={tableStyles.tableCell}>
+                          {member.name ?? "-"}
+                        </div>
+                        <div className={tableStyles.tableCell}>
+                          {member.city ?? "-"}
+                        </div>
+                        <div className={tableStyles.tableCell}>
+                          {member.country ?? "-"}
+                        </div>
+                        <div
+                          className={classnames(
+                            tableStyles.tableCell,
+                            tableStyles.headerIconCell
                           )}
-                        </span>
+                        >
+                          {hasComment ? (
+                            <TableTooltip text={member.comment ?? ""} verbatim>
+                              <Image
+                                src={commentIcon}
+                                alt="has comment"
+                                width={22}
+                                height={22}
+                                className={tableStyles.commentIndicator}
+                              />
+                            </TableTooltip>
+                          ) : null}
+                        </div>
+                        <div className={tableStyles.tableCell}>
+                          <span className={styles.statusWithFlag}>
+                            {formatStatusLabel(member.member_status)}
+                            {member.invited && (
+                              <AdminInfoBubble
+                                variant="invited"
+                                title={invitedNote(member) ?? undefined}
+                              />
+                            )}
+                          </span>
+                        </div>
+                        <div className={tableStyles.tableCell}>
+                          {member.locked_by && (
+                            <TableTooltip text={member.locked_by} truncated>
+                              {member.locked_by}
+                            </TableTooltip>
+                          )}
+                        </div>
                       </div>
-                      <div className={tableStyles.tableCell}>
-                        {member.locked_by && (
-                          <TableTooltip text={member.locked_by} truncated>
-                            {member.locked_by}
-                          </TableTooltip>
-                        )}
-                      </div>
-                    </div>
-                  )
-                })}
+                    )
+                  })}
+                </div>
               </div>
-            </div>
 
-            <PaginationFooter
-              pages={pages}
-              currentPage={currentPage}
-              setCurrentPage={setCurrentPage}
-              pageSize={pageSize}
-              onShowAll={() => handlePageSizeChange("all")}
-            />
-          </>
-        )}
+              <PaginationFooter
+                pages={pages}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                pageSize={pageSize}
+                onShowAll={() => handlePageSizeChange("all")}
+              />
+            </>
+          )}
 
-        <Flash flash={flash} onClear={clearFlash} />
-      </div>
+          <Flash flash={flash} onClear={clearFlash} />
+        </div>
+      </LockCheckProvider>
     </LockRefusalProvider>
   )
 }

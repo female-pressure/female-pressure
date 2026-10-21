@@ -32,6 +32,8 @@ interface Props {
   lockLost: boolean
   // another admin holds the record meanwhile: a note instead of the button
   lockTakenByOther: boolean
+  // another tab or window of hers has the record: "edit here" for "lock again"
+  lockInOtherTab: boolean
   onRelock: () => void
   // changes when the record was reloaded after locking again
   reloadKey: number
@@ -47,6 +49,7 @@ export default function PendingAccountDetail({
   onRevoked,
   lockLost,
   lockTakenByOther,
+  lockInOtherTab,
   onRelock,
   reloadKey,
   onError,
@@ -152,7 +155,11 @@ export default function PendingAccountDetail({
       )}
     >
       {lockLost && (
-        <LockAgainButton onClick={onRelock} takenByOther={lockTakenByOther} />
+        <LockAgainButton
+          onClick={onRelock}
+          takenByOther={lockTakenByOther}
+          inOtherTab={lockInOtherTab}
+        />
       )}
       <div
         className={classnames(

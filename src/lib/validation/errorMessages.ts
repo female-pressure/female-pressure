@@ -48,6 +48,8 @@ const lockNotHeldError =
   "your lock has expired, lock the record again to make changes"
 // in the panel, in place of "lock again", while another admin holds the record
 const lockTakenNote = "another admin is locking this record"
+// flash while another tab or window of hers has opened the same record
+const lockInOtherTabNote = "this record is open in another window"
 // the record left the list while the lock was lost, handled by another admin
 const joinRequestGoneError = "this join request is no longer pending"
 const pendingAccountGoneError = "this account is no longer pending"
@@ -137,6 +139,7 @@ export {
   lockTakenError,
   lockNotHeldError,
   lockTakenNote,
+  lockInOtherTabNote,
   joinRequestGoneError,
   pendingAccountGoneError,
   sessionEndedError,

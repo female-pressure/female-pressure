@@ -50,7 +50,7 @@ import InputError, { fieldAria } from "@/components/form/InputError"
 import SubmitButton from "@/components/form/SubmitButton"
 import WebLinkGroupField from "@/components/form/WebLinkGroupField"
 import PrivacySelector from "@/app/member/profile-settings/PrivacySelector"
-import { useLockRefusal } from "@/hooks/useLockRefusal"
+import { useLockCheckWhenDirty, useLockRefusal } from "@/hooks/useLockRefusal"
 
 import styles from "@/components/form/Form.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
@@ -378,6 +378,8 @@ const AdminProfileEditForm = ({
   ]
   const saveBlocked =
     (hasFormChanged || yearDeceasedChanged) && blockedFields.length > 0
+
+  useLockCheckWhenDirty(hasFormChanged || yearDeceasedChanged)
 
   const canFormBeSaved =
     !isFormPending &&

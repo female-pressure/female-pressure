@@ -26,6 +26,8 @@ import {
   withReference,
   recordLockedError,
   lockExpiredMessage,
+  lockInOtherTabNote,
+  lockNotHeldError,
   sessionEndedError,
 } from "@/lib/validation/errorMessages"
 
@@ -131,6 +133,7 @@ const JoinRequestsTable = ({
   const {
     lockLost,
     lockTakenByOther,
+    lockInOtherTab,
     relock,
     markLost: markLockLost,
   } = useEditLock(selectedId, {
@@ -141,6 +144,7 @@ const JoinRequestsTable = ({
     onError: showError,
     onClosedAndReleased: () => void reloadRequests(),
     onLockExpired: () => showWarning(lockExpiredMessage, 0),
+    onTakenOver: () => showWarning(lockInOtherTabNote, 0),
     onRelocked: async () => {
       if (await reloadWithOpenRequest()) {
         setReloadKey((key) => key + 1)
@@ -148,7 +152,10 @@ const JoinRequestsTable = ({
     },
     // the red bar replaces the button; the yellow warning would contradict it
     onLockTaken: () => {
-      if (flash?.message === lockExpiredMessage) {
+      if (
+        flash?.message === lockExpiredMessage ||
+        flash?.message === lockInOtherTabNote
+      ) {
         clearFlash()
       }
       void reloadWithOpenRequest()
@@ -235,11 +242,13 @@ const JoinRequestsTable = ({
 
       if (!response.ok) {
         const payload = await response.json()
+        setRequestToDelete(null)
         // the panel offers "lock again" then
         if (response.status === 423) {
           markLockLost()
+          showLockRefusal(payload?.error ?? "could not delete join request")
+          return
         }
-        setRequestToDelete(null)
         showError(payload?.error ?? "could not delete join request")
         return
       }
@@ -301,10 +310,12 @@ const JoinRequestsTable = ({
       error?: string
       fields?: string[]
     } | null
+    setRefusedFields(payload?.fields ?? [])
     if (response.status === 423) {
       markLockLost()
+      showLockRefusal(payload?.error ?? fallback)
+      return
     }
-    setRefusedFields(payload?.fields ?? [])
     showError(payload?.error ?? fallback)
   }
 
@@ -365,10 +376,14 @@ const JoinRequestsTable = ({
     (tableRequests.find((request) => request.member_id === selectedId)
       ?.possible_duplicates?.length ?? 0) > 0
 
+  // yellow while "lock again" is possible, red while another admin holds it
+  const showLockRefusal = (message: string) =>
+    message === lockNotHeldError ? showWarning(message, 0) : showError(message)
+
   // a write refused for the lock, reported from inside the panel
   const refuseLock = (message: string) => {
     markLockLost()
-    showError(message)
+    showLockRefusal(message)
   }
 
   return (
@@ -625,6 +640,7 @@ const JoinRequestsTable = ({
                       onDeclineTemplateChange={setSelectedDeclineIsDuplicate}
                       lockLost={lockLost}
                       lockTakenByOther={lockTakenByOther}
+                      lockInOtherTab={lockInOtherTab}
                       onRelock={relock}
                       reloadKey={reloadKey}
                       webLinkRefused={refusedFields.includes("webLink")}
