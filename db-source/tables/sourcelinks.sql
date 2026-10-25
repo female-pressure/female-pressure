@@ -1,5 +1,5 @@
 -- Table: fp_admin.sourcelinks
--- links per source in granularity table and field (to be checked in brokenlinks run)
+-- links per source in granularity table and field (to be checked in brokenlinks run). dynamically loaded using table sources_cat
 
 CREATE TABLE fp_admin.sourcelinks (
   link link NOT NULL,
@@ -16,4 +16,4 @@ COMMENT ON COLUMN fp_admin.sourcelinks.fld_name IS 'name of the field containing
 COMMENT ON COLUMN fp_admin.sourcelinks.cnt IS 'count of occurrencies of this link in the field of this table';
 COMMENT ON COLUMN fp_admin.sourcelinks.loaded IS 'timestamp without timezone, with pecision of minute. shows when the actual load happened';
 
-COMMENT ON TABLE fp_admin.sourcelinks IS 'links per source in granularity table and field (to be checked in brokenlinks run)';
+COMMENT ON TABLE fp_admin.sourcelinks IS 'links per source in granularity table and field (to be checked in brokenlinks run). dynamically loaded using table sources_cat';

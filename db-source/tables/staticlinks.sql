@@ -1,5 +1,5 @@
 -- Table: fp_admin.staticlinks
--- table to be truncated and loaded from file staticlinks.txt - serves as source for brokenlinks.
+-- table to be truncated and loaded from file ~/public_html/prod/current/standalone/staticlinks.txt - serves as source for brokenlinks.
 -- staticlinks.txt contains the app's static links, is built during deployment checks and deployed together with the app to the hetzner server.
 -- format of the file staticlinks.txt: no header fields, every line contains 3 fields tab seperated: link, file (including path), count
 
@@ -19,6 +19,6 @@ the path can be absolute or relative. directory names and file name must consist
 COMMENT ON COLUMN fp_admin.staticlinks.cnt IS 'count of occurrencies of this link in the file';
 COMMENT ON COLUMN fp_admin.staticlinks.loaded IS 'timestamp without timezone, with pecision of minute. must not show when the file was generated, shows when the actual load happened - therfore this field must not be part of the copy fieldlist';
 
-COMMENT ON TABLE fp_admin.staticlinks IS 'table to be truncated and loaded from file staticlinks.txt - serves as source for brokenlinks.
+COMMENT ON TABLE fp_admin.staticlinks IS 'table to be truncated and loaded from file ~/public_html/prod/current/standalone/staticlinks.txt - serves as source for brokenlinks.
 staticlinks.txt contains the app''s static links, is built during deployment checks and deployed together with the app to the hetzner server.
 format of the file staticlinks.txt: no header fields, every line contains 3 fields tab seperated: link, file (including path), count';

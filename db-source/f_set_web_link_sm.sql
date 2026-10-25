@@ -1,16 +1,16 @@
 -- Function: fp_admin.set_web_link_sm()
--- on insert or update of names.web_link or brokenlinks.link. if a media_dom.dom_part matches the domain part of the link, a match at the end or before the TLD or eTLD (effective top level domain) determines the media_catalog.name in web_link_sm / link_sm
+-- on insert or update of names.web_link or linkchecks.link. if a media_dom.dom_part matches the domain part of the link, a match at the end or before the TLD or eTLD (effective top level domain) determines the media_catalog.name in web_link_sm / link_sm
 -- IF THE LOGIC CHANGES
 -- - The app's corresponding function must be changed accordingly
 -- - Both tables must be pseudo-updated so that this triggerfunction is called for each link:
 -- 	update names set web_link = web_link where web_link is not null;
--- 	update brokenlinks set link = link where link is not null;
+-- 	update linkchecks set link = link where link is not null;
 
 CREATE OR REPLACE FUNCTION fp_admin.set_web_link_sm()
  RETURNS trigger
  LANGUAGE plpgsql
 AS $function$
-/* to be called on insert/update of names.web_link, names.web_link_sm, brokenlinks.link, brokenlinks.link_sm, linkchecks.link, linkchecks.link_sm.
+/* to be called on insert/update of names.web_link, names.web_link_sm, linkchecks.link, linkchecks.link_sm.
 	Details and what to do if logic changes, see comment */
 declare
 	m_name text;		-- the name of the social medium, e.g. facebook
@@ -32,7 +32,7 @@ begin
 		if TG_OP = 'UPDATE' then
 			old_sm := OLD.web_link_sm;
 		end if;
-	elsif TG_TABLE_NAME in ('brokenlinks'::name, 'linkchecks'::name) then
+	elsif TG_TABLE_NAME = 'linkchecks'::name then
 		new_link := NEW.link;
 		new_sm := NEW.link_sm;
 		sm_fld = 'link_sm';
@@ -80,7 +80,7 @@ begin
 	-- set NEW to the value of new_sm
 	if TG_TABLE_NAME = 'names'::name then
 		NEW.web_link_sm := m_name;
-	elsif TG_TABLE_NAME in ('brokenlinks'::name, 'linkchecks'::name) then
+	elsif TG_TABLE_NAME = 'linkchecks'::name then
 		NEW.link_sm := m_name;
 	end if;
 	RETURN NEW;
