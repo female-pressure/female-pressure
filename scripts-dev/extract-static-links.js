@@ -2,7 +2,7 @@
 /* eslint-disable no-console */
 
 /**
- * The static links of the app's pages, for brokenlinks.sh to check along with
+ * The static links of the app's pages, for the link check to check along with
  * the database ones. One line per link and file, however often it occurs there:
  *     <url><TAB><path><TAB><count>
  *

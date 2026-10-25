@@ -162,7 +162,7 @@ copy-files() {
     transfer-dir public "$remote_install_dir/standalone/public"
     transfer-dir .next/static "$remote_install_dir/standalone/.next/static"
 
-    # the static links in the app's pages, for brokenlinks.sh: it ships with
+    # the static links in the app's pages, for the link check: it ships with
     # the version it was read from, so current/ always has the matching list.
     # absent when the build did not write one - not worth failing a deploy for
     if [ -f staticlinks.txt ]

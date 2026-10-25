@@ -106,7 +106,7 @@ export const refreshSources = () =>
   ])
 
 // every link with its medium and its host's verdict. the host normalised as
-// in host-check.sh and linkcheck_hosts
+// in linkcheck_hosts
 export function readLinks(): LinkRow[] {
   const host = `regexp_replace(lower((regexp_match(l.link, '^https?://([^/?#]+)'))[1]), '^[^@]*@|:(80|443)$', '', 'g')`
   return psql([

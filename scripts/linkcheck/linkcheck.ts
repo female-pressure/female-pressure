@@ -5,15 +5,10 @@
 // node linkcheck.ts run --from local|server
 //   the whole run: refreshes the sources, checks every link and writes the
 //   results to linkchecks and linkcheck_changes
-// node linkcheck.ts api --copyfile F --decided D --remaining R
-//   the api pass for brokenlinks.sh, until the app reads linkchecks: reads the
-//   copyfile (link, host verdict, medium), writes the links an api rule decided
-//   to D in the eight fields of brokenlinks, and every other line to R
 
-import { readFileSync, writeFileSync } from "node:fs"
 import { parseArgs } from "node:util"
 import { checkLink, type Outcome } from "./checklink.ts"
-import { checkRules, decide, queues, say, warn, type Queue } from "./decide.ts"
+import { checkRules, queues, say, warn, type Queue } from "./decide.ts"
 import {
   passed,
   readLinks,
@@ -21,8 +16,7 @@ import {
   register,
   writeResults,
 } from "./db.ts"
-import type { HostVerdict } from "./rule.ts"
-import { applies, loadRules, type NamedRule } from "./rules.ts"
+import { loadRules, type NamedRule } from "./rules.ts"
 
 // the run, in order
 
@@ -62,61 +56,12 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
   )
 }
 
-// the api pass for brokenlinks.sh
-
-// copy text format: no tab, newline or backslash inside a field
-const flat = (text: string) => text.replace(/[\t\n\r\\]/g, " ")
-
-async function apiPass(
-  rules: NamedRule[],
-  queue: Queue,
-  files: { copyfile: string; decided: string; remaining: string }
-) {
-  const lines = readFileSync(files.copyfile, "utf8").split("\n").filter(Boolean)
-  let asked = 0
-  const results = await Promise.all(
-    lines.map(async (line) => {
-      const [link = "", host = "unprobed", medium = ""] = line.split("\t")
-      const own = rules.filter((r) => r.medium === medium && applies(r, link))
-      if (own.length) {
-        asked++
-      }
-      // the next rule only when the one before concluded nothing
-      for (const rule of own) {
-        const judgement = await decide(
-          rule,
-          link,
-          host as HostVerdict,
-          queue,
-          medium
-        )
-        if (judgement.result) {
-          const message = `decided by api: ${rule.name} (${judgement.evidence ?? ""})`
-          const ok = judgement.result === "alive" ? "t" : "f"
-          return `${link}\t\\N\t\\N\t${flat(message)}\t\\N\t\\N\t\\N\t${ok}`
-        }
-      }
-      return null
-    })
-  )
-  const decided = results.filter((row) => row !== null)
-  const remaining = lines.filter((_, i) => results[i] === null)
-  writeFileSync(files.decided, decided.map((row) => row + "\n").join(""))
-  writeFileSync(files.remaining, remaining.map((row) => row + "\n").join(""))
-  say(
-    `api pass: ${asked} links asked about, ${decided.length} decided, ${remaining.length} left for the website check`
-  )
-}
-
 // the modes
 
 async function main() {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: {
-      copyfile: { type: "string" },
-      decided: { type: "string" },
-      remaining: { type: "string" },
       from: { type: "string" },
     },
   })
@@ -151,30 +96,9 @@ async function main() {
       throw new Error("run needs --from local or --from server")
     }
     await run(active, queue, values.from)
-  } else if (mode === "api") {
-    const { copyfile, decided, remaining } = values
-    if (!copyfile || !decided || !remaining) {
-      throw new Error("api needs --copyfile, --decided and --remaining")
-    }
-    const api = active.filter((rule) => rule.checker === "api")
-    const passing = await checkRules(api, queue)
-    if (passing.size) {
-      passed([...passing])
-    }
-    const skipped = api.filter((rule) => !passing.has(rule.name))
-    if (skipped.length) {
-      say(
-        `skipped, failed their check: ${skipped.map((r) => r.name).join(", ")}`
-      )
-    }
-    await apiPass(
-      api.filter((rule) => passing.has(rule.name)),
-      queue,
-      { copyfile, decided, remaining }
-    )
   } else {
     throw new Error(
-      "usage: linkcheck.ts check [rule ...] | run --from local|server | api --copyfile F --decided D --remaining R"
+      "usage: linkcheck.ts check [rule ...] | run --from local|server"
     )
   }
 }
