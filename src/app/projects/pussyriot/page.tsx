@@ -165,10 +165,10 @@ export default () => {
             AGF and an artwork by female:pressure members{" "}
             <Link
               className="clickLink"
-              href="https://www.facebook.com/A-BAD-MAN-112653122162691/"
+              href="https://www.facebook.com/people/A-BAD-MAN/100066730180683/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.facebook.com/A-BAD-MAN-112653122162691/"
+              title="https://www.facebook.com/people/A-BAD-MAN/100066730180683/"
             >
               Heidi Stewart
             </Link>{" "}
@@ -955,10 +955,10 @@ export default () => {
           <p>
             <Link
               className="clickLink"
-              href="https://www.facebook.com/A-BAD-MAN-112653122162691/"
+              href="https://www.facebook.com/people/A-BAD-MAN/100066730180683/"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.facebook.com/A-BAD-MAN-112653122162691/"
+              title="https://www.facebook.com/people/A-BAD-MAN/100066730180683/"
             >
               A BAD MAN
             </Link>{" "}

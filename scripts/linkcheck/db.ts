@@ -1,0 +1,175 @@
+import { execFileSync } from "node:child_process"
+import type { LinkRow, Outcome } from "./checklink.ts"
+
+// psql, connected by the PG* variables like every script here. the statements
+// run in order and in one transaction; a failing one ends psql with an error,
+// which rolls back all of them and ends the run. input: data for a copy from
+// stdin
+function psql(statements: string[], input = ""): string[] {
+  const args = ["-qtAX", "-1", "-v", "ON_ERROR_STOP=1", "-F", "\t"]
+  for (const statement of statements) {
+    args.push("-c", statement)
+  }
+  return execFileSync("psql", args, {
+    encoding: "utf8",
+    input,
+    maxBuffer: 64 * 1024 * 1024,
+  })
+    .split("\n")
+    .filter(Boolean)
+}
+
+// every statement of the link check. rule names are safe to quote: they are
+// checked on load, and --from is local or server
+
+const quoted = (names: string[]) => names.map((name) => `'${name}'`).join(",")
+
+// adds a linkcheck_rules row for each rule file that has none yet. returns the
+// rules switched off, and the rows whose file is gone: reported, never deleted
+export function register(names: string[]) {
+  psql([
+    `insert into fp_admin.linkcheck_rules (rule)
+     values ${names.map((name) => `('${name}')`).join(",")}
+     on conflict do nothing`,
+  ])
+  return {
+    inactive: new Set(
+      psql(["select rule from fp_admin.linkcheck_rules where not active"])
+    ),
+    orphans: psql([
+      `select rule from fp_admin.linkcheck_rules
+        where rule not in (${quoted(names)}) order by rule`,
+    ]),
+  }
+}
+
+export function passed(names: string[]) {
+  psql([
+    `update fp_admin.linkcheck_rules set checked_on = current_date
+      where rule in (${quoted(names)})`,
+  ])
+}
+
+// sourcelinks from sources_cat, then linkchecks from sourcelinks. a source
+// that loses more than half its links rolls all of it back
+export const refreshSources = () =>
+  psql([
+    "set search_path to fp_admin",
+    `create temp table before_cnt on commit drop as
+       select table_name, fld_name, count(*) as n
+         from sourcelinks group by table_name, fld_name`,
+    "truncate sourcelinks",
+    `do $$
+     declare
+       stmt text;
+     begin
+       select 'insert into sourcelinks (link, table_name, fld_name, cnt) '
+         || string_agg(
+              format('select %I as link, %L as table_name, %1$L as fld_name, count(*) as cnt from %2$I %s group by %1$I',
+                fld_name, table_name,
+                case when not not_null and excl_regex is not null
+                       then format('where %I is not null and %1$I !~ %L', fld_name, excl_regex)
+                     when not not_null then format('where %I is not null', fld_name)
+                     when excl_regex is not null then format('where %I !~ %L', fld_name, excl_regex)
+                end),
+              ' union ')
+         into stmt
+         from sources_cat;
+       execute stmt;
+     end $$`,
+    `do $$
+     declare
+       dropped text;
+     begin
+       select string_agg(format('%s.%s %s -> %s', b.table_name, b.fld_name, b.n, coalesce(a.n, 0)), ', ')
+         into dropped
+         from before_cnt b
+         left join (select table_name, fld_name, count(*) as n
+                      from sourcelinks group by table_name, fld_name) a
+           using (table_name, fld_name)
+        where coalesce(a.n, 0) < b.n / 2.0;
+       if dropped is not null then
+         raise exception 'sources dropped, nothing refreshed: %', dropped;
+       end if;
+     end $$`,
+    `with added as (
+       insert into linkchecks (link) select distinct link from sourcelinks
+       on conflict do nothing returning 1
+     ) select 'added', count(*) from added`,
+    `with removed as (
+       delete from linkchecks l
+        where not exists (select from sourcelinks s where s.link = l.link)
+       returning 1
+     ) select 'removed', count(*) from removed`,
+    `select table_name || '.' || fld_name, count(*)
+       from sourcelinks group by table_name, fld_name order by 1`,
+  ])
+
+// every link with its medium and its host's verdict. the host normalised as
+// in host-check.sh and linkcheck_hosts
+export function readLinks(): LinkRow[] {
+  const host = `regexp_replace(lower((regexp_match(l.link, '^https?://([^/?#]+)'))[1]), '^[^@]*@|:(80|443)$', '', 'g')`
+  return psql([
+    `select l.link, coalesce(${host}, ''), coalesce(h.verdict, 'unprobed'),
+            coalesce(l.link_sm, '')
+       from fp_admin.linkchecks l
+       left join fp_admin.linkcheck_hosts h on h.host = ${host}
+      order by l.link`,
+  ]).map((line) => {
+    const [link = "", host = "", hostVerdict = "", medium = ""] =
+      line.split("\t")
+    return { link, host, hostVerdict, medium }
+  })
+}
+
+// copy text format: \N for null, no tab, newline or backslash inside a field
+const field = (value: string | number | null) =>
+  value === null
+    ? "\\N"
+    : String(value)
+        .replace(/\\/g, "\\\\")
+        .replace(/\t/g, "\\t")
+        .replace(/\n/g, "\\n")
+        .replace(/\r/g, "\\r")
+
+// the results into linkchecks, and a row in linkcheck_changes for each link
+// whose result or status changed or that was never checked before. since moves
+// only when the result changes. a location that is not a valid link is dropped
+export function writeResults(outcomes: Outcome[], from: string) {
+  if (!outcomes.length) {
+    return
+  }
+  const rows = outcomes.map((o) =>
+    [o.link, o.result, o.rule, o.evidence, o.status, o.error, o.redir]
+      .concat([o.location, o.checkTs])
+      .map(field)
+      .join("\t")
+  )
+  psql(
+    [
+      "set search_path to fp_admin",
+      `create temp table r (
+         link text primary key, result text, rule text, evidence text,
+         status smallint, error text, redir text, location text,
+         check_ts timestamptz
+       ) on commit drop`,
+      "copy r from stdin",
+      `insert into linkcheck_changes (link, ts, result, status, rule, check_from)
+       select r.link, r.check_ts, r.result, r.status, r.rule, '${from}'
+         from r join linkchecks l on l.link = r.link
+        where l.check_ts is null
+           or l.result is distinct from r.result
+           or l.status is distinct from r.status`,
+      `update linkchecks l set
+         result = r.result, rule = r.rule, evidence = r.evidence,
+         status = r.status, error = r.error, redir = r.redir,
+         location = case when check_cast(r.location, 'link') then r.location end,
+         check_ts = r.check_ts, check_from = '${from}',
+         since = case when l.check_ts is null or l.result is distinct from r.result
+                      then r.check_ts::date else l.since end
+         from r
+        where l.link = r.link`,
+    ],
+    rows.join("\n") + "\n\\.\n"
+  )
+}

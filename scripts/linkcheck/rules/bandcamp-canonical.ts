@@ -1,0 +1,34 @@
+import type { Rule } from "../rule.ts"
+import { bandcampTarget, bare } from "../bandcamp.ts"
+
+const rule: Rule = {
+  medium: "bandcamp",
+  checker: "website",
+  order: 1,
+  applies: /^https?:\/\/([^/]+\.)?bandcamp\.com(\/|$)/,
+  mayConclude: "alive",
+  request: (link) => ({ url: bandcampTarget(link), method: "HEAD" }),
+  // rule H4: a page that exists names itself in its link header. an artist
+  // with one release is redirected from /music to it
+  judge: ({ status, headers, hops }, link) => {
+    const asked = bandcampTarget(link)
+    const served = hops[hops.length - 2]?.location ?? asked
+    const canonical = /<([^>]+)>;\s*rel="?canonical/.exec(
+      headers.get("link") ?? ""
+    )?.[1]
+    const own =
+      canonical !== undefined &&
+      bare(canonical) === bare(served) &&
+      bare(served).split("/")[0] === bare(asked).split("/")[0]
+    return {
+      result: status === 200 && own ? "alive" : null,
+      evidence: `${status} ${canonical ?? "no canonical"}`,
+    }
+  },
+  testLinks: {
+    alive: "https://femalepressure.bandcamp.com/",
+    dead: "https://fpprobe9x7q2nosuch.bandcamp.com/",
+  },
+}
+
+export default rule

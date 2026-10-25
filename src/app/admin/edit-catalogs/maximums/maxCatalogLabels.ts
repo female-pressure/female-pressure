@@ -27,6 +27,7 @@ const INTERVAL_LABELS: Record<string, string> = {
   "members::email_verify": "email verification link validity",
   "members::invite_account": "invited admin: create-account link validity",
   "members::invite_verify": "invited admin: verification link validity",
+  "linkchecks::verdict": "link check: verdict validity",
   "ml_requests::re_subscription":
     "mailing list re-subscription: waiting period",
   "members::pw_reset": "password reset link validity",
@@ -98,7 +99,10 @@ export const formatIntervalParts = (parts: IntervalParts | null): string => {
   const pieces = [
     parts.years && unit(parts.years, "year"),
     parts.months && unit(parts.months, "month"),
-    parts.days && unit(parts.days, "day"),
+    // postgres stores weeks as days
+    parts.days % 7 === 0
+      ? parts.days && unit(parts.days / 7, "week")
+      : unit(parts.days, "day"),
     parts.hours && unit(parts.hours, "hour"),
     parts.minutes && unit(parts.minutes, "minute"),
     parts.seconds && unit(parts.seconds, "second"),

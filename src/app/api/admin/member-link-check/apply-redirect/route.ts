@@ -6,8 +6,8 @@ import { hasAdminLevel } from "@/lib/adminAccess"
 import { requireAdminSection } from "@/lib/auth-server"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
-// only the old link is sent: the new one is read from the last scan on the
-// server, so no url from the browser ends up on a profile
+// the browser sends only the old link; the new one is looked up in linkchecks,
+// so a tampered request cannot write any other url
 const applyMemberRedirectSchema = z.object({
   link: z.string().trim().min(1),
 })
@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "this link is not a redirect in the latest scan, or it leads to a homepage",
+              "this link is not a permanent redirect, or it leads to a homepage",
           },
           { status: 409 }
         )

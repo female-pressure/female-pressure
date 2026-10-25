@@ -9,8 +9,7 @@ import MemberLinkCheckManager from "./MemberLinkCheckManager"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "member link check",
-  description:
-    "member profile links from the last scan that still need a decision",
+  description: "member profile links that still need a verdict",
 })
 
 // reached from the overview tile, not the menu; the info-area layout guards it

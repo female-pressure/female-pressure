@@ -1,7 +1,13 @@
 @use "../../../../styles/variables.module" as v;
 @use "../../../../styles/mixins.module" as m;
 
+.dates {
+  font-size: 13px;
+  color: v.$deceased;
+}
+
 .intro {
+  max-width: v.$content-max-width;
   margin-bottom: v.$small-gap;
 }
 

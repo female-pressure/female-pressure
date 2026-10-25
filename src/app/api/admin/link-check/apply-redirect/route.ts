@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
 
-import { applyRedirect } from "@/db/models/brokenLinksModel"
+import { applyRedirect } from "@/db/models/linkChecksModel"
 import { requireAdminSection } from "@/lib/auth-server"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
-// only the old link is sent: the new one is read from the last scan on the
-// server, so no url from the browser ends up in the content
+// the browser sends only the old link; the new one is looked up in linkchecks,
+// so a tampered request cannot write any other url
 const applyRedirectSchema = z.object({
   link: z.string().trim().min(1),
 })
@@ -15,7 +15,7 @@ const applyRedirectSchema = z.object({
 // and projects, so it asks for the level of the forms it stands in for.
 // approval admins see the redirects, but not the button.
 export async function POST(req: NextRequest) {
-  const { denied, adminMemberId } = await requireAdminSection("edit-pages")
+  const { denied } = await requireAdminSection("edit-pages")
   if (denied) {
     return denied
   }
@@ -28,12 +28,12 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const applied = await applyRedirect(parsed.data.link, adminMemberId)
+    const applied = await applyRedirect(parsed.data.link)
     if (!applied) {
       return NextResponse.json(
         {
           error:
-            "this link is not a redirect in the latest scan, or it leads to a homepage",
+            "this link is not a permanent redirect, or it leads to a homepage",
         },
         { status: 409 }
       )

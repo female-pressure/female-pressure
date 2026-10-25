@@ -2,14 +2,14 @@ import { connection } from "next/server"
 import type { Metadata } from "next"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
-import { linkCheckRows } from "@/db/models/brokenLinksModel"
+import { linkCheckRows } from "@/db/models/linkChecksModel"
 import { auth } from "@/lib/auth-server"
 import { hasAdminLevel, ADMIN_SECTION_MIN_LEVEL } from "@/lib/adminAccess"
 import LinkCheckManager from "./LinkCheckManager"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "link check",
-  description: "links from the last scan that still need a decision",
+  description: "checked links that still need a decision",
 })
 
 // reached from the overview tile, not the menu; the info-area layout already

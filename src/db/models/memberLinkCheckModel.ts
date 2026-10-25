@@ -1,20 +1,22 @@
 import { runQuery, runUpdateQuery, withTransaction } from "../db"
 import {
-  LAST_RUN_SQL,
+  LISTED_SQL,
   STATE_SQL,
+  VERDICT_SQL,
   toHomepageSql,
   type LinkCheckState,
-} from "./brokenLinksModel"
+  type Result,
+  type Verdict,
+} from "./linkChecksModel"
 import { isCosmeticRedirect } from "@/lib/cosmeticRedirect"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
-// marking and cosmetic redirects from approval up, any other redirect only a
+// verdicts and cosmetic redirects from approval up, any other redirect only a
 // superadmin; replacing a link by hand happens in admin members
 
-const MEMBER_SOURCE = "names.web_link"
-
-// a marker of its own, as a link can sit in both queues
-const MEMBER_REDIRECT_APPLIED_SQL = `(COALESCE(b.comment, '') LIKE '% new link on member profiles [admin %')`
+// after "use new link" no profile carries the old link, and the replacement's
+// members are listed
+const MEMBER_REDIRECT_APPLIED_SQL = `(cur.items IS NULL AND nxt.items IS NOT NULL)`
 
 interface MemberOnLink {
   member_id: number
@@ -27,7 +29,7 @@ interface MemberOnLink {
 
 interface MemberLinkCheckRow {
   link: string
-  ok: boolean | null
+  verdict: Verdict | null
   state: LinkCheckState
   status: number | null
   msg: string | null
@@ -35,11 +37,12 @@ interface MemberLinkCheckRow {
   link_sm: string | null
   redir: string | null
   location: string | null
-  ok_h: string | null
-  old_cnt: number | null
-  old_days: number | null
+  rule: string | null
+  evidence: string | null
+  result: Result | null
+  since: string | null
+  checked: string
   sources: string[]
-  rundate: string
   // who carries the link now; after "use new link" the new link's members
   members: MemberOnLink[]
   // false once no profile carries the link any more
@@ -53,17 +56,20 @@ interface MemberProfileLink {
   web_link: string
   name_type: string
   rank: number
-  // false for a link added after the scan: unknown, so it counts as working
-  in_last_run: boolean
-  ok: boolean | null
+  // false for a link added after the last run: unknown, so it counts as
+  // working
+  checked: boolean
+  verdict: Verdict | null
+  result: Result | null
+  state: LinkCheckState | null
   status: number | null
   status_msg: string | null
   msg: string | null
   location: string | null
-  state: LinkCheckState | null
+  rule: string | null
+  evidence: string | null
+  since: string | null
   working: boolean
-  // set by an admin, not the script: only those can be taken back
-  admin_mark: boolean
 }
 
 interface MemberRepairRow {
@@ -81,8 +87,8 @@ interface MemberLinkRepairSummary {
   // as the first filter counts them
   links: number
   unreachable: number
-  // still on a profile
-  markedBroken: number
+  // still on a profile: a broken verdict, or a broken result where none holds
+  broken: number
 }
 
 interface MemberLinkCheckSummary {
@@ -97,14 +103,16 @@ interface MemberLinkCheckSummary {
 // aggregated once, not per row: names has no index starting with web_link, and
 // per-row lookups took ~2 s against ~60 ms (measured on a full-size sample)
 const MEMBER_CTES = `
+-- a link not checked yet counts as working; otherwise the verdict that holds,
+-- or the result where none does
 WITH member_links AS (
   SELECT n.member_id,
          n.web_link,
-         (lb.link IS NULL OR COALESCE(lb.ok, false)) AS working
+         COALESCE(l.check_ts IS NULL
+                  OR COALESCE(${VERDICT_SQL}, l.result) = 'ok', false) AS working
     FROM names n
-    LEFT JOIN brokenlinks lb
-      ON lb.link = n.web_link
-     AND lb.rundate = ${LAST_RUN_SQL}
+    LEFT JOIN linkchecks l
+      ON l.link = n.web_link
    WHERE n.name_type = 'link'
 ),
 member_working AS (
@@ -141,23 +149,21 @@ holders AS (
    GROUP BY n.web_link
 )`
 
-// an admin's ok is a comment plus okdate (the script writes no comment)
 const MEMBER_LINK_CHECK_FROM = `
-  FROM brokenlinks_v v
-  JOIN brokenlinks b
-    ON b.link = v.link
-   AND b.rundate = v.rundate
+  FROM linkchecks l
   LEFT JOIN httpcodes h
-    ON h.status = v.status
+    ON h.status = l.status
   LEFT JOIN holders cur
-    ON cur.web_link = v.link
+    ON cur.web_link = l.link
   LEFT JOIN holders nxt
-    ON nxt.web_link = v.location
+    ON nxt.web_link = l.replacement
    AND cur.items IS NULL
-   AND ${MEMBER_REDIRECT_APPLIED_SQL}
- WHERE (v.ok IS DISTINCT FROM true
-        OR (b.comment IS NOT NULL AND b.okdate >= v.rundate))
-   AND v.sources @> ARRAY['${MEMBER_SOURCE}']::text[]`
+ WHERE ${LISTED_SQL}
+   AND EXISTS (
+         SELECT FROM sourcelinks s
+          WHERE s.link = l.link
+            AND s.table_name = 'names'
+            AND s.fld_name = 'web_link')`
 
 const IN_SOURCE_SQL = `(cur.items IS NOT NULL)`
 
@@ -171,35 +177,41 @@ const memberLinkCheckRows = async (): Promise<MemberLinkCheckRow[]> => {
   const query = `
 ${MEMBER_CTES}
 SELECT
-    v.link::text AS link,
-    v.ok,
+    l.link::text AS link,
+    ${VERDICT_SQL} AS verdict,
     ${STATE_SQL} AS state,
-    v.status,
-    b.msg,
+    l.status,
+    l.error AS msg,
     h.msg AS status_msg,
-    v.link_sm,
-    v.redir,
-    v.location::text AS location,
-    v.ok_h,
-    v.old_cnt,
-    v.old_days,
-    v.sources,
-    v.rundate::text AS rundate,
+    l.link_sm,
+    l.redir,
+    l.location::text AS location,
+    l.rule,
+    l.evidence,
+    l.result,
+    l.since::text AS since,
+    l.check_ts::date::text AS checked,
+    ARRAY(
+      SELECT DISTINCT s.table_name || '.' || s.fld_name
+        FROM sourcelinks s
+       WHERE s.link = l.link
+       ORDER BY 1
+    ) AS sources,
     COALESCE(cur.items, nxt.items, '[]'::json) AS members,
     ${IN_SOURCE_SQL} AS in_source,
     ${MEMBER_REDIRECT_APPLIED_SQL} AS redirect_applied,
     ${NO_WORKING_LINK_SQL} AS no_working_link,
-    ${toHomepageSql("v.link", "v.location")} AS to_homepage
+    ${toHomepageSql("l.link", "l.location")} AS to_homepage
   ${MEMBER_LINK_CHECK_FROM}
  ORDER BY CASE
             WHEN NOT ${IN_SOURCE_SQL} THEN 3
-            WHEN v.ok IS NULL THEN 0
-            WHEN v.ok IS FALSE THEN 1
+            WHEN ${VERDICT_SQL} IS NULL THEN 0
+            WHEN ${VERDICT_SQL} = 'broken' THEN 1
             ELSE 2
           END,
           ${NO_WORKING_LINK_SQL} DESC,
-          v.old_days DESC NULLS LAST,
-          v.link
+          l.since NULLS LAST,
+          l.link
     `
 
   return await runQuery<MemberLinkCheckRow>(query)
@@ -209,10 +221,12 @@ const memberLinkCheckSummary = async (): Promise<MemberLinkCheckSummary> => {
   const query = `
 ${MEMBER_CTES}
 SELECT
-    ${LAST_RUN_SQL}::text AS rundate,
-    count(*) FILTER (WHERE v.ok IS NULL AND ${IN_SOURCE_SQL})::int AS to_check,
+    (SELECT max(check_ts)::date::text FROM linkchecks) AS rundate,
     count(*) FILTER (
-      WHERE v.ok IS NULL AND ${IN_SOURCE_SQL} AND ${STATE_SQL} = 'broken'
+      WHERE ${VERDICT_SQL} IS NULL AND ${IN_SOURCE_SQL}
+    )::int AS to_check,
+    count(*) FILTER (
+      WHERE ${VERDICT_SQL} IS NULL AND ${IN_SOURCE_SQL} AND ${STATE_SQL} = 'broken'
     )::int AS broken,
     (SELECT count(*)::int FROM member_working WHERE working = 0) AS unreachable
   ${MEMBER_LINK_CHECK_FROM}
@@ -249,7 +263,7 @@ type MemberRedirectResult =
     }
 
 /**
- * The target comes from the last run, never the browser. A profile locked by
+ * The target comes from linkchecks, never the browser. A profile locked by
  * another admin, or already carrying the new link (unique index), refuses the
  * whole change, by name. The member's own settings form has no version check
  * and can write the old link back (not addressed here).
@@ -262,28 +276,20 @@ const applyMemberRedirect = async (
   withTransaction(async (client) => {
     const found = await runQuery<{
       location: string | null
-      status: number | null
       to_homepage: boolean
     }>(
       `
-SELECT b.location::text AS location,
-       b.status,
-       ${toHomepageSql("b.link", "b.location")} AS to_homepage
-  FROM brokenlinks b
- WHERE b.link = $1
-   AND b.rundate = ${LAST_RUN_SQL}
+SELECT l.location::text AS location,
+       ${toHomepageSql("l.link", "l.location")} AS to_homepage
+  FROM linkchecks l
+ WHERE l.link = $1
    FOR UPDATE
       `,
       [link],
       client
     )
     const row = found[0]
-    if (
-      !row ||
-      !row.location ||
-      (row.status !== 301 && row.status !== 308) ||
-      row.to_homepage
-    ) {
+    if (!row || !row.location || row.to_homepage) {
       return { ok: false, reason: "not-applicable" }
     }
     if (!allowAny && !isCosmeticRedirect(link, row.location)) {
@@ -360,43 +366,44 @@ SELECT DISTINCT d.name::text AS display_name
       )) ?? 0
 
     await runUpdateQuery(
-      `
-UPDATE brokenlinks
-   SET comment = to_char(CURRENT_DATE, 'YYYY-MM-DD')
-                 || ' new link on member profiles [admin ' || $2::text || ']'
- WHERE link = $1
-   AND rundate = ${LAST_RUN_SQL}
-      `,
-      [link, adminMemberId],
+      `UPDATE linkchecks SET replacement = $2 WHERE link = $1`,
+      [link, target],
       client
     )
 
     return { ok: true, profiles }
   })
 
-// members without any link are not listed: the scan knows nothing about them
+// members without any link are not listed: the check knows nothing about them.
+// a link is broken by a person's verdict, or by the result where none holds
 const MEMBER_REPAIR_CTES = `
 WITH member_link_rows AS (
   SELECT n.member_id,
          n.name_type::text AS name_type,
          n.rank,
          n.web_link::text AS web_link,
-         (v.link IS NOT NULL) AS in_last_run,
-         v.ok,
-         v.status,
-         v.location::text AS location,
-         v.msg,
+         (l.check_ts IS NOT NULL) AS checked,
+         ${VERDICT_SQL} AS verdict,
+         l.result,
+         CASE WHEN l.check_ts IS NULL THEN NULL ELSE ${STATE_SQL} END AS state,
+         l.status,
          h.msg AS status_msg,
-         CASE WHEN v.link IS NULL THEN NULL ELSE ${STATE_SQL} END AS state,
+         l.error AS msg,
+         l.location::text AS location,
+         l.rule,
+         l.evidence,
+         l.since::text AS since,
          (n.name_type = 'link'
-          AND (v.link IS NULL OR COALESCE(v.ok, false))) AS working,
-         (v.comment IS NOT NULL AND v.okdate >= v.rundate) AS admin_mark
+          AND COALESCE(l.check_ts IS NULL
+                       OR COALESCE(${VERDICT_SQL}, l.result) = 'ok', false))
+           AS working,
+         COALESCE(${VERDICT_SQL}, l.result) IS NOT DISTINCT FROM 'broken'
+           AS broken
     FROM names n
-    LEFT JOIN brokenlinks v
-      ON v.link = n.web_link
-     AND v.rundate = ${LAST_RUN_SQL}
+    LEFT JOIN linkchecks l
+      ON l.link = n.web_link
     LEFT JOIN httpcodes h
-      ON h.status = v.status
+      ON h.status = l.status
    WHERE n.web_link IS NOT NULL
 ),
 member_flags AS (
@@ -404,14 +411,14 @@ member_flags AS (
          count(*) FILTER (WHERE name_type = 'link')::int AS web_links,
          count(*) FILTER (WHERE name_type = 'link' AND working)::int
            AS working_links,
-         count(*) FILTER (WHERE ok IS FALSE)::int AS marked_broken
+         count(*) FILTER (WHERE broken)::int AS broken
     FROM member_link_rows
    GROUP BY member_id
 ),
 targets AS (
   SELECT * FROM member_flags
    WHERE (web_links > 0 AND working_links = 0)
-      OR marked_broken > 0
+      OR broken > 0
 )`
 
 const memberLinkRepairRows = async (): Promise<MemberRepairRow[]> => {
@@ -421,20 +428,23 @@ SELECT m.member_id,
        d.name::text AS display_name,
        m.slug::text AS slug,
        m.member_status::text AS member_status,
-       ${LAST_RUN_SQL}::text AS rundate,
+       (SELECT max(check_ts)::date::text FROM linkchecks) AS rundate,
        json_agg(json_build_object(
          'web_link', r.web_link,
          'name_type', r.name_type,
          'rank', r.rank,
-         'in_last_run', r.in_last_run,
-         'ok', r.ok,
+         'checked', r.checked,
+         'verdict', r.verdict,
+         'result', r.result,
+         'state', r.state,
          'status', r.status,
          'status_msg', r.status_msg,
          'msg', r.msg,
          'location', r.location,
-         'state', r.state,
-         'working', r.working,
-         'admin_mark', r.admin_mark
+         'rule', r.rule,
+         'evidence', r.evidence,
+         'since', r.since,
+         'working', r.working
        ) ORDER BY r.name_type, r.rank, r.web_link) AS links
   FROM targets t
   JOIN members m
@@ -445,30 +455,27 @@ SELECT m.member_id,
   JOIN member_link_rows r
     ON r.member_id = m.member_id
  GROUP BY m.member_id, d.name, m.slug, m.member_status,
-          t.web_links, t.working_links, t.marked_broken
+          t.web_links, t.working_links, t.broken
  ORDER BY (t.working_links = 0 AND t.web_links > 0) DESC,
-          t.marked_broken DESC,
+          t.broken DESC,
           d.name
     `
 
   return await runQuery<MemberRepairRow>(query)
 }
 
-// marked_broken counts links, so a link on two profiles counts once
+// broken counts links, so a link on two profiles counts once
 const memberLinkRepairSummary = async (): Promise<MemberLinkRepairSummary> => {
   const query = `
 ${MEMBER_REPAIR_CTES}
-SELECT ${LAST_RUN_SQL}::text AS rundate,
+SELECT (SELECT max(check_ts)::date::text FROM linkchecks) AS rundate,
        (SELECT count(*) FROM targets)::int AS members,
        (SELECT count(*) FROM member_link_rows r
          JOIN targets t ON t.member_id = r.member_id)::int AS links,
        (SELECT count(*) FROM targets
          WHERE web_links > 0 AND working_links = 0)::int AS unreachable,
-       (SELECT count(*) FROM brokenlinks b
-         WHERE b.rundate = ${LAST_RUN_SQL}
-           AND b.ok IS FALSE
-           AND EXISTS (SELECT 1 FROM names n WHERE n.web_link = b.link)
-       )::int AS marked_broken
+       (SELECT count(DISTINCT web_link) FROM member_link_rows
+         WHERE broken)::int AS broken
     `
 
   const rows = await runQuery<{
@@ -476,7 +483,7 @@ SELECT ${LAST_RUN_SQL}::text AS rundate,
     members: number
     links: number
     unreachable: number
-    marked_broken: number
+    broken: number
   }>(query)
 
   return {
@@ -484,7 +491,7 @@ SELECT ${LAST_RUN_SQL}::text AS rundate,
     members: rows[0]?.members ?? 0,
     links: rows[0]?.links ?? 0,
     unreachable: rows[0]?.unreachable ?? 0,
-    markedBroken: rows[0]?.marked_broken ?? 0,
+    broken: rows[0]?.broken ?? 0,
   }
 }
 

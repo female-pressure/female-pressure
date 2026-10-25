@@ -1,0 +1,131 @@
+import type { Failure } from "./ask.ts"
+import { decide, type Asked, type Decision, type Queue } from "./decide.ts"
+import type { Answer, HostVerdict } from "./rule.ts"
+import { applies, type NamedRule } from "./rules.ts"
+
+const permanent = (status: number) => status === 301 || status === 308
+
+// a link has moved only if its own first answer is 301 or 308; then the target
+// of the last permanent hop in that opening run: rule C4
+function movedTo(answer: Answer | Failure): string | null {
+  let location: string | null = null
+  for (const hop of answer.hops) {
+    if (!permanent(hop.status)) {
+      break
+    }
+    location = hop.location
+  }
+  return location
+}
+
+export interface LinkRow {
+  link: string
+  host: string
+  // the host's verdict from linkcheck_hosts: rules H1 to H3
+  hostVerdict: string
+  medium: string
+}
+
+export interface Outcome {
+  link: string
+  result: "ok" | "broken" | null
+  rule: string | null
+  evidence: string
+  status: number | null
+  error: string | null
+  redir: string | null
+  location: string | null
+  checkTs: string
+  // nothing decided while a rule that applies sat the run out: the row keeps
+  // what the last run that could ask wrote
+  keep: boolean
+}
+
+// the first rule with a result decides. status and redirects come from the
+// answer it decided on, or, where nothing decided, from the last website or
+// host rule's answer. an api rule's answer leaves them empty
+function outcome(
+  link: string,
+  tried: [NamedRule, Decision][],
+  held: boolean
+): Outcome {
+  const decided = tried.find(([, decision]) => decision.result)
+  const [rule, decision] = decided ?? [null, null]
+  const seen = decided
+    ? rule?.checker === "api"
+      ? undefined
+      : decision?.answer
+    : tried.findLast(([r, d]) => r.checker !== "api" && d.answer)?.[1].answer
+  const failed = seen && "failed" in seen ? seen : null
+  const redirects = seen?.hops
+    .filter((hop) => hop.status >= 300 && hop.status < 400)
+    .map((hop) => hop.status)
+  return {
+    link,
+    result:
+      decision?.result === "alive"
+        ? "ok"
+        : decision?.result === "dead"
+          ? "broken"
+          : null,
+    rule: rule?.name ?? null,
+    evidence: (decided
+      ? (decision?.evidence ?? "")
+      : tried.length
+        ? tried.map(([r, d]) => `${r.name}: ${d.evidence ?? ""}`).join("; ")
+        : "no rule applies"
+    ).slice(0, 1000),
+    status: !seen ? null : "failed" in seen ? seen.failed : seen.status,
+    error: failed ? failed.message : null,
+    redir: redirects?.length ? redirects.join(" ") : null,
+    location: seen ? movedTo(seen) : null,
+    checkTs: new Date().toISOString(),
+    keep: held && !decided,
+  }
+}
+
+// a link's rules in order: its medium's api rules, then its website rules
+// (rule C1). only a link none of them applies to goes to the host rule
+const rulesFor = (rules: NamedRule[], row: LinkRow) => {
+  const own = [
+    ...rules.filter((r) => r.checker === "api" && r.medium === row.medium),
+    ...rules.filter((r) => r.checker === "website" && r.medium === row.medium),
+  ].filter((r) => applies(r, row.link))
+  return own.length
+    ? own
+    : rules.filter((r) => r.checker === "host" && applies(r, row.link))
+}
+
+// one link through its rules: the first result decides. a rule that failed its
+// check is not asked
+export async function checkLink(
+  row: LinkRow,
+  rules: NamedRule[],
+  skipped: Set<string>,
+  queue: Queue
+): Promise<Outcome> {
+  // a medium's requests share one queue, whichever rule asks; others the host's
+  const key = row.medium || row.host
+  const asked: Asked = new Map()
+  const tried: [NamedRule, Decision][] = []
+  let held = false
+  for (const rule of rulesFor(rules, row)) {
+    if (skipped.has(rule.name)) {
+      held = true
+      continue
+    }
+    const decision = await decide(
+      rule,
+      row.link,
+      row.hostVerdict as HostVerdict,
+      queue,
+      key,
+      asked
+    )
+    tried.push([rule, decision])
+    if (decision.result) {
+      break
+    }
+  }
+  return outcome(row.link, tried, held)
+}

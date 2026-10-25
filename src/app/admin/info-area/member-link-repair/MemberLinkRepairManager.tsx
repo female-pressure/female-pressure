@@ -10,6 +10,7 @@ import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
+import type { Verdict } from "@/db/models/linkChecksModel"
 import type {
   MemberProfileLink,
   MemberRepairRow,
@@ -60,21 +61,21 @@ const hasNoWorkingLink = (row: MemberRepairRow) => {
   return links.length > 0 && links.every((link) => !link.working)
 }
 
-const markedBrokenCount = (row: MemberRepairRow) =>
-  row.links.filter((link) => link.ok === false).length
+// a person's verdict, or the machine's result where none holds
+const isBroken = (link: MemberProfileLink) =>
+  (link.verdict ?? link.result) === "broken"
 
-const matchesFilter = (row: MemberRepairRow, filter: RepairFilter) =>
-  filter === "unreachable" ? hasNoWorkingLink(row) : true
+const brokenCount = (row: MemberRepairRow) => row.links.filter(isBroken).length
 
 const linkState = (link: MemberProfileLink) => {
-  if (!link.in_last_run) {
-    return "not in the last scan"
+  if (!link.checked) {
+    return "not checked yet"
   }
-  if (link.ok === true) {
-    return link.admin_mark ? "marked ok" : "ok"
+  if (link.verdict !== null) {
+    return `marked ${link.verdict}`
   }
-  if (link.ok === false) {
-    return "marked broken"
+  if (link.result === "ok" && link.location === null) {
+    return "ok"
   }
   return link.state ?? "undecided"
 }
@@ -88,9 +89,52 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
   const [busyLink, setBusyLink] = useState<string | null>(null)
   const router = useRouter()
 
+  // a member shown once stays for the whole visit, in every filter and search
+  // she was found in: a refetch updates her links, only a reload removes her.
+  // so a verdict given here can be taken back
+  const [shownUnreachable, setShownUnreachable] = useState(
+    () => new Set(rows.filter(hasNoWorkingLink).map((row) => row.member_id))
+  )
+  const [shownStates, setShownStates] = useState(
+    () => new Map(rows.map((row) => [row.member_id, row.links.map(linkState)]))
+  )
+
   useEffect(() => {
-    setItems(rows)
+    setItems((current) => {
+      const fresh = new Map(rows.map((row) => [row.member_id, row]))
+      const known = new Set(current.map((row) => row.member_id))
+      return [
+        ...current.map((row) => fresh.get(row.member_id) ?? row),
+        ...rows.filter((row) => !known.has(row.member_id)),
+      ]
+    })
+    setShownUnreachable(
+      (current) =>
+        new Set([
+          ...current,
+          ...rows.filter(hasNoWorkingLink).map((row) => row.member_id),
+        ])
+    )
+    setShownStates((current) => {
+      const next = new Map(current)
+      for (const row of rows) {
+        next.set(row.member_id, [
+          ...(next.get(row.member_id) ?? []),
+          ...row.links.map(linkState),
+        ])
+      }
+      return next
+    })
   }, [rows])
+
+  // members the last fetch no longer lists: nothing left to fix
+  const listed = useMemo(
+    () => new Set(rows.map((row) => row.member_id)),
+    [rows]
+  )
+
+  const matchesFilter = (row: MemberRepairRow, key: RepairFilter) =>
+    key === "unreachable" ? shownUnreachable.has(row.member_id) : true
 
   // links are fixed in admin members, in another tab: refetch on return
   useRefreshWhenVisible(() => router.refresh())
@@ -108,7 +152,14 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
       }
       return (
         (row.display_name ?? "").toLowerCase().includes(term) ||
-        row.links.some((link) => link.web_link.toLowerCase().includes(term))
+        row.links.some(
+          (link) =>
+            link.web_link.toLowerCase().includes(term) ||
+            linkState(link).includes(term)
+        ) ||
+        (shownStates.get(row.member_id) ?? []).some((state) =>
+          state.includes(term)
+        )
       )
     })
   }, [items, filter, searchTerm])
@@ -122,7 +173,7 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
   const countFor = (key: RepairFilter) =>
     key === "all"
       ? items.reduce((total, row) => total + row.links.length, 0)
-      : items.filter((row) => matchesFilter(row, key)).length
+      : items.filter(hasNoWorkingLink).length
 
   const handleFilter = (next: RepairFilter) => {
     setFilter(next)
@@ -134,14 +185,14 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
     setCurrentPage(0)
   }
 
-  // same route as the queues; a link marked ok counts as working again
-  const decide = async (link: string, ok: boolean | null) => {
+  // same route as the queues; an ok verdict makes a link count as working
+  const decide = async (link: string, verdict: Verdict | null) => {
     setBusyLink(link)
     try {
       const response = await fetch("/api/admin/link-check", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ link, ok }),
+        body: JSON.stringify({ link, verdict }),
       })
       if (!response.ok) {
         const body = await response.json().catch(() => null)
@@ -155,20 +206,19 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
             entry.web_link === link
               ? {
                   ...entry,
-                  ok,
-                  admin_mark: ok !== null,
+                  verdict,
                   working:
                     entry.name_type === "link" &&
-                    (!entry.in_last_run || ok === true),
+                    (!entry.checked || (verdict ?? entry.result) === "ok"),
                 }
               : entry
           ),
         }))
       )
       showSuccess(
-        ok === true
+        verdict === "ok"
           ? "link marked ok"
-          : ok === false
+          : verdict === "broken"
             ? "link marked broken"
             : "decision taken back"
       )
@@ -183,9 +233,7 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
     <>
       <Flash flash={flash} onClear={clearFlash} />
 
-      <p className={styles.intro}>
-        from the last scan [{rundate ?? "no scan yet"}]
-      </p>
+      <p className={styles.dates}>last check [{rundate ?? "no check yet"}]</p>
 
       <div className={styles.chips}>
         {FILTERS.map((entry) => (
@@ -204,7 +252,7 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
         <div className={styles.searchControl}>
           <SearchInput
             type="full-width"
-            placeholder="search by member or url…"
+            placeholder="search by member, url, or state…"
             value={searchTerm}
             onChange={handleSearch}
           />
@@ -222,9 +270,12 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
         ) : (
           pagedRows.map((row) => {
             const statusLabel = STATUS_LABELS[row.member_status]
-            const broken = markedBrokenCount(row)
+            const broken = brokenCount(row)
             return (
-              <div key={row.member_id} className={styles.repairRow}>
+              <div
+                key={row.member_id}
+                className={`${styles.repairRow} ${listed.has(row.member_id) ? "" : styles.rowDecided}`}
+              >
                 <div className={styles.repairHead}>
                   {row.slug ? (
                     <Link
@@ -259,8 +310,8 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
                   {broken > 0 && (
                     <span className={styles.noTarget}>
                       {broken === 1
-                        ? "1 link marked broken"
-                        : `${broken} links marked broken`}
+                        ? "1 link broken"
+                        : `${broken} links broken`}
                     </span>
                   )}
                 </div>
@@ -297,6 +348,16 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
                           {link.msg && (
                             <span className={styles.msg}>{link.msg}</span>
                           )}
+                          {link.rule && <span>rule: {link.rule}</span>}
+                          {link.evidence &&
+                            !(link.msg && link.evidence.includes(link.msg)) && (
+                              <span>{link.evidence}</span>
+                            )}
+                          {link.since && (
+                            <span>
+                              {link.result ?? "undecided"} since {link.since}
+                            </span>
+                          )}
                         </div>
 
                         {link.location && (
@@ -315,14 +376,15 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
                       </div>
 
                       <div className={styles.actions}>
-                        {!link.in_last_run ||
-                        (link.ok === true &&
-                          !link.admin_mark) ? null : link.ok === null ? (
+                        {!link.checked ||
+                        (link.verdict === null &&
+                          link.result === "ok") ? null : link.verdict ===
+                          null ? (
                           <>
                             <button
                               type="button"
                               disabled={busyLink === link.web_link}
-                              onClick={() => decide(link.web_link, true)}
+                              onClick={() => decide(link.web_link, "ok")}
                             >
                               mark ok
                             </button>
@@ -330,20 +392,29 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
                               type="button"
                               className={styles.broken}
                               disabled={busyLink === link.web_link}
-                              onClick={() => decide(link.web_link, false)}
+                              onClick={() => decide(link.web_link, "broken")}
                             >
                               mark broken
                             </button>
                           </>
                         ) : (
-                          <button
-                            type="button"
-                            className={!link.ok ? styles.broken : undefined}
-                            disabled={busyLink === link.web_link}
-                            onClick={() => decide(link.web_link, null)}
-                          >
-                            undo
-                          </button>
+                          <>
+                            <span className={styles.decided}>
+                              marked {link.verdict}
+                            </span>
+                            <button
+                              type="button"
+                              className={
+                                link.verdict === "broken"
+                                  ? styles.broken
+                                  : undefined
+                              }
+                              disabled={busyLink === link.web_link}
+                              onClick={() => decide(link.web_link, null)}
+                            >
+                              undo
+                            </button>
+                          </>
                         )}
                       </div>
                     </div>

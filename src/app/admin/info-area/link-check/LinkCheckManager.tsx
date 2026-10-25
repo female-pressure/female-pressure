@@ -11,7 +11,11 @@ import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
-import type { LinkCheckRow, LinkCheckState } from "@/db/models/brokenLinksModel"
+import type {
+  LinkCheckRow,
+  LinkCheckState,
+  Verdict,
+} from "@/db/models/linkChecksModel"
 import styles from "./page.module.scss"
 
 type Props = {
@@ -35,7 +39,7 @@ const SOURCE_GROUPS = [
   {
     key: "podcast",
     label: "podcast",
-    sources: ["podcasts.podcast_link", "podcasts.description_html"],
+    sources: ["podcasts.podcast_link", "podcast_desclinks.desclink"],
   },
   {
     key: "events",
@@ -103,8 +107,6 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
   const [applyError, setApplyError] = useState<string | null>(null)
   const router = useRouter()
 
-  // the server sends the rows in the page's order; a click changes a row in
-  // place, the order is rebuilt on the next fetch
   useEffect(() => {
     setItems(rows)
   }, [rows])
@@ -113,10 +115,24 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
   // this tab refetches: a link that has left its source then moves to the back
   useRefreshWhenVisible(() => router.refresh())
 
-  const rundate = items[0]?.rundate ?? null
+  const lastCheck = items.reduce<string | null>(
+    (latest, row) =>
+      latest === null || row.checked > latest ? row.checked : latest,
+    null
+  )
 
+  // longest unchanged first, so a row keeps its place when marked or undone;
+  // links no longer in any source last
   const tabRows = useMemo(
-    () => items.filter((row) => row.state === tab),
+    () =>
+      items
+        .filter((row) => row.state === tab)
+        .sort(
+          (a, b) =>
+            Number(!a.in_source) - Number(!b.in_source) ||
+            (a.since ?? "~").localeCompare(b.since ?? "~") ||
+            a.link.localeCompare(b.link)
+        ),
     [items, tab]
   )
 
@@ -146,7 +162,7 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
   // only undecided rows count, so the numbers fall as the queue is worked
   // through — by a mark, or by fixing the link at its source
   const openRows = useMemo(
-    () => items.filter((row) => row.ok === null && row.in_source),
+    () => items.filter((row) => row.verdict === null && row.in_source),
     [items]
   )
 
@@ -170,13 +186,13 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
 
   // the row stays put and shows the decision, so it can be taken back without
   // hunting for it; the next load drops it
-  const decide = async (row: LinkCheckRow, ok: boolean | null) => {
+  const decide = async (row: LinkCheckRow, verdict: Verdict | null) => {
     setBusyLink(row.link)
     try {
       const response = await fetch("/api/admin/link-check", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ link: row.link, ok }),
+        body: JSON.stringify({ link: row.link, verdict }),
       })
       if (!response.ok) {
         const body = await response.json().catch(() => null)
@@ -184,12 +200,14 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
         return
       }
       setItems((current) =>
-        current.map((item) => (item.link === row.link ? { ...item, ok } : item))
+        current.map((item) =>
+          item.link === row.link ? { ...item, verdict } : item
+        )
       )
       showSuccess(
-        ok === true
+        verdict === "ok"
           ? "link marked ok"
-          : ok === false
+          : verdict === "broken"
             ? "link marked broken"
             : "decision taken back"
       )
@@ -257,14 +275,13 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
     <>
       <Flash flash={flash} onClear={clearFlash} />
 
+      <p className={styles.dates}>last check [{lastCheck ?? "no check yet"}]</p>
+
       <p className={styles.intro}>
-        links from the last scan [{rundate ?? "no scan yet"}] that are not on a
-        member profile: press review, links, podcast, events and projects.
-        marking a link ok or broken is recorded in the scan, it does not change
-        the link itself. use “open in …” to fix or remove it where it lives. the{" "}
-        <span className={styles.introTab}>buttons</span> below pick a state; the{" "}
-        <span className={styles.introFilter}>filters</span> under them apply to
-        that state only.
+        links from press review, links, podcast, events and projects. use “open
+        in …” to fix or remove a broken link where it lives. pick a link state
+        with the buttons below [undecided, broken, redirected], apply the
+        filters under them to that state only.
       </p>
 
       <div className={styles.tabs}>
@@ -329,7 +346,7 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
           pagedRows.map((row) => (
             <div
               key={row.link}
-              className={`${styles.row} ${row.ok !== null || !row.in_source ? styles.rowDecided : ""}`}
+              className={`${styles.row} ${row.verdict !== null || !row.in_source ? styles.rowDecided : ""}`}
             >
               <div className={styles.rowMain}>
                 <div className={styles.linkLine}>
@@ -347,15 +364,20 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
                 </div>
 
                 <div className={styles.statusLine}>
-                  <span className={styles.status}>{row.status ?? "?"}</span>
+                  {row.status !== null && (
+                    <span className={styles.status}>{row.status}</span>
+                  )}
                   {row.status_msg && <span>{row.status_msg}</span>}
                   {row.msg && <span className={styles.msg}>{row.msg}</span>}
                   {row.redir && <span>redirects: {row.redir}</span>}
-                  {row.ok_h && <span>headers: {row.ok_h}</span>}
-                  {row.old_days !== null && row.old_days > 0 && (
+                  {row.rule && <span>rule: {row.rule}</span>}
+                  {row.evidence &&
+                    !(row.msg && row.evidence.includes(row.msg)) && (
+                      <span>{row.evidence}</span>
+                    )}
+                  {row.since && (
                     <span>
-                      unchanged for {row.old_days} days [{row.old_cnt ?? 0}{" "}
-                      earlier runs]
+                      {row.result ?? "undecided"} since {row.since}
                     </span>
                   )}
                 </div>
@@ -446,22 +468,23 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
                     <span className={styles.noTarget}>
                       {row.redirect_applied
                         ? "new link written, the links above lead to it"
-                        : `no longer in any source: fixed or removed there since the scan of ${row.rundate}`}
+                        : `no longer in any source: fixed or removed there since the check of ${row.checked}`}
                     </span>
                   )}
                 </div>
               </div>
 
               <div className={styles.actions}>
-                {row.ok === null && !row.in_source ? null : row.ok === null ? (
+                {row.verdict === null && !row.in_source ? null : row.verdict ===
+                  null ? (
                   <>
-                    {/* ok is stored against the old url, which on a redirect
+                    {/* an ok verdict is stored against the old url, which on a redirect
                         would claim the old url is fine */}
                     {row.state !== "redirected" && (
                       <button
                         type="button"
                         disabled={busyLink === row.link}
-                        onClick={() => decide(row, true)}
+                        onClick={() => decide(row, "ok")}
                       >
                         mark ok
                       </button>
@@ -483,7 +506,7 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
                       type="button"
                       className={styles.broken}
                       disabled={busyLink === row.link}
-                      onClick={() => decide(row, false)}
+                      onClick={() => decide(row, "broken")}
                     >
                       mark broken
                     </button>
@@ -491,11 +514,13 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
                 ) : (
                   <>
                     <span className={styles.decided}>
-                      {row.ok ? "marked ok" : "marked broken"}
+                      {row.verdict === "ok" ? "marked ok" : "marked broken"}
                     </span>
                     <button
                       type="button"
-                      className={!row.ok ? styles.broken : undefined}
+                      className={
+                        row.verdict === "broken" ? styles.broken : undefined
+                      }
                       disabled={busyLink === row.link}
                       onClick={() => decide(row, null)}
                     >

@@ -1,18 +1,14 @@
 @use "../../../../styles/variables.module" as v;
 @use "../../../../styles/mixins.module" as m;
 
+.dates {
+  font-size: 13px;
+  color: v.$deceased;
+}
+
 .intro {
+  max-width: v.$content-max-width;
   margin-bottom: v.$small-gap;
-}
-
-.introTab {
-  color: v.$admin-tab-info-area;
-  font-weight: bold;
-}
-
-.introFilter {
-  color: v.$admin-text;
-  font-weight: bold;
 }
 
 .tabs {
@@ -261,12 +257,6 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start;
   gap: v.$small-gap;
-
-  // a link here is two lines, so the buttons sit beside each other instead of
-  // stacking as they do on the queues, where a row is much taller
-  .actions {
-    flex-direction: row;
-  }
 }
 
 .memberEntry {

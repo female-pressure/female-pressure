@@ -1,27 +1,27 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
 
-import { setLinkOk } from "@/db/models/brokenLinksModel"
+import { setVerdict } from "@/db/models/linkChecksModel"
 import { requireAdminSection } from "@/lib/auth-server"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
-// ok: true alive, false broken, null back to undecided (the undo). link is the
-// row's primary key in the last scan, so nothing else identifies it
-const linkOkSchema = z.object({
+// verdict: null takes it back (the undo). link is the row's primary key in
+// linkchecks, so nothing else identifies it
+const verdictSchema = z.object({
   link: z.string().trim().min(1),
-  ok: z.boolean().nullable(),
+  verdict: z.enum(["ok", "broken"]).nullable(),
 })
 
-// info-area, not edit-pages: this writes brokenlinks.ok and its comment and
-// nothing else, so it sits at the level of the page it is called from. the
-// admin's member id goes into the comment.
+// info-area, not edit-pages: this writes the verdict in linkchecks and its row
+// in linkcheck_changes and nothing else, so it sits at the level of the page it
+// is called from. the admin's member id goes into both.
 export async function PATCH(req: NextRequest) {
   const { denied, adminMemberId } = await requireAdminSection("info-area")
   if (denied) {
     return denied
   }
   try {
-    const parsed = linkOkSchema.safeParse(await req.json())
+    const parsed = verdictSchema.safeParse(await req.json())
     if (!parsed.success) {
       return NextResponse.json(
         {
@@ -31,11 +31,11 @@ export async function PATCH(req: NextRequest) {
       )
     }
 
-    const { link, ok } = parsed.data
-    const updated = await setLinkOk(link, ok, adminMemberId)
+    const { link, verdict } = parsed.data
+    const updated = await setVerdict(link, verdict, adminMemberId)
     if (!updated) {
       return NextResponse.json(
-        { error: "this link is not part of the latest scan any more" },
+        { error: "this link is not checked any more" },
         { status: 404 }
       )
     }

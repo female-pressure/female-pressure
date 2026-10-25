@@ -9,9 +9,9 @@ import {
   type TopTaxonomyMetric,
 } from "@/db/models/adminInfoModel"
 import {
-  staticLinkSummary,
   linkCheckSummary,
-} from "@/db/models/brokenLinksModel"
+  staticLinkSummary,
+} from "@/db/models/linkChecksModel"
 import {
   memberLinkCheckSummary,
   memberLinkRepairSummary,

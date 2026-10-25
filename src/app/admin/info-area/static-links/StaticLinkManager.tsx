@@ -8,11 +8,13 @@ import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
-import type { StaticLinkRow } from "@/db/models/brokenLinksModel"
+import type { StaticLinkRow, Verdict } from "@/db/models/linkChecksModel"
 import styles from "./page.module.scss"
 
 type Props = {
   rows: StaticLinkRow[]
+  // when the shipped list was last loaded into staticlinks
+  loaded: string | null
   // superadmin: the second tab, where a link marked broken waits for a commit
   isSuperadmin: boolean
 }
@@ -42,7 +44,7 @@ const pageHrefFor = (place: string): string | null => {
   return `/${segments.join("/")}`
 }
 
-const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
+const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [items, setItems] = useState(rows)
   const [tab, setTab] = useState<TabKey>("check")
@@ -51,31 +53,43 @@ const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
   const [busyLink, setBusyLink] = useState<string | null>(null)
   const router = useRouter()
 
-  // the order is the server's, rebuilt on the next fetch
   useEffect(() => {
     setItems(rows)
   }, [rows])
 
-  // fixes arrive with the next scan, so coming back here refetches
+  // fixes arrive with the next check, so coming back here refetches
   useRefreshWhenVisible(() => router.refresh())
 
-  const rundate = items[0]?.rundate ?? null
+  const lastCheck = items.reduce<string | null>(
+    (latest, row) =>
+      latest === null || row.checked > latest ? row.checked : latest,
+    null
+  )
 
-  // the tab goes by the state a row arrived in, so a row just marked stays
-  // put and can be taken back; the next load moves it
   const arrivedAs = useMemo(
-    () => new Map(rows.map((row) => [row.link, row.ok])),
+    () => new Map(rows.map((row) => [row.link, row.verdict])),
     [rows]
   )
 
-  // to check: nobody had decided. to fix: marked broken, waiting for a commit
+  // to check: nobody decided. to fix: marked broken, waiting for a commit. a
+  // row marked broken moves to "to fix" at once; one marked ok or fixed stays
+  // where it was, so it can be taken back. longest unchanged first, so an
+  // undone row returns to its place
   const tabRows = useMemo(
     () =>
-      items.filter((row) =>
-        tab === "check"
-          ? arrivedAs.get(row.link) === null
-          : arrivedAs.get(row.link) === false
-      ),
+      items
+        .filter((row) =>
+          tab === "check"
+            ? row.verdict === null ||
+              (row.verdict === "ok" && arrivedAs.get(row.link) === null)
+            : row.verdict === "broken" ||
+              (row.verdict === "ok" && arrivedAs.get(row.link) === "broken")
+        )
+        .sort(
+          (a, b) =>
+            (a.since ?? "~").localeCompare(b.since ?? "~") ||
+            a.link.localeCompare(b.link)
+        ),
     [items, arrivedAs, tab]
   )
 
@@ -98,8 +112,8 @@ const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
     currentPage * PAGE_SIZE + PAGE_SIZE
   )
 
-  const toCheckCount = items.filter((row) => row.ok === null).length
-  const toFixCount = items.filter((row) => row.ok === false).length
+  const toCheckCount = items.filter((row) => row.verdict === null).length
+  const toFixCount = items.filter((row) => row.verdict === "broken").length
 
   const handleTab = (next: TabKey) => {
     if (next === "fix" && !isSuperadmin) {
@@ -115,13 +129,13 @@ const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
   }
 
   // the row shows its new state in place
-  const decide = async (row: StaticLinkRow, ok: boolean | null) => {
+  const decide = async (row: StaticLinkRow, verdict: Verdict | null) => {
     setBusyLink(row.link)
     try {
       const response = await fetch("/api/admin/link-check", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ link: row.link, ok }),
+        body: JSON.stringify({ link: row.link, verdict }),
       })
       if (!response.ok) {
         const body = await response.json().catch(() => null)
@@ -129,17 +143,19 @@ const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
         return
       }
       setItems((current) =>
-        current.map((item) => (item.link === row.link ? { ...item, ok } : item))
+        current.map((item) =>
+          item.link === row.link ? { ...item, verdict } : item
+        )
       )
       showSuccess(
-        ok === true
+        verdict === "ok"
           ? tab === "fix"
-            ? "off the list, the next scan judges it afresh"
+            ? "off the list, the next check judges it afresh"
             : "link marked ok"
-          : ok === false
+          : verdict === "broken"
             ? "link marked broken, it moves to “to fix”"
             : tab === "fix"
-              ? "off the list, the next scan decides"
+              ? "broken mark taken back, it moves to “to check”"
               : "decision taken back"
       )
     } catch {
@@ -153,13 +169,15 @@ const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
     <>
       <Flash flash={flash} onClear={clearFlash} />
 
+      <p className={styles.dates}>
+        last check [{lastCheck ?? "no check yet"}] &middot; list loaded{" "}
+        {loaded ?? "never"}
+      </p>
+
       <p className={styles.intro}>
-        links from the last scan [{rundate ?? "no scan yet"}] that are written
-        into the app&rsquo;s own code instead of the database. marking a link ok
-        or broken is recorded in the scan, it does not change the link itself
-        &mdash; a static link is repaired by a commit and a deploy, so the
-        places below say which file and line to open, and link to the page they
-        are on where there is one.
+        links from the app&rsquo;s code. a static link is repaired by a code
+        change, a commit, and a deploy. the places below say where to find the
+        link.
       </p>
 
       <div className={styles.tabs}>
@@ -213,7 +231,9 @@ const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
             <div
               key={row.link}
               className={`${styles.row} ${
-                row.ok !== arrivedAs.get(row.link) ? styles.rowDecided : ""
+                row.verdict !== (tab === "check" ? null : "broken")
+                  ? styles.rowDecided
+                  : ""
               }`}
             >
               <div className={styles.rowMain}>
@@ -232,15 +252,20 @@ const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
                 </div>
 
                 <div className={styles.statusLine}>
-                  <span className={styles.status}>{row.status ?? "?"}</span>
+                  {row.status !== null && (
+                    <span className={styles.status}>{row.status}</span>
+                  )}
                   {row.status_msg && <span>{row.status_msg}</span>}
                   {row.msg && <span className={styles.msg}>{row.msg}</span>}
                   {row.redir && <span>redirects: {row.redir}</span>}
-                  {row.ok_h && <span>headers: {row.ok_h}</span>}
-                  {row.old_days !== null && row.old_days > 0 && (
+                  {row.rule && <span>rule: {row.rule}</span>}
+                  {row.evidence &&
+                    !(row.msg && row.evidence.includes(row.msg)) && (
+                      <span>{row.evidence}</span>
+                    )}
+                  {row.since && (
                     <span>
-                      unchanged for {row.old_days} days [{row.old_cnt ?? 0}{" "}
-                      earlier runs]
+                      {row.result ?? "undecided"} since {row.since}
                     </span>
                   )}
                 </div>
@@ -262,6 +287,12 @@ const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
                 {row.display_names && (
                   <div className={styles.membersLine}>
                     also on a member profile: {row.display_names}
+                  </div>
+                )}
+
+                {row.other_sources.length > 0 && (
+                  <div className={styles.membersLine}>
+                    also in the database: {row.other_sources.join(", ")}
                   </div>
                 )}
 
@@ -291,16 +322,24 @@ const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
 
               <div className={styles.actions}>
                 {tab === "fix" ? (
-                  row.ok === false ? (
+                  row.verdict === "broken" ? (
                     <>
                       <span className={styles.decided}>marked broken</span>
-                      {/* ok, so it leaves both lists. no verdict is carried
-                          forward, so the next scan judges it afresh - by then
-                          the url is not in the code any more */}
+                      <button
+                        type="button"
+                        className={styles.broken}
+                        disabled={busyLink === row.link}
+                        onClick={() => decide(row, null)}
+                      >
+                        undo
+                      </button>
+                      {/* an ok verdict, so it leaves both lists. after the deploy the url
+                          is not in staticlinks any more, and the next run
+                          drops it */}
                       <button
                         type="button"
                         disabled={busyLink === row.link}
-                        onClick={() => decide(row, true)}
+                        onClick={() => decide(row, "ok")}
                       >
                         fixed in code
                       </button>
@@ -310,20 +349,19 @@ const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
                       <span className={styles.decided}>off the list</span>
                       <button
                         type="button"
-                        className={styles.broken}
                         disabled={busyLink === row.link}
-                        onClick={() => decide(row, false)}
+                        onClick={() => decide(row, "broken")}
                       >
                         undo
                       </button>
                     </>
                   )
-                ) : row.ok === null ? (
+                ) : row.verdict === null ? (
                   <>
                     <button
                       type="button"
                       disabled={busyLink === row.link}
-                      onClick={() => decide(row, true)}
+                      onClick={() => decide(row, "ok")}
                     >
                       mark ok
                     </button>
@@ -331,7 +369,7 @@ const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
                       type="button"
                       className={styles.broken}
                       disabled={busyLink === row.link}
-                      onClick={() => decide(row, false)}
+                      onClick={() => decide(row, "broken")}
                     >
                       mark broken
                     </button>
@@ -339,11 +377,10 @@ const StaticLinkManager = ({ rows, isSuperadmin }: Props) => {
                 ) : (
                   <>
                     <span className={styles.decided}>
-                      {row.ok ? "marked ok" : "marked broken"}
+                      {row.verdict === "ok" ? "marked ok" : "marked broken"}
                     </span>
                     <button
                       type="button"
-                      className={!row.ok ? styles.broken : undefined}
                       disabled={busyLink === row.link}
                       onClick={() => decide(row, null)}
                     >

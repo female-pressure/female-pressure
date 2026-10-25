@@ -1,0 +1,38 @@
+import type { Rule } from "../rule.ts"
+import { byStatus } from "../judge.ts"
+
+// the embed player names what it plays in its url parameter
+const player = /^https?:\/\/w\.soundcloud\.com\/player\/?\?(.*&)?url=([^&#]+)/
+
+const rule: Rule = {
+  medium: "soundcloud",
+  checker: "api",
+  order: 1,
+  // leaves out short links and rss feeds
+  applies:
+    /^https?:\/\/((www\.|m\.)?soundcloud\.com\/[^/?#]+|w\.soundcloud\.com\/player\/?\?(.*&)?url=)/,
+  mayConclude: "both",
+  request: (link) => {
+    let target = link
+    const inner = player.exec(link)?.[2]
+    if (inner) {
+      try {
+        target = decodeURIComponent(inner)
+      } catch {
+        return null
+      }
+    }
+    return {
+      url:
+        "https://soundcloud.com/oembed?format=json&url=" +
+        encodeURIComponent(target),
+    }
+  },
+  judge: (answer) => byStatus(answer.status),
+  testLinks: {
+    alive: "https://soundcloud.com/indigo",
+    dead: "https://soundcloud.com/fp-probe-9x7q2nosuch",
+  },
+}
+
+export default rule
