@@ -1,5 +1,5 @@
 -- Table: fp_admin.max_catalog
--- maximum records per member_id for fieldsgeneres_conn, names and geo_conn; interval to prevent slug_update and term to unlock and unset admin_id for a locked member_id
+-- maximum records per member_id for fieldsgeneres_conn, names and geo_conn; interval to prevent slug_update, term to unlock and unset admin_id for a locked member_id, and ok validity of an admin linkcheck verdict
 
 CREATE TABLE fp_admin.max_catalog (
   table_name text NOT NULL,
@@ -16,4 +16,4 @@ COMMENT ON COLUMN fp_admin.max_catalog.maximum IS 'used as permitted count of re
 COMMENT ON COLUMN fp_admin.max_catalog.interval IS 'interval string value, e.g. ''6 months''. can be used to check if a term ended, e.g. to change the slug or to unlock a locked member_id
 -> be aware that when maintenance.sh has to unlock a locked member_id (and to set admin_id to null) the actual term of locked status might be up to 24 hours';
 
-COMMENT ON TABLE fp_admin.max_catalog IS 'maximum records per member_id for fieldsgeneres_conn, names and geo_conn; interval to prevent slug_update and term to unlock and unset admin_id for a locked member_id';
+COMMENT ON TABLE fp_admin.max_catalog IS 'maximum records per member_id for fieldsgeneres_conn, names and geo_conn; interval to prevent slug_update, term to unlock and unset admin_id for a locked member_id, and ok validity of an admin linkcheck verdict';

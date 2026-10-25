@@ -10,7 +10,7 @@ CREATE OR REPLACE FUNCTION fp_admin.set_web_link_sm()
  RETURNS trigger
  LANGUAGE plpgsql
 AS $function$
-/* to be called on insert/update of names.web_link, names.web_link_sm, brokenlinks.link, brokenlinks.link_sm.
+/* to be called on insert/update of names.web_link, names.web_link_sm, brokenlinks.link, brokenlinks.link_sm, linkchecks.link, linkchecks.link_sm.
 	Details and what to do if logic changes, see comment */
 declare
 	m_name text;		-- the name of the social medium, e.g. facebook
@@ -32,7 +32,7 @@ begin
 		if TG_OP = 'UPDATE' then
 			old_sm := OLD.web_link_sm;
 		end if;
-	elsif TG_TABLE_NAME = 'brokenlinks'::name then
+	elsif TG_TABLE_NAME in ('brokenlinks'::name, 'linkchecks'::name) then
 		new_link := NEW.link;
 		new_sm := NEW.link_sm;
 		sm_fld = 'link_sm';
@@ -80,7 +80,7 @@ begin
 	-- set NEW to the value of new_sm
 	if TG_TABLE_NAME = 'names'::name then
 		NEW.web_link_sm := m_name;
-	elsif TG_TABLE_NAME = 'brokenlinks'::name then
+	elsif TG_TABLE_NAME in ('brokenlinks'::name, 'linkchecks'::name) then
 		NEW.link_sm := m_name;
 	end if;
 	RETURN NEW;

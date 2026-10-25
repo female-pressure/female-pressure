@@ -24,12 +24,17 @@ begin
 				where web_link ~ format(regex_fmt, replace(NEW.dom_part, '.', '\.'));
 			update brokenlinks set link = link
 				where link ~ format(regex_fmt, replace(NEW.dom_part, '.', '\.'));
+			update linkchecks set link = link
+				where link ~ format(regex_fmt, replace(NEW.dom_part, '.', '\.'));
 		when 'UPDATE' then
 			if NEW.dom_part <> OLD.dom_part then
 				update names set web_link = web_link
 					where web_link ~ format(regex_fmt, replace(NEW.dom_part, '.', '\.'))
 					or web_link ~ format(regex_fmt, replace(OLD.dom_part, '.', '\.'));
 				update brokenlinks set link = link
+					where link ~ format(regex_fmt, replace(NEW.dom_part, '.', '\.'))
+					or link ~ format(regex_fmt, replace(OLD.dom_part, '.', '\.'));
+				update linkchecks set link = link
 					where link ~ format(regex_fmt, replace(NEW.dom_part, '.', '\.'))
 					or link ~ format(regex_fmt, replace(OLD.dom_part, '.', '\.'));
 			elsif NEW.sm_name <> OLD.sm_name 
@@ -39,6 +44,8 @@ begin
 					where web_link ~ format(regex_fmt, replace(NEW.dom_part, '.', '\.'));
 				update brokenlinks set link = link
 					where link ~ format(regex_fmt, replace(NEW.dom_part, '.', '\.'));
+				update linkchecks set link = link
+					where link ~ format(regex_fmt, replace(NEW.dom_part, '.', '\.'));
 			end if;
 		when 'DELETE' then
 			-- only if the delete is not cascaded from media_catalog!
@@ -46,6 +53,8 @@ begin
 				update names set web_link = web_link
 					where web_link ~ format(regex_fmt, replace(OLD.dom_part, '.', '\.'));
 				update brokenlinks set link = link
+					where link ~ format(regex_fmt, replace(OLD.dom_part, '.', '\.'));
+				update linkchecks set link = link
 					where link ~ format(regex_fmt, replace(OLD.dom_part, '.', '\.'));
 			end if;
 	end case;
