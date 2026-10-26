@@ -34,7 +34,7 @@
     "neverthrow": "^8.2.0",
     "next": "16.4",
     "node-pg-migrate": "^8.0.4",
-    "nodemailer": "^10.0.12",
+    "nodemailer": "^10.1.4",
     "pg": "^8.22.0",
     "pgpass": "^1.0.6",
     "react": "^19.2.4",
