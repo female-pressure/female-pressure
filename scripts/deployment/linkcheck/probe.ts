@@ -105,7 +105,9 @@ function verdictOf(
     return null
   }
   const { status, location } = invented.first
-  if (status === 404 || status === 410) {
+  // some sites fail with 500 on a page that does not exist
+  // [refugeworldwide.com, 2026-10-26]: no 200 either
+  if (status === 404 || status === 410 || status === 500) {
     return "strict"
   }
   if (status === 200) {
