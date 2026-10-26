@@ -3,8 +3,9 @@
 // node linkcheck.ts check [rule ...]
 //   runs each rule against its two test links and dates the ones that pass
 // node linkcheck.ts run --from local|server [--parallel N]
-//   the whole run: refreshes the sources, checks every link and writes the
-//   results to linkchecks and linkcheck_changes
+//   the whole run: refreshes the sources, checks the links and writes the
+//   results to linkchecks and linkcheck_changes. from local only the links the
+//   server did not ask or was refused
 // node linkcheck.ts probe --from local|server [--overwrite] [--report F] [--parallel N] [host ...]
 //   probes the hosts of the links that reach host-default and writes their
 //   verdicts to linkcheck_hosts. --overwrite: a soft404 does not stay, and a
@@ -15,7 +16,12 @@
 
 import { writeFileSync } from "node:fs"
 import { parseArgs } from "node:util"
-import { checkLink, hasOwnRule, type Outcome } from "./checklink.ts"
+import {
+  checkLink,
+  hasOwnRule,
+  type LinkRow,
+  type Outcome,
+} from "./checklink.ts"
 import { isRefusal } from "./judge.ts"
 import {
   checkRules,
@@ -38,6 +44,12 @@ import { loadRules, type NamedRule } from "./rules.ts"
 
 // the run, in order
 
+// from the mac only what the server did not ask, or left undecided because it
+// was refused: the rest is the server's
+const forLocal = (row: LinkRow) =>
+  row.lastFrom !== "server" ||
+  (row.lastResult === "" && isRefusal(row.lastStatus))
+
 const duration = (ms: number) =>
   `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, "0")} min`
 
@@ -56,9 +68,10 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
   for (const line of refreshSources()) {
     say(`sources: ${line.replace("\t", " ")}`)
   }
-  // 3. every link through its rules
+  // 3. the links through their rules
   const names = new Set(skipped.map((rule) => rule.name))
-  const rows = readLinks()
+  const all = readLinks()
+  const rows = from === "local" ? all.filter(forLocal) : all
   const outcomes = await Promise.all(
     rows.map((row) => checkLink(row, rules, names, queue))
   )
@@ -82,6 +95,7 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
       `${count("broken")} broken, ${count(null)} undecided, ` +
       `${outcomes.length - written.length} kept from an earlier run ` +
       `(${refused.filter(Boolean).length} refused, kept from the other location), ` +
+      `${all.length - rows.length} left to the server, ` +
       duration(Date.now() - started)
   )
 }

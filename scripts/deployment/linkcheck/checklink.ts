@@ -29,6 +29,10 @@ export interface LinkRow {
   // where the current result was decided, while max_catalog's linkchecks /
   // result holds it; empty without a result or after that
   resultFrom: string
+  // the last check as written: where from, its result and status
+  lastFrom: string
+  lastResult: string
+  lastStatus: number | null
 }
 
 export interface Outcome {

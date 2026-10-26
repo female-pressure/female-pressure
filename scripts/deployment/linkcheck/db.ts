@@ -116,7 +116,9 @@ export function readLinks(): LinkRow[] {
             case when l.result is not null and l.check_ts > now() - coalesce(
                    (select m.interval from fp_admin.max_catalog m
                      where m.table_name = 'linkchecks' and m.type = 'result'),
-                   interval '0') then l.check_from else '' end
+                   interval '0') then l.check_from else '' end,
+            coalesce(l.check_from, ''), coalesce(l.result, ''),
+            coalesce(l.status::text, '')
        from fp_admin.linkchecks l
        left join fp_admin.linkcheck_hosts h on h.host = ${host}
       order by l.link`,
@@ -128,6 +130,9 @@ export function readLinks(): LinkRow[] {
       hostTarget = "",
       medium = "",
       resultFrom = "",
+      lastFrom = "",
+      lastResult = "",
+      lastStatus = "",
     ] = line.split("\t")
     return {
       link,
@@ -136,6 +141,9 @@ export function readLinks(): LinkRow[] {
       hostTarget,
       medium,
       resultFrom,
+      lastFrom,
+      lastResult,
+      lastStatus: lastStatus ? Number(lastStatus) : null,
     }
   })
 }
