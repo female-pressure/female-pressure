@@ -1,4 +1,4 @@
-import { isCosmeticRedirect } from "../../src/lib/cosmeticRedirect.ts"
+import { isCosmeticRedirect } from "./cosmeticRedirect.ts"
 import { ask } from "./ask.ts"
 import type { Queue } from "./decide.ts"
 import type { Hop } from "./rule.ts"

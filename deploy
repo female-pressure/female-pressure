@@ -43,6 +43,7 @@ main() {
     remote_root=/usr/home/$user/public_html/$environment
     remote_install_dir="$remote_root/_versions/$(date +%F_%H-%M)"
     remote_config_dir="$remote_home/$config_env/config"
+    deploy_dir="$remote_home/$config_env/deployment"
 
     case "$command" in deploy|rollback)
             "$command" "$target"
@@ -74,8 +75,10 @@ deploy() {
     [ -n "$skip_build" ] || build-local
     setup-remote
     copy-files
+    copy-deployment
     copy-maintenance-pages
     load-static-links
+    swap-deployment
     switch-alias
     restart-app
 
@@ -161,24 +164,39 @@ copy-files() {
     transfer-dir .next/standalone "$remote_install_dir/standalone"
     transfer-dir public "$remote_install_dir/standalone/public"
     transfer-dir .next/static "$remote_install_dir/standalone/.next/static"
+}
 
-    # the static links in the app's pages, for the link check: it ships with
-    # the version it was read from, so current/ always has the matching list.
+
+# scripts/deployment and the static links list, outside the release: uploaded
+# beside ~/<env>/deployment and swapped in after the load, so nothing renamed or
+# removed in the repo stays behind
+copy-deployment() {
+    log "copy scripts/deployment and the static links"
+
+    run-remote "rm -rf $deploy_dir.new"
+    transfer-dir scripts/deployment "$deploy_dir.new"
+    run-remote "chmod 755 $deploy_dir.new/linkcheck/linkcheck.sh"
     # absent when the build did not write one - not worth failing a deploy for
     if [ -f staticlinks.txt ]
-    then transfer-file staticlinks.txt "$remote_install_dir/standalone/staticlinks.txt"
+    then transfer-file staticlinks.txt "$deploy_dir.new/staticlinks.txt"
     else log "no staticlinks.txt - skipping"
     fi
 }
 
 
-# the static links list is shipped with the build it was read from, so loading it
-# here keeps the table and the running version in step. loaded is left out of the
-# column list so it times the load, not the file
+swap-deployment() {
+    log "swap in the new deployment folder"
+
+    run-remote "rm -rf $deploy_dir.old && { [ ! -d $deploy_dir ] || mv $deploy_dir $deploy_dir.old; } && mv $deploy_dir.new $deploy_dir && rm -rf $deploy_dir.old"
+}
+
+
+# the list is loaded before the swap, so a failed load leaves the old folder in
+# place. loaded is left out of the column list so it times the load, not the file
 load-static-links() {
     log "load the static links into the database"
 
-    local list="$remote_install_dir/standalone/staticlinks.txt"
+    local list="$deploy_dir.new/staticlinks.txt"
     if ! run-remote "[ -s $list ]"
     then log "no staticlinks.txt - skipping the load"
          return 0
@@ -188,7 +206,7 @@ load-static-links() {
     # one. one argument: run-remote joins its arguments with IFS, which is a
     # newline here, and psql's flags must stay on one line. one transaction: a
     # failed copy must not leave the table empty
-    run-remote "cd $remote_install_dir/standalone && . $remote_config_dir/env && psql -v ON_ERROR_STOP=1 --single-transaction -c 'truncate fp_admin.staticlinks' -c '\\copy fp_admin.staticlinks (link, file, cnt) from staticlinks.txt'"
+    run-remote "cd $deploy_dir.new && . $remote_config_dir/env && psql -v ON_ERROR_STOP=1 --single-transaction -c 'truncate fp_admin.staticlinks' -c '\\copy fp_admin.staticlinks (link, file, cnt) from staticlinks.txt'"
 }
 
 
