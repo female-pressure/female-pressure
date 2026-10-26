@@ -5,7 +5,8 @@ const isRoot = (url: string) => /^https?:\/\/[^/?#]+\/?([?#]|$)/.test(url)
 
 // rules H1 to H3: the answer decides only on a host whose answer for a page
 // that was never there is known: 404 (strict), or a redirect to one fixed
-// target (redirect). on a redirect host a link sent to that target is dead.
+// target (redirect). on a redirect host a link with a path sent to that target
+// is dead.
 // the host's verdict comes from linkcheck_hosts. GET, as the probe asked: some
 // servers answer HEAD with 404 for a live page. a 200 reached on another host,
 // or on the homepage from a link with a path, is no proof: a lapsed domain or a
@@ -25,6 +26,7 @@ const rule: Rule = {
     const toTarget =
       verdict === "redirect" &&
       !!target &&
+      !isRoot(link) &&
       !!first?.location &&
       (sameTarget(first.location, target) || sameTarget(landed, target))
     const trusted = verdict === "strict" || verdict === "redirect"
