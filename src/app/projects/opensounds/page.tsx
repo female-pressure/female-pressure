@@ -598,10 +598,10 @@ export default async () => {
           14. video:{" "}
           <Link
             className="clickLink"
-            href="http://www.senf.tv/"
+            href="https://www.instagram.com/senftv/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.senf.tv/"
+            title="https://www.instagram.com/senftv/"
           >
             Ni
           </Link>{" "}
@@ -752,10 +752,10 @@ export default async () => {
           20. video:{" "}
           <Link
             className="clickLink"
-            href="https://elektra-bregenz.org/"
+            href="https://www.youtube.com/@elektrabregenz"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://elektra-bregenz.org/"
+            title="https://www.youtube.com/@elektrabregenz"
           >
             elektra bregenz
           </Link>{" "}

@@ -798,10 +798,10 @@ export default async () => {
           <br />
           <Link
             className="clickLink"
-            href="https://www.senf.tv/"
+            href="https://www.instagram.com/senftv"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.senf.tv/"
+            title="https://www.instagram.com/senftv"
           >
             senf.tv
           </Link>
@@ -818,10 +818,10 @@ export default async () => {
           das Projekt{" "}
           <Link
             className="clickLink"
-            href="https://www.senf.tv/"
+            href="https://www.instagram.com/senftv"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://www.senf.tv/"
+            title="https://www.instagram.com/senftv"
           >
             Senf TV
           </Link>

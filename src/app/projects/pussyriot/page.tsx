@@ -314,10 +314,10 @@ export default () => {
             02. Atonal Resistance - written by{" "}
             <Link
               className="clickLink"
-              href="https://www.djipek.com/"
+              href="https://www.instagram.com/djipek"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.djipek.com/"
+              title="https://www.instagram.com/djipek"
             >
               Ipek Ipekcioglu
             </Link>{" "}
@@ -1021,10 +1021,10 @@ export default () => {
             <br />
             <Link
               className="clickLink"
-              href="https://www.djipek.com/"
+              href="https://www.instagram.com/djipek"
               target="_blank"
               rel="noopener noreferrer"
-              title="https://www.djipek.com/"
+              title="https://www.instagram.com/djipek"
             >
               Ipek Ipekcioglu
             </Link>

@@ -1220,11 +1220,11 @@ export default () => {
         </p>
         <p>
           <Link
-            href="https://data.europa.eu/doi/10.2766/46315"
+            href="https://op.europa.eu/en/publication-detail/-/publication/01fafa79-1a13-11ee-806b-01aa75ed71a1/"
             target="_blank"
             rel="noopener noreferrer"
             className={styles.clickLinkFacts}
-            title="https://data.europa.eu/doi/10.2766/46315"
+            title="https://op.europa.eu/en/publication-detail/-/publication/01fafa79-1a13-11ee-806b-01aa75ed71a1/"
           >
             Open Method for Coordination
           </Link>{" "}

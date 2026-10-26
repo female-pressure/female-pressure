@@ -326,7 +326,10 @@ export const dvd1Tracks: DvdTrack[] = [
     n: "20",
     youtubeHref:
       "https://www.youtube.com/watch?v=O552H6vfc9w&list=PLB46C048B2CC675EE&index=21",
-    video: { name: "elektra bregenz", href: "https://elektra-bregenz.org/" },
+    video: {
+      name: "elektra bregenz",
+      href: "https://www.youtube.com/@elektrabregenz",
+    },
     videoCredits: "[additional photography by Robert Roidl]",
     audio: {
       name: "ZoëXenia",
