@@ -18,7 +18,7 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev seed [filename]` - Load database dump from production server (auto-detects latest if not specified)
 - `./dev psql` - Access PostgreSQL shell in the dev container
 - `./dev shell` - Drop into a bash shell in the dev container
-- `./dev sync` - Sync/install JavaScript dependencies in the dev container
+- `./dev sync` - Sync/install JavaScript dependencies in the dev container; run it after switching to a branch whose `package.json` differs
 - `./dev rebuild [container]` - Rebuild specific container or all containers
 - `./dev migrate <command>` - node-pg-migrate wrapper (dormant: the `migrations/` folder no longer exists)
 - `./dev db-export` - Export source of database functions, procedures, types, and views to db-source/
@@ -167,6 +167,7 @@ Two rules that are deliberate and easy to trip over:
 - **Turbopack**: used for both development and production builds
 - **Package Manager**: Yarn (version pinned in the `packageManager` field)
 - **Deployment**: the `./deploy` script, run by GitHub Actions. Production deploys on every merge to `main`; staging only when `deploy to staging` is dispatched by hand. Running `./deploy` by hand is for rollback (`./deploy production rollback`) or when Actions is unavailable, never for ordinary deploys
+- **`~/prod/deployment`**: besides the release, `./deploy` uploads `scripts/deployment` and the static links list (`staticlinks.txt`) there, outside `public_html`, and replaces the folder as a whole, so nothing in it is edited on the server. It holds the link check (`scripts/deployment/linkcheck`), which a cron job runs through `linkcheck/linkcheck.sh`
 - **Remote Access**: production server access is required for database dumps (PRODUCTION_HOST, PRODUCTION_PORT, PRODUCTION_USER)
 
 ### Assets

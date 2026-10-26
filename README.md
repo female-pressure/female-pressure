@@ -112,6 +112,11 @@ Every merge to main deploys to production: the checks run again, the app is
 built, and ./deploy production copies the release to the server and restarts
 it through monit.
 
+Besides the release, ./deploy uploads scripts/deployment and the static links
+list to ~/prod/deployment on the server, outside public_html. The folder is
+replaced as a whole on every deploy, so nothing in it is edited on the server.
+It holds the link check, which a cron job runs from there.
+
 A staging deploy is manual: Actions -> deploy to staging -> Run workflow,
 from any branch. It runs the same checks and build, then ./deploy staging.
 The result is served at https://stage.femalepressure.net from its own
