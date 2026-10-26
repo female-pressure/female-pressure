@@ -27,6 +27,7 @@ const INTERVAL_LABELS: Record<string, string> = {
   "members::email_verify": "email verification link validity",
   "members::invite_account": "invited admin: create-account link validity",
   "members::invite_verify": "invited admin: verification link validity",
+  "linkchecks::result": "link check: result kept against refusals",
   "linkchecks::verdict": "link check: verdict validity",
   "ml_requests::re_subscription":
     "mailing list re-subscription: waiting period",
@@ -50,6 +51,16 @@ const ROW_NOTES: Record<string, RowNote> = {
     after: " states this period in several places. change it there too.",
   },
 }
+
+// an explanation beside the row
+const ROW_INFO: Record<string, string> = {
+  "linkchecks::result":
+    "a refusal [401, 403, 406, 429, 999 or no answer] from one location [server, local] does not replace the other location's result.",
+}
+
+export const entryInfo = (
+  entry: Pick<MaxCatalogEntry, "table_name" | "type">
+): string | null => ROW_INFO[`${entry.table_name}::${entry.type}`] ?? null
 
 export const entryNote = (
   entry: Pick<MaxCatalogEntry, "table_name" | "type">

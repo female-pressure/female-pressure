@@ -16,6 +16,7 @@
 import { writeFileSync } from "node:fs"
 import { parseArgs } from "node:util"
 import { checkLink, hasOwnRule, type Outcome } from "./checklink.ts"
+import { isRefusal } from "./judge.ts"
 import {
   checkRules,
   inFlight,
@@ -57,18 +58,30 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
   }
   // 3. every link through its rules
   const names = new Set(skipped.map((rule) => rule.name))
+  const rows = readLinks()
   const outcomes = await Promise.all(
-    readLinks().map((row) => checkLink(row, rules, names, queue))
+    rows.map((row) => checkLink(row, rules, names, queue))
+  )
+  // a refusal never replaces a result the other location decided, while
+  // max_catalog's linkchecks / result holds it
+  const refused = outcomes.map(
+    (o, i) =>
+      !o.keep &&
+      !!rows[i]?.resultFrom &&
+      rows[i]?.resultFrom !== from &&
+      o.result === null &&
+      isRefusal(o.status)
   )
   // 4. the results
-  const written = outcomes.filter((o) => !o.keep)
+  const written = outcomes.filter((o, i) => !o.keep && !refused[i])
   writeResults(written, from)
   const count = (result: Outcome["result"]) =>
     written.filter((o) => o.result === result).length
   say(
     `run from ${from}: ${outcomes.length} links checked, ${count("ok")} ok, ` +
       `${count("broken")} broken, ${count(null)} undecided, ` +
-      `${outcomes.length - written.length} kept from an earlier run, ` +
+      `${outcomes.length - written.length} kept from an earlier run ` +
+      `(${refused.filter(Boolean).length} refused, kept from the other location), ` +
       duration(Date.now() - started)
   )
 }

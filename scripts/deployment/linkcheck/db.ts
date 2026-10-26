@@ -112,7 +112,11 @@ export function readLinks(): LinkRow[] {
   const host = `regexp_replace(lower((regexp_match(l.link, '^https?://([^/?#]+)'))[1]), '^[^@]*@|:(80|443)$', '', 'g')`
   return psql([
     `select l.link, coalesce(${host}, ''), coalesce(h.verdict, 'unprobed'),
-            coalesce(h.location_invented, ''), coalesce(l.link_sm, '')
+            coalesce(h.location_invented, ''), coalesce(l.link_sm, ''),
+            case when l.result is not null and l.check_ts > now() - coalesce(
+                   (select m.interval from fp_admin.max_catalog m
+                     where m.table_name = 'linkchecks' and m.type = 'result'),
+                   interval '0') then l.check_from else '' end
        from fp_admin.linkchecks l
        left join fp_admin.linkcheck_hosts h on h.host = ${host}
       order by l.link`,
@@ -123,8 +127,16 @@ export function readLinks(): LinkRow[] {
       hostVerdict = "",
       hostTarget = "",
       medium = "",
+      resultFrom = "",
     ] = line.split("\t")
-    return { link, host, hostVerdict, hostTarget, medium }
+    return {
+      link,
+      host,
+      hostVerdict,
+      hostTarget,
+      medium,
+      resultFrom,
+    }
   })
 }
 

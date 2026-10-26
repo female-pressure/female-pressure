@@ -26,6 +26,9 @@ export interface LinkRow {
   // where a redirect host sends a missing page
   hostTarget: string
   medium: string
+  // where the current result was decided, while max_catalog's linkchecks /
+  // result holds it; empty without a result or after that
+  resultFrom: string
 }
 
 export interface Outcome {

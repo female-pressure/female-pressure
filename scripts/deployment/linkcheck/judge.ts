@@ -8,3 +8,8 @@ export const byStatus = (status: number): Judgement => ({
     status === 200 ? "alive" : status === 404 || status === 400 ? "dead" : null,
   evidence: String(status),
 })
+
+// a site that declined to answer, or no answer at all: rule C2
+export const isRefusal = (status: number | null) =>
+  status !== null &&
+  ([401, 403, 406, 429, 999].includes(status) || status >= 800)

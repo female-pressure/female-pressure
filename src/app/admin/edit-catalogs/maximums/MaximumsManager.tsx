@@ -21,6 +21,7 @@ import { deleteKey } from "@/lib/object"
 import { intervalSchema, maximumSchema } from "@/lib/validation/schemas"
 import tabStyles from "@/styles/catalog-editor.module.scss"
 import {
+  entryInfo,
   entryKey,
   entryLabel,
   entryNote,
@@ -392,6 +393,9 @@ const MaximumsManager = ({ entries, usage }: Props) => {
                 {note.text}
               </span>
             ))}
+          {entryInfo(entry) && (
+            <span className={styles.entryCaution}>{entryInfo(entry)}</span>
+          )}
           {caution && (
             <span className={styles.entryCaution}>
               {caution.before}
