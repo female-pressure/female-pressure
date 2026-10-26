@@ -142,7 +142,7 @@ build-local() {
     run yarn build
     # the list the deploy ships and loads; the CI does this in its own step,
     # which is why it sets SKIP_BUILD and never reaches here
-    run node scripts-dev/extract-static-links.js > staticlinks.txt
+    run node scripts/extract-static-links.js > staticlinks.txt
 }
 
 

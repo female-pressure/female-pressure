@@ -6,7 +6,7 @@
  * the database ones. One line per link and file, however often it occurs there:
  *     <url><TAB><path><TAB><count>
  *
- * Usage: node scripts-dev/extract-static-links.js [--all] > staticlinks.txt
+ * Usage: node scripts/extract-static-links.js [--all] > staticlinks.txt
  *        --all   also read app/admin, app/api and db [default: skipped]
  */
 

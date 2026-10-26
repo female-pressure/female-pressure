@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@jest/globals"
 
-import { scanStaticLinks } from "../../scripts-dev/static-links.js"
+import { scanStaticLinks } from "../../scripts/static-links.js"
 
 // a url written into a page has to pass the same check as one an admin types:
 // what fp_admin.link refuses cannot be stored, so it could never be checked
