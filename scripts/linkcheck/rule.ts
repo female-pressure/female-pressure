@@ -9,7 +9,13 @@ export type MayConclude = "alive" | "dead" | "both"
 export type Checker = "api" | "website" | "host"
 
 // the host's answer to an invented page, from linkcheck_hosts: rules H1 to H3
-export type HostVerdict = "strict" | "soft404" | "unprobed"
+export type HostVerdict = "strict" | "soft404" | "redirect" | "unprobed"
+
+// target: where a redirect host sends a page that does not exist
+export interface Host {
+  verdict: HostVerdict
+  target: string | null
+}
 
 export interface Request {
   url: string
@@ -53,6 +59,6 @@ export interface Rule {
   mayConclude: MayConclude
   // null: this link cannot be asked about, so it falls through, rule C3
   request(link: string): Request | null
-  judge(answer: Answer, link: string, host: HostVerdict): Judgement
+  judge(answer: Answer, link: string, host: Host): Judgement
   testLinks: { alive: string; dead: string }
 }

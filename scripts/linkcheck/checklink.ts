@@ -23,6 +23,8 @@ export interface LinkRow {
   host: string
   // the host's verdict from linkcheck_hosts: rules H1 to H3
   hostVerdict: string
+  // where a redirect host sends a missing page
+  hostTarget: string
   medium: string
 }
 
@@ -124,7 +126,10 @@ export async function checkLink(
     const decision = await decide(
       rule,
       row.link,
-      row.hostVerdict as HostVerdict,
+      {
+        verdict: row.hostVerdict as HostVerdict,
+        target: row.hostTarget || null,
+      },
       queue,
       key,
       asked

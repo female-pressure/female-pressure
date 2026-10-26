@@ -1,5 +1,5 @@
 import { ask, sleep, type Failure } from "./ask.ts"
-import type { Answer, HostVerdict, Judgement } from "./rule.ts"
+import type { Answer, Host, Judgement } from "./rule.ts"
 import { allowed, type NamedRule } from "./rules.ts"
 
 export const say = (line: string) => process.stdout.write(line + "\n")
@@ -68,7 +68,7 @@ const short = (text = "") => text.replace(/\s+/g, " ").slice(0, 80)
 export async function decide(
   rule: NamedRule,
   link: string,
-  host: HostVerdict,
+  host: Host,
   queue: Queue,
   key: string,
   asked: Asked = new Map()
@@ -110,9 +110,10 @@ export async function checkRules(
   const results = await Promise.all(
     rules.map(async (rule) => {
       const key = rule.medium ?? "test links"
+      const host: Host = { verdict: "strict", target: null }
       const [alive, dead] = await Promise.all([
-        decide(rule, rule.testLinks.alive, "strict", queue, key),
-        decide(rule, rule.testLinks.dead, "strict", queue, key),
+        decide(rule, rule.testLinks.alive, host, queue, key),
+        decide(rule, rule.testLinks.dead, host, queue, key),
       ])
       const pass =
         alive.result === (rule.mayConclude === "dead" ? null : "alive") &&

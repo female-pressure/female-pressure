@@ -80,7 +80,7 @@ export function sameHost(a: string, b: string) {
 }
 
 // a target that is the same address, but for http, www or a trailing slash
-const sameTarget = (a: string, b: string) =>
+export const sameTarget = (a: string, b: string) =>
   a === b || isCosmeticRedirect(a, b) || isCosmeticRedirect(b, a)
 
 interface Reply {
