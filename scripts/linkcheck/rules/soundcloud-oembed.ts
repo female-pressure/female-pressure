@@ -11,6 +11,8 @@ const rule: Rule = {
   // leaves out short links and rss feeds
   applies:
     /^https?:\/\/((www\.|m\.)?soundcloud\.com\/[^/?#]+|w\.soundcloud\.com\/player\/?\?(.*&)?url=)/,
+  // soundcloud's own pages are no profile, track or playlist
+  appliesNot: /^https?:\/\/(www\.|m\.)?soundcloud\.com\/pages\//,
   mayConclude: "both",
   request: (link) => {
     let target = link
