@@ -6202,10 +6202,10 @@ queue-microtask@^1.2.2:
   resolved "https://registry.yarnpkg.com/queue-microtask/-/queue-microtask-1.2.3.tgz#4929228bbc724dfac43e0efb058caf7b6cfb6243"
   integrity sha512-NuaNSa6flKT5JaSYQzJok04JzTL1CA6aGhv5rfLW3PgqA+M2ChpZQnAC8h8i4ZFkBS8X5RqkDBHA7r4hej3K9A==
 
-react-dom@^19.2.4:
-  version "19.2.7"
-  resolved "https://registry.yarnpkg.com/react-dom/-/react-dom-19.2.7.tgz#0450dc9ae9ddbff76ef196401cd8b8c7fb466ccc"
-  integrity sha512-t0BRVXvbiE/o20Hfw669rLbMCDWtYZLvmJigy2f0MxsXF+71pxhR3xOkspmsO8h3ZlNzyibAmtCa3l4lYKk6gQ==
+react-dom@~19.2.9:
+  version "19.2.9"
+  resolved "https://registry.yarnpkg.com/react-dom/-/react-dom-19.2.9.tgz#99c35a136281f975474a8937688012cb4fa8ec86"
+  integrity sha512-YceU74W21fXEHszKBLj16MY0CmvpFKOs60iVrIyW/cCgOPsZJNaB6GVJEtIUqt6AG6EjzKLui5lPRrxAeS328Q==
   dependencies:
     scheduler "^0.27.0"
 
@@ -6234,18 +6234,18 @@ react-is@^18.3.1:
   resolved "https://registry.yarnpkg.com/react-is/-/react-is-18.3.1.tgz#e83557dc12eae63a99e003a46388b1dcbb44db7e"
   integrity sha512-/LLMVyas0ljjAtoYiPqYiL8VWXzUUdThrmU5+n20DZv+a+ClRoevUzw5JxU+Ieh5/c87ytoTBV9G1FiKfNJdmg==
 
-react-server-dom-turbopack@^19.2.9:
-  version "19.3.1"
-  resolved "https://registry.yarnpkg.com/react-server-dom-turbopack/-/react-server-dom-turbopack-19.3.1.tgz#92561be074d2a56fca5512804eb4a04756c658fa"
-  integrity sha512-l/EzTwQfzJdPg5FIPHM+NjXLt7M2BVcxPVsFvKKbKoBmwQWzCoDO+K9BavFy833hsps00BF2p+EFF88eFW9K7w==
+react-server-dom-turbopack@~19.2.9:
+  version "19.2.9"
+  resolved "https://registry.yarnpkg.com/react-server-dom-turbopack/-/react-server-dom-turbopack-19.2.9.tgz#649b696ac0c86bbc8767707745fa5843805ec5b9"
+  integrity sha512-m99GnqbADpYNv9xvymn/BQiN3Yt0VHGIWT5mqQw/gOUR4RCApWEKiKm9BKLrM2H0bFcFwovdY3VT2Q7lawa7BQ==
   dependencies:
     acorn-loose "^8.3.0"
     neo-async "^2.6.1"
 
-react@^19.2.4:
-  version "19.2.7"
-  resolved "https://registry.yarnpkg.com/react/-/react-19.2.7.tgz#1f47a1bfc06f8ec885752c6f4af14369a9f8260b"
-  integrity sha512-HNe9WslTbXmFK8o8cmwgAeJFSBvt1bPdHCVKtaaV+WlAN36mpT4hcRpwbf3fY56ar2oIXzsBpOAiIRHAdY0OlQ==
+react@~19.2.9:
+  version "19.2.9"
+  resolved "https://registry.yarnpkg.com/react/-/react-19.2.9.tgz#597a6028aab1ac257e489c472a603ddf7da80c00"
+  integrity sha512-RuLdAokXv3sRmZa2/N8QH0KmTBIgDKC+buRUikGqow31+mGSGidLCX2o4XFq8OV+xBFWfhM9DVgTq1PPHADH4w==
 
 readdirp@^4.0.1:
   version "4.1.2"
