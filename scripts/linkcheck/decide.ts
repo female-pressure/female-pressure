@@ -15,8 +15,9 @@ const pauses: Record<string, number> = {
 
 export type Queue = <T>(key: string, job: () => Promise<T>) => Promise<T>
 
-// at most this many requests of ours in flight, across all queues
-const inFlight = 24
+// at most this many requests of ours in flight, across all queues. from the
+// mac 24 got connections refused (2026-10-25)
+export const inFlight = { local: 4, server: 24 }
 
 function slots(size: number) {
   let free = size
@@ -42,9 +43,9 @@ function slots(size: number) {
 
 // one queue per platform or host, all of them in parallel: none has two
 // requests of ours in flight
-export function queues(): Queue {
+export function queues(size: number): Queue {
   const tails = new Map<string, Promise<unknown>>()
-  const limit = slots(inFlight)
+  const limit = slots(size)
   return (key, job) => {
     const run = (tails.get(key) ?? Promise.resolve()).then(() => limit(job))
     const pause = () => sleep(pauses[key] ?? 300)

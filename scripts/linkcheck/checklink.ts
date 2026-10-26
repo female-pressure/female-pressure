@@ -84,13 +84,20 @@ function outcome(
   }
 }
 
-// a link's rules in order: its medium's api rules, then its website rules
-// (rule C1). only a link none of them applies to goes to the host rule
-const rulesFor = (rules: NamedRule[], row: LinkRow) => {
-  const own = [
+// a link's own rules in order: its medium's api rules, then its website rules
+// (rule C1)
+const ownRules = (rules: NamedRule[], row: LinkRow) =>
+  [
     ...rules.filter((r) => r.checker === "api" && r.medium === row.medium),
     ...rules.filter((r) => r.checker === "website" && r.medium === row.medium),
   ].filter((r) => applies(r, row.link))
+
+export const hasOwnRule = (rules: NamedRule[], row: LinkRow) =>
+  ownRules(rules, row).length > 0
+
+// only a link none of its own rules applies to goes to the host rule
+const rulesFor = (rules: NamedRule[], row: LinkRow) => {
+  const own = ownRules(rules, row)
   return own.length
     ? own
     : rules.filter((r) => r.checker === "host" && applies(r, row.link))

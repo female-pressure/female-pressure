@@ -80,9 +80,16 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
     null
   )
 
-  // members without another working link first, then longest unchanged, so a
-  // row keeps its place when a verdict is given or taken back; links no
-  // profile carries any more last
+  // the verdicts the rows arrived with: a row decided before this load goes
+  // to the end, one decided here keeps its place until the next load
+  const arrivedDecided = useMemo(
+    () =>
+      new Set(rows.filter((row) => row.verdict !== null).map((r) => r.link)),
+    [rows]
+  )
+
+  // members without another working link first, then longest unchanged;
+  // decided rows, then links no profile carries any more, last
   const tabRows = useMemo(
     () =>
       items
@@ -90,11 +97,13 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
         .sort(
           (a, b) =>
             Number(!a.in_source) - Number(!b.in_source) ||
+            Number(arrivedDecided.has(a.link)) -
+              Number(arrivedDecided.has(b.link)) ||
             Number(b.no_working_link) - Number(a.no_working_link) ||
             (a.since ?? "~").localeCompare(b.since ?? "~") ||
             a.link.localeCompare(b.link)
         ),
-    [items, tab]
+    [items, tab, arrivedDecided]
   )
 
   const visibleRows = useMemo(() => {

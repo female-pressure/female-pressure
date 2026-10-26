@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process"
 import type { LinkRow, Outcome } from "./checklink.ts"
+import type { Probe } from "./probe.ts"
 
 // psql, connected by the PG* variables like every script here. the statements
 // run in order and in one transaction; a failing one ends psql with an error,
@@ -169,6 +170,69 @@ export function writeResults(outcomes: Outcome[], from: string) {
                       then r.check_ts::date else l.since end
          from r
         where l.link = r.link`,
+    ],
+    rows.join("\n") + "\n\\.\n"
+  )
+}
+
+// the probe's verdicts into linkcheck_hosts. a soft404 stays unless overwrite;
+// overwrite also deletes the row of a host that gave no verdict this time. a
+// redirect whose target is not a valid link counts as no verdict. returns
+// "<verdict> <n>" and "soft404 kept <n>"
+export function writeHosts(probes: Probe[], from: string, overwrite: boolean) {
+  if (!probes.length) {
+    return []
+  }
+  const rows = probes.map((p) =>
+    [p.host, p.verdict, p.live?.status ?? null, p.twin?.status ?? null]
+      .concat([p.live?.location ?? null, p.twin?.location ?? null])
+      .concat([p.finalLive, p.finalTwin, p.link, p.invented])
+      .map(field)
+      .join("\t")
+  )
+  return psql(
+    [
+      "set search_path to fp_admin",
+      `create temp table p (
+         host text primary key, verdict text,
+         status_live smallint, status_invented smallint,
+         location_live text, location_invented text,
+         final_live smallint, final_invented smallint,
+         probe_url text, invented_url text
+       ) on commit drop`,
+      "copy p from stdin",
+      `update p set verdict = null
+        where verdict = 'redirect'
+          and not check_cast(location_invented, 'link')`,
+      `select coalesce(verdict, 'no verdict'), count(*) from p group by 1 order by 1`,
+      `select 'soft404 kept', count(*)
+         from p join linkcheck_hosts h using (host)
+        where not ${overwrite} and h.verdict = 'soft404'
+          and p.verdict <> 'soft404'`,
+      `delete from linkcheck_hosts h using p
+        where ${overwrite} and h.host = p.host and p.verdict is null`,
+      `insert into linkcheck_hosts (host, verdict, status_live, status_invented,
+         location_live, location_invented, final_live, final_invented,
+         probe_url, invented_url, checked_from, checked_on)
+       select host, verdict, status_live, status_invented,
+              case when check_cast(location_live, 'link') then location_live end,
+              case when check_cast(location_invented, 'link')
+                   then location_invented end,
+              final_live, final_invented, probe_url, invented_url, '${from}',
+              current_date
+         from p
+        where verdict is not null
+       on conflict (host) do update set
+         verdict = excluded.verdict, status_live = excluded.status_live,
+         status_invented = excluded.status_invented,
+         location_live = excluded.location_live,
+         location_invented = excluded.location_invented,
+         final_live = excluded.final_live,
+         final_invented = excluded.final_invented,
+         probe_url = excluded.probe_url, invented_url = excluded.invented_url,
+         checked_from = excluded.checked_from, checked_on = excluded.checked_on
+        where ${overwrite} or linkcheck_hosts.verdict <> 'soft404'
+           or excluded.verdict = 'soft404'`,
     ],
     rows.join("\n") + "\n\\.\n"
   )

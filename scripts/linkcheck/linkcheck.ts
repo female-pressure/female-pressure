@@ -2,20 +2,37 @@
 //
 // node linkcheck.ts check [rule ...]
 //   runs each rule against its two test links and dates the ones that pass
-// node linkcheck.ts run --from local|server
+// node linkcheck.ts run --from local|server [--parallel N]
 //   the whole run: refreshes the sources, checks every link and writes the
 //   results to linkchecks and linkcheck_changes
+// node linkcheck.ts probe --from local|server [--overwrite] [--report F] [--parallel N] [host ...]
+//   probes the hosts of the links that reach host-default and writes their
+//   verdicts to linkcheck_hosts. --overwrite: a soft404 does not stay, and a
+//   host without a verdict loses its row. --report: every probed host to F,
+//   tab-separated
+// --parallel: at most N requests in flight; without it 4 from local, 24 from
+// server
 
+import { writeFileSync } from "node:fs"
 import { parseArgs } from "node:util"
-import { checkLink, type Outcome } from "./checklink.ts"
-import { checkRules, queues, say, warn, type Queue } from "./decide.ts"
+import { checkLink, hasOwnRule, type Outcome } from "./checklink.ts"
+import {
+  checkRules,
+  inFlight,
+  queues,
+  say,
+  warn,
+  type Queue,
+} from "./decide.ts"
 import {
   passed,
   readLinks,
   refreshSources,
   register,
+  writeHosts,
   writeResults,
 } from "./db.ts"
+import { probe } from "./probe.ts"
 import { loadRules, type NamedRule } from "./rules.ts"
 
 // the run, in order
@@ -56,6 +73,80 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
   )
 }
 
+// the host probe: the hosts of the links that reach host-default, one link
+// per host, the shortest with a path
+
+const hasPath = (link: string) => /^https?:\/\/[^/]+\/[^/?#]/.test(link)
+
+const better = (a: string, b: string) =>
+  hasPath(a) !== hasPath(b)
+    ? hasPath(a)
+    : a.length !== b.length
+      ? a.length < b.length
+      : a < b
+
+async function probeHosts(
+  rules: NamedRule[],
+  queue: Queue,
+  from: string,
+  overwrite: boolean,
+  only: string[],
+  report: string | undefined
+) {
+  const started = Date.now()
+  const pick = new Map<string, string>()
+  for (const row of readLinks()) {
+    if (!row.host || hasOwnRule(rules, row)) {
+      continue
+    }
+    if (only.length && !only.includes(row.host)) {
+      continue
+    }
+    const current = pick.get(row.host)
+    if (current === undefined || better(row.link, current)) {
+      pick.set(row.host, row.link)
+    }
+  }
+  const probes = await Promise.all(
+    [...pick].map(([host, link]) => probe(host, link, queue))
+  )
+  if (report) {
+    const columns = [
+      "host",
+      "verdict",
+      "status_live",
+      "location_live",
+      "final_live",
+      "status_invented",
+      "location_invented",
+      "final_invented",
+      "status_root",
+      "location_root",
+      "final_root",
+      "probe_url",
+      "invented_url",
+      "root_url",
+    ]
+    const lines = probes.map((p) =>
+      [p.host, p.verdict ?? "no verdict", p.live?.status, p.live?.location]
+        .concat([p.finalLive, p.twin?.status, p.twin?.location, p.finalTwin])
+        .concat([p.root?.status, p.root?.location, p.finalRoot])
+        .concat([p.link, p.invented, p.rootUrl])
+        .map((value) => String(value ?? ""))
+        .join("\t")
+    )
+    writeFileSync(report, [columns.join("\t"), ...lines, ""].join("\n"))
+    say(`report: ${report}`)
+  }
+  for (const line of writeHosts(probes, from, overwrite)) {
+    say(`hosts: ${line.replace("\t", " ")}`)
+  }
+  say(
+    `probe from ${from}: ${probes.length} hosts, ` +
+      duration(Date.now() - started)
+  )
+}
+
 // the modes
 
 async function main() {
@@ -63,9 +154,14 @@ async function main() {
     allowPositionals: true,
     options: {
       from: { type: "string" },
+      overwrite: { type: "boolean" },
+      report: { type: "string" },
+      parallel: { type: "string" },
     },
   })
-  const [mode, ...names] = positionals
+  const [mode, ...rest] = positionals
+  // probe takes hosts, the other modes rule names
+  const names = mode === "probe" ? [] : rest
   const all = await loadRules()
   const { inactive, orphans } = register(all.map((rule) => rule.name))
   if (orphans.length) {
@@ -84,7 +180,12 @@ async function main() {
     (rule) =>
       !inactive.has(rule.name) && (!names.length || names.includes(rule.name))
   )
-  const queue = queues()
+  const from = values.from === "server" ? "server" : "local"
+  const parallel = values.parallel ? Number(values.parallel) : inFlight[from]
+  if (!Number.isInteger(parallel) || parallel < 1) {
+    throw new Error("--parallel needs a whole number from 1")
+  }
+  const queue = queues(parallel)
 
   if (mode === "check") {
     const passing = await checkRules(active, queue)
@@ -96,9 +197,21 @@ async function main() {
       throw new Error("run needs --from local or --from server")
     }
     await run(active, queue, values.from)
+  } else if (mode === "probe") {
+    if (values.from !== "local" && values.from !== "server") {
+      throw new Error("probe needs --from local or --from server")
+    }
+    await probeHosts(
+      active,
+      queue,
+      values.from,
+      !!values.overwrite,
+      rest,
+      values.report
+    )
   } else {
     throw new Error(
-      "usage: linkcheck.ts check [rule ...] | run --from local|server"
+      "usage: linkcheck.ts check [rule ...] | run --from local|server [--parallel N] | probe --from local|server [--overwrite] [--report F] [--parallel N] [host ...]"
     )
   }
 }

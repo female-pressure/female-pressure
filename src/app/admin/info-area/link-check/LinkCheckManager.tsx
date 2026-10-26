@@ -121,8 +121,16 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
     null
   )
 
-  // longest unchanged first, so a row keeps its place when marked or undone;
-  // links no longer in any source last
+  // the verdicts the rows arrived with: a row decided before this load goes
+  // to the end, one decided here keeps its place until the next load
+  const arrivedDecided = useMemo(
+    () =>
+      new Set(rows.filter((row) => row.verdict !== null).map((r) => r.link)),
+    [rows]
+  )
+
+  // longest unchanged first; decided rows, then links no longer in any
+  // source, last
   const tabRows = useMemo(
     () =>
       items
@@ -130,10 +138,12 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
         .sort(
           (a, b) =>
             Number(!a.in_source) - Number(!b.in_source) ||
+            Number(arrivedDecided.has(a.link)) -
+              Number(arrivedDecided.has(b.link)) ||
             (a.since ?? "~").localeCompare(b.since ?? "~") ||
             a.link.localeCompare(b.link)
         ),
-    [items, tab]
+    [items, tab, arrivedDecided]
   )
 
   const visibleRows = useMemo(() => {
