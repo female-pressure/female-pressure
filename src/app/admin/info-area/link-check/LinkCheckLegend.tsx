@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import Image from "next/image"
 
+import CopyIcon from "@/components/shared/CopyIcon"
 import styles from "./page.module.scss"
 
 type Page = "linkCheck" | "memberLinkCheck" | "memberLinkRepair" | "staticLinks"
@@ -54,6 +55,21 @@ const ANSWER_NOTES = [
   "the new address of a permanent redirect [301, 308], a temporary redirect is not shown",
 ]
 
+// a suggested new link, with or without the copy icon
+const suggestionLine = (n: number, copy = false) => (
+  <div className={styles.suggestionLine}>
+    <Pill n={n} /> suggested:{" "}
+    {copy && <CopyIcon copied={false} className={styles.suggestionCopy} />}
+    <FakeLink>https://soundcloud.com/example-label-new</FakeLink>
+    <span className={styles.medium}>[example admin, 2026-10-26]</span>
+  </div>
+)
+
+const SUGGESTION_NOTE = "a suggested new link: who suggested it and when"
+
+const MEMBERS_NOTE =
+  "members who carry the same link. “member profile” opens the member link check"
+
 // the member link repair rows carry no redirect codes
 const REPAIR_ANSWER_NOTES = ANSWER_NOTES.filter((_, i) => i !== 3)
 
@@ -77,15 +93,18 @@ const LEGENDS: Record<
             <Pill n={10} /> goes to{" "}
             <FakeLink>https://soundcloud.com/example-label-new</FakeLink>
           </div>
+          {suggestionLine(11)}
           <div className={styles.membersLine}>
-            <Pill n={11} /> also on a member profile: example artist
+            <Pill n={12} /> also on a{" "}
+            <span className={styles.lineLink}>member profile</span>: example
+            artist
           </div>
           <div className={styles.targets}>
             <span className={styles.target}>
-              <Pill n={12} /> open in podcast: #150 [description]
+              <Pill n={13} /> open in podcast: #150 [description]
             </span>
             <span className={styles.noTarget}>
-              <Pill n={13} /> no longer in any source: fixed or removed there
+              <Pill n={14} /> no longer in any source: fixed or removed there
               since the check of 2026-10-25
             </span>
           </div>
@@ -96,7 +115,8 @@ const LEGENDS: Record<
       "the link",
       "its medium, if it has one",
       ...ANSWER_NOTES,
-      "members who carry the same link",
+      SUGGESTION_NOTE,
+      MEMBERS_NOTE,
       "where the link is used: fix or remove it there",
       "when the link was changed or removed everywhere since the last check. after “use new link” or “replace”: “replaced with” and the new link",
     ],
@@ -121,23 +141,26 @@ const LEGENDS: Record<
               <Pill n={11} /> [only https, www or a slash]
             </span>
           </div>
+          {suggestionLine(12)}
           <div className={styles.membersLine}>
-            <Pill n={12} /> also in: links, podcast [description]
+            <Pill n={13} /> also in:{" "}
+            <span className={styles.lineLink}>links</span>,{" "}
+            <span className={styles.lineLink}>podcast [description]</span>
           </div>
           <div className={styles.targets}>
             <span className={styles.memberEntry}>
               <span className={styles.target}>
-                <Pill n={13} /> example artist [web links]
+                <Pill n={14} /> example artist [web links]
               </span>
               <span className={styles.target}>
-                <Pill n={14} /> open in admin members
+                <Pill n={15} /> open in admin members
               </span>
               <span className={styles.noTarget}>
-                <Pill n={15} /> no other working link
+                <Pill n={16} /> no other working link
               </span>
             </span>
             <span className={styles.noTarget}>
-              <Pill n={16} /> no profile carries this link any more: fixed or
+              <Pill n={17} /> no profile carries this link any more: fixed or
               removed since the check of 2026-10-25
             </span>
           </div>
@@ -149,7 +172,8 @@ const LEGENDS: Record<
       "its medium, if it has one",
       ...ANSWER_NOTES,
       "the redirect changes nothing else, so any admin may use the new link. other redirects are for superadmins",
-      "where else the link is used: press review, links, podcast, events, projects or the app's code",
+      SUGGESTION_NOTE,
+      "where else the link is used: press review, links, podcast, events, projects or the app's code. each opens the link check, the app's code opens static links",
       "the member and the field type [web links, affiliation, booking contact]. opens the profile",
       "for superadmins",
       "none of the member's web links works. a link counts as working when it is ok or not checked yet",
@@ -196,6 +220,7 @@ const LEGENDS: Record<
             <div className={styles.locationLine}>
               <Pill n={15} /> goes to …
             </div>
+            {suggestionLine(16)}
           </div>
         </div>
       </div>
@@ -210,6 +235,7 @@ const LEGENDS: Record<
       "the field type [web links, affiliation, booking contact]",
       "the link's state. on the other pages the tab shows it",
       ...REPAIR_ANSWER_NOTES,
+      SUGGESTION_NOTE,
     ],
     greyed:
       "a greyed link: ok, it stays until the page is reloaded. a greyed member: nothing left to fix",
@@ -229,15 +255,19 @@ const LEGENDS: Record<
           <div className={styles.locationLine}>
             <Pill n={10} /> goes to …
           </div>
+          {suggestionLine(11, true)}
           <div className={styles.membersLine}>
-            <Pill n={11} /> also on a member profile: example artist
+            <Pill n={12} /> also on a{" "}
+            <span className={styles.lineLink}>member profile</span>: example
+            artist
           </div>
           <div className={styles.membersLine}>
-            <Pill n={12} /> also in the database: press.art_link
+            <Pill n={13} /> also in:{" "}
+            <span className={styles.lineLink}>press review</span>
           </div>
           <div className={styles.targets}>
             <span className={styles.legendPlace}>
-              <Pill n={13} />{" "}
+              <Pill n={14} />{" "}
               <span className={styles.legendPlaceLink}>
                 src/app/projects/dvd1/page.tsx [2x]
               </span>
@@ -250,8 +280,9 @@ const LEGENDS: Record<
       "the link",
       "its medium, if it has one",
       ...ANSWER_NOTES,
-      "members who carry the same link",
-      "where else the link is used: table and field",
+      `${SUGGESTION_NOTE}. superadmins copy it for the fix in the code`,
+      MEMBERS_NOTE,
+      "where else in the database the link is used. each opens the link check",
       "the files in the code that hold the link, [2x] when it is there twice. underlined: opens the affected page",
     ],
     greyed:
