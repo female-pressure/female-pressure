@@ -2,6 +2,8 @@ import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
 
 import { applyRedirect } from "@/db/models/linkChecksModel"
+import { applyRedirectEverywhere } from "@/db/models/linkReplacementModel"
+import { hasAdminLevel } from "@/lib/adminAccess"
 import { requireAdminSection } from "@/lib/auth-server"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 
@@ -13,9 +15,11 @@ const applyRedirectSchema = z.object({
 
 // edit-pages, not info-area: this writes into press, links, podcasts, events
 // and projects, so it asks for the level of the forms it stands in for.
-// approval admins see the redirects, but not the button.
+// approval admins see the redirects, but not the button. a superadmin's also
+// writes the member profiles that carry the link
 export async function POST(req: NextRequest) {
-  const { denied } = await requireAdminSection("edit-pages")
+  const { denied, session, adminMemberId } =
+    await requireAdminSection("edit-pages")
   if (denied) {
     return denied
   }
@@ -28,7 +32,30 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const applied = await applyRedirect(parsed.data.link)
+    if (hasAdminLevel(session.user.role, "superadmin")) {
+      const result = await applyRedirectEverywhere(
+        parsed.data.link,
+        adminMemberId
+      )
+      if (result.ok) {
+        return NextResponse.json({ success: true, applied: result.applied })
+      }
+      const names = (result.names ?? []).join(", ")
+      if (result.reason === "locked") {
+        return NextResponse.json(
+          { error: `another admin is locking the profile of ${names}` },
+          { status: 423 }
+        )
+      }
+      if (result.reason === "duplicate") {
+        return NextResponse.json(
+          { error: `the profile of ${names} already has the new link` },
+          { status: 409 }
+        )
+      }
+    }
+
+    const applied = await applyRedirect(parsed.data.link, adminMemberId)
     if (!applied) {
       return NextResponse.json(
         {

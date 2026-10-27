@@ -1,6 +1,11 @@
+import type { PoolClient } from "pg"
+
 import { runQuery, runUpdateQuery, withTransaction } from "../db"
 import {
   LISTED_SQL,
+  PLACES_SQL,
+  REPLACEMENT_SQL,
+  setReplacement,
   STATE_SQL,
   VERDICT_SQL,
   toHomepageSql,
@@ -12,7 +17,8 @@ import { isCosmeticRedirect } from "@/lib/cosmeticRedirect"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
 // verdicts and cosmetic redirects from approval up, any other redirect only a
-// superadmin; replacing a link by hand happens in admin members
+// superadmin; a link in one place is replaced in admin members, one in several
+// places by "replace" (linkReplacementModel)
 
 // after "use new link" no profile carries the old link, and the replacement's
 // members are listed
@@ -50,6 +56,10 @@ interface MemberLinkCheckRow {
   redirect_applied: boolean
   no_working_link: boolean
   to_homepage: boolean
+  places: number
+  replacement: string | null
+  r_admin_name: string | null
+  r_date: string | null
 }
 
 interface MemberProfileLink {
@@ -70,6 +80,10 @@ interface MemberProfileLink {
   evidence: string | null
   since: string | null
   working: boolean
+  places: number
+  replacement: string | null
+  r_admin_name: string | null
+  r_date: string | null
 }
 
 interface MemberRepairRow {
@@ -201,7 +215,9 @@ SELECT
     ${IN_SOURCE_SQL} AS in_source,
     ${MEMBER_REDIRECT_APPLIED_SQL} AS redirect_applied,
     ${NO_WORKING_LINK_SQL} AS no_working_link,
-    ${toHomepageSql("l.link", "l.location")} AS to_homepage
+    ${toHomepageSql("l.link", "l.location")} AS to_homepage,
+    ${PLACES_SQL} AS places,
+    ${REPLACEMENT_SQL}
   ${MEMBER_LINK_CHECK_FROM}
  ORDER BY CASE
             WHEN NOT ${IN_SOURCE_SQL} THEN 3
@@ -262,11 +278,88 @@ type MemberRedirectResult =
       names?: string[]
     }
 
+type ProfilesResult =
+  | { ok: true; profiles: number }
+  | { ok: false; reason: "locked" | "duplicate"; names: string[] }
+
 /**
- * The target comes from linkchecks, never the browser. A profile locked by
- * another admin, or already carrying the new link (unique index), refuses the
- * whole change, by name. The member's own settings form has no version check
- * and can write the old link back (not addressed here).
+ * The link replaced by the target on every profile that carries it. A profile
+ * locked by another admin, or already carrying the target (unique index),
+ * refuses the whole change, by name. The member's own settings form has no
+ * version check and can write the old link back (not addressed here).
+ */
+const replaceOnProfiles = async (
+  client: PoolClient,
+  link: string,
+  target: string,
+  adminMemberId: string
+): Promise<ProfilesResult> => {
+  const holders = await runQuery<{
+    member_id: number
+    display_name: string | null
+    taken: boolean
+  }>(
+    `
+SELECT m.member_id,
+       d.name::text AS display_name,
+       (m.admin_id IS NOT NULL
+         AND m.admin_id <> $2::int
+         AND m.locked_until > current_timestamp) AS taken
+  FROM members m
+  LEFT JOIN names d
+    ON d.member_id = m.member_id
+   AND d.name_type = 'display_name'
+ WHERE m.member_id IN (SELECT n.member_id FROM names n WHERE n.web_link = $1)
+   FOR UPDATE OF m
+    `,
+    [link, adminMemberId],
+    client
+  )
+  const locked = holders.filter((holder) => holder.taken)
+  if (locked.length > 0) {
+    return {
+      ok: false,
+      reason: "locked",
+      names: locked.map((holder) => holder.display_name ?? "?"),
+    }
+  }
+
+  const duplicates = await runQuery<{ display_name: string | null }>(
+    `
+SELECT DISTINCT d.name::text AS display_name
+  FROM names n
+  JOIN names o
+    ON o.member_id = n.member_id
+   AND o.name_type = n.name_type
+   AND o.web_link = $2
+  LEFT JOIN names d
+    ON d.member_id = n.member_id
+   AND d.name_type = 'display_name'
+ WHERE n.web_link = $1
+    `,
+    [link, target],
+    client
+  )
+  if (duplicates.length > 0) {
+    return {
+      ok: false,
+      reason: "duplicate",
+      names: duplicates.map((duplicate) => duplicate.display_name ?? "?"),
+    }
+  }
+
+  const profiles =
+    (await runUpdateQuery(
+      `UPDATE names SET web_link = $2 WHERE web_link = $1`,
+      [link, target],
+      client
+    )) ?? 0
+
+  return { ok: true, profiles }
+}
+
+/**
+ * The target comes from linkchecks, never the browser.
  */
 const applyMemberRedirect = async (
   link: string,
@@ -301,77 +394,19 @@ SELECT l.location::text AS location,
       return { ok: false, reason: "not-applicable" }
     }
 
-    const holders = await runQuery<{
-      member_id: number
-      display_name: string | null
-      taken: boolean
-    }>(
-      `
-SELECT m.member_id,
-       d.name::text AS display_name,
-       (m.admin_id IS NOT NULL
-         AND m.admin_id <> $2::int
-         AND m.locked_until > current_timestamp) AS taken
-  FROM members m
-  LEFT JOIN names d
-    ON d.member_id = m.member_id
-   AND d.name_type = 'display_name'
- WHERE m.member_id IN (SELECT n.member_id FROM names n WHERE n.web_link = $1)
-   FOR UPDATE OF m
-      `,
-      [link, adminMemberId],
-      client
+    const replaced = await replaceOnProfiles(
+      client,
+      link,
+      target,
+      adminMemberId
     )
-    if (holders.length === 0) {
+    if (replaced.ok && replaced.profiles === 0) {
       return { ok: false, reason: "gone" }
     }
-    const locked = holders.filter((holder) => holder.taken)
-    if (locked.length > 0) {
-      return {
-        ok: false,
-        reason: "locked",
-        names: locked.map((holder) => holder.display_name ?? "?"),
-      }
+    if (replaced.ok) {
+      await setReplacement(client, link, target, adminMemberId)
     }
-
-    const duplicates = await runQuery<{ display_name: string | null }>(
-      `
-SELECT DISTINCT d.name::text AS display_name
-  FROM names n
-  JOIN names o
-    ON o.member_id = n.member_id
-   AND o.name_type = n.name_type
-   AND o.web_link = $2
-  LEFT JOIN names d
-    ON d.member_id = n.member_id
-   AND d.name_type = 'display_name'
- WHERE n.web_link = $1
-      `,
-      [link, target],
-      client
-    )
-    if (duplicates.length > 0) {
-      return {
-        ok: false,
-        reason: "duplicate",
-        names: duplicates.map((duplicate) => duplicate.display_name ?? "?"),
-      }
-    }
-
-    const profiles =
-      (await runUpdateQuery(
-        `UPDATE names SET web_link = $2 WHERE web_link = $1`,
-        [link, target],
-        client
-      )) ?? 0
-
-    await runUpdateQuery(
-      `UPDATE linkchecks SET replacement = $2 WHERE link = $1`,
-      [link, target],
-      client
-    )
-
-    return { ok: true, profiles }
+    return replaced
   })
 
 // members without any link are not listed: the check knows nothing about them.
@@ -398,7 +433,9 @@ WITH member_link_rows AS (
                        OR COALESCE(${VERDICT_SQL}, l.result) = 'ok', false))
            AS working,
          COALESCE(${VERDICT_SQL}, l.result) IS NOT DISTINCT FROM 'broken'
-           AS broken
+           AS broken,
+         ${PLACES_SQL} AS places,
+         ${REPLACEMENT_SQL}
     FROM names n
     LEFT JOIN linkchecks l
       ON l.link = n.web_link
@@ -444,7 +481,11 @@ SELECT m.member_id,
          'rule', r.rule,
          'evidence', r.evidence,
          'since', r.since,
-         'working', r.working
+         'working', r.working,
+         'places', r.places,
+         'replacement', r.replacement,
+         'r_admin_name', r.r_admin_name,
+         'r_date', r.r_date
        ) ORDER BY r.name_type, r.rank, r.web_link) AS links
   FROM targets t
   JOIN members m
@@ -497,6 +538,7 @@ SELECT (SELECT max(check_ts)::date::text FROM linkchecks) AS rundate,
 
 export {
   applyMemberRedirect,
+  replaceOnProfiles,
   memberLinkCheckRows,
   memberLinkCheckSummary,
   memberLinkRepairRows,

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
 
+import { applyRedirectEverywhere } from "@/db/models/linkReplacementModel"
 import { applyMemberRedirect } from "@/db/models/memberLinkCheckModel"
 import { hasAdminLevel } from "@/lib/adminAccess"
 import { requireAdminSection } from "@/lib/auth-server"
@@ -13,7 +14,8 @@ const applyMemberRedirectSchema = z.object({
 })
 
 // from approval up, like the rest of the member link queue: any admin may apply
-// a cosmetic redirect (https, www, trailing slash), only a superadmin any other.
+// a cosmetic redirect (https, www, trailing slash) to the profiles, only a
+// superadmin any other, and hers goes into every place that carries the link.
 // the model checks the rule again, so the page's buttons are not the guard.
 export async function POST(req: NextRequest) {
   const { denied, session, adminMemberId } =
@@ -30,11 +32,44 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const allowAny = hasAdminLevel(session.user.role, "superadmin")
+    if (hasAdminLevel(session.user.role, "superadmin")) {
+      const everywhere = await applyRedirectEverywhere(
+        parsed.data.link,
+        adminMemberId
+      )
+      if (everywhere.ok) {
+        return NextResponse.json({
+          success: true,
+          profiles: everywhere.applied.profiles,
+          applied: everywhere.applied,
+        })
+      }
+      const holders = (everywhere.names ?? []).join(", ")
+      if (everywhere.reason === "locked") {
+        return NextResponse.json(
+          { error: `another admin is locking the profile of ${holders}` },
+          { status: 423 }
+        )
+      }
+      if (everywhere.reason === "duplicate") {
+        return NextResponse.json(
+          { error: `the profile of ${holders} already has the new link` },
+          { status: 409 }
+        )
+      }
+      return NextResponse.json(
+        {
+          error:
+            "this link is not a permanent redirect, or it leads to a homepage",
+        },
+        { status: 409 }
+      )
+    }
+
     const result = await applyMemberRedirect(
       parsed.data.link,
       adminMemberId,
-      allowAny
+      false
     )
     if (result.ok) {
       return NextResponse.json({ success: true, profiles: result.profiles })

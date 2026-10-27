@@ -1,3 +1,5 @@
+import type { PoolClient } from "pg"
+
 import { runQuery, runUpdateQuery, withTransaction } from "../db"
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
@@ -131,6 +133,10 @@ interface LinkCheckRow {
   // after "use new link" the targets and lookup_link are those of the new link
   redirect_applied: boolean
   lookup_link: string
+  places: number
+  replacement: string | null
+  r_admin_name: string | null
+  r_date: string | null
 }
 
 interface RedirectApplied {
@@ -156,6 +162,18 @@ const DISPLAY_NAMES_SQL = `
          ON d.member_id = n.member_id
         AND d.name_type = 'display_name'
       WHERE n.web_link = l.link)`
+
+// how many places carry the link: rows, podcasts, files. a replacement is
+// offered from two on
+const PLACES_SQL = `
+    (SELECT COALESCE(sum(s.cnt), 0)::int FROM sourcelinks s WHERE s.link = l.link)`
+
+// a suggested or applied replacement, who set it and when
+const REPLACEMENT_SQL = `
+    l.replacement::text AS replacement,
+    (SELECT d.name::text FROM names d
+      WHERE d.member_id = l.r_admin AND d.name_type = 'display_name') AS r_admin_name,
+    l.r_ts::date::text AS r_date`
 
 // whether the old link is still in one of this queue's sources now, not at the
 // check. a description is matched on the quoted link, closing quote included,
@@ -289,7 +307,9 @@ SELECT
     ${IN_SOURCE_SQL} AS in_source,
     ra.applied AS redirect_applied,
     lu.link::text AS lookup_link,
-    ${toHomepageSql("l.link", "l.location")} AS to_homepage
+    ${toHomepageSql("l.link", "l.location")} AS to_homepage,
+    ${PLACES_SQL} AS places,
+    ${REPLACEMENT_SQL}
   ${LINK_CHECK_FROM}
  ORDER BY CASE
             WHEN NOT ${IN_SOURCE_SQL} THEN 3
@@ -385,11 +405,73 @@ SELECT link::text AS link FROM upd
 }
 
 /**
- * The target comes from linkchecks, never the browser. Member profiles are
- * left alone: they need the member edit lock. The delimiters are part of the
- * description match, so a longer link sharing the prefix is not touched.
+ * The link replaced by the target in press, links, podcasts, events and
+ * projects. The delimiters are part of the description match, so a longer link
+ * sharing the prefix is not touched.
  */
-const applyRedirect = async (link: string): Promise<RedirectApplied | null> =>
+const replaceInContent = async (
+  client: PoolClient,
+  link: string,
+  target: string
+): Promise<RedirectApplied> => {
+  const update = async (query: string) =>
+    (await runUpdateQuery(query, [link, target], client)) ?? 0
+
+  return {
+    press: await update(`UPDATE press SET art_link = $2 WHERE art_link = $1`),
+    catalog: await update(`UPDATE links SET link = $2 WHERE link = $1`),
+    podcastLinks: await update(
+      `UPDATE podcasts SET podcast_link = $2 WHERE podcast_link = $1`
+    ),
+    descriptions: await update(`
+UPDATE podcasts
+   SET description_html =
+         replace(
+           replace(description_html, '"' || $1::text || '"', '"' || $2::text || '"'),
+           '>' || $1::text || '<',
+           '>' || $2::text || '<'
+         )
+ WHERE strpos(description_html, '"' || $1::text || '"') > 0
+    OR strpos(description_html, '>' || $1::text || '<') > 0
+      `),
+    events: await update(`
+UPDATE events
+   SET loc_link = CASE WHEN loc_link = $1 THEN $2 ELSE loc_link END,
+       info_link = CASE WHEN info_link = $1 THEN $2 ELSE info_link END
+ WHERE loc_link = $1
+    OR info_link = $1
+      `),
+    projects: await update(`UPDATE projects SET link = $2 WHERE link = $1`),
+  }
+}
+
+// the new link, who set it and when; null withdraws a suggestion
+const setReplacement = async (
+  client: PoolClient | undefined,
+  link: string,
+  target: string | null,
+  adminMemberId: string
+): Promise<boolean> =>
+  ((await runUpdateQuery(
+    `
+UPDATE linkchecks
+   SET replacement = $2::text,
+       r_admin = CASE WHEN $2::text IS NULL THEN NULL ELSE $3::int END,
+       r_ts = CASE WHEN $2::text IS NULL THEN NULL ELSE LOCALTIMESTAMP(0) END
+ WHERE link = $1
+    `,
+    [link, target, adminMemberId],
+    client
+  )) ?? 0) === 1
+
+/**
+ * The target comes from linkchecks, never the browser. Member profiles are
+ * left alone: they need the member edit lock.
+ */
+const applyRedirect = async (
+  link: string,
+  adminMemberId: string
+): Promise<RedirectApplied | null> =>
   withTransaction(async (client) => {
     const found = await runQuery<{
       location: string | null
@@ -415,44 +497,20 @@ SELECT l.location::text AS location,
       return null
     }
 
-    const update = async (query: string) =>
-      (await runUpdateQuery(query, [link, target], client)) ?? 0
-
-    const applied: RedirectApplied = {
-      press: await update(`UPDATE press SET art_link = $2 WHERE art_link = $1`),
-      catalog: await update(`UPDATE links SET link = $2 WHERE link = $1`),
-      podcastLinks: await update(
-        `UPDATE podcasts SET podcast_link = $2 WHERE podcast_link = $1`
-      ),
-      descriptions: await update(`
-UPDATE podcasts
-   SET description_html =
-         replace(
-           replace(description_html, '"' || $1::text || '"', '"' || $2::text || '"'),
-           '>' || $1::text || '<',
-           '>' || $2::text || '<'
-         )
- WHERE strpos(description_html, '"' || $1::text || '"') > 0
-    OR strpos(description_html, '>' || $1::text || '<') > 0
-      `),
-      events: await update(`
-UPDATE events
-   SET loc_link = CASE WHEN loc_link = $1 THEN $2 ELSE loc_link END,
-       info_link = CASE WHEN info_link = $1 THEN $2 ELSE info_link END
- WHERE loc_link = $1
-    OR info_link = $1
-      `),
-      projects: await update(`UPDATE projects SET link = $2 WHERE link = $1`),
-    }
-
-    await runUpdateQuery(
-      `UPDATE linkchecks SET replacement = $2 WHERE link = $1`,
-      [link, target],
-      client
-    )
-
+    const applied = await replaceInContent(client, link, target)
+    await setReplacement(client, link, target, adminMemberId)
     return applied
   })
+
+/**
+ * A suggestion for another admin, a superadmin, to apply. Nothing but
+ * linkchecks is written.
+ */
+const suggestReplacement = (
+  link: string,
+  target: string | null,
+  adminMemberId: string
+): Promise<boolean> => setReplacement(undefined, link, target, adminMemberId)
 
 // the links written into the app's code, as the last run found them in
 // staticlinks. no content table holds a static link, hence no lateral joins
@@ -488,6 +546,9 @@ interface StaticLinkRow {
   // the database sources the run also found it in; names.web_link is left out,
   // display_names already names the members
   other_sources: string[]
+  replacement: string | null
+  r_admin_name: string | null
+  r_date: string | null
 }
 
 // no repair from the admin, so no source joins and no redirect lookup; the
@@ -524,7 +585,8 @@ SELECT
          AND s.table_name <> 'staticlinks'
          AND s.table_name || '.' || s.fld_name <> 'names.web_link'
        ORDER BY 1
-    ) AS other_sources
+    ) AS other_sources,
+    ${REPLACEMENT_SQL}
   ${STATIC_LINK_FROM}
  ORDER BY CASE
             WHEN ${VERDICT_SQL} IS NULL THEN 0
@@ -578,6 +640,9 @@ SELECT
 export {
   applyRedirect,
   linkCheckRows,
+  replaceInContent,
+  setReplacement,
+  suggestReplacement,
   linkCheckSummary,
   setVerdict,
   staticLinkRows,
@@ -586,6 +651,20 @@ export {
 }
 
 // shared with the member queues
-export { LISTED_SQL, STATE_SQL, VERDICT_SQL, toHomepageSql }
+export {
+  LISTED_SQL,
+  PLACES_SQL,
+  REPLACEMENT_SQL,
+  STATE_SQL,
+  VERDICT_SQL,
+  toHomepageSql,
+}
 
-export type { LinkCheckRow, LinkCheckState, Result, StaticLinkRow, Verdict }
+export type {
+  LinkCheckRow,
+  LinkCheckState,
+  RedirectApplied,
+  Result,
+  StaticLinkRow,
+  Verdict,
+}
