@@ -41,7 +41,6 @@ const AdminDisplayNameForm = ({
   slugChangeInterval,
   onSaved,
 }: Props) => {
-  const isDeceased = member.yearDeceased != null
   const isAdminOnly = member.memberStatus === "admin_only"
   const [inputDisplayName, setInputDisplayName] = useState("")
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
@@ -172,10 +171,6 @@ const AdminDisplayNameForm = ({
   return (
     <form action={action} noValidate className={layout.stack}>
       <div className={layout.control}>
-        <label className={styles.label}>display name</label>
-        <div className={classnames(isDeceased && "deceased")}>
-          <p className={styles.displayNameText}>{member.displayName}</p>
-        </div>
         <ProfileUrlCopy slug={member.slug} isAdminOnly={isAdminOnly} />
       </div>
 
