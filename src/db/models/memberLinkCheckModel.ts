@@ -242,7 +242,8 @@ SELECT
       WHERE ${VERDICT_SQL} IS NULL AND ${IN_SOURCE_SQL}
     )::int AS to_check,
     count(*) FILTER (
-      WHERE ${VERDICT_SQL} IS NULL AND ${IN_SOURCE_SQL} AND ${STATE_SQL} = 'broken'
+      WHERE ${IN_SOURCE_SQL} AND ${STATE_SQL} = 'broken'
+        AND ${VERDICT_SQL} IS DISTINCT FROM 'ok'
     )::int AS broken,
     (SELECT count(*)::int FROM member_working WHERE working = 0) AS unreachable
   ${MEMBER_LINK_CHECK_FROM}
