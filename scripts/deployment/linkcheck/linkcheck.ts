@@ -3,10 +3,10 @@
 // node linkcheck.ts check [rule ...]
 //   runs each rule against its two test links and dates the ones that pass
 // node linkcheck.ts run --from local|server [--parallel N]
-//   the whole run: refreshes the sources, probes hosts without a verdict that
-//   have new links, checks the links and writes the results to linkchecks and
-//   linkcheck_changes. from local only the links the server did not ask or was
-//   refused
+//   the whole run: refreshes the sources, probes hosts without a verdict (from
+//   server only those with new links), checks the links and writes the results
+//   to linkchecks and linkcheck_changes. from local only the links the server
+//   did not ask or was refused
 // node linkcheck.ts probe --from local|server [--overwrite] [--report F] [--parallel N] [host ...]
 //   probes the hosts of the links that reach host-default and writes their
 //   verdicts to linkcheck_hosts. --overwrite: a soft404 does not stay, and a
@@ -73,10 +73,10 @@ function guardNotFound(outcomes: Outcome[]): Outcome[] {
   )
 }
 
-// hosts without a verdict that have a link never checked. a host the probe
-// could not decide has no row either, so older links would be probed in every
-// run; those wait for a probe by hand
-const unprobed = (rules: NamedRule[], rows: LinkRow[]) => [
+// hosts without a verdict. a host the probe could not decide has no row
+// either, so the nightly server run takes only those with a link never
+// checked; a local run, now and then, tries all of them again
+const unprobed = (rules: NamedRule[], rows: LinkRow[], from: string) => [
   ...new Set(
     rows
       .filter(
@@ -84,7 +84,7 @@ const unprobed = (rules: NamedRule[], rows: LinkRow[]) => [
           row.host &&
           row.hostVerdict === "no host verdict" &&
           !hasOwnRule(rules, row) &&
-          row.lastFrom === ""
+          (from === "local" || row.lastFrom === "")
       )
       .map((row) => row.host)
   ),
@@ -108,8 +108,8 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
   for (const line of refreshSources()) {
     say(`sources: ${line.replace("\t", " ")}`)
   }
-  // 3. new hosts, so their verdicts count in this run
-  const hosts = unprobed(rules, readLinks())
+  // 3. hosts without a verdict, so their verdicts count in this run
+  const hosts = unprobed(rules, readLinks(), from)
   if (hosts.length) {
     await probeHosts(rules, queue, from, false, hosts, undefined)
   }
