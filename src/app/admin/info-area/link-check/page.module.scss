@@ -265,3 +265,116 @@
   align-items: baseline;
   gap: 2px 12px;
 }
+
+// the legend: a wireframe of a row with numbered pills, then explanations
+.legend {
+  max-width: v.$content-max-width;
+  margin-bottom: v.$small-gap;
+}
+
+.legendSummary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.legendArrow {
+  transition: transform 0.3s ease;
+}
+
+.legend[open] > .legendSummary .legendArrow {
+  transform: rotate(90deg);
+}
+
+.legendFrame {
+  margin-top: v.$mini-gap;
+  border-top: 2px solid v.$admin-accent;
+  pointer-events: none;
+
+  // the pills make every line taller than in a real row, so the lines get
+  // one even gap instead of the rows' own margins
+  .rowMain {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .statusLine,
+  .locationLine,
+  .membersLine,
+  .targets {
+    margin-top: 0;
+  }
+
+  .statusLine,
+  .targets,
+  .repairHead {
+    gap: 6px 12px;
+  }
+
+  .repairLinks {
+    margin-top: 6px;
+  }
+}
+
+.legendPill {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: v.$admin-tab-info-area;
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  font-style: normal;
+  line-height: 1;
+  vertical-align: 1px;
+}
+
+.legendPlace {
+  font-size: 13px;
+  font-family: monospace;
+}
+
+.legendPlaceLink {
+  text-decoration: underline;
+  color: v.$admin-tab-info-area;
+}
+
+.legendNotes {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: v.$mini-gap 10px;
+  border-bottom: 2px solid v.$admin-accent;
+  list-style: none;
+  font-size: 13px;
+
+  // a second line starts under the text, not under the number; the numbers
+  // take one width, so every text starts at the same place
+  li {
+    display: flex;
+    gap: 4px;
+  }
+
+  li > span:first-child {
+    flex: none;
+    min-width: 3ch;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.legendGreyed {
+  margin-top: 4px;
+  font-style: italic;
+}

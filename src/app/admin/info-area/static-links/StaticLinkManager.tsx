@@ -9,6 +9,7 @@ import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import type { StaticLinkRow, Verdict } from "@/db/models/linkChecksModel"
+import LinkCheckLegend from "../link-check/LinkCheckLegend"
 import styles from "./page.module.scss"
 
 type Props = {
@@ -179,6 +180,8 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
         change, a commit, and a deploy. the places below say where to find the
         link.
       </p>
+
+      <LinkCheckLegend page="staticLinks" />
 
       <div className={styles.tabs}>
         <button

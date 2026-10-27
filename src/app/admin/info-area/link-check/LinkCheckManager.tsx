@@ -16,6 +16,7 @@ import type {
   LinkCheckState,
   Verdict,
 } from "@/db/models/linkChecksModel"
+import LinkCheckLegend from "./LinkCheckLegend"
 import styles from "./page.module.scss"
 
 type Props = {
@@ -288,11 +289,12 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
       <p className={styles.dates}>last check [{lastCheck ?? "no check yet"}]</p>
 
       <p className={styles.intro}>
-        links from press review, links, podcast, events and projects. use “open
-        in …” to fix or remove a broken link where it lives. pick a link state
-        with the buttons below [undecided, broken, redirected], apply the
-        filters under them to that state only.
+        links from press review, links, podcast, events and projects. pick a
+        link state with the buttons below [undecided, broken, redirected]; the
+        filters under them apply to that state only.
       </p>
+
+      <LinkCheckLegend page="linkCheck" />
 
       <div className={styles.tabs}>
         {TABS.map((entry) => (

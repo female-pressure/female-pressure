@@ -151,6 +151,7 @@
 
 // a file outside src/app belongs to no single page, so it stays plain text
 .placeLink {
+  font-weight: normal;
   text-decoration: underline;
   color: v.$admin-tab-info-area;
 

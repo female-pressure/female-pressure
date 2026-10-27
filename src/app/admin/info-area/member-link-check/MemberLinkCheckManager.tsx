@@ -17,6 +17,7 @@ import type {
   MemberOnLink,
 } from "@/db/models/memberLinkCheckModel"
 import { isCosmeticRedirect } from "@/lib/cosmeticRedirect"
+import LinkCheckLegend from "../link-check/LinkCheckLegend"
 // the same look as the non-member queue
 import styles from "../link-check/page.module.scss"
 
@@ -251,12 +252,12 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
       <p className={styles.dates}>last check [{lastCheck ?? "no check yet"}]</p>
 
       <p className={styles.intro}>
-        links on member profiles. a redirect that only adds https, www or a
-        slash can be applied by any admin. other redirects and replacing links
-        are for superadmins. pick a link state with the buttons below
-        [undecided, broken, redirected], apply the filters under them to that
+        links on member profiles. pick a link state with the buttons below
+        [undecided, broken, redirected]; the filters under them apply to that
         state only.
       </p>
+
+      <LinkCheckLegend page="memberLinkCheck" />
 
       <div className={styles.tabs}>
         {TABS.map((entry) => (

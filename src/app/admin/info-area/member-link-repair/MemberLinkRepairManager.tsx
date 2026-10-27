@@ -15,6 +15,7 @@ import type {
   MemberProfileLink,
   MemberRepairRow,
 } from "@/db/models/memberLinkCheckModel"
+import LinkCheckLegend from "../link-check/LinkCheckLegend"
 // the same look as the queues
 import styles from "../link-check/page.module.scss"
 
@@ -259,6 +260,8 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
       <Flash flash={flash} onClear={clearFlash} />
 
       <p className={styles.dates}>last check [{rundate ?? "no check yet"}]</p>
+
+      <LinkCheckLegend page="memberLinkRepair" />
 
       <div className={styles.chips}>
         {FILTERS.map((entry) => (
