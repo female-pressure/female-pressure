@@ -103,7 +103,9 @@
   border-bottom: 2px solid v.$admin-accent;
 }
 
-.rowDecided {
+// greyed, except "replace": a link marked broken is still waiting for one
+.rowDecided > :not(.actions),
+.rowDecided .actions > :not(.replace) {
   opacity: 0.55;
 }
 
@@ -115,10 +117,12 @@
   word-break: break-all;
 }
 
+// [medium] stays in one piece, the link before it may break anywhere
 .medium {
   margin-left: 8px;
   color: v.$ocean;
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .statusLine {
@@ -145,10 +149,23 @@
   word-break: break-all;
 }
 
+// small like "goes to"; a long link wraps, "suggested:" stays whole
+.suggestionLine {
+  margin-top: 0.25rem;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
 .membersLine {
   margin-top: 0.25rem;
   font-size: 13px;
   color: v.$admin-text;
+}
+
+.lineLink {
+  font-weight: normal;
+  color: inherit;
+  text-decoration: underline;
 }
 
 .targets {
@@ -168,6 +185,11 @@
   &:hover {
     color: black;
   }
+}
+
+// a place for admins who may not edit it: no link
+.targetText {
+  font-size: 14px;
 }
 
 .actions {
@@ -220,6 +242,11 @@
 }
 
 // a long link wraps, a word stays whole
+// replaced, or gone from every source: set apart from the places above
+.targetNote {
+  margin-top: 6px;
+}
+
 .modalLine {
   display: block;
   overflow-wrap: anywhere;
@@ -237,6 +264,17 @@
   display: block;
   margin-top: v.$mini-gap;
   color: v.$deceased;
+}
+
+// the new link's field, as wide as the buttons under it
+.replaceField input {
+  max-width: none;
+}
+
+// a prefilled new link, until the admin types: a suggestion, not an entry
+.prefilled input {
+  color: var(--fp-placeholder-text, #{v.$old-logo});
+  font-style: italic;
 }
 
 .modalGap {

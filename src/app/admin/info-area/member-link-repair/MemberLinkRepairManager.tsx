@@ -9,6 +9,7 @@ import Flash from "@/components/shared/Flash"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import type { Verdict } from "@/db/models/linkChecksModel"
 import type {
@@ -16,10 +17,17 @@ import type {
   MemberRepairRow,
 } from "@/db/models/memberLinkCheckModel"
 import LinkCheckLegend from "../link-check/LinkCheckLegend"
+import ReplaceLinkDialog, {
+  SuggestionLine,
+  today,
+  type ReplaceDone,
+} from "../link-check/ReplaceLinkDialog"
 // the same look as the queues
 import styles from "../link-check/page.module.scss"
 
 type Props = {
+  // for the service icon in the replace dialog
+  mediaDomains: MediaDomain[]
   rows: MemberRepairRow[]
   // may open admin members, where links are fixed
   isSuperadmin: boolean
@@ -93,13 +101,18 @@ const linkState = (link: MemberProfileLink) => {
   return link.state ?? "undecided"
 }
 
-const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
+const MemberLinkRepairManager = ({
+  rows,
+  isSuperadmin,
+  mediaDomains,
+}: Props) => {
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [items, setItems] = useState(rows)
   const [filter, setFilter] = useState<RepairFilter>("all")
   const [searchTerm, setSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(0)
   const [busyLink, setBusyLink] = useState<string | null>(null)
+  const [replaceLink, setReplaceLink] = useState<MemberProfileLink | null>(null)
   const router = useRouter()
 
   // a member shown once stays for the whole visit, in every filter and search
@@ -255,6 +268,40 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
     }
   }
 
+  // a replacement changes profiles, so the page refetches; a suggestion is
+  // shown on every entry of the link
+  const finishReplace = (link: string, done: ReplaceDone) => {
+    setReplaceLink(null)
+    if (done.action === "replace") {
+      router.refresh()
+    } else {
+      setItems((current) =>
+        current.map((row) => ({
+          ...row,
+          links: row.links.map((entry) =>
+            entry.web_link === link
+              ? {
+                  ...entry,
+                  replacement: done.target,
+                  r_admin_name: done.target ? "you" : null,
+                  r_date: done.target ? today() : null,
+                }
+              : entry
+          ),
+        }))
+      )
+    }
+    showSuccess(
+      done.action === "replace"
+        ? done.places === 1
+          ? "new link written in 1 place"
+          : `new link written in ${done.places} places`
+        : done.target
+          ? "suggestion saved"
+          : "suggestion withdrawn"
+    )
+  }
+
   return (
     <>
       <Flash flash={flash} onClear={clearFlash} />
@@ -348,7 +395,7 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
                   {linksOf(row).map((link) => (
                     <div
                       key={`${link.name_type}-${link.web_link}`}
-                      className={`${styles.repairLink} ${link.verdict !== null || link.result === "ok" ? styles.rowDecided : ""}`}
+                      className={`${styles.repairLink} ${(link.verdict ?? link.result) === "ok" ? styles.rowDecided : ""}`}
                     >
                       <div className={styles.rowMain}>
                         <div className={styles.linkLine}>
@@ -401,6 +448,14 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
                             </a>
                           </div>
                         )}
+
+                        {link.replacement && (
+                          <SuggestionLine
+                            replacement={link.replacement}
+                            name={link.r_admin_name}
+                            date={link.r_date}
+                          />
+                        )}
                       </div>
 
                       <div className={styles.actions}>
@@ -444,6 +499,18 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
                             </button>
                           </>
                         )}
+                        {link.checked &&
+                          (link.places >= 2 || link.verdict === "broken") &&
+                          link.verdict !== "ok" && (
+                            <button
+                              type="button"
+                              className={styles.replace}
+                              disabled={busyLink === link.web_link}
+                              onClick={() => setReplaceLink(link)}
+                            >
+                              {isSuperadmin ? "replace" : "suggest new"}
+                            </button>
+                          )}
                       </div>
                     </div>
                   ))}
@@ -460,6 +527,23 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
           scrollToTopOnChange={false}
+        />
+      )}
+      {replaceLink && (
+        <ReplaceLinkDialog
+          link={replaceLink.web_link}
+          prefill={replaceLink.replacement ?? replaceLink.location}
+          places={
+            <span className={styles.modalLine}>
+              {replaceLink.places} places, listed on the link check pages
+            </span>
+          }
+          inCode={false}
+          canReplace={isSuperadmin}
+          placesCount={replaceLink.places}
+          mediaDomains={mediaDomains}
+          onClose={() => setReplaceLink(null)}
+          onDone={(done) => finishReplace(replaceLink.web_link, done)}
         />
       )}
     </>

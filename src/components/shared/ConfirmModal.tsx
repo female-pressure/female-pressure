@@ -14,6 +14,9 @@ interface Props {
   error?: string | null
   busy?: boolean
   tone?: "danger" | "neutral"
+  // a second way to confirm, between confirm and cancel
+  secondLabel?: string
+  onSecond?: () => void
 }
 
 const ConfirmModal = ({
@@ -25,6 +28,8 @@ const ConfirmModal = ({
   error,
   busy = false,
   tone = "danger",
+  secondLabel,
+  onSecond,
 }: Props) => {
   return (
     <Modal onClose={onCancel} label={heading}>
@@ -35,7 +40,7 @@ const ConfirmModal = ({
         )}
       >
         <h2 className={styles.heading}>{heading}</h2>
-        <p className={styles.text}>{children}</p>
+        <div className={styles.text}>{children}</div>
         {error && <p className={styles.error}>{error}</p>}
         <div className={styles.buttons}>
           <button
@@ -46,6 +51,16 @@ const ConfirmModal = ({
           >
             {confirmLabel}
           </button>
+          {secondLabel && onSecond && (
+            <button
+              type="button"
+              className={classnames(styles.button, styles.cancel)}
+              onClick={onSecond}
+              disabled={busy}
+            >
+              {secondLabel}
+            </button>
+          )}
           <button
             type="button"
             className={classnames(styles.button, styles.cancel)}

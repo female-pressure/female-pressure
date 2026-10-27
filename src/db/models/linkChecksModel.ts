@@ -122,6 +122,7 @@ interface LinkCheckRow {
   checked: string
   sources: string[]
   display_names: string | null
+  members: { member_id: number; display_name: string | null }[]
   press: PressTarget[]
   catalog: CatalogTarget[]
   podcasts: PodcastTarget[]
@@ -162,6 +163,20 @@ const DISPLAY_NAMES_SQL = `
          ON d.member_id = n.member_id
         AND d.name_type = 'display_name'
       WHERE n.web_link = l.link)`
+
+// the members whose profile carries the link, for opening them in admin members
+const MEMBERS_ON_LINK_SQL = `
+    COALESCE((
+      SELECT json_agg(
+               json_build_object('member_id', n.member_id, 'display_name', d.name)
+               ORDER BY d.name
+             )
+        FROM names n
+        LEFT JOIN names d
+          ON d.member_id = n.member_id
+         AND d.name_type = 'display_name'
+       WHERE n.web_link = l.link
+    ), '[]'::json)`
 
 // how many places carry the link: rows, podcasts, files. a replacement is
 // offered from two on
@@ -299,6 +314,7 @@ SELECT
        ORDER BY 1
     ) AS sources,
     ${DISPLAY_NAMES_SQL} AS display_names,
+    ${MEMBERS_ON_LINK_SQL} AS members,
     COALESCE(pr.items, '[]'::json) AS press,
     COALESCE(lk.items, '[]'::json) AS catalog,
     COALESCE(pod.items, '[]'::json) AS podcasts,

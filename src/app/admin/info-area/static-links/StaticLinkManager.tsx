@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 
 import Flash from "@/components/shared/Flash"
@@ -9,6 +10,7 @@ import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import type { StaticLinkRow, Verdict } from "@/db/models/linkChecksModel"
+import CopyIcon from "@/components/shared/CopyIcon"
 import LinkCheckLegend from "../link-check/LinkCheckLegend"
 import styles from "./page.module.scss"
 
@@ -52,6 +54,7 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
   const [searchTerm, setSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(0)
   const [busyLink, setBusyLink] = useState<string | null>(null)
+  const [copiedLink, setCopiedLink] = useState<string | null>(null)
   const router = useRouter()
 
   useEffect(() => {
@@ -286,15 +289,65 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
                   </div>
                 )}
 
+                {row.replacement && (
+                  <div className={styles.suggestionLine}>
+                    suggested:{" "}
+                    <CopyIcon
+                      copied={copiedLink === row.link}
+                      alt="copy the suggested link"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(
+                          row.replacement ?? ""
+                        )
+                        setCopiedLink(row.link)
+                        setTimeout(() => setCopiedLink(null), 200)
+                      }}
+                    />
+                    <a
+                      className="clickLink"
+                      href={row.replacement}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {row.replacement}
+                    </a>
+                    <span className={styles.medium}>
+                      [
+                      {[row.r_admin_name, row.r_date]
+                        .filter(Boolean)
+                        .join(", ")}
+                      ]
+                    </span>
+                  </div>
+                )}
+
                 {row.display_names && (
                   <div className={styles.membersLine}>
-                    also on a member profile: {row.display_names}
+                    also on a{" "}
+                    <Link
+                      className={styles.lineLink}
+                      href="/admin/info-area/member-link-check"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      member profile
+                    </Link>
+                    : {row.display_names}
                   </div>
                 )}
 
                 {row.other_sources.length > 0 && (
                   <div className={styles.membersLine}>
-                    also in the database: {row.other_sources.join(", ")}
+                    also in the{" "}
+                    <Link
+                      className={styles.lineLink}
+                      href="/admin/info-area/link-check"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      database
+                    </Link>
+                    : {row.other_sources.join(", ")}
                   </div>
                 )}
 

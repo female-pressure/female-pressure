@@ -82,7 +82,7 @@ const LEGENDS: Record<
           </div>
           <div className={styles.targets}>
             <span className={styles.target}>
-              <Pill n={12} /> open in podcast: #150 [in the description]
+              <Pill n={12} /> open in podcast: #150 [description]
             </span>
             <span className={styles.noTarget}>
               <Pill n={13} /> no longer in any source: fixed or removed there
@@ -98,9 +98,10 @@ const LEGENDS: Record<
       ...ANSWER_NOTES,
       "members who carry the same link",
       "where the link is used: fix or remove it there",
-      "when the link was changed or removed everywhere since the last check. right after “use new link”: “new link written …”, until the page is reloaded",
+      "when the link was changed or removed everywhere since the last check. after “use new link” or “replace”: “replaced with” and the new link",
     ],
-    greyed: "a greyed row: decided, or nothing left to do",
+    greyed:
+      "a greyed row: marked ok, or nothing left to do. a row marked broken stays, it waits for its repair",
   },
   memberLinkCheck: {
     frame: (
@@ -121,8 +122,7 @@ const LEGENDS: Record<
             </span>
           </div>
           <div className={styles.membersLine}>
-            <Pill n={12} /> also used outside member profiles, see the link
-            check
+            <Pill n={12} /> also in: links, podcast [description]
           </div>
           <div className={styles.targets}>
             <span className={styles.memberEntry}>
@@ -149,13 +149,14 @@ const LEGENDS: Record<
       "its medium, if it has one",
       ...ANSWER_NOTES,
       "the redirect changes nothing else, so any admin may use the new link. other redirects are for superadmins",
-      "the link is in press review, links, podcast, events, projects or the app's code too",
+      "where else the link is used: press review, links, podcast, events, projects or the app's code",
       "the member and the field type [web links, affiliation, booking contact]. opens the profile",
       "for superadmins",
       "none of the member's web links works. a link counts as working when it is ok or not checked yet",
-      "when every profile has changed or removed the link since the last check. right after “use new link”: “new link written …”, until the page is reloaded",
+      "when every profile has changed or removed the link since the last check. after “use new link” or “replace”: “replaced with” and the new link",
     ],
-    greyed: "a greyed row: decided, or nothing left to do",
+    greyed:
+      "a greyed row: marked ok, or nothing left to do. a row marked broken stays, it waits for its repair",
   },
   memberLinkRepair: {
     frame: (
@@ -211,7 +212,7 @@ const LEGENDS: Record<
       ...REPAIR_ANSWER_NOTES,
     ],
     greyed:
-      "a greyed link: marked, it stays until the page is reloaded. a greyed member: nothing left to fix",
+      "a greyed link: ok, it stays until the page is reloaded. a greyed member: nothing left to fix",
   },
   staticLinks: {
     frame: (

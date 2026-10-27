@@ -10,6 +10,7 @@ import Flash from "@/components/shared/Flash"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import type { LinkCheckState, Verdict } from "@/db/models/linkChecksModel"
 import type {
@@ -18,10 +19,17 @@ import type {
 } from "@/db/models/memberLinkCheckModel"
 import { isCosmeticRedirect } from "@/lib/cosmeticRedirect"
 import LinkCheckLegend from "../link-check/LinkCheckLegend"
+import ReplaceLinkDialog, {
+  SuggestionLine,
+  today,
+  type ReplaceDone,
+} from "../link-check/ReplaceLinkDialog"
 // the same look as the non-member queue
 import styles from "../link-check/page.module.scss"
 
 type Props = {
+  // for the service icon in the replace dialog
+  mediaDomains: MediaDomain[]
   rows: MemberLinkCheckRow[]
   // may apply any redirect and open members in admin members
   isSuperadmin: boolean
@@ -50,10 +58,34 @@ const adminMembersHref = (memberId: number) =>
 const memberLabel = (member: MemberOnLink) =>
   `${member.display_name ?? "?"} [${NAME_TYPE_LABELS[member.name_type] ?? member.name_type}]`
 
+// where else the link is used, as the link check names the places
+const SOURCE_LABELS: Record<string, string> = {
+  "press.art_link": "press review",
+  "links.link": "links",
+  "podcasts.podcast_link": "podcast [episode link]",
+  "podcast_desclinks.desclink": "podcast [description]",
+  "events.loc_link": "events",
+  "events.info_link": "events",
+  "projects.link": "projects",
+  "staticlinks.link": "app code",
+}
+
+const otherPlaces = (sources: string[]) => [
+  ...new Set(
+    sources
+      .filter((source) => source !== "names.web_link")
+      .map((source) => SOURCE_LABELS[source] ?? source)
+  ),
+]
+
 const isCosmetic = (row: MemberLinkCheckRow) =>
   !!row.location && isCosmeticRedirect(row.link, row.location)
 
-const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
+const MemberLinkCheckManager = ({
+  rows,
+  isSuperadmin,
+  mediaDomains,
+}: Props) => {
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [items, setItems] = useState(rows)
   const [tab, setTab] = useState<LinkCheckState>("undecided")
@@ -65,6 +97,7 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
     useState<MemberLinkCheckRow | null>(null)
   const [applying, setApplying] = useState(false)
   const [applyError, setApplyError] = useState<string | null>(null)
+  const [replaceRow, setReplaceRow] = useState<MemberLinkCheckRow | null>(null)
   const router = useRouter()
 
   useEffect(() => {
@@ -133,18 +166,21 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
     currentPage * PAGE_SIZE + PAGE_SIZE
   )
 
-  // only undecided rows count, so the numbers fall as the queue is worked
-  // through — by a verdict, or by fixing the link on the profile
-  const openRows = useMemo(
-    () => items.filter((row) => row.verdict === null && row.in_source),
-    [items]
-  )
+  // undecided and redirected count the links nobody marked yet, so the numbers
+  // fall as the queue is worked through; broken counts every broken link still
+  // in a source, marked or not: each one waits for its repair
+  const counted = (row: MemberLinkCheckRow, state: LinkCheckState) =>
+    row.in_source &&
+    (state === "broken"
+      ? row.verdict !== "ok" &&
+        (row.state === "broken" || row.verdict === "broken")
+      : row.verdict === null && row.state === state)
 
   const countFor = (state: LinkCheckState) =>
-    openRows.filter((row) => row.state === state).length
+    items.filter((row) => counted(row, state)).length
 
-  const unreachableCount = openRows.filter(
-    (row) => row.state === tab && row.no_working_link
+  const unreachableCount = items.filter(
+    (row) => counted(row, tab) && row.no_working_link
   ).length
 
   const handleTab = (next: LinkCheckState) => {
@@ -225,24 +261,73 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
         return
       }
       const profiles = Number(body?.profiles ?? 0)
+      // a superadmin's goes into every place, not only the profiles
+      const places = body?.applied
+        ? Object.values(body.applied as Record<string, number>).reduce(
+            (sum, count) => sum + count,
+            0
+          )
+        : null
       setItems((current) =>
         current.map((item) =>
           item.link === row.link
-            ? { ...item, in_source: false, redirect_applied: true }
+            ? {
+                ...item,
+                in_source: false,
+                redirect_applied: true,
+                replacement: item.location,
+              }
             : item
         )
       )
       setRedirectToApply(null)
       showSuccess(
-        profiles === 1
-          ? "new link written on 1 profile"
-          : `new link written on ${profiles} profiles`
+        places !== null
+          ? places === 1
+            ? "new link written in 1 place"
+            : `new link written in ${places} places`
+          : profiles === 1
+            ? "new link written on 1 profile"
+            : `new link written on ${profiles} profiles`
       )
     } catch {
       setApplyError("failed to apply the redirect")
     } finally {
       setApplying(false)
     }
+  }
+
+  // a replacement leaves the row like "use new link"; a suggestion stays on it
+  const finishReplace = (row: MemberLinkCheckRow, done: ReplaceDone) => {
+    setReplaceRow(null)
+    setItems((current) =>
+      current.map((item) =>
+        item.link !== row.link
+          ? item
+          : done.action === "replace"
+            ? {
+                ...item,
+                in_source: false,
+                redirect_applied: true,
+                replacement: done.target,
+              }
+            : {
+                ...item,
+                replacement: done.target,
+                r_admin_name: done.target ? "you" : null,
+                r_date: done.target ? today() : null,
+              }
+      )
+    )
+    showSuccess(
+      done.action === "replace"
+        ? done.places === 1
+          ? "new link written in 1 place"
+          : `new link written in ${done.places} places`
+        : done.target
+          ? "suggestion saved"
+          : "suggestion withdrawn"
+    )
   }
 
   return (
@@ -318,7 +403,7 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
             return (
               <div
                 key={row.link}
-                className={`${styles.row} ${row.verdict !== null || !row.in_source ? styles.rowDecided : ""}`}
+                className={`${styles.row} ${row.verdict === "ok" || !row.in_source ? styles.rowDecided : ""}`}
               >
                 <div className={styles.rowMain}>
                   <div className={styles.linkLine}>
@@ -373,11 +458,34 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
                     </div>
                   )}
 
-                  {row.sources.some(
-                    (source) => source !== "names.web_link"
-                  ) && (
+                  {row.in_source && row.replacement && (
+                    <SuggestionLine
+                      replacement={row.replacement}
+                      name={row.r_admin_name}
+                      date={row.r_date}
+                    />
+                  )}
+
+                  {otherPlaces(row.sources).length > 0 && (
                     <div className={styles.membersLine}>
-                      also used outside member profiles, see the link check
+                      also in:{" "}
+                      {otherPlaces(row.sources).map((place, i) => (
+                        <span key={place}>
+                          {i > 0 && ", "}
+                          <Link
+                            className={styles.lineLink}
+                            href={
+                              place === "app code"
+                                ? "/admin/info-area/static-links"
+                                : "/admin/info-area/link-check"
+                            }
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {place}
+                          </Link>
+                        </span>
+                      ))}
                     </div>
                   )}
 
@@ -417,10 +525,26 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
                       </span>
                     ))}
                     {!row.in_source && (
-                      <span className={styles.noTarget}>
-                        {row.redirect_applied
-                          ? "new link written, the profiles above carry it"
-                          : `no profile carries this link any more: fixed or removed since the check of ${row.checked}`}
+                      <span
+                        className={`${styles.noTarget} ${styles.targetNote}`}
+                      >
+                        {row.redirect_applied ? (
+                          <>
+                            replaced with{" "}
+                            <a
+                              className="clickLink"
+                              href={
+                                row.replacement ?? row.location ?? undefined
+                              }
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {row.replacement ?? row.location ?? undefined}
+                            </a>
+                          </>
+                        ) : (
+                          `no profile carries this link any more: fixed or removed since the check of ${row.checked}`
+                        )}
                       </span>
                     )}
                   </div>
@@ -476,6 +600,19 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
                       </button>
                     </>
                   )}
+                  {row.in_source &&
+                    (row.places >= 2 || row.verdict === "broken") &&
+                    row.verdict !== "ok" &&
+                    !(row.verdict === null && canApply) && (
+                      <button
+                        type="button"
+                        className={styles.replace}
+                        disabled={busyLink === row.link}
+                        onClick={() => setReplaceRow(row)}
+                      >
+                        {isSuperadmin ? "replace" : "suggest new"}
+                      </button>
+                    )}
                 </div>
               </div>
             )
@@ -544,6 +681,47 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
             )}
           </span>
         </ConfirmModal>
+      )}
+      {replaceRow && (
+        <ReplaceLinkDialog
+          link={replaceRow.link}
+          prefill={
+            replaceRow.replacement ??
+            (replaceRow.to_homepage ? null : replaceRow.location)
+          }
+          places={
+            <span className={styles.targets}>
+              {replaceRow.members.map((member) =>
+                member.slug ? (
+                  <Link
+                    key={`${member.member_id}-${member.name_type}`}
+                    className={styles.target}
+                    href={profileHref(member.slug)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {memberLabel(member)}
+                  </Link>
+                ) : (
+                  <span key={`${member.member_id}-${member.name_type}`}>
+                    {memberLabel(member)}
+                  </span>
+                )
+              )}
+              {otherPlaces(replaceRow.sources).length > 0 && (
+                <span>
+                  also in: {otherPlaces(replaceRow.sources).join(", ")}
+                </span>
+              )}
+            </span>
+          }
+          inCode={replaceRow.sources.includes("staticlinks.link")}
+          canReplace={isSuperadmin}
+          placesCount={replaceRow.places}
+          mediaDomains={mediaDomains}
+          onClose={() => setReplaceRow(null)}
+          onDone={(done) => finishReplace(replaceRow, done)}
+        />
       )}
     </>
   )

@@ -101,10 +101,12 @@
   word-break: break-all;
 }
 
+// [medium] stays in one piece, the link before it may break anywhere
 .medium {
   margin-left: 8px;
   color: v.$ocean;
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .statusLine {
@@ -131,10 +133,23 @@
   word-break: break-all;
 }
 
+// small like "goes to"; a long link wraps, "suggested:" stays whole
+.suggestionLine {
+  margin-top: 0.25rem;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
 .membersLine {
   margin-top: 0.25rem;
   font-size: 13px;
   color: v.$admin-text;
+}
+
+.lineLink {
+  font-weight: normal;
+  color: inherit;
+  text-decoration: underline;
 }
 
 .places {

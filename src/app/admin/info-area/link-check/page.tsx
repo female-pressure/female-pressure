@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { linkCheckRows } from "@/db/models/linkChecksModel"
+import { getMediaDomains } from "@/db/models/mediaModel"
 import { auth } from "@/lib/auth-server"
 import { hasAdminLevel, ADMIN_SECTION_MIN_LEVEL } from "@/lib/adminAccess"
 import LinkCheckManager from "./LinkCheckManager"
@@ -16,7 +17,11 @@ export const metadata: Metadata = GenerateMetaData({
 // guards the whole section at approval level
 export default async function AdminLinkCheckPage() {
   await connection()
-  const [rows, session] = await Promise.all([linkCheckRows(), auth()])
+  const [rows, session, mediaDomains] = await Promise.all([
+    linkCheckRows(),
+    auth(),
+    getMediaDomains(),
+  ])
   // applying a redirect writes into press, links, podcasts, events and
   // projects, so it takes the level of the forms that edit them
   const canApplyRedirects = hasAdminLevel(
@@ -31,6 +36,7 @@ export default async function AdminLinkCheckPage() {
       <ScrollToTopOnMount />
       <h1>link check</h1>
       <LinkCheckManager
+        mediaDomains={mediaDomains}
         rows={rows}
         canApplyRedirects={canApplyRedirects}
         isSuperadmin={isSuperadmin}

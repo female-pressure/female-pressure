@@ -10,6 +10,7 @@ import Flash from "@/components/shared/Flash"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import type {
   LinkCheckRow,
@@ -17,9 +18,16 @@ import type {
   Verdict,
 } from "@/db/models/linkChecksModel"
 import LinkCheckLegend from "./LinkCheckLegend"
+import ReplaceLinkDialog, {
+  SuggestionLine,
+  today,
+  type ReplaceDone,
+} from "./ReplaceLinkDialog"
 import styles from "./page.module.scss"
 
 type Props = {
+  // for the service icon in the replace dialog
+  mediaDomains: MediaDomain[]
   // a superadmin's "use new link" also writes the member profiles
   isSuperadmin: boolean
   rows: LinkCheckRow[]
@@ -80,72 +88,97 @@ const eventHref = (location: string) =>
   `/admin/edit-pages/events?term=${encodeURIComponent(location)}` as Route
 
 // every row a redirect would be written into, for the confirmation
-// where the link is used, each opening the place
-const TargetLinks = ({ row }: { row: LinkCheckRow }) => (
+// one place the link is used: a link to its editor for admins who may edit
+// pages, plain text for the others, who would be refused there
+const Target = ({
+  href,
+  canOpen,
+  children,
+}: {
+  href: Route
+  canOpen: boolean
+  children: React.ReactNode
+}) =>
+  canOpen ? (
+    <Link
+      className={styles.target}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      open in {children}
+    </Link>
+  ) : (
+    <span className={styles.targetText}>in {children}</span>
+  )
+
+// where the link is used
+const TargetLinks = ({
+  row,
+  canOpen,
+}: {
+  row: LinkCheckRow
+  canOpen: boolean
+}) => (
   <>
     {row.press.map((item) => (
-      <Link
+      <Target
         key={`press-${item.date}-${item.journal}-${item.article}`}
-        className={styles.target}
         href={pressHref(row.lookup_link)}
-        target="_blank"
-        rel="noopener noreferrer"
+        canOpen={canOpen}
       >
-        open in press review: {item.journal}, {item.article}
-      </Link>
+        press review
+      </Target>
     ))}
     {row.catalog.map((item) => (
-      <Link
+      <Target
         key={`links-${item.category}-${item.link_name}`}
-        className={styles.target}
         href={catalogHref(row.lookup_link)}
-        target="_blank"
-        rel="noopener noreferrer"
+        canOpen={canOpen}
       >
-        open in links: {item.cat_title}, {item.link_name}
-      </Link>
+        links: {item.cat_title}
+      </Target>
     ))}
     {row.podcasts.map((item) => (
-      <Link
+      <Target
         key={`podcast-${item.number}-${item.is_special}`}
-        className={styles.target}
         href={podcastHref(item.number)}
-        target="_blank"
-        rel="noopener noreferrer"
+        canOpen={canOpen}
       >
-        open in podcast: #{item.number}
+        podcast: #{item.number}
         {item.is_special ? " [special]" : ""}
-        {item.in_description ? " [in the description]" : " [episode link]"}
-      </Link>
+        {item.in_description ? " [description]" : " [episode link]"}
+      </Target>
     ))}
     {row.events.map((item) => (
-      <Link
+      <Target
         key={`event-${item.date}-${item.event}-${item.location}`}
-        className={styles.target}
         href={eventHref(item.location)}
-        target="_blank"
-        rel="noopener noreferrer"
+        canOpen={canOpen}
       >
-        open in events: {item.event}, {item.location}
+        events: {item.event}, {item.location}
         {item.city ? `, ${item.city}` : ""} [{item.date}]
-      </Link>
+      </Target>
     ))}
     {row.projects.map((item) => (
-      <Link
+      <Target
         key={`project-${item.project}-${item.year}`}
-        className={styles.target}
         href={"/admin/edit-pages/projects" as Route}
-        target="_blank"
-        rel="noopener noreferrer"
+        canOpen={canOpen}
       >
-        open in projects: {item.project}
+        projects: {item.project}
         {item.year ? ` [${item.year}]` : ""}
-      </Link>
+      </Target>
     ))}
   </>
 )
 
-const LinkCheckManager = ({ rows, canApplyRedirects, isSuperadmin }: Props) => {
+const LinkCheckManager = ({
+  rows,
+  canApplyRedirects,
+  isSuperadmin,
+  mediaDomains,
+}: Props) => {
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [items, setItems] = useState(rows)
   const [tab, setTab] = useState<LinkCheckState>("undecided")
@@ -158,6 +191,7 @@ const LinkCheckManager = ({ rows, canApplyRedirects, isSuperadmin }: Props) => {
   )
   const [applying, setApplying] = useState(false)
   const [applyError, setApplyError] = useState<string | null>(null)
+  const [replaceRow, setReplaceRow] = useState<LinkCheckRow | null>(null)
   const router = useRouter()
 
   useEffect(() => {
@@ -222,15 +256,18 @@ const LinkCheckManager = ({ rows, canApplyRedirects, isSuperadmin }: Props) => {
     currentPage * PAGE_SIZE + PAGE_SIZE
   )
 
-  // only undecided rows count, so the numbers fall as the queue is worked
-  // through — by a mark, or by fixing the link at its source
-  const openRows = useMemo(
-    () => items.filter((row) => row.verdict === null && row.in_source),
-    [items]
-  )
+  // undecided and redirected count the links nobody marked yet, so the numbers
+  // fall as the queue is worked through; broken counts every broken link still
+  // in a source, marked or not: each one waits for its repair
+  const counted = (row: LinkCheckRow, state: LinkCheckState) =>
+    row.in_source &&
+    (state === "broken"
+      ? row.verdict !== "ok" &&
+        (row.state === "broken" || row.verdict === "broken")
+      : row.verdict === null && row.state === state)
 
   const countFor = (state: LinkCheckState) =>
-    openRows.filter((row) => row.state === state).length
+    items.filter((row) => counted(row, state)).length
 
   const handleTab = (next: LinkCheckState) => {
     setTab(next)
@@ -334,6 +371,40 @@ const LinkCheckManager = ({ rows, canApplyRedirects, isSuperadmin }: Props) => {
     }
   }
 
+  // a replacement leaves the row like "use new link"; a suggestion stays on it
+  const finishReplace = (row: LinkCheckRow, done: ReplaceDone) => {
+    setReplaceRow(null)
+    setItems((current) =>
+      current.map((item) =>
+        item.link !== row.link
+          ? item
+          : done.action === "replace"
+            ? {
+                ...item,
+                in_source: false,
+                redirect_applied: true,
+                lookup_link: done.target ?? item.link,
+                replacement: done.target,
+              }
+            : {
+                ...item,
+                replacement: done.target,
+                r_admin_name: done.target ? "you" : null,
+                r_date: done.target ? today() : null,
+              }
+      )
+    )
+    showSuccess(
+      done.action === "replace"
+        ? done.places === 1
+          ? "new link written in 1 place"
+          : `new link written in ${done.places} places`
+        : done.target
+          ? "suggestion saved"
+          : "suggestion withdrawn"
+    )
+  }
+
   return (
     <>
       <Flash flash={flash} onClear={clearFlash} />
@@ -378,8 +449,8 @@ const LinkCheckManager = ({ rows, canApplyRedirects, isSuperadmin }: Props) => {
           >
             {entry.label} [
             {
-              openRows.filter(
-                (row) => row.state === tab && inGroup(row, entry.key)
+              items.filter(
+                (row) => counted(row, tab) && inGroup(row, entry.key)
               ).length
             }
             ]
@@ -410,7 +481,7 @@ const LinkCheckManager = ({ rows, canApplyRedirects, isSuperadmin }: Props) => {
           pagedRows.map((row) => (
             <div
               key={row.link}
-              className={`${styles.row} ${row.verdict !== null || !row.in_source ? styles.rowDecided : ""}`}
+              className={`${styles.row} ${row.verdict === "ok" || !row.in_source ? styles.rowDecided : ""}`}
             >
               <div className={styles.rowMain}>
                 <div className={styles.linkLine}>
@@ -460,19 +531,48 @@ const LinkCheckManager = ({ rows, canApplyRedirects, isSuperadmin }: Props) => {
                   </div>
                 )}
 
+                {row.in_source && row.replacement && (
+                  <SuggestionLine
+                    replacement={row.replacement}
+                    name={row.r_admin_name}
+                    date={row.r_date}
+                  />
+                )}
+
                 {row.display_names && (
                   <div className={styles.membersLine}>
-                    also on a member profile: {row.display_names}
+                    also on a{" "}
+                    <Link
+                      className={styles.lineLink}
+                      href="/admin/info-area/member-link-check"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      member profile
+                    </Link>
+                    : {row.display_names}
                   </div>
                 )}
 
                 <div className={styles.targets}>
-                  <TargetLinks row={row} />
+                  <TargetLinks row={row} canOpen={canApplyRedirects} />
                   {!row.in_source && (
-                    <span className={styles.noTarget}>
-                      {row.redirect_applied
-                        ? "new link written, the links above lead to it"
-                        : `no longer in any source: fixed or removed there since the check of ${row.checked}`}
+                    <span className={`${styles.noTarget} ${styles.targetNote}`}>
+                      {row.redirect_applied ? (
+                        <>
+                          replaced with{" "}
+                          <a
+                            className="clickLink"
+                            href={row.lookup_link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            {row.lookup_link}
+                          </a>
+                        </>
+                      ) : (
+                        `no longer in any source: fixed or removed there since the check of ${row.checked}`
+                      )}
                     </span>
                   )}
                 </div>
@@ -532,6 +632,24 @@ const LinkCheckManager = ({ rows, canApplyRedirects, isSuperadmin }: Props) => {
                     </button>
                   </>
                 )}
+                {row.in_source &&
+                  (row.places >= 2 || row.verdict === "broken") &&
+                  row.verdict !== "ok" &&
+                  !(
+                    row.verdict === null &&
+                    canApplyRedirects &&
+                    row.state === "redirected" &&
+                    !row.to_homepage
+                  ) && (
+                    <button
+                      type="button"
+                      className={styles.replace}
+                      disabled={busyLink === row.link}
+                      onClick={() => setReplaceRow(row)}
+                    >
+                      {isSuperadmin ? "replace" : "suggest new"}
+                    </button>
+                  )}
               </div>
             </div>
           ))
@@ -580,7 +698,7 @@ const LinkCheckManager = ({ rows, canApplyRedirects, isSuperadmin }: Props) => {
           </span>
           <span className={styles.modalLabel}>in:</span>
           <span className={styles.targets}>
-            <TargetLinks row={redirectToApply} />
+            <TargetLinks row={redirectToApply} canOpen={canApplyRedirects} />
           </span>
           {!isSuperadmin && redirectToApply.display_names && (
             <span className={styles.modalGap}>
@@ -588,6 +706,39 @@ const LinkCheckManager = ({ rows, canApplyRedirects, isSuperadmin }: Props) => {
             </span>
           )}
         </ConfirmModal>
+      )}
+      {replaceRow && (
+        <ReplaceLinkDialog
+          link={replaceRow.link}
+          prefill={
+            replaceRow.replacement ??
+            (replaceRow.to_homepage ? null : replaceRow.location)
+          }
+          places={
+            <span className={styles.targets}>
+              <TargetLinks row={replaceRow} canOpen={canApplyRedirects} />
+              {replaceRow.members.map((member) => (
+                <Link
+                  key={member.member_id}
+                  className={styles.target}
+                  href={
+                    `/admin/admin-members?member=${member.member_id}` as Route
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  open in admin members: {member.display_name ?? "?"}
+                </Link>
+              ))}
+            </span>
+          }
+          inCode={replaceRow.sources.includes("staticlinks.link")}
+          canReplace={isSuperadmin}
+          placesCount={replaceRow.places}
+          mediaDomains={mediaDomains}
+          onClose={() => setReplaceRow(null)}
+          onDone={(done) => finishReplace(replaceRow, done)}
+        />
       )}
     </>
   )
