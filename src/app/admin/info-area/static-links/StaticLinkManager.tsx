@@ -177,8 +177,7 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
 
       <p className={styles.intro}>
         links from the app&rsquo;s code. a static link is repaired by a code
-        change, a commit, and a deploy. the places below say where to find the
-        link.
+        change, a commit, and a deploy.
       </p>
 
       <LinkCheckLegend page="staticLinks" />
