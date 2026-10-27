@@ -269,6 +269,32 @@ $admin-members-grid: 60px minmax(160px, 1fr) minmax(150px, 1fr)
   max-width: 400px;
 }
 
+// the name takes what the right-aligned deceased field leaves
+.nameRow {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  max-width: 400px;
+}
+
+.fullNameField {
+  flex: 1;
+  min-width: 0;
+}
+
+// the deceased field's height, so a one-line name is centred on it
+.fullNameValue {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.nameCopyIcon {
+  cursor: pointer;
+}
+
 .yearInput {
   width: 100px;
   padding-left: 5px;

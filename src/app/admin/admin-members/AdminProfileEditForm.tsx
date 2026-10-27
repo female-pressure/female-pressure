@@ -35,6 +35,7 @@ import { useResettableActionState } from "@/hooks/action"
 import { useProfileFormFields } from "@/hooks/useProfileFormFields"
 import { updateMemberProfileAsAdmin } from "./adminProfileActions"
 import AdminMemberIdStatus from "./AdminMemberIdStatus"
+import CopyIcon from "@/components/shared/CopyIcon"
 
 import AddableField from "@/components/form/AddableField"
 import AffiliationGroupField from "@/components/form/AffiliationGroupField"
@@ -129,6 +130,7 @@ const AdminProfileEditForm = ({
   const [yearDeceased, setYearDeceased] = useState(
     profile.yearDeceased?.toString() ?? ""
   )
+  const [nameCopied, setNameCopied] = useState(false)
   const [formState, setFormState] = useState<FormState>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const { scrollToField, scrollToFirstField } = useScrollToField(formRef)
@@ -418,21 +420,50 @@ const AdminProfileEditForm = ({
   const isUnverifiedEmail = !formData.email && !!formData.emailTobe
   const emailAddress = isUnverifiedEmail ? formData.emailTobe : formData.email
 
+  const fieldsetDisabled = !editable || lockLost
+  const fieldsetClass = classnames(
+    adminStyles.editFieldset,
+    !editable && adminStyles.readOnlyFieldset,
+    lockLost && adminStyles.lockLostFieldset,
+    lockLost && adminStyles.lockLostProfileFieldset
+  )
+
+  const fullName = [formData.firstName, formData.lastName]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(" ")
+
+  const copyFullName = () => {
+    navigator.clipboard.writeText(fullName)
+    setNameCopied(true)
+    setTimeout(() => setNameCopied(false), 200)
+  }
+
   return (
     <div className={profileStyles.memberSettings}>
       <form ref={formRef} action={formAction} className={styles.formWrapper}>
         <AdminMemberIdStatus member={profile} />
-        <fieldset
-          disabled={!editable || lockLost}
-          className={classnames(
-            adminStyles.editFieldset,
-            !editable && adminStyles.readOnlyFieldset,
-            lockLost && adminStyles.lockLostFieldset,
-            lockLost && adminStyles.lockLostProfileFieldset
-          )}
-        >
+        {/* outside the fieldset, so the name can be copied on a read-only
+            profile too */}
+        <div className={classnames(styles.formGroup, adminStyles.nameRow)}>
+          <div className={adminStyles.fullNameField}>
+            <div className={styles.labelGroup}>
+              <label className={styles.label}>full name</label>
+            </div>
+            <div className={adminStyles.fullNameValue}>
+              {fullName && (
+                <CopyIcon
+                  copied={nameCopied}
+                  onClick={copyFullName}
+                  alt="copy full name"
+                  className={adminStyles.nameCopyIcon}
+                />
+              )}
+              {fullName}
+            </div>
+          </div>
           {canSetYearDeceased && (
-            <div className={styles.formGroup}>
+            <fieldset disabled={fieldsetDisabled} className={fieldsetClass}>
               <div
                 data-field="yearDeceased"
                 className={classnames(
@@ -491,8 +522,10 @@ const AdminProfileEditForm = ({
                   error={errors.yearDeceased}
                 />
               )}
-            </div>
+            </fieldset>
           )}
+        </div>
+        <fieldset disabled={fieldsetDisabled} className={fieldsetClass}>
           {!isAdminOnly && show(hasAliases) && (
             <div className={styles.formGroup}>
               <div className={styles.labelGroup} data-field="aliases">

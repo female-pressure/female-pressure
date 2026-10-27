@@ -455,16 +455,13 @@ p.discordInvite {
   align-items: center;
   margin-bottom: v.$mid-gap;
 
-  a {
-    margin-left: 5px;
-  }
-
   img {
     cursor: pointer;
   }
 }
 
 .copyIcon {
+  margin-right: 8px;
   transition:
     transform 0.1s ease-out,
     filter 0.1s ease;
