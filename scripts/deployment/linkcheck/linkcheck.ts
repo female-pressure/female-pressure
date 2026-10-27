@@ -3,9 +3,10 @@
 // node linkcheck.ts check [rule ...]
 //   runs each rule against its two test links and dates the ones that pass
 // node linkcheck.ts run --from local|server [--parallel N]
-//   the whole run: refreshes the sources, checks the links and writes the
-//   results to linkchecks and linkcheck_changes. from local only the links the
-//   server did not ask or was refused
+//   the whole run: refreshes the sources, probes hosts without a verdict that
+//   have new links, checks the links and writes the results to linkchecks and
+//   linkcheck_changes. from local only the links the server did not ask or was
+//   refused
 // node linkcheck.ts probe --from local|server [--overwrite] [--report F] [--parallel N] [host ...]
 //   probes the hosts of the links that reach host-default and writes their
 //   verdicts to linkcheck_hosts. --overwrite: a soft404 does not stay, and a
@@ -67,6 +68,23 @@ function guardNotFound(outcomes: Outcome[]): Outcome[] {
   )
 }
 
+// hosts without a verdict that have a link never checked. a host the probe
+// could not decide has no row either, so older links would be probed in every
+// run; those wait for a probe by hand
+const unprobed = (rules: NamedRule[], rows: LinkRow[]) => [
+  ...new Set(
+    rows
+      .filter(
+        (row) =>
+          row.host &&
+          row.hostVerdict === "no host verdict" &&
+          !hasOwnRule(rules, row) &&
+          row.lastFrom === ""
+      )
+      .map((row) => row.host)
+  ),
+]
+
 const duration = (ms: number) =>
   `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, "0")} min`
 
@@ -85,7 +103,12 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
   for (const line of refreshSources()) {
     say(`sources: ${line.replace("\t", " ")}`)
   }
-  // 3. the links through their rules
+  // 3. new hosts, so their verdicts count in this run
+  const hosts = unprobed(rules, readLinks())
+  if (hosts.length) {
+    await probeHosts(rules, queue, from, false, hosts, undefined)
+  }
+  // 4. the links through their rules
   const names = new Set(skipped.map((rule) => rule.name))
   const all = readLinks()
   const rows = from === "local" ? all.filter(forLocal) : all
@@ -102,7 +125,7 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
       o.result === null &&
       isRefusal(o.status)
   )
-  // 4. the results
+  // 5. the results
   const written = outcomes.filter((o, i) => !o.keep && !refused[i])
   writeResults(written, from)
   const count = (result: Outcome["result"]) =>
