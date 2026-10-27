@@ -86,10 +86,13 @@ export async function decide(
       asked.set(id, pending)
     }
     const answer = await pending
-    if ("failed" in answer) {
+    const judgement =
+      "failed" in answer
+        ? (rule.judgeFailure?.(answer) ?? { result: null })
+        : rule.judge(answer, link, host)
+    if ("failed" in answer && !judgement.result) {
       return { result: null, evidence: `no answer: ${answer.message}`, answer }
     }
-    const judgement = rule.judge(answer, link, host)
     if (judgement.result && !allowed(rule, judgement.result)) {
       warn(`${rule.name} refused: ${judgement.result} for ${link}`)
       return { result: null, evidence: `refused ${judgement.result}`, answer }

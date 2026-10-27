@@ -50,6 +50,23 @@ const forLocal = (row: LinkRow) =>
   row.lastFrom !== "server" ||
   (row.lastResult === "" && isRefusal(row.lastStatus))
 
+// more "host not found" than this in one run points to our network, not to
+// that many dead sites: then none of them counts
+const notFoundLimit = 30
+
+function guardNotFound(outcomes: Outcome[]): Outcome[] {
+  const notFound = outcomes.filter((o) => o.evidence === "host not found")
+  if (notFound.length <= notFoundLimit) {
+    return outcomes
+  }
+  warn(`${notFound.length} links: host not found. none counted as broken`)
+  return outcomes.map((o) =>
+    o.evidence === "host not found"
+      ? { ...o, result: null, rule: null, evidence: "host not found, too many" }
+      : o
+  )
+}
+
 const duration = (ms: number) =>
   `${Math.floor(ms / 60000)}:${String(Math.round(ms / 1000) % 60).padStart(2, "0")} min`
 
@@ -72,8 +89,8 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
   const names = new Set(skipped.map((rule) => rule.name))
   const all = readLinks()
   const rows = from === "local" ? all.filter(forLocal) : all
-  const outcomes = await Promise.all(
-    rows.map((row) => checkLink(row, rules, names, queue))
+  const outcomes = guardNotFound(
+    await Promise.all(rows.map((row) => checkLink(row, rules, names, queue)))
   )
   // a refusal never replaces a result the other location decided, while
   // max_catalog's linkchecks / result holds it

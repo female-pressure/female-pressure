@@ -60,5 +60,7 @@ export interface Rule {
   // null: this link cannot be asked about, so it falls through, rule C3
   request(link: string): Request | null
   judge(answer: Answer, link: string, host: Host): Judgement
+  // a request that got no answer at all; without this it concludes nothing
+  judgeFailure?(failure: { message: string; hops: Hop[] }): Judgement
   testLinks: { alive: string; dead: string }
 }

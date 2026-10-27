@@ -43,6 +43,12 @@ const rule: Rule = {
       evidence: `${status} ${verdict}${toTarget ? " target" : elsewhere ? ` elsewhere: ${landed}` : homepage ? " homepage" : ""}`,
     }
   },
+  // a name that does not exist, on both tries: an expired domain, a deleted
+  // blog. not a temporary dns error (EAI_AGAIN), not a host reached by redirect
+  judgeFailure: ({ message, hops }) =>
+    hops.length === 0 && /getaddrinfo ENOTFOUND/.test(message)
+      ? { result: "dead", evidence: "host not found" }
+      : { result: null },
   testLinks: {
     alive: "https://www.indigo-inc.at/",
     dead: "https://www.indigo-inc.at/fp-probe-9x7q2nosuch",
