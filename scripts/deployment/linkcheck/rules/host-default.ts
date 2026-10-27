@@ -40,7 +40,7 @@ const rule: Rule = {
             : status === 404 || status === 410
               ? "dead"
               : null,
-      evidence: `${status} ${verdict}${toTarget ? " target" : elsewhere ? " elsewhere" : homepage ? " homepage" : ""}`,
+      evidence: `${status} ${verdict}${toTarget ? " target" : elsewhere ? ` elsewhere: ${landed}` : homepage ? " homepage" : ""}`,
     }
   },
   testLinks: {
