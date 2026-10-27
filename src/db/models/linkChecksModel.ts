@@ -563,14 +563,18 @@ interface StaticLinkRow {
   // the database sources the run also found it in; names.web_link is left out,
   // display_names already names the members
   other_sources: string[]
+  // how often the database carries it, as of the last run: "replace" or
+  // "replace everywhere"
+  db_places: number
   replacement: string | null
   r_admin_name: string | null
   r_date: string | null
 }
 
-// no repair from the admin, so no source joins and no redirect lookup; the
-// places are what it adds, read from staticlinks because the page is for
-// editing the code as it stands
+// a replacement from here writes only the database places, the code is changed
+// by hand, so no source joins and no redirect lookup; the places are what it
+// adds, read from staticlinks because the page is for editing the code as it
+// stands
 const staticLinkRows = async (): Promise<StaticLinkRow[]> => {
   const query = `
 SELECT
@@ -603,6 +607,8 @@ SELECT
          AND s.table_name || '.' || s.fld_name <> 'names.web_link'
        ORDER BY 1
     ) AS other_sources,
+    (SELECT COALESCE(sum(s.cnt), 0)::int FROM sourcelinks s
+      WHERE s.link = l.link AND s.table_name <> 'staticlinks') AS db_places,
     ${REPLACEMENT_SQL}
   ${STATIC_LINK_FROM}
  ORDER BY CASE

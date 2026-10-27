@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { staticLinkRows, staticLinksLoaded } from "@/db/models/linkChecksModel"
+import { getMediaDomains } from "@/db/models/mediaModel"
 import { auth } from "@/lib/auth-server"
 import { hasAdminLevel } from "@/lib/adminAccess"
 import StaticLinkManager from "./StaticLinkManager"
@@ -16,13 +17,13 @@ export const metadata: Metadata = GenerateMetaData({
 // guards the whole section at approval level
 export default async function AdminStaticLinksPage() {
   await connection()
-  const [rows, loaded, session] = await Promise.all([
+  const [rows, loaded, session, mediaDomains] = await Promise.all([
     staticLinkRows(),
     staticLinksLoaded(),
     auth(),
+    getMediaDomains(),
   ])
-  // the second tab is for whoever can commit; greyed out, not hidden, so
-  // marking broken visibly hands the link on
+  // "fixed in code" is for whoever can commit; the others may suggest a new link
   const isSuperadmin = hasAdminLevel(session?.user?.role, "superadmin")
 
   return (
@@ -33,6 +34,7 @@ export default async function AdminStaticLinksPage() {
         rows={rows}
         loaded={loaded}
         isSuperadmin={isSuperadmin}
+        mediaDomains={mediaDomains}
       />
     </>
   )

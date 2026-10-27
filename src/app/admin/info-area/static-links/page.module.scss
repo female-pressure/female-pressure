@@ -43,18 +43,6 @@
   }
 }
 
-// visible to all, open to superadmins: a static link is repaired by a commit
-.tabDisabled {
-  border-color: v.$deceased;
-  color: v.$deceased;
-  cursor: not-allowed;
-
-  &:hover {
-    background-color: transparent;
-    color: v.$deceased;
-  }
-}
-
 .searchRow {
   margin-bottom: v.$small-gap;
 }
@@ -138,6 +126,10 @@
   margin-top: 0.25rem;
   font-size: 13px;
   overflow-wrap: anywhere;
+}
+
+.suggestionCopy {
+  margin-left: 4px;
 }
 
 .membersLine {

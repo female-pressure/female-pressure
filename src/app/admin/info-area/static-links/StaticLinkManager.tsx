@@ -11,15 +11,25 @@ import { useFlash } from "@/hooks/useFlash"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import type { StaticLinkRow, Verdict } from "@/db/models/linkChecksModel"
 import CopyIcon from "@/components/shared/CopyIcon"
+import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 import LinkCheckLegend from "../link-check/LinkCheckLegend"
+import { otherPlaces } from "../link-check/sourceLabels"
+import ReplaceLinkDialog, {
+  today,
+  type ReplaceDone,
+} from "../link-check/ReplaceLinkDialog"
+import linkCheckStyles from "../link-check/page.module.scss"
 import styles from "./page.module.scss"
 
 type Props = {
   rows: StaticLinkRow[]
   // when the shipped list was last loaded into staticlinks
   loaded: string | null
-  // superadmin: the second tab, where a link marked broken waits for a commit
+  // superadmin: "fixed in code", and "replace" for the database places; the
+  // others suggest a new link
   isSuperadmin: boolean
+  // for the service icon in the replace dialog
+  mediaDomains: MediaDomain[]
 }
 
 type TabKey = "check" | "fix"
@@ -47,7 +57,12 @@ const pageHrefFor = (place: string): string | null => {
   return `/${segments.join("/")}`
 }
 
-const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
+const StaticLinkManager = ({
+  rows,
+  loaded,
+  isSuperadmin,
+  mediaDomains,
+}: Props) => {
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [items, setItems] = useState(rows)
   const [tab, setTab] = useState<TabKey>("check")
@@ -55,6 +70,7 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
   const [currentPage, setCurrentPage] = useState(0)
   const [busyLink, setBusyLink] = useState<string | null>(null)
   const [copiedLink, setCopiedLink] = useState<string | null>(null)
+  const [replaceRow, setReplaceRow] = useState<StaticLinkRow | null>(null)
   const router = useRouter()
 
   useEffect(() => {
@@ -120,9 +136,6 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
   const toFixCount = items.filter((row) => row.verdict === "broken").length
 
   const handleTab = (next: TabKey) => {
-    if (next === "fix" && !isSuperadmin) {
-      return
-    }
     setTab(next)
     setCurrentPage(0)
   }
@@ -169,6 +182,40 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
     }
   }
 
+  // a replacement leaves the code: the row stays, the new link waits as a
+  // suggestion for the code fix
+  const finishReplace = (done: ReplaceDone) => {
+    const link = replaceRow?.link
+    const replaced = done.action === "replace"
+    setReplaceRow(null)
+    setItems((current) =>
+      current.map((item) =>
+        item.link === link
+          ? {
+              ...item,
+              replacement: done.target,
+              r_admin_name: done.target ? "you" : null,
+              r_date: done.target ? today() : null,
+              ...(replaced && {
+                display_names: null,
+                other_sources: [],
+                db_places: 0,
+              }),
+            }
+          : item
+      )
+    )
+    showSuccess(
+      replaced
+        ? done.places === 1
+          ? "new link written in 1 place"
+          : `new link written in ${done.places} places`
+        : done.target
+          ? "suggestion saved"
+          : "suggestion withdrawn"
+    )
+  }
+
   return (
     <>
       <Flash flash={flash} onClear={clearFlash} />
@@ -195,15 +242,7 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
         </button>
         <button
           type="button"
-          className={`${styles.tab} ${tab === "fix" ? styles.tabActive : ""} ${
-            isSuperadmin ? "" : styles.tabDisabled
-          }`}
-          aria-disabled={!isSuperadmin}
-          title={
-            isSuperadmin
-              ? undefined
-              : "a static link is fixed by a commit, so this list is for superadmins"
-          }
+          className={`${styles.tab} ${tab === "fix" ? styles.tabActive : ""}`}
           onClick={() => handleTab("fix")}
         >
           to fix [{toFixCount}]
@@ -292,17 +331,20 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
                 {row.replacement && (
                   <div className={styles.suggestionLine}>
                     suggested:{" "}
-                    <CopyIcon
-                      copied={copiedLink === row.link}
-                      alt="copy the suggested link"
-                      onClick={() => {
-                        void navigator.clipboard.writeText(
-                          row.replacement ?? ""
-                        )
-                        setCopiedLink(row.link)
-                        setTimeout(() => setCopiedLink(null), 200)
-                      }}
-                    />
+                    {isSuperadmin && (
+                      <CopyIcon
+                        copied={copiedLink === row.link}
+                        alt="copy the suggested link"
+                        className={styles.suggestionCopy}
+                        onClick={() => {
+                          void navigator.clipboard.writeText(
+                            row.replacement ?? ""
+                          )
+                          setCopiedLink(row.link)
+                          setTimeout(() => setCopiedLink(null), 200)
+                        }}
+                      />
+                    )}
                     <a
                       className="clickLink"
                       href={row.replacement}
@@ -338,16 +380,20 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
 
                 {row.other_sources.length > 0 && (
                   <div className={styles.membersLine}>
-                    also in the{" "}
-                    <Link
-                      className={styles.lineLink}
-                      href="/admin/info-area/link-check"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      database
-                    </Link>
-                    : {row.other_sources.join(", ")}
+                    also in:{" "}
+                    {otherPlaces(row.other_sources).map((place, i) => (
+                      <span key={place}>
+                        {i > 0 && ", "}
+                        <Link
+                          className={styles.lineLink}
+                          href="/admin/info-area/link-check"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {place}
+                        </Link>
+                      </span>
+                    ))}
                   </div>
                 )}
 
@@ -391,13 +437,23 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
                       {/* an ok verdict, so it leaves both lists. after the deploy the url
                           is not in staticlinks any more, and the next run
                           drops it */}
-                      <button
-                        type="button"
-                        disabled={busyLink === row.link}
-                        onClick={() => decide(row, "ok")}
-                      >
-                        fixed in code
-                      </button>
+                      {isSuperadmin ? (
+                        <button
+                          type="button"
+                          disabled={busyLink === row.link}
+                          onClick={() => decide(row, "ok")}
+                        >
+                          fixed in code
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={busyLink === row.link}
+                          onClick={() => setReplaceRow(row)}
+                        >
+                          suggest new
+                        </button>
+                      )}
                     </>
                   ) : (
                     <>
@@ -443,6 +499,18 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
                     </button>
                   </>
                 )}
+                {/* the database places; the code keeps the old link */}
+                {isSuperadmin &&
+                  row.verdict !== "ok" &&
+                  (row.db_places > 0 || row.display_names) && (
+                    <button
+                      type="button"
+                      disabled={busyLink === row.link}
+                      onClick={() => setReplaceRow(row)}
+                    >
+                      replace
+                    </button>
+                  )}
               </div>
             </div>
           ))
@@ -455,6 +523,29 @@ const StaticLinkManager = ({ rows, loaded, isSuperadmin }: Props) => {
           currentPage={currentPage}
           setCurrentPage={setCurrentPage}
           scrollToTopOnChange={false}
+        />
+      )}
+
+      {replaceRow && (
+        <ReplaceLinkDialog
+          link={replaceRow.link}
+          prefill={replaceRow.replacement}
+          places={
+            <span className={linkCheckStyles.targets}>
+              {replaceRow.display_names && (
+                <span>member profile: {replaceRow.display_names}</span>
+              )}
+              {otherPlaces(replaceRow.other_sources).map((place) => (
+                <span key={place}>{place}</span>
+              ))}
+            </span>
+          }
+          placesCount={replaceRow.db_places}
+          inCode
+          canReplace={isSuperadmin}
+          mediaDomains={mediaDomains}
+          onClose={() => setReplaceRow(null)}
+          onDone={finishReplace}
         />
       )}
     </>

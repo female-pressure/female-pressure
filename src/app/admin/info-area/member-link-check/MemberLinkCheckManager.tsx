@@ -19,6 +19,7 @@ import type {
 } from "@/db/models/memberLinkCheckModel"
 import { isCosmeticRedirect } from "@/lib/cosmeticRedirect"
 import LinkCheckLegend from "../link-check/LinkCheckLegend"
+import { otherPlaces } from "../link-check/sourceLabels"
 import ReplaceLinkDialog, {
   SuggestionLine,
   today,
@@ -57,26 +58,6 @@ const adminMembersHref = (memberId: number) =>
 
 const memberLabel = (member: MemberOnLink) =>
   `${member.display_name ?? "?"} [${NAME_TYPE_LABELS[member.name_type] ?? member.name_type}]`
-
-// where else the link is used, as the link check names the places
-const SOURCE_LABELS: Record<string, string> = {
-  "press.art_link": "press review",
-  "links.link": "links",
-  "podcasts.podcast_link": "podcast [episode link]",
-  "podcast_desclinks.desclink": "podcast [description]",
-  "events.loc_link": "events",
-  "events.info_link": "events",
-  "projects.link": "projects",
-  "staticlinks.link": "app code",
-}
-
-const otherPlaces = (sources: string[]) => [
-  ...new Set(
-    sources
-      .filter((source) => source !== "names.web_link")
-      .map((source) => SOURCE_LABELS[source] ?? source)
-  ),
-]
 
 const isCosmetic = (row: MemberLinkCheckRow) =>
   !!row.location && isCosmeticRedirect(row.link, row.location)
