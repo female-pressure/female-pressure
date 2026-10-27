@@ -13,6 +13,7 @@ interface Props {
   onCancel: () => void
   error?: string | null
   busy?: boolean
+  tone?: "danger" | "neutral"
 }
 
 const ConfirmModal = ({
@@ -23,10 +24,16 @@ const ConfirmModal = ({
   onCancel,
   error,
   busy = false,
+  tone = "danger",
 }: Props) => {
   return (
     <Modal onClose={onCancel} label={heading}>
-      <div className={styles.modal}>
+      <div
+        className={classnames(
+          styles.modal,
+          tone === "neutral" && styles.neutral
+        )}
+      >
         <h2 className={styles.heading}>{heading}</h2>
         <p className={styles.text}>{children}</p>
         {error && <p className={styles.error}>{error}</p>}

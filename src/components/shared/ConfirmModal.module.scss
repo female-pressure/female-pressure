@@ -65,3 +65,25 @@
   background-color: white;
   color: black;
 }
+
+// a change to confirm, not a warning: white, in the admin accent
+.neutral {
+  width: 500px;
+  background-color: white;
+  color: black;
+  border: 2px solid v.$admin-accent;
+
+  // links keep their case
+  .text {
+    text-transform: none;
+  }
+
+  .confirm {
+    background-color: v.$admin-accent;
+    color: black;
+  }
+
+  .cancel {
+    border: 2px solid v.$admin-accent;
+  }
+}

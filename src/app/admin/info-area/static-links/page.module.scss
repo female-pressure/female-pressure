@@ -28,7 +28,8 @@
   cursor: pointer;
 
   &:hover {
-    background-color: rgb(0 131 165 / 20%);
+    background-color: v.$admin-tab-info-area;
+    color: white;
   }
 }
 
@@ -50,6 +51,7 @@
 
   &:hover {
     background-color: transparent;
+    color: v.$deceased;
   }
 }
 

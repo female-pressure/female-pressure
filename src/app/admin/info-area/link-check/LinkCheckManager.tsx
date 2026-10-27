@@ -20,6 +20,8 @@ import LinkCheckLegend from "./LinkCheckLegend"
 import styles from "./page.module.scss"
 
 type Props = {
+  // a superadmin's "use new link" also writes the member profiles
+  isSuperadmin: boolean
   rows: LinkCheckRow[]
   // admin level and above: "use new link" writes into the content tables
   canApplyRedirects: boolean
@@ -78,22 +80,72 @@ const eventHref = (location: string) =>
   `/admin/edit-pages/events?term=${encodeURIComponent(location)}` as Route
 
 // every row a redirect would be written into, for the confirmation
-const targetLabels = (row: LinkCheckRow): string[] => [
-  ...row.press.map((item) => `press review: ${item.journal}, ${item.article}`),
-  ...row.catalog.map((item) => `links: ${item.cat_title}, ${item.link_name}`),
-  ...row.podcasts.map(
-    (item) =>
-      `podcast #${item.number}${item.is_special ? " [special]" : ""}${
-        item.in_description ? " [description]" : " [episode link]"
-      }`
-  ),
-  ...row.events.map(
-    (item) => `events: ${item.event}, ${item.location} [${item.date}]`
-  ),
-  ...row.projects.map((item) => `projects: ${item.project}`),
-]
+// where the link is used, each opening the place
+const TargetLinks = ({ row }: { row: LinkCheckRow }) => (
+  <>
+    {row.press.map((item) => (
+      <Link
+        key={`press-${item.date}-${item.journal}-${item.article}`}
+        className={styles.target}
+        href={pressHref(row.lookup_link)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        open in press review: {item.journal}, {item.article}
+      </Link>
+    ))}
+    {row.catalog.map((item) => (
+      <Link
+        key={`links-${item.category}-${item.link_name}`}
+        className={styles.target}
+        href={catalogHref(row.lookup_link)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        open in links: {item.cat_title}, {item.link_name}
+      </Link>
+    ))}
+    {row.podcasts.map((item) => (
+      <Link
+        key={`podcast-${item.number}-${item.is_special}`}
+        className={styles.target}
+        href={podcastHref(item.number)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        open in podcast: #{item.number}
+        {item.is_special ? " [special]" : ""}
+        {item.in_description ? " [in the description]" : " [episode link]"}
+      </Link>
+    ))}
+    {row.events.map((item) => (
+      <Link
+        key={`event-${item.date}-${item.event}-${item.location}`}
+        className={styles.target}
+        href={eventHref(item.location)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        open in events: {item.event}, {item.location}
+        {item.city ? `, ${item.city}` : ""} [{item.date}]
+      </Link>
+    ))}
+    {row.projects.map((item) => (
+      <Link
+        key={`project-${item.project}-${item.year}`}
+        className={styles.target}
+        href={"/admin/edit-pages/projects" as Route}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        open in projects: {item.project}
+        {item.year ? ` [${item.year}]` : ""}
+      </Link>
+    ))}
+  </>
+)
 
-const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
+const LinkCheckManager = ({ rows, canApplyRedirects, isSuperadmin }: Props) => {
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [items, setItems] = useState(rows)
   const [tab, setTab] = useState<LinkCheckState>("undecided")
@@ -415,67 +467,7 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
                 )}
 
                 <div className={styles.targets}>
-                  {row.press.map((item) => (
-                    <Link
-                      key={`press-${item.date}-${item.journal}-${item.article}`}
-                      className={styles.target}
-                      href={pressHref(row.lookup_link)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      open in press review: {item.journal}, {item.article}
-                    </Link>
-                  ))}
-                  {row.catalog.map((item) => (
-                    <Link
-                      key={`links-${item.category}-${item.link_name}`}
-                      className={styles.target}
-                      href={catalogHref(row.lookup_link)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      open in links: {item.cat_title}, {item.link_name}
-                    </Link>
-                  ))}
-                  {row.podcasts.map((item) => (
-                    <Link
-                      key={`podcast-${item.number}-${item.is_special}`}
-                      className={styles.target}
-                      href={podcastHref(item.number)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      open in podcast: #{item.number}
-                      {item.is_special ? " [special]" : ""}
-                      {item.in_description
-                        ? " [in the description]"
-                        : " [episode link]"}
-                    </Link>
-                  ))}
-                  {row.events.map((item) => (
-                    <Link
-                      key={`event-${item.date}-${item.event}-${item.location}`}
-                      className={styles.target}
-                      href={eventHref(item.location)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      open in events: {item.event}, {item.location}
-                      {item.city ? `, ${item.city}` : ""} [{item.date}]
-                    </Link>
-                  ))}
-                  {row.projects.map((item) => (
-                    <Link
-                      key={`project-${item.project}-${item.year}`}
-                      className={styles.target}
-                      href={"/admin/edit-pages/projects" as Route}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      open in projects: {item.project}
-                      {item.year ? ` [${item.year}]` : ""}
-                    </Link>
-                  ))}
+                  <TargetLinks row={row} />
                   {!row.in_source && (
                     <span className={styles.noTarget}>
                       {row.redirect_applied
@@ -557,6 +549,7 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
 
       {redirectToApply && (
         <ConfirmModal
+          tone="neutral"
           heading="use the new link?"
           confirmLabel={applying ? "writing…" : "use new link"}
           error={applyError}
@@ -564,20 +557,34 @@ const LinkCheckManager = ({ rows, canApplyRedirects }: Props) => {
           onConfirm={confirmApply}
           onCancel={() => setRedirectToApply(null)}
         >
-          <span className={styles.modalLine}>{redirectToApply.link}</span>
           <span className={styles.modalLine}>
-            becomes {redirectToApply.location}
+            <a
+              className="clickLink"
+              href={redirectToApply.link}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {redirectToApply.link}
+            </a>
           </span>
-          <span className={styles.modalGap}>in:</span>
-          {targetLabels(redirectToApply).map((label) => (
-            <span key={label} className={styles.modalLine}>
-              {label}
-            </span>
-          ))}
-          {redirectToApply.display_names && (
+          <span className={styles.modalBecomes}>becomes:</span>
+          <span className={styles.modalLine}>
+            <a
+              className="clickLink"
+              href={redirectToApply.location ?? undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {redirectToApply.location}
+            </a>
+          </span>
+          <span className={styles.modalLabel}>in:</span>
+          <span className={styles.targets}>
+            <TargetLinks row={redirectToApply} />
+          </span>
+          {!isSuperadmin && redirectToApply.display_names && (
             <span className={styles.modalGap}>
-              the member profile of {redirectToApply.display_names} keeps the
-              old link.
+              the profile page keeps the old link.
             </span>
           )}
         </ConfirmModal>

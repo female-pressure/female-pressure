@@ -494,6 +494,7 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
 
       {redirectToApply && (
         <ConfirmModal
+          tone="neutral"
           heading="use the new link?"
           confirmLabel={applying ? "writing…" : "use new link"}
           error={applyError}
@@ -501,19 +502,47 @@ const MemberLinkCheckManager = ({ rows, isSuperadmin }: Props) => {
           onConfirm={confirmApply}
           onCancel={() => setRedirectToApply(null)}
         >
-          <span className={styles.modalLine}>{redirectToApply.link}</span>
           <span className={styles.modalLine}>
-            becomes {redirectToApply.location}
-          </span>
-          <span className={styles.modalGap}>on the profile of:</span>
-          {redirectToApply.members.map((member) => (
-            <span
-              key={`${member.member_id}-${member.name_type}`}
-              className={styles.modalLine}
+            <a
+              className="clickLink"
+              href={redirectToApply.link}
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              {memberLabel(member)}
-            </span>
-          ))}
+              {redirectToApply.link}
+            </a>
+          </span>
+          <span className={styles.modalBecomes}>becomes:</span>
+          <span className={styles.modalLine}>
+            <a
+              className="clickLink"
+              href={redirectToApply.location ?? undefined}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {redirectToApply.location}
+            </a>
+          </span>
+          <span className={styles.modalLabel}>on the profile of:</span>
+          <span className={styles.targets}>
+            {redirectToApply.members.map((member) =>
+              member.slug ? (
+                <Link
+                  key={`${member.member_id}-${member.name_type}`}
+                  className={styles.target}
+                  href={profileHref(member.slug)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {memberLabel(member)}
+                </Link>
+              ) : (
+                <span key={`${member.member_id}-${member.name_type}`}>
+                  {memberLabel(member)}
+                </span>
+              )
+            )}
+          </span>
         </ConfirmModal>
       )}
     </>

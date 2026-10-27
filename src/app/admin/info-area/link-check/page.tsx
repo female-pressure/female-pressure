@@ -24,11 +24,17 @@ export default async function AdminLinkCheckPage() {
     ADMIN_SECTION_MIN_LEVEL["edit-pages"]
   )
 
+  const isSuperadmin = hasAdminLevel(session?.user?.role, "superadmin")
+
   return (
     <>
       <ScrollToTopOnMount />
       <h1>link check</h1>
-      <LinkCheckManager rows={rows} canApplyRedirects={canApplyRedirects} />
+      <LinkCheckManager
+        rows={rows}
+        canApplyRedirects={canApplyRedirects}
+        isSuperadmin={isSuperadmin}
+      />
     </>
   )
 }
