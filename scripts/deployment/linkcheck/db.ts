@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process"
 import type { LinkRow, Outcome } from "./checklink.ts"
+import { refusals } from "./judge.ts"
 import type { Probe } from "./probe.ts"
 
 // psql, connected by the PG* variables like every script here. the statements
@@ -158,9 +159,16 @@ const field = (value: string | number | null) =>
         .replace(/\n/g, "\\n")
         .replace(/\r/g, "\\r")
 
+// isRefusal in sql, for a column
+const refusal = (column: string) =>
+  `coalesce(${column} in (${refusals.join(", ")}) or ${column} >= 800, false)`
+
 // the results into linkchecks, and a row in linkcheck_changes for each link
-// whose result or status changed or that was never checked before. since moves
-// only when the result changes. a location that is not a valid link is dropped
+// whose result or status changed or that was never checked before. a status
+// change from or to a refusal is no change: the two locations get 403 and 200
+// for the same page, and a verdict would not hold [djguide.nl, 2026-10-27].
+// since moves only when the result changes. a location that is not a valid
+// link is dropped
 export function writeResults(outcomes: Outcome[], from: string) {
   if (!outcomes.length) {
     return
@@ -185,7 +193,8 @@ export function writeResults(outcomes: Outcome[], from: string) {
          from r join linkchecks l on l.link = r.link
         where l.check_ts is null
            or l.result is distinct from r.result
-           or l.status is distinct from r.status`,
+           or (l.status is distinct from r.status
+               and not ${refusal("l.status")} and not ${refusal("r.status")})`,
       `update linkchecks l set
          result = r.result, rule = r.rule, evidence = r.evidence,
          status = r.status, error = r.error, redir = r.redir,

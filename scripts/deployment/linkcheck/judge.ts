@@ -9,7 +9,8 @@ export const byStatus = (status: number): Judgement => ({
   evidence: String(status),
 })
 
+export const refusals = [401, 403, 406, 429, 999]
+
 // a site that declined to answer, or no answer at all: rule C2
 export const isRefusal = (status: number | null) =>
-  status !== null &&
-  ([401, 403, 406, 429, 999].includes(status) || status >= 800)
+  status !== null && (refusals.includes(status) || status >= 800)
