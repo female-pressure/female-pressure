@@ -95,7 +95,9 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
       `${count("broken")} broken, ${count(null)} undecided, ` +
       `${outcomes.length - written.length} kept from an earlier run ` +
       `(${refused.filter(Boolean).length} refused, kept from the other location), ` +
-      `${all.length - rows.length} left to the server, ` +
+      (from === "local"
+        ? `${all.length - rows.length} left to the server, `
+        : "") +
       duration(Date.now() - started)
   )
 }
