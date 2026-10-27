@@ -20,6 +20,8 @@ CREATE TABLE fp_admin.linkchecks (
   replacement link,
   comment text,
   first_seen date DEFAULT CURRENT_DATE NOT NULL,
+  r_admin integer,
+  r_ts timestamp(0) without time zone,
   CONSTRAINT linkchecks_pkey PRIMARY KEY (link),
   CONSTRAINT linkchecks_check CHECK (((error IS NULL) OR (status >= 800))),
   CONSTRAINT linkchecks_check1 CHECK ((((check_ts IS NULL) = (check_from IS NULL)) AND ((check_ts IS NULL) = (since IS NULL)))),
@@ -34,6 +36,9 @@ ALTER TABLE fp_admin.linkchecks
 
 ALTER TABLE fp_admin.linkchecks
   ADD CONSTRAINT linkchecks_link_sm_fkey FOREIGN KEY (link_sm) REFERENCES media_catalog(name) ON UPDATE CASCADE ON DELETE SET NULL;
+
+ALTER TABLE fp_admin.linkchecks
+  ADD CONSTRAINT linkchecks_r_admin_fkey FOREIGN KEY (r_admin) REFERENCES members(member_id) ON DELETE SET NULL;
 
 ALTER TABLE fp_admin.linkchecks
   ADD CONSTRAINT linkchecks_rule_fkey FOREIGN KEY (rule) REFERENCES linkcheck_rules(rule) ON UPDATE CASCADE ON DELETE SET NULL;
@@ -56,5 +61,7 @@ COMMENT ON COLUMN fp_admin.linkchecks.admin IS 'who gave the verdict';
 COMMENT ON COLUMN fp_admin.linkchecks.replacement IS 'the link that should take this one''s place, set by a person or from location';
 COMMENT ON COLUMN fp_admin.linkchecks.comment IS 'a note, usually empty';
 COMMENT ON COLUMN fp_admin.linkchecks.first_seen IS 'when the link was first found in a source';
+COMMENT ON COLUMN fp_admin.linkchecks.r_admin IS 'who set the replacement: suggested it, or replaced the link with it';
+COMMENT ON COLUMN fp_admin.linkchecks.r_ts IS 'when the replacement was set';
 
 COMMENT ON TABLE fp_admin.linkchecks IS 'one row per link in the sources: what the link check found, and what a person decided. replaces brokenlinks';
