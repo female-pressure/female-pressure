@@ -49,13 +49,14 @@ const resolve = (location: string | null, base: string) => {
 }
 
 // one attempt. follow: walk the redirects ourselves and keep every hop, within
-// 10 s for the whole chain like curl -m 10
+// the time limit for the whole chain, like curl -m
 async function once(
   request: Request,
-  follow: boolean
+  follow: boolean,
+  limit: number
 ): Promise<Answer | Failure> {
   const hops: Hop[] = []
-  const signal = AbortSignal.timeout(10_000)
+  const signal = AbortSignal.timeout(limit)
   let url = request.url
   try {
     for (;;) {
@@ -97,15 +98,16 @@ async function once(
   }
 }
 
-// a request that got no answer is tried once more after 2 s
+// a request that got no answer within 10 s is tried once more after 2 s, with
+// 20 s: some sites are that slow [2026-10-27]
 export async function ask(
   request: Request,
   follow = false
 ): Promise<Answer | Failure> {
-  const first = await once(request, follow)
+  const first = await once(request, follow, 10_000)
   if (!("failed" in first)) {
     return first
   }
   await sleep(2000)
-  return once(request, follow)
+  return once(request, follow, 20_000)
 }
