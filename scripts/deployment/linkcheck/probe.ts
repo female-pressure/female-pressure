@@ -24,6 +24,11 @@ export function twin(link: string): string {
   return [origin, ...kept, `${token}${extension}`].join("/")
 }
 
+// the depth a link is probed at: the segments of its twin's path. a root link
+// and a link of one segment share the twin /token, so they share the depth
+export const depthOf = (link: string) =>
+  new URL(twin(link)).pathname.split("/").filter(Boolean).length
+
 // the second invented address, at the root, of another form than the twin
 export const rootTwin = (link: string) =>
   `${new URL(link).origin}/${token}/${token}`

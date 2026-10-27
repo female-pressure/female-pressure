@@ -12,6 +12,10 @@
 //   verdicts to linkcheck_hosts. --overwrite: a soft404 does not stay, and a
 //   host without a verdict loses its row. --report: every probed host to F,
 //   tab-separated
+// node linkcheck.ts probe-depths --from local|server --report F [--parallel N] [host ...]
+//   probes the hosts with a verdict once more, with one link at each other
+//   depth than the probed one, and reports to F where the verdict differs.
+//   writes nothing to the database
 // --parallel: at most N requests in flight; without it 4 from local, 24 from
 // server
 
@@ -35,12 +39,13 @@ import {
 import {
   passed,
   readLinks,
+  readProbedHosts,
   refreshSources,
   register,
   writeHosts,
   writeResults,
 } from "./db.ts"
-import { probe } from "./probe.ts"
+import { depthOf, probe } from "./probe.ts"
 import { loadRules, type NamedRule } from "./rules.ts"
 
 // the run, in order
@@ -216,6 +221,101 @@ async function probeHosts(
   )
 }
 
+// does a host's verdict hold at every depth its links are at: one link per
+// other depth, probed like the first. only a report, the verdicts stay
+async function probeDepths(
+  rules: NamedRule[],
+  queue: Queue,
+  only: string[],
+  report: string
+) {
+  const started = Date.now()
+  const hosts = new Map(
+    readProbedHosts()
+      .filter((h) => !only.length || only.includes(h.host))
+      .map((h) => [h.host, h])
+  )
+  // host and depth: the link to ask
+  const pick = new Map<string, { host: string; depth: number; link: string }>()
+  for (const row of readLinks()) {
+    const known = hosts.get(row.host)
+    if (!known || hasOwnRule(rules, row)) {
+      continue
+    }
+    const depth = depthOf(row.link)
+    if (depth === depthOf(known.probeUrl || row.link)) {
+      continue
+    }
+    const key = `${row.host} ${depth}`
+    const current = pick.get(key)
+    if (current === undefined || better(row.link, current.link)) {
+      pick.set(key, { host: row.host, depth, link: row.link })
+    }
+  }
+  const probes = await Promise.all(
+    [...pick.values()].map(async (p) => ({
+      ...p,
+      result: await probe(p.host, p.link, queue),
+    }))
+  )
+  const columns = [
+    "host",
+    "verdict",
+    "probed_depth",
+    "depth",
+    "verdict_here",
+    "outcome",
+    "status_live",
+    "final_live",
+    "status_invented",
+    "location_invented",
+    "final_invented",
+    "status_root",
+    "final_root",
+    "link",
+    "invented_url",
+    "probe_url",
+  ]
+  const outcome = (p: (typeof probes)[number]) => {
+    const here = p.result.verdict
+    const stored = hosts.get(p.host)?.verdict
+    return here === null ? "no verdict" : here === stored ? "same" : "differs"
+  }
+  const lines = probes.map((p) => {
+    const known = hosts.get(p.host)
+    const r = p.result
+    const values: (string | number | null | undefined)[] = [
+      p.host,
+      known?.verdict,
+      depthOf(known?.probeUrl || p.link),
+      p.depth,
+      r.verdict ?? "no verdict",
+      outcome(p),
+      r.live?.status,
+      r.finalLive,
+      r.twin?.status,
+      r.twin?.location,
+      r.finalTwin,
+      r.root?.status,
+      r.finalRoot,
+      p.link,
+      r.invented,
+      known?.probeUrl,
+    ]
+    return values.map((value) => String(value ?? "")).join("\t")
+  })
+  writeFileSync(report, [columns.join("\t"), ...lines, ""].join("\n"))
+  say(`report: ${report}`)
+  const count = (name: string) =>
+    probes.filter((p) => outcome(p) === name).length
+  say(
+    `probe-depths: ${hosts.size} hosts, ${probes.length} other depths: ` +
+      `${count("same")} same, ${count("differs")} differ, ` +
+      `${count("no verdict")} no verdict, ` +
+      duration(Date.now() - started)
+  )
+}
+
 // the modes
 
 async function main() {
@@ -230,7 +330,7 @@ async function main() {
   })
   const [mode, ...rest] = positionals
   // probe takes hosts, the other modes rule names
-  const names = mode === "probe" ? [] : rest
+  const names = mode === "probe" || mode === "probe-depths" ? [] : rest
   const all = await loadRules()
   const { inactive, orphans } = register(all.map((rule) => rule.name))
   if (orphans.length) {
@@ -278,9 +378,17 @@ async function main() {
       rest,
       values.report
     )
+  } else if (mode === "probe-depths") {
+    if (values.from !== "local" && values.from !== "server") {
+      throw new Error("probe-depths needs --from local or --from server")
+    }
+    if (!values.report) {
+      throw new Error("probe-depths needs --report F")
+    }
+    await probeDepths(active, queue, rest, values.report)
   } else {
     throw new Error(
-      "usage: linkcheck.ts check [rule ...] | run --from local|server [--parallel N] | probe --from local|server [--overwrite] [--report F] [--parallel N] [host ...]"
+      "usage: linkcheck.ts check [rule ...] | run --from local|server [--parallel N] | probe --from local|server [--overwrite] [--report F] [--parallel N] [host ...] | probe-depths --from local|server --report F [--parallel N] [host ...]"
     )
   }
 }

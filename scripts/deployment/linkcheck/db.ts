@@ -149,6 +149,19 @@ export function readLinks(): LinkRow[] {
   })
 }
 
+// the hosts with a verdict, and the link their verdict was probed with
+export function readProbedHosts() {
+  return psql([
+    `select host, verdict, coalesce(probe_url, '')
+       from fp_admin.linkcheck_hosts
+      where verdict in ('strict', 'soft404', 'redirect')
+      order by host`,
+  ]).map((line) => {
+    const [host = "", verdict = "", probeUrl = ""] = line.split("\t")
+    return { host, verdict, probeUrl }
+  })
+}
+
 // copy text format: \N for null, no tab, newline or backslash inside a field
 const field = (value: string | number | null) =>
   value === null
