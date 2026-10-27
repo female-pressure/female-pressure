@@ -67,6 +67,18 @@ const isBroken = (link: MemberProfileLink) =>
 
 const brokenCount = (row: MemberRepairRow) => row.links.filter(isBroken).length
 
+// a link to review: checked and not ok
+const toReview = (link: MemberProfileLink) =>
+  link.checked && (link.verdict ?? link.result) !== "ok"
+
+const linkKey = (memberId: number, link: MemberProfileLink) =>
+  `${memberId} ${link.name_type} ${link.web_link}`
+
+const reviewKeys = (rows: MemberRepairRow[]) =>
+  rows.flatMap((row) =>
+    row.links.filter(toReview).map((link) => linkKey(row.member_id, link))
+  )
+
 const linkState = (link: MemberProfileLink) => {
   if (!link.checked) {
     return "not checked yet"
@@ -96,8 +108,17 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
     () => new Set(rows.filter(hasNoWorkingLink).map((row) => row.member_id))
   )
   const [shownStates, setShownStates] = useState(
-    () => new Map(rows.map((row) => [row.member_id, row.links.map(linkState)]))
+    () =>
+      new Map(
+        rows.map((row) => [
+          row.member_id,
+          row.links.filter(toReview).map(linkState),
+        ])
+      )
   )
+  // the links to review when shown, for the whole visit: one marked ok here
+  // stays, so it can be taken back
+  const [shownLinks, setShownLinks] = useState(() => new Set(reviewKeys(rows)))
 
   useEffect(() => {
     setItems((current) => {
@@ -120,12 +141,16 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
       for (const row of rows) {
         next.set(row.member_id, [
           ...(next.get(row.member_id) ?? []),
-          ...row.links.map(linkState),
+          ...row.links.filter(toReview).map(linkState),
         ])
       }
       return next
     })
+    setShownLinks((current) => new Set([...current, ...reviewKeys(rows)]))
   }, [rows])
+
+  const linksOf = (row: MemberRepairRow) =>
+    row.links.filter((link) => shownLinks.has(linkKey(row.member_id, link)))
 
   // members the last fetch no longer lists: nothing left to fix
   const listed = useMemo(
@@ -152,7 +177,7 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
       }
       return (
         (row.display_name ?? "").toLowerCase().includes(term) ||
-        row.links.some(
+        linksOf(row).some(
           (link) =>
             link.web_link.toLowerCase().includes(term) ||
             linkState(link).includes(term)
@@ -172,7 +197,7 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
 
   const countFor = (key: RepairFilter) =>
     key === "all"
-      ? items.reduce((total, row) => total + row.links.length, 0)
+      ? items.reduce((total, row) => total + linksOf(row).length, 0)
       : items.filter(hasNoWorkingLink).length
 
   const handleFilter = (next: RepairFilter) => {
@@ -317,10 +342,10 @@ const MemberLinkRepairManager = ({ rows, isSuperadmin }: Props) => {
                 </div>
 
                 <div className={styles.repairLinks}>
-                  {row.links.map((link) => (
+                  {linksOf(row).map((link) => (
                     <div
                       key={`${link.name_type}-${link.web_link}`}
-                      className={`${styles.repairLink} ${link.working ? styles.rowDecided : ""}`}
+                      className={`${styles.repairLink} ${link.verdict !== null || link.result === "ok" ? styles.rowDecided : ""}`}
                     >
                       <div className={styles.rowMain}>
                         <div className={styles.linkLine}>
