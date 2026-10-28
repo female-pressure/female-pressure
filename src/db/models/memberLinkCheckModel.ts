@@ -513,7 +513,9 @@ ${MEMBER_REPAIR_CTES}
 SELECT (SELECT max(check_ts)::date::text FROM linkchecks) AS rundate,
        (SELECT count(*) FROM targets)::int AS members,
        (SELECT count(*) FROM member_link_rows r
-         JOIN targets t ON t.member_id = r.member_id)::int AS links,
+         JOIN targets t ON t.member_id = r.member_id
+        WHERE r.checked
+          AND COALESCE(r.verdict, r.result) IS DISTINCT FROM 'ok')::int AS links,
        (SELECT count(*) FROM targets
          WHERE web_links > 0 AND working_links = 0)::int AS unreachable,
        (SELECT count(DISTINCT web_link) FROM member_link_rows
