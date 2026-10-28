@@ -224,7 +224,7 @@ restart-app() {
     then
         run-remote "$monit restart node-server"
     else
-        run-remote "$remote_home/$config_env/node_server/node-server.sh restart"
+        run-remote "$remote_home/$config_env/scripts/node-server.sh restart"
     fi
 }
 
