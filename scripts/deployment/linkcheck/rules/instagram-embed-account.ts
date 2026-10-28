@@ -8,6 +8,9 @@ const rule: Rule = {
   medium: "instagram",
   checker: "api",
   order: 1,
+  links: "instagram profiles",
+  checks:
+    "loads the profile's embed page: ok when it carries the account's data. can only say ok: missing, private and some public accounts get the same empty page",
   applies: shape,
   mayConclude: "alive",
   request: (link) => {

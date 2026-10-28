@@ -5,6 +5,9 @@ const rule: Rule = {
   medium: "instagram",
   checker: "website",
   order: 2,
+  links: "instagram profiles",
+  checks:
+    "broken when the profile answers 200 with only the document-policy header. can only say broken",
   applies: instagramProfile,
   mayConclude: "dead",
   request: (link) => ({ url: link, method: "HEAD" }),

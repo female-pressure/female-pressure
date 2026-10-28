@@ -6,6 +6,8 @@ const rule: Rule = {
   medium: "wikipedia",
   checker: "api",
   order: 1,
+  links: "wikipedia articles, any language",
+  checks: "asks wikipedia's api for the title: found ok, missing broken",
   applies: shape,
   mayConclude: "both",
   request: (link) => {

@@ -8,6 +8,9 @@ const rule: Rule = {
   medium: "github",
   checker: "api",
   order: 1,
+  links: "github accounts, not repositories or github.io pages",
+  checks:
+    "asks the github api for the account: 200 ok, 404 or 400 broken. limited per hour: a refusal decides nothing",
   applies: shape,
   mayConclude: "both",
   request: (link) => {

@@ -17,6 +17,9 @@ const rule: Rule = {
   medium: "residentadvisor",
   checker: "api",
   order: 1,
+  links: "resident advisor artist, news, feature, label, club and event pages",
+  checks:
+    "asks ra's api for the page: found ok, not found broken; an answer with errors decides nothing",
   applies: shape,
   mayConclude: "both",
   request: (link) => {

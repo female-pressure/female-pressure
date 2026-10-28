@@ -7,6 +7,9 @@ const rule: Rule = {
   medium: "bandcamp",
   checker: "website",
   order: 0,
+  links: "album players embedded from bandcamp",
+  checks:
+    "loads the player: no player data means broken, the album's own id means ok (the player answers 200 for any id)",
   applies: shape,
   mayConclude: "both",
   request: (link) => ({ url: link }),

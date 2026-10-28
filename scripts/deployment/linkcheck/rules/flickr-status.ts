@@ -5,6 +5,8 @@ const rule: Rule = {
   medium: "flickr",
   checker: "website",
   order: 1,
+  links: "flickr photostreams",
+  checks: "200 ok, 404 or 400 broken",
   applies: /^https?:\/\/(www\.)?flickr\.com\/photos\/[^/?#]+\/?$/,
   mayConclude: "both",
   request: (link) => ({ url: link, method: "HEAD" }),

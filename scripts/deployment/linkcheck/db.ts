@@ -149,6 +149,20 @@ export function readLinks(): LinkRow[] {
   })
 }
 
+// every rule's row: whether it is active, and when it last passed its test
+// links. read only, for the rules page
+export function readRuleStates() {
+  return new Map(
+    psql([
+      `select rule, active, coalesce(checked_on::text, '')
+         from fp_admin.linkcheck_rules`,
+    ]).map((line): [string, { active: boolean; checkedOn: string }] => {
+      const [rule = "", active = "", checkedOn = ""] = line.split("\t")
+      return [rule, { active: active === "t", checkedOn }]
+    })
+  )
+}
+
 // the hosts with a verdict, and the link their verdict was probed with
 export function readProbedHosts() {
   return psql([

@@ -5,6 +5,8 @@ const rule: Rule = {
   medium: "mixcloud",
   checker: "website",
   order: 1,
+  links: "mixcloud genre pages",
+  checks: "200 ok, 404 or 400 broken",
   // genre pages only: everything else is mixcloud-oembed
   applies: /^https?:\/\/(www\.|m\.)?mixcloud\.com\/genres\/[^/?#]+\/?$/,
   mayConclude: "both",

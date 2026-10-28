@@ -8,6 +8,9 @@ const rule: Rule = {
   medium: "youtube",
   checker: "api",
   order: 1,
+  links: "youtube videos, playlists, short links and embeds",
+  checks:
+    "asks youtube's oEmbed service: 200 ok, 404 or 400 broken; an embed is asked as its video",
   // videos and playlists. channels are youtube-channel-status
   applies:
     /^https?:\/\/((www\.|m\.|music\.)?youtube\.com\/(watch\?(.*&)?v=|playlist\?(.*&)?list=)|youtu\.be\/[^/?#]+|(www\.)?youtube(-nocookie)?\.com\/embed\/[\w-]+)/,

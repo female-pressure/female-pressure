@@ -5,6 +5,8 @@ const rule: Rule = {
   medium: "vimeo",
   checker: "api",
   order: 1,
+  links: "vimeo videos, also in channels, groups and the player",
+  checks: "asks vimeo's oEmbed service: 200 ok, 404 or 400 broken",
   // videos only. profiles are vimeo-profile-status
   applies:
     /^https?:\/\/((www\.)?vimeo\.com\/(channels\/[^/?#]+\/|groups\/[^/?#]+\/videos\/)?|player\.vimeo\.com\/video\/)\d+(?=$|[/?#])/,

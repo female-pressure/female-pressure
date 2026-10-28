@@ -7,6 +7,8 @@ const rule: Rule = {
   medium: "discogs",
   checker: "api",
   order: 1,
+  links: "discogs artist, label and release pages",
+  checks: "asks the discogs api for the id: 200 ok, 404 or 400 broken",
   applies: shape,
   mayConclude: "both",
   request: (link) => {

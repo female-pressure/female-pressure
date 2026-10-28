@@ -5,6 +5,9 @@ const rule: Rule = {
   medium: "instagram",
   checker: "website",
   order: 1,
+  links: "instagram profiles",
+  checks:
+    "ok when the profile answers 200 with all three policy headers. can only say ok. not from the server: instagram sends it to the login page",
   applies: instagramProfile,
   mayConclude: "alive",
   request: (link) => ({ url: link, method: "HEAD" }),

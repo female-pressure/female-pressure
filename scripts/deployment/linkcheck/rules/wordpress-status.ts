@@ -5,6 +5,8 @@ const rule: Rule = {
   medium: "wordpress",
   checker: "website",
   order: 2,
+  links: "blogs on wordpress.com",
+  checks: "200, not on the typo page, ok. can only say ok",
   applies: wordpressShape,
   mayConclude: "alive",
   request: (link) => ({ url: link, method: "HEAD" }),

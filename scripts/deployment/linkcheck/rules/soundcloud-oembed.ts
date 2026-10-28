@@ -8,6 +8,9 @@ const rule: Rule = {
   medium: "soundcloud",
   checker: "api",
   order: 1,
+  links:
+    "soundcloud profiles, tracks and playlists, also in the embed player; not short links, feeds or soundcloud's own pages",
+  checks: "asks soundcloud's oEmbed service: 200 ok, 404 or 400 broken",
   // leaves out short links and rss feeds
   applies:
     /^https?:\/\/((www\.|m\.)?soundcloud\.com\/[^/?#]+|w\.soundcloud\.com\/player\/?\?(.*&)?url=)/,

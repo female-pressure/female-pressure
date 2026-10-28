@@ -5,6 +5,9 @@ const rule: Rule = {
   medium: "wordpress",
   checker: "website",
   order: 1,
+  links: "blogs on wordpress.com",
+  checks:
+    "broken when a missing blog is sent to wordpress's typo page, or a page answers 404 or 410. can only say broken",
   applies: wordpressShape,
   mayConclude: "dead",
   request: (link) => ({ url: link, method: "HEAD" }),

@@ -15,6 +15,9 @@ const rule: Rule = {
   medium: "",
   checker: "website",
   order: 1,
+  links: "saved copies on web.archive.org",
+  checks:
+    "200 for a copy of the same address ok, also from a nearby date; 404 or 410 broken (never saved)",
   applies: copy,
   mayConclude: "both",
   request: (link) => ({ url: link }),

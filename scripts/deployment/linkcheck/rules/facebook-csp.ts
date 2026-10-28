@@ -4,6 +4,9 @@ const rule: Rule = {
   medium: "facebook",
   checker: "website",
   order: 1,
+  links: "every facebook link",
+  checks:
+    "ok when the answer carries a header only existing pages carry. can only say ok",
   applies: /^https?:\/\/(www\.|m\.)?facebook\.com\//,
   mayConclude: "alive",
   request: (link) => ({ url: link }),

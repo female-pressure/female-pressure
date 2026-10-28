@@ -54,6 +54,10 @@ export interface Rule {
   checker: Checker
   // among the medium's rules with the same checker, lowest first
   order: number
+  // which links the rule is for, in plain words, for the rules page
+  links: string
+  // what it asks and how it decides, in plain words, for the rules page
+  checks: string
   applies: RegExp
   appliesNot?: RegExp
   mayConclude: MayConclude

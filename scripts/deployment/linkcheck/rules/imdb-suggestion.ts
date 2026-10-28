@@ -7,6 +7,9 @@ const rule: Rule = {
   medium: "imdb",
   checker: "api",
   order: 1,
+  links: "imdb people and titles",
+  checks:
+    "asks imdb's search suggestions for the id: ok when the id comes back. can only say ok: the page is behind a bot wall",
   applies: shape,
   mayConclude: "alive",
   request: (link) => {

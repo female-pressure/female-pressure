@@ -5,6 +5,9 @@ const rule: Rule = {
   medium: "bandcamp",
   checker: "website",
   order: 1,
+  links: "every bandcamp page (an artist's front page is asked as /music)",
+  checks:
+    "ok when the page answers 200 and names itself as its own address. can only say ok",
   applies: /^https?:\/\/([^/]+\.)?bandcamp\.com(\/|$)/,
   mayConclude: "alive",
   request: (link) => ({ url: bandcampTarget(link), method: "HEAD" }),

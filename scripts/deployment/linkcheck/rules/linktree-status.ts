@@ -5,6 +5,8 @@ const rule: Rule = {
   medium: "linktree",
   checker: "website",
   order: 1,
+  links: "linktree pages",
+  checks: "200 ok, 404 or 400 broken",
   applies: /^https?:\/\/(www\.)?linktr\.ee\/[^/?#]+\/?$/,
   mayConclude: "both",
   request: (link) => ({ url: link, method: "HEAD" }),

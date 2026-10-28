@@ -15,6 +15,9 @@ const rule: Rule = {
   medium: null,
   checker: "host",
   order: 1,
+  links: "every link no other rule is for",
+  checks:
+    "decides only on a host with a known verdict (strict or redirect): 200 on the same host and not the homepage ok, 404 or 410 broken; on a redirect host a link sent to the host's fixed target broken; a host name that no longer exists broken",
   applies: /^https?:\/\//,
   mayConclude: "both",
   request: (link) => ({ url: link }),

@@ -5,6 +5,8 @@ const rule: Rule = {
   medium: "youtube",
   checker: "website",
   order: 1,
+  links: "youtube channels",
+  checks: "200 ok, 404 or 400 broken",
   // channels: @handle, channel/<id>, user/<name>, c/<name> or a bare name.
   // videos and playlists are youtube-oembed
   applies:

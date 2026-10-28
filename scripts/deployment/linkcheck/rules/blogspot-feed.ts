@@ -10,6 +10,9 @@ const rule: Rule = {
   medium: "blogspot",
   checker: "api",
   order: 1,
+  links: "a blogspot blog's front page or a post",
+  checks:
+    "asks the blog's feed: 200 ok, 404 or 400 broken. the page itself sends a missing post to the front page",
   applies: shape,
   mayConclude: "both",
   // the page redirects a missing post to the blog root, which answers 200. the

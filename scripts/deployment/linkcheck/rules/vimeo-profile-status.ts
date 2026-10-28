@@ -5,6 +5,8 @@ const rule: Rule = {
   medium: "vimeo",
   checker: "website",
   order: 1,
+  links: "vimeo profiles",
+  checks: "200 ok, 404 or 400 broken",
   // profiles: a name, which starts with a letter. videos are vimeo-oembed
   applies: /^https?:\/\/(www\.)?vimeo\.com\/[A-Za-z][\w.-]*(\/videos)?\/?$/,
   mayConclude: "both",

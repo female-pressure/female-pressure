@@ -8,6 +8,9 @@ const rule: Rule = {
   medium: "tumblr",
   checker: "api",
   order: 1,
+  links: "tumblr blogs' front pages, not posts",
+  checks:
+    "asks tumblr's api for the blog's avatar: 200 or a redirect to the image ok, 404 broken. the website refuses all scripts",
   applies: blog,
   appliesNot: /^https?:\/\/www\.tumblr\.com/i,
   mayConclude: "both",

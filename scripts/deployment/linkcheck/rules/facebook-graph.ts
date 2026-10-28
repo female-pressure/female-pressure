@@ -9,6 +9,10 @@ const rule: Rule = {
   medium: "facebook",
   checker: "api",
   order: 1,
+  links:
+    "facebook pages by name or id; not groups, events, posts or profile.php",
+  checks:
+    "asks facebook's graph api: 200 ok. can only say ok: graph answers 400 for some live pages too",
   applies: shape,
   appliesNot: /profile\.php/,
   mayConclude: "alive",

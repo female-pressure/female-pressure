@@ -19,6 +19,9 @@ const rule: Rule = {
   medium: "reverbnation",
   checker: "website",
   order: 1,
+  links: "reverbnation profiles",
+  checks:
+    "200 for the same profile, also after a redirect to legacy.reverbnation.com, ok; 404 or 410 broken",
   applies: profile,
   mayConclude: "both",
   request: (link) => ({ url: link }),

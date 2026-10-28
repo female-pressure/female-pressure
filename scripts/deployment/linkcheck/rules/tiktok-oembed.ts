@@ -5,6 +5,8 @@ const rule: Rule = {
   medium: "tiktok",
   checker: "api",
   order: 1,
+  links: "every tiktok link",
+  checks: "asks tiktok's oEmbed service: 200 ok, 404 or 400 broken",
   applies: /^https?:\/\/(www\.|m\.)?tiktok\.com\/./,
   mayConclude: "both",
   request: (link) => ({

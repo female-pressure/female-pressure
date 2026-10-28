@@ -5,6 +5,8 @@ const rule: Rule = {
   medium: "bandcamp",
   checker: "website",
   order: 2,
+  links: "every bandcamp page (an artist's front page is asked as /music)",
+  checks: "broken on 404 or 410. can only say broken",
   applies: /^https?:\/\/([^/]+\.)?bandcamp\.com(\/|$)/,
   mayConclude: "dead",
   request: (link) => ({ url: bandcampTarget(link), method: "HEAD" }),

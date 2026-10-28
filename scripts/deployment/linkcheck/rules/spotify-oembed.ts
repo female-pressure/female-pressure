@@ -5,6 +5,8 @@ const rule: Rule = {
   medium: "spotify",
   checker: "api",
   order: 1,
+  links: "every spotify link",
+  checks: "asks spotify's oEmbed service: 200 ok, 404 or 400 broken",
   applies: /^https?:\/\/open\.spotify\.com\/./,
   mayConclude: "both",
   request: (link) => ({

@@ -8,6 +8,8 @@ const rule: Rule = {
   medium: "bluesky",
   checker: "api",
   order: 1,
+  links: "bluesky profiles by handle, not posts",
+  checks: "asks bluesky's api for the handle: 200 ok, 404 or 400 broken",
   applies: shape,
   // a did is not a handle
   appliesNot: /\/profile\/did:/,

@@ -4,6 +4,9 @@ const rule: Rule = {
   medium: "linkedin",
   checker: "website",
   order: 1,
+  links: "linkedin profiles",
+  checks:
+    "a public profile answers 200: ok. hidden and missing profiles both answer 999, so it can only say ok",
   applies: /^https?:\/\/(www\.)?linkedin\.com\/in\/[^/?#]+\/?$/,
   mayConclude: "alive",
   // a HEAD gets 405 whatever the profile
