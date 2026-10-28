@@ -5,8 +5,9 @@
 // node linkcheck.ts run --from local|server [--parallel N]
 //   the whole run: refreshes the sources, probes hosts without a verdict (from
 //   server only those with new links), checks the links and writes the results
-//   to linkchecks and linkcheck_changes. from local only the links the server
-//   did not ask or was refused
+//   to linkchecks and linkcheck_changes. a link that got 502, 503 or 504 is
+//   asked once more at the end. from local only the links the server did not
+//   ask or was refused
 // node linkcheck.ts probe --from local|server [--overwrite] [--report F] [--parallel N] [host ...]
 //   probes the hosts of the links that reach host-default and writes their
 //   verdicts to linkcheck_hosts. --overwrite: a soft404 does not stay, and a
@@ -27,7 +28,8 @@ import {
   type LinkRow,
   type Outcome,
 } from "./checklink.ts"
-import { isRefusal } from "./judge.ts"
+import { sleep } from "./ask.ts"
+import { isOutage, isRefusal } from "./judge.ts"
 import {
   checkRules,
   inFlight,
@@ -55,6 +57,10 @@ import { loadRules, type NamedRule } from "./rules.ts"
 const forLocal = (row: LinkRow) =>
   row.lastFrom !== "server" ||
   (row.lastResult === "" && isRefusal(row.lastStatus))
+
+// an outage is asked again once this long after the links were first asked,
+// so a maintenance window of a few minutes is over
+const outageRetryAfter = 10 * 60_000
 
 // more "host not found" than this in one run points to our network, not to
 // that many dead sites: then none of them counts
@@ -117,21 +123,32 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
   const names = new Set(skipped.map((rule) => rule.name))
   const all = readLinks()
   const rows = from === "local" ? all.filter(forLocal) : all
-  const outcomes = guardNotFound(
-    await Promise.all(rows.map((row) => checkLink(row, rules, names, queue)))
+  const asked = Date.now()
+  const first = await Promise.all(
+    rows.map((row) => checkLink(row, rules, names, queue))
   )
-  // a refusal never replaces a result the other location decided, while
-  // max_catalog's linkchecks / result holds it
-  const refused = outcomes.map(
+  // 4b. the outages once more, at the end
+  const down = first.flatMap((o, i) => (isOutage(o.status) ? [i] : []))
+  if (down.length) {
+    await sleep(Math.max(0, asked + outageRetryAfter - Date.now()))
+  }
+  const again = await Promise.all(
+    down.map((i) => checkLink(rows[i] as LinkRow, rules, names, queue))
+  )
+  down.forEach((i, n) => (first[i] = again[n] as Outcome))
+  const outcomes = guardNotFound(first)
+  // a refusal never replaces a result the other location decided, an outage
+  // no result at all, while max_catalog's linkchecks / result holds it
+  const held = outcomes.map(
     (o, i) =>
       !o.keep &&
       !!rows[i]?.resultFrom &&
-      rows[i]?.resultFrom !== from &&
       o.result === null &&
-      isRefusal(o.status)
+      (isOutage(o.status) ||
+        (rows[i]?.resultFrom !== from && isRefusal(o.status)))
   )
   // 5. the results
-  const written = outcomes.filter((o, i) => !o.keep && !refused[i])
+  const written = outcomes.filter((o, i) => !o.keep && !held[i])
   writeResults(written, from)
   const count = (result: Outcome["result"]) =>
     written.filter((o) => o.result === result).length
@@ -139,7 +156,9 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
     `run from ${from}: ${outcomes.length} links checked, ${count("ok")} ok, ` +
       `${count("broken")} broken, ${count(null)} undecided, ` +
       `${outcomes.length - written.length} kept from an earlier run ` +
-      `(${refused.filter(Boolean).length} refused, kept from the other location), ` +
+      `(${held.filter(Boolean).length} refused or down), ` +
+      `${down.length} down asked again, ` +
+      `${again.filter((o) => !isOutage(o.status)).length} answered, ` +
       (from === "local"
         ? `${all.length - rows.length} left to the server, `
         : "") +

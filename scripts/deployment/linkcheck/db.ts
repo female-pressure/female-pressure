@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process"
 import type { LinkRow, Outcome } from "./checklink.ts"
-import { refusals } from "./judge.ts"
+import { outages, refusals } from "./judge.ts"
 import type { Probe } from "./probe.ts"
 
 // psql, connected by the PG* variables like every script here. the statements
@@ -174,7 +174,7 @@ const field = (value: string | number | null) =>
 
 // isRefusal in sql, for a column
 const refusal = (column: string) =>
-  `coalesce(${column} in (${refusals.join(", ")}) or ${column} >= 800, false)`
+  `coalesce(${column} in (${[...refusals, ...outages].join(", ")}) or ${column} >= 800, false)`
 
 // the results into linkchecks, and a row in linkcheck_changes for each link
 // whose result or status changed or that was never checked before. a status

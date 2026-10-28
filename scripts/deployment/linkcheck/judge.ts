@@ -11,6 +11,14 @@ export const byStatus = (status: number): Judgement => ({
 
 export const refusals = [401, 403, 406, 429, 999]
 
-// a site that declined to answer, or no answer at all: rule C2
+// a site down for the moment: maintenance or overload, mostly at night
+// [2026-10-28: three sites 502/503 at 01:00, 200 the same day]
+export const outages = [502, 503, 504]
+
+export const isOutage = (status: number | null) =>
+  status !== null && outages.includes(status)
+
+// a site that declined to answer, was down, or no answer at all: rule C2
 export const isRefusal = (status: number | null) =>
-  status !== null && (refusals.includes(status) || status >= 800)
+  status !== null &&
+  (refusals.includes(status) || isOutage(status) || status >= 800)
