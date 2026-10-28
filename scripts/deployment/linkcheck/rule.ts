@@ -49,7 +49,7 @@ export interface Judgement {
 }
 
 export interface Rule {
-  // null: any medium. only host-default
+  // null: any medium, only host-default. "": links without a medium
   medium: string | null
   checker: Checker
   // among the medium's rules with the same checker, lowest first
