@@ -70,6 +70,9 @@ const suggestionLine = (n: number, copy = false) => (
 
 const SUGGESTION_NOTE = "a suggested new link: who suggested it and when"
 
+const REPLACED_NOTE = (instead: number) =>
+  `instead of ${instead}, after “use new link” or “replace”: the new link. the row goes with the next check`
+
 const MEMBERS_NOTE =
   "members who carry the same link. “member profile” opens the member link check"
 
@@ -110,6 +113,10 @@ const LEGENDS: Record<
               <Pill n={14} /> no longer in any source: fixed or removed there
               since the check of 2026-10-25
             </span>
+            <span className={styles.noTarget}>
+              <Pill n={15} /> replaced with{" "}
+              <FakeLink>https://soundcloud.com/example-label-new</FakeLink>
+            </span>
           </div>
         </div>
       </div>
@@ -121,7 +128,8 @@ const LEGENDS: Record<
       SUGGESTION_NOTE,
       MEMBERS_NOTE,
       "where the link is used: fix or remove it there",
-      "when the link was changed or removed everywhere since the last check. after “use new link” or “replace”: “replaced with” and the new link",
+      "when the link was changed or removed everywhere since the last check",
+      REPLACED_NOTE(14),
     ],
     greyed:
       "a greyed row: marked ok, or nothing left to do. a row marked broken stays, it waits for its repair",
@@ -166,6 +174,10 @@ const LEGENDS: Record<
               <Pill n={17} /> no profile carries this link any more: fixed or
               removed since the check of 2026-10-25
             </span>
+            <span className={styles.noTarget}>
+              <Pill n={18} /> replaced with{" "}
+              <FakeLink>https://example-artist.net/</FakeLink>
+            </span>
           </div>
         </div>
       </div>
@@ -180,7 +192,8 @@ const LEGENDS: Record<
       "the member and the field type [web links, affiliation, booking contact]. opens the profile",
       "for superadmins",
       "none of the member's web links works. a link counts as working when it is ok or not checked yet",
-      "when every profile has changed or removed the link since the last check. after “use new link” or “replace”: “replaced with” and the new link",
+      "when every profile has changed or removed the link since the last check",
+      REPLACED_NOTE(17),
     ],
     greyed:
       "a greyed row: marked ok, or nothing left to do. a row marked broken stays, it waits for its repair",
