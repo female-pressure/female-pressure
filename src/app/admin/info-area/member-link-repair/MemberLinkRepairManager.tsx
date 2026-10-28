@@ -16,6 +16,8 @@ import type {
   MemberProfileLink,
   MemberRepairRow,
 } from "@/db/models/memberLinkCheckModel"
+import { EvidenceText, noteMap, StatusCode } from "../link-check/StatusCode"
+import type { StatusNote } from "@/db/models/linkChecksModel"
 import LinkCheckLegend from "../link-check/LinkCheckLegend"
 import ReplaceLinkDialog, {
   SuggestionLine,
@@ -31,6 +33,8 @@ type Props = {
   rows: MemberRepairRow[]
   // may open admin members, where links are fixed
   isSuperadmin: boolean
+  // the status codes explained, for the list beside the legend
+  statusNotes: StatusNote[]
 }
 
 type RepairFilter = "all" | "unreachable"
@@ -105,7 +109,9 @@ const MemberLinkRepairManager = ({
   rows,
   isSuperadmin,
   mediaDomains,
+  statusNotes,
 }: Props) => {
+  const notes = useMemo(() => noteMap(statusNotes), [statusNotes])
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [items, setItems] = useState(rows)
   const [filter, setFilter] = useState<RepairFilter>("all")
@@ -308,7 +314,7 @@ const MemberLinkRepairManager = ({
 
       <p className={styles.dates}>last check [{rundate ?? "no check yet"}]</p>
 
-      <LinkCheckLegend page="memberLinkRepair" />
+      <LinkCheckLegend page="memberLinkRepair" statusNotes={statusNotes} />
 
       <div className={styles.chips}>
         {FILTERS.map((entry) => (
@@ -418,15 +424,24 @@ const MemberLinkRepairManager = ({
                           <span className={styles.status}>
                             {linkState(link)}
                           </span>
-                          {link.status !== null && <span>{link.status}</span>}
-                          {link.status_msg && <span>{link.status_msg}</span>}
+                          {link.status !== null && (
+                            <StatusCode code={link.status} notes={notes} />
+                          )}
+                          {link.status_msg && (
+                            <StatusCode code={link.status ?? 0} notes={notes}>
+                              {link.status_msg}
+                            </StatusCode>
+                          )}
                           {link.msg && (
                             <span className={styles.msg}>{link.msg}</span>
                           )}
                           {link.rule && <span>rule: {link.rule}</span>}
                           {link.evidence &&
                             !(link.msg && link.evidence.includes(link.msg)) && (
-                              <span>{link.evidence}</span>
+                              <EvidenceText
+                                text={link.evidence}
+                                notes={notes}
+                              />
                             )}
                           {link.since && (
                             <span>

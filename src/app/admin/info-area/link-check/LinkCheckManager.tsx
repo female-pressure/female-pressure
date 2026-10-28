@@ -17,6 +17,8 @@ import type {
   LinkCheckState,
   Verdict,
 } from "@/db/models/linkChecksModel"
+import { EvidenceText, noteMap, RedirectCodes, StatusCode } from "./StatusCode"
+import type { StatusNote } from "@/db/models/linkChecksModel"
 import LinkCheckLegend from "./LinkCheckLegend"
 import ReplaceLinkDialog, {
   SuggestionLine,
@@ -33,6 +35,8 @@ type Props = {
   rows: LinkCheckRow[]
   // admin level and above: "use new link" writes into the content tables
   canApplyRedirects: boolean
+  // the status codes explained, for the list beside the legend
+  statusNotes: StatusNote[]
 }
 
 const PAGE_SIZE = 25
@@ -178,7 +182,9 @@ const LinkCheckManager = ({
   canApplyRedirects,
   isSuperadmin,
   mediaDomains,
+  statusNotes,
 }: Props) => {
+  const notes = useMemo(() => noteMap(statusNotes), [statusNotes])
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [items, setItems] = useState(rows)
   const [tab, setTab] = useState<LinkCheckState>("undecided")
@@ -417,7 +423,7 @@ const LinkCheckManager = ({
         filters under them apply to that state only.
       </p>
 
-      <LinkCheckLegend page="linkCheck" />
+      <LinkCheckLegend page="linkCheck" statusNotes={statusNotes} />
 
       <div className={styles.tabs}>
         {TABS.map((entry) => (
@@ -500,15 +506,25 @@ const LinkCheckManager = ({
 
                 <div className={styles.statusLine}>
                   {row.status !== null && (
-                    <span className={styles.status}>{row.status}</span>
+                    <StatusCode
+                      code={row.status}
+                      notes={notes}
+                      className={styles.status}
+                    />
                   )}
-                  {row.status_msg && <span>{row.status_msg}</span>}
+                  {row.status_msg && (
+                    <StatusCode code={row.status ?? 0} notes={notes}>
+                      {row.status_msg}
+                    </StatusCode>
+                  )}
                   {row.msg && <span className={styles.msg}>{row.msg}</span>}
-                  {row.redir && <span>redirects: {row.redir}</span>}
+                  {row.redir && (
+                    <RedirectCodes redir={row.redir} notes={notes} />
+                  )}
                   {row.rule && <span>rule: {row.rule}</span>}
                   {row.evidence &&
                     !(row.msg && row.evidence.includes(row.msg)) && (
-                      <span>{row.evidence}</span>
+                      <EvidenceText text={row.evidence} notes={notes} />
                     )}
                   {row.since && (
                     <span>

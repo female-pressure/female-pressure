@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import { memberLinkRepairRows } from "@/db/models/memberLinkCheckModel"
+import { getStatusNotes } from "@/db/models/linkChecksModel"
 import { getMediaDomains } from "@/db/models/mediaModel"
 import { auth } from "@/lib/auth-server"
 import { hasAdminLevel } from "@/lib/adminAccess"
@@ -16,10 +17,11 @@ export const metadata: Metadata = GenerateMetaData({
 
 export default async function AdminMemberLinkRepairPage() {
   await connection()
-  const [rows, session, mediaDomains] = await Promise.all([
+  const [rows, session, mediaDomains, statusNotes] = await Promise.all([
     memberLinkRepairRows(),
     auth(),
     getMediaDomains(),
+    getStatusNotes(),
   ])
   const isSuperadmin = hasAdminLevel(session?.user?.role, "superadmin")
 
@@ -29,6 +31,7 @@ export default async function AdminMemberLinkRepairPage() {
       <h1>member profiles to fix</h1>
       <MemberLinkRepairManager
         mediaDomains={mediaDomains}
+        statusNotes={statusNotes}
         rows={rows}
         isSuperadmin={isSuperadmin}
       />

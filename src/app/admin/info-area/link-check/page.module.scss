@@ -327,28 +327,30 @@
 
 // the legend: a wireframe of a row with numbered pills, then explanations
 .legend {
-  max-width: v.$content-max-width;
   margin-bottom: v.$small-gap;
+}
+
+.legendToggles {
+  display: flex;
+  gap: 24px;
 }
 
 .legendSummary {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
   font-size: 14px;
   cursor: pointer;
-  list-style: none;
-
-  &::-webkit-details-marker {
-    display: none;
-  }
 }
 
 .legendArrow {
   transition: transform 0.3s ease;
 }
 
-.legend[open] > .legendSummary .legendArrow {
+.legendOpen .legendArrow {
   transform: rotate(90deg);
 }
 
@@ -431,6 +433,26 @@
     min-width: 3ch;
     font-variant-numeric: tabular-nums;
   }
+}
+
+// the status codes: the panel starts with its own line
+.statusNotes {
+  margin-top: v.$mini-gap;
+  border-top: 2px solid v.$admin-accent;
+
+  li {
+    gap: 12px;
+  }
+
+  // bold digits are wider than the notes' numbers: one width for all codes
+  li > span:first-child {
+    min-width: 4ch;
+  }
+}
+
+.statusCode {
+  color: v.$admin-tab-info-area;
+  font-weight: bold;
 }
 
 .legendGreyed {

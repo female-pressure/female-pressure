@@ -1,7 +1,10 @@
-import type { ReactNode } from "react"
+"use client"
+
+import { useState, type ReactNode } from "react"
 import Image from "next/image"
 
 import CopyIcon from "@/components/shared/CopyIcon"
+import type { StatusNote } from "@/db/models/linkChecksModel"
 import styles from "./page.module.scss"
 
 type Page = "linkCheck" | "memberLinkCheck" | "memberLinkRepair" | "staticLinks"
@@ -290,33 +293,89 @@ const LEGENDS: Record<
   },
 }
 
-const LinkCheckLegend = ({ page }: { page: Page }) => {
+type Panel = "legend" | "codes"
+
+// one of two panels at a time, opened from a line of two toggles
+const Toggle = ({
+  open,
+  label,
+  onClick,
+}: {
+  open: boolean
+  label: string
+  onClick: () => void
+}) => (
+  <button
+    type="button"
+    className={`${styles.legendSummary} ${open ? styles.legendOpen : ""}`}
+    aria-expanded={open}
+    onClick={onClick}
+  >
+    <Image
+      className={styles.legendArrow}
+      src="/symbols/dropdown-arrow-filled.svg"
+      alt=""
+      width={6}
+      height={12}
+    />
+    {label}
+  </button>
+)
+
+const LinkCheckLegend = ({
+  page,
+  statusNotes,
+}: {
+  page: Page
+  statusNotes: StatusNote[]
+}) => {
+  const [open, setOpen] = useState<Panel | null>(null)
+  const toggle = (panel: Panel) =>
+    setOpen((current) => (current === panel ? null : panel))
   const { frame, notes, greyed } = LEGENDS[page]
   return (
-    <details className={styles.legend}>
-      <summary className={styles.legendSummary}>
-        <Image
-          className={styles.legendArrow}
-          src="/symbols/dropdown-arrow-filled.svg"
-          alt=""
-          width={6}
-          height={12}
+    <div className={styles.legend}>
+      <div className={styles.legendToggles}>
+        <Toggle
+          open={open === "legend"}
+          label="legend"
+          onClick={() => toggle("legend")}
         />
-        legend
-      </summary>
-      <div className={styles.legendFrame} aria-hidden="true">
-        {frame}
+        <Toggle
+          open={open === "codes"}
+          label="status codes"
+          onClick={() => toggle("codes")}
+        />
       </div>
-      <ol className={styles.legendNotes}>
-        {notes.map((note, i) => (
-          <li key={note}>
-            <span>{i + 1}:</span>
-            <span>{note}</span>
-          </li>
-        ))}
-        <li className={styles.legendGreyed}>{greyed}</li>
-      </ol>
-    </details>
+      {open === "legend" && (
+        <>
+          <div className={styles.legendFrame} aria-hidden="true">
+            {frame}
+          </div>
+          <ol className={styles.legendNotes}>
+            {notes.map((note, i) => (
+              <li key={note}>
+                <span>{i + 1}:</span>
+                <span>{note}</span>
+              </li>
+            ))}
+            <li className={styles.legendGreyed}>{greyed}</li>
+          </ol>
+        </>
+      )}
+      {open === "codes" && (
+        <ol className={`${styles.legendNotes} ${styles.statusNotes}`}>
+          {statusNotes.map((note) => (
+            <li key={note.status}>
+              <span className={styles.statusCode}>{note.status}</span>
+              <span>
+                {note.msg}: {note.admin_msg}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
   )
 }
 

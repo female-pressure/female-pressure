@@ -632,6 +632,21 @@ SELECT
 
 // when the shipped list was last loaded, so the page can say whether the places
 // below are the ones in the code now
+interface StatusNote {
+  status: number
+  msg: string
+  admin_msg: string
+}
+
+// the status codes explained for the admin, for the list on the link check pages
+const getStatusNotes = async (): Promise<StatusNote[]> =>
+  await runQuery<StatusNote>(`
+SELECT status, msg, admin_msg
+  FROM httpcodes
+ WHERE admin_msg IS NOT NULL
+ ORDER BY status
+    `)
+
 const staticLinksLoaded = async (): Promise<string | null> => {
   const query = `
 SELECT to_char(max(loaded), 'YYYY-MM-DD HH24:MI') AS loaded
@@ -678,6 +693,7 @@ export {
   staticLinkRows,
   staticLinksLoaded,
   staticLinkSummary,
+  getStatusNotes,
 }
 
 // shared with the member queues
@@ -696,5 +712,6 @@ export type {
   RedirectApplied,
   Result,
   StaticLinkRow,
+  StatusNote,
   Verdict,
 }

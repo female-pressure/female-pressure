@@ -12,6 +12,13 @@ import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import type { StaticLinkRow, Verdict } from "@/db/models/linkChecksModel"
 import CopyIcon from "@/components/shared/CopyIcon"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
+import {
+  EvidenceText,
+  noteMap,
+  RedirectCodes,
+  StatusCode,
+} from "../link-check/StatusCode"
+import type { StatusNote } from "@/db/models/linkChecksModel"
 import LinkCheckLegend from "../link-check/LinkCheckLegend"
 import { otherPlaces } from "../link-check/sourceLabels"
 import ReplaceLinkDialog, {
@@ -30,6 +37,8 @@ type Props = {
   isSuperadmin: boolean
   // for the service icon in the replace dialog
   mediaDomains: MediaDomain[]
+  // the status codes explained, for the list beside the legend
+  statusNotes: StatusNote[]
 }
 
 type TabKey = "check" | "fix"
@@ -62,7 +71,9 @@ const StaticLinkManager = ({
   loaded,
   isSuperadmin,
   mediaDomains,
+  statusNotes,
 }: Props) => {
+  const notes = useMemo(() => noteMap(statusNotes), [statusNotes])
   const { flash, clearFlash, showSuccess, showError } = useFlash()
   const [items, setItems] = useState(rows)
   const [tab, setTab] = useState<TabKey>("check")
@@ -230,7 +241,7 @@ const StaticLinkManager = ({
         change, a commit, and a deploy.
       </p>
 
-      <LinkCheckLegend page="staticLinks" />
+      <LinkCheckLegend page="staticLinks" statusNotes={statusNotes} />
 
       <div className={styles.tabs}>
         <button
@@ -297,15 +308,25 @@ const StaticLinkManager = ({
 
                 <div className={styles.statusLine}>
                   {row.status !== null && (
-                    <span className={styles.status}>{row.status}</span>
+                    <StatusCode
+                      code={row.status}
+                      notes={notes}
+                      className={styles.status}
+                    />
                   )}
-                  {row.status_msg && <span>{row.status_msg}</span>}
+                  {row.status_msg && (
+                    <StatusCode code={row.status ?? 0} notes={notes}>
+                      {row.status_msg}
+                    </StatusCode>
+                  )}
                   {row.msg && <span className={styles.msg}>{row.msg}</span>}
-                  {row.redir && <span>redirects: {row.redir}</span>}
+                  {row.redir && (
+                    <RedirectCodes redir={row.redir} notes={notes} />
+                  )}
                   {row.rule && <span>rule: {row.rule}</span>}
                   {row.evidence &&
                     !(row.msg && row.evidence.includes(row.msg)) && (
-                      <span>{row.evidence}</span>
+                      <EvidenceText text={row.evidence} notes={notes} />
                     )}
                   {row.since && (
                     <span>
