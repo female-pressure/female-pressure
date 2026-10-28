@@ -1,5 +1,5 @@
 -- Table: fp_admin.sources_cat
--- catalog of sources of links (to be checked in brokenlinks run)
+-- catalog of sources of links (to be checked with the link check runner)
 
 CREATE TABLE fp_admin.sources_cat (
   table_name text NOT NULL,
@@ -20,4 +20,4 @@ COMMENT ON COLUMN fp_admin.sources_cat.man_replace IS 'info if link replacements
 COMMENT ON COLUMN fp_admin.sources_cat.man_delete IS 'info if broken links without replacement in this source should be deleted by an admin (manually) or all occurrencies at once';
 COMMENT ON COLUMN fp_admin.sources_cat.excl_regex IS 'regex to exclude some links if the data type of the field is not ''link'' - e.g. projects.link ''^/project''';
 
-COMMENT ON TABLE fp_admin.sources_cat IS 'catalog of sources of links (to be checked in brokenlinks run)';
+COMMENT ON TABLE fp_admin.sources_cat IS 'catalog of sources of links (to be checked with the link check runner)';

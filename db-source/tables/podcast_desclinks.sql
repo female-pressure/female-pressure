@@ -1,5 +1,5 @@
 -- Table: fp_admin.podcast_desclinks
--- table for links in podcasts.description_html, for better support of brokenlinks
+-- table for links in podcasts.description_html, for better support of the link check runner
 
 CREATE TABLE fp_admin.podcast_desclinks (
   number integer NOT NULL,
@@ -17,4 +17,4 @@ COMMENT ON COLUMN fp_admin.podcast_desclinks.is_special IS '2nd part of foreign 
 COMMENT ON COLUMN fp_admin.podcast_desclinks.desclink IS 'a href external http link in the description_html';
 COMMENT ON COLUMN fp_admin.podcast_desclinks.cnt IS 'count of occurrencies of that link in the description_html field';
 
-COMMENT ON TABLE fp_admin.podcast_desclinks IS 'table for links in podcasts.description_html, for better support of brokenlinks';
+COMMENT ON TABLE fp_admin.podcast_desclinks IS 'table for links in podcasts.description_html, for better support of the link check runner';

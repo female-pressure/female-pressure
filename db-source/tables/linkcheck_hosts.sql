@@ -1,5 +1,5 @@
 -- Table: fp_admin.linkcheck_hosts
--- per host: does it answer 404 for a page that was never there. the link check reads it for links no rule decides (H1 to H3). no row means unknown
+-- per host: does it answer 404 for a page that was never there and what is the result of a redirect. the link check reads it for links no rule decides (H1 to H3). no row means unknown
 
 CREATE TABLE fp_admin.linkcheck_hosts (
   host text NOT NULL,
@@ -36,4 +36,4 @@ COMMENT ON COLUMN fp_admin.linkcheck_hosts.location_invented IS 'where the inven
 COMMENT ON COLUMN fp_admin.linkcheck_hosts.final_live IS 'the status of the real url after all redirects. 800 + curl''s exit code when the request failed';
 COMMENT ON COLUMN fp_admin.linkcheck_hosts.final_invented IS 'the status of the invented twin after all redirects. 800 + curl''s exit code when the request failed';
 
-COMMENT ON TABLE fp_admin.linkcheck_hosts IS 'per host: does it answer 404 for a page that was never there. the link check reads it for links no rule decides (H1 to H3). no row means unknown';
+COMMENT ON TABLE fp_admin.linkcheck_hosts IS 'per host: does it answer 404 for a page that was never there and what is the result of a redirect. the link check reads it for links no rule decides (H1 to H3). no row means unknown';

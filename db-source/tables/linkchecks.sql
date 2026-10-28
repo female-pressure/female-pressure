@@ -1,5 +1,5 @@
 -- Table: fp_admin.linkchecks
--- one row per link in the sources: what the link check found, and what a person decided. replaces brokenlinks
+-- one row per link in the sources: what the link check found, and what a person decided.
 
 CREATE TABLE fp_admin.linkchecks (
   link link NOT NULL,
@@ -50,8 +50,10 @@ COMMENT ON COLUMN fp_admin.linkchecks.rule IS 'the rule that reached the result,
 COMMENT ON COLUMN fp_admin.linkchecks.evidence IS 'what the rule saw, or why no rule decided';
 COMMENT ON COLUMN fp_admin.linkchecks.status IS 'the final answer''s http status. 800 + curl''s exit code for a request that failed. null when an api rule decided';
 COMMENT ON COLUMN fp_admin.linkchecks.error IS 'why the request failed, only with a status of 800 or more';
-COMMENT ON COLUMN fp_admin.linkchecks.redir IS 'the redirect codes in order, e.g. 302 301';
-COMMENT ON COLUMN fp_admin.linkchecks.location IS 'where the permanent redirect points';
+COMMENT ON COLUMN fp_admin.linkchecks.redir IS 'the redirect codes in order, e.g. 302 301 - more than 10 redirects lead to an error';
+COMMENT ON COLUMN fp_admin.linkchecks.location IS 'endpoint of (a chain of) permanent redirects if the redirect(s) start with a permanent redirect.
+if the permanent redirect(s) is/are followed by temporary redirect(s) these redirects are only shown in field redir and status is not the status of the location, it is in this case the status of the last redirect in the chain.
+e.g. a chain of redirects: permanent, permanent, permanent -> this is the location, temporary, temprary, permanent, temporary, permanent -> status ist the status of the link provided by this last redirection';
 COMMENT ON COLUMN fp_admin.linkchecks.check_ts IS 'when the link was last checked';
 COMMENT ON COLUMN fp_admin.linkchecks.check_from IS 'where it was checked from: local or server';
 COMMENT ON COLUMN fp_admin.linkchecks.since IS 'since when the result has been the same: the first check of the current series';
@@ -64,4 +66,4 @@ COMMENT ON COLUMN fp_admin.linkchecks.first_seen IS 'when the link was first fou
 COMMENT ON COLUMN fp_admin.linkchecks.r_admin IS 'who set the replacement: suggested it, or replaced the link with it';
 COMMENT ON COLUMN fp_admin.linkchecks.r_ts IS 'when the replacement was set';
 
-COMMENT ON TABLE fp_admin.linkchecks IS 'one row per link in the sources: what the link check found, and what a person decided. replaces brokenlinks';
+COMMENT ON TABLE fp_admin.linkchecks IS 'one row per link in the sources: what the link check found, and what a person decided.';
