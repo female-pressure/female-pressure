@@ -155,17 +155,18 @@ interface LinkCheckSummary {
   broken: number
 }
 
-// the members whose profile carries the link
-const DISPLAY_NAMES_SQL = `
+// the members whose profile carries the link. link: the column to compare with,
+// on the link check the replacement once it is applied
+const displayNamesSql = (link: string) => `
     (SELECT string_agg(DISTINCT d.name, ', ' ORDER BY d.name)
        FROM names n
        JOIN names d
          ON d.member_id = n.member_id
         AND d.name_type = 'display_name'
-      WHERE n.web_link = l.link)`
+      WHERE n.web_link = ${link})`
 
-// the members whose profile carries the link, for opening them in admin members
-const MEMBERS_ON_LINK_SQL = `
+// the same, for opening them in admin members
+const membersOnLinkSql = (link: string) => `
     COALESCE((
       SELECT json_agg(
                json_build_object('member_id', n.member_id, 'display_name', d.name)
@@ -175,7 +176,7 @@ const MEMBERS_ON_LINK_SQL = `
         LEFT JOIN names d
           ON d.member_id = n.member_id
          AND d.name_type = 'display_name'
-       WHERE n.web_link = l.link
+       WHERE n.web_link = ${link}
     ), '[]'::json)`
 
 // how many places carry the link: rows, podcasts, files. a replacement is
@@ -313,8 +314,8 @@ SELECT
        WHERE s.link = l.link
        ORDER BY 1
     ) AS sources,
-    ${DISPLAY_NAMES_SQL} AS display_names,
-    ${MEMBERS_ON_LINK_SQL} AS members,
+    ${displayNamesSql("lu.link")} AS display_names,
+    ${membersOnLinkSql("lu.link")} AS members,
     COALESCE(pr.items, '[]'::json) AS press,
     COALESCE(lk.items, '[]'::json) AS catalog,
     COALESCE(pod.items, '[]'::json) AS podcasts,
@@ -424,7 +425,8 @@ SELECT link::text AS link FROM upd
 /**
  * The link replaced by the target in press, links, podcasts, events and
  * projects. The delimiters are part of the description match, so a longer link
- * sharing the prefix is not touched.
+ * sharing the prefix is not touched. A description's link text is replaced with
+ * and without protocol: the soundcloud line shows soundcloud.com/<name>
  */
 const replaceInContent = async (
   client: PoolClient,
@@ -444,12 +446,17 @@ const replaceInContent = async (
 UPDATE podcasts
    SET description_html =
          replace(
-           replace(description_html, '"' || $1::text || '"', '"' || $2::text || '"'),
-           '>' || $1::text || '<',
-           '>' || $2::text || '<'
+           replace(
+             replace(description_html, '"' || $1::text || '"', '"' || $2::text || '"'),
+             '>' || $1::text || '<',
+             '>' || $2::text || '<'
+           ),
+           '>' || regexp_replace($1::text, '^https?://', '') || '<',
+           '>' || regexp_replace($2::text, '^https?://', '') || '<'
          )
  WHERE strpos(description_html, '"' || $1::text || '"') > 0
     OR strpos(description_html, '>' || $1::text || '<') > 0
+    OR strpos(description_html, '>' || regexp_replace($1::text, '^https?://', '') || '<') > 0
       `),
     events: await update(`
 UPDATE events
@@ -592,7 +599,7 @@ SELECT
     l.result,
     l.since::text AS since,
     l.check_ts::date::text AS checked,
-    ${DISPLAY_NAMES_SQL} AS display_names,
+    ${displayNamesSql("l.link")} AS display_names,
     ARRAY(
       SELECT s.file || CASE WHEN s.cnt > 1 THEN ' [' || s.cnt || 'x]' ELSE '' END
         FROM staticlinks s
