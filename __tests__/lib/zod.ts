@@ -41,6 +41,15 @@ import {
   optionalEmailAddressValidator,
   yearDeceasedError,
 } from "@/lib/validation/validators"
+import {
+  emailAccepted,
+  emailIdnAccepted,
+  emailRefused,
+  linkDomainCases,
+  linkDomainLengthCases,
+  phoneAccepted,
+  phoneRefused,
+} from "./validationCases"
 
 describe("memberProfileSettingsSchema", () => {
   it("should validate a valid form data", () => {
@@ -368,27 +377,11 @@ describe("phoneValidator", () => {
 
   // these mirror the tel_check constraint on the fp_admin.tel domain. if one of
   // them starts failing, the app and the database have drifted apart again.
-  it.each([
-    ["+43 664 1234567", "spaces between groups"],
-    ["+1-212-5551234", "hyphens between groups"],
-    ["+43 664-1234567", "a mix of both"],
-    ["+431234567", "no separators at all"],
-    ["+12345678", "the 8 digit lower bound"],
-    ["+123456789012345", "the 15 digit upper bound"],
-  ])("accepts %s (%s)", (value) => {
+  it.each(phoneAccepted)("accepts %s (%s)", (value) => {
     expect(parse(value).success).toBe(true)
   })
 
-  it.each([
-    ["+ 43 664 1234567", "a space between the + and the country code"],
-    ["+43  664 1234567", "two spaces in a row"],
-    ["+43 664 1234567 ", "a trailing space"],
-    ["+43--664 1234567", "two hyphens in a row"],
-    ["0043 664 1234567", "no leading +"],
-    ["+1234567", "only 7 digits"],
-    ["+1234567890123456", "16 digits"],
-    ["+43 (664) 1234567", "brackets"],
-  ])("rejects %s (%s)", (value) => {
+  it.each(phoneRefused)("rejects %s (%s)", (value) => {
     expect(parse(value).success).toBe(false)
   })
 
@@ -466,30 +459,13 @@ describe("memberProfileSettingsSchema lastName", () => {
 describe("emailAddressValidator", () => {
   const parse = (value: string) => emailAddressValidator.safeParse(value)
 
-  it.each([
-    "jane@example.com",
-    "a+tag@example.com",
-    "jean-luc.picard@example.co.uk",
-    "first_last@sub.example.org",
-    "UPPER@Example.COM",
-  ])("accepts %s", (value) => {
+  it.each(emailAccepted)("accepts %s", (value) => {
     expect(parse(value).success).toBe(true)
   })
 
-  // mirrors mail_check1 on fp_admin.mail: if one starts passing, the app is
+  // mirrors mail_check on fp_admin.mail: if one starts passing, the app is
   // looser than the database and the address fails on write
-  it.each([
-    ["user@example-.com", "a trailing hyphen in a domain label"],
-    ["user@-example.com", "a leading hyphen in a domain label"],
-    ["user..name@example.com", "two dots in a row"],
-    [".user@example.com", "a leading dot"],
-    ["user.@example.com", "a trailing dot"],
-    ["user@localhost", "no dot in the domain"],
-    ["user@example.c", "a one-character tld"],
-    ["a@b.c", "a domain shorter than 4 characters"],
-    ["first!last@example.com", "an atext character neither validator allows"],
-    [`${"x".repeat(65)}@example.com`, "a 65 octet local part"],
-  ])("rejects %s (%s)", (value) => {
+  it.each(emailRefused)("rejects %s (%s)", (value) => {
     expect(parse(value).success).toBe(false)
   })
 
@@ -514,12 +490,7 @@ describe("emailAddressValidator", () => {
   // and punycoded idn tlds carry digits. user@example.c0m is the same rule from
   // the other side — a typo accepted deliberately, since refusing it refuses
   // the idn tlds too and a typo'd address never becomes an account
-  it.each([
-    ["user@example.xn--p1ai", "punycoded .rf"],
-    ["user@example.xn--fiqs8s", "punycoded .zhongguo"],
-    ["user@xn--mnchen-3ya.de", "punycoded host label"],
-    ["user@example.c0m", "a digit in the tld, as the domain allows"],
-  ])("accepts %s (%s)", (value) => {
+  it.each(emailIdnAccepted)("accepts %s (%s)", (value) => {
     expect(parse(value).success).toBe(true)
   })
 
@@ -1076,70 +1047,14 @@ describe("links carrying credentials", () => {
 })
 
 // matchesLinkDomain is a verbatim copy of the two fp_admin.link constraints,
-// and every verdict below is what postgres 16 answered for the same string on
-// 2026-09-10. if the domain changes, re-run the cast and update both.
+// and the database suites check every verdict below against the domain itself
+// (__tests__/db/validationParity.test.ts).
 describe("matchesLinkDomain, against postgres", () => {
-  const label63 = "a".repeat(63)
-  // a domain of exactly the given length: three labels of 63, filler, .com
-  const domain = (length: number) =>
-    Array.from({ length: 3 }, () => label63).join(".") +
-    "." +
-    "b".repeat(length - 3 * 64 - 4) +
-    ".com"
-
-  it.each([
-    ["https://example.com/", true],
-    ["http://example.com", true],
-    ["https://example.com?x=1", true],
-    ["https://пример.рф/", true],
-    ["https://münchen.de/", true],
-    ["https://München.de/", false],
-    ["https://MUNCHEN.de/", true],
-    ["https://ü.de/", true],
-    ["https://日本.jp/", true],
-    ["https://🎵.ws/", true],
-    ["https://example.123/", true],
-    ["https://a.b/", true],
-    ["https://123.123.123.123/", true],
-    ["https://example.com:99999/", true],
-    ["https://example.com:123456/", false],
-    ["https://example.com:/", false],
-    ["https://localhost/", false],
-    ["https://ex_ample.com/", false],
-    ["https://exa mple.com/", false],
-    ["https://example.com./", false],
-    ["https://-example.com/", false],
-    ["https://example-.com/", false],
-    ["https://sub.-bad.com/", false],
-    ["https://xn--mnchen-3ya.de/", false],
-    ["https://www.xn--mnchen-3ya.de/", false],
-    ["https://user@example.com/", false],
-    ["https://example.com/x?to=a@b.com", true],
-    ["ftp://example.com/", false],
-    ["HTTPS://example.com/", false],
-    ["https://example.com/a b", true],
-    ["https://example.com/über", true],
-    ["https://example.com/%C3%BC", false],
-    ["https://example.com/a%20b", false],
-    ["https://example.com/a%2Fb", true],
-    ["https://example.com/100%25", true],
-    ["https://example.com/100%", false],
-    ["https://example.com/path%5B1%5D", true],
-    ["https://example.com/path[1]", false],
-    ["https://example.com/#a#b", false],
-  ])("%s: %s", (value, accepted) => {
+  it.each(linkDomainCases)("%s: %s", (value, accepted) => {
     expect(matchesLinkDomain(value)).toBe(accepted)
   })
 
-  it.each([
-    ["a label of 63 characters", `https://${label63}.com/`, true],
-    ["a label of 64 characters", `https://${"a".repeat(64)}.com/`, false],
-    ["a non-ascii label of 63", `https://${"ü".repeat(63)}.de/`, true],
-    ["a non-ascii label of 64", `https://${"ü".repeat(64)}.de/`, false],
-    ["a domain of 253 characters", `https://${domain(253)}/`, true],
-    ["a domain of 253 with nothing after it", `https://${domain(253)}`, true],
-    ["a domain of 254 characters", `https://${domain(254)}/`, false],
-  ])("%s: %s", (_label, value, accepted) => {
+  it.each(linkDomainLengthCases)("%s: %s", (_label, value, accepted) => {
     expect(matchesLinkDomain(value)).toBe(accepted)
   })
 })
@@ -1181,7 +1096,7 @@ describe("urlValidator beyond the domain", () => {
 })
 
 // link_check1_auth_puny allows at most 253 characters for the domain, whatever
-// follows it. checked against the domain in postgres 16: 253 accepted, 254 refused.
+// follows it: 253 accepted, 254 refused, checked by the database suites.
 describe("link domain length", () => {
   // three labels of 63, a label of the given length, and .com
   const domainOf = (length: number) =>
