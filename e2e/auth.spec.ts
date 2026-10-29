@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test"
 import { sessionEndedError } from "@/lib/validation/errorMessages"
+import { clearLock, closeDb } from "./db"
 import { logIn, personas, TEST_PASSWORD } from "./helpers"
+
+test.afterAll(() => closeDb())
 
 const wrongPassword =
   "username / password combo does not exist. please try again."
@@ -60,21 +63,25 @@ test("logging out on a one-time link page leads home", async ({ page }) => {
   await expect(page.getByRole("button", { name: "login" })).toBeVisible()
 })
 
+// member 3: the persona member and member 2 are other specs' own
 test("an ended session in the admin area keeps the typed text", async ({
   page,
   context,
 }) => {
   await logIn(page, personas.superadmin.email)
-  await page.goto(
-    `/admin/admin-members?member=${personas.member.memberId}&panel=account`,
-    { waitUntil: "networkidle" }
-  )
-  const comment = page.getByRole("textbox", { name: "comment" })
-  await expect(comment).toBeEditable()
+  try {
+    await page.goto("/admin/admin-members?member=3&panel=account", {
+      waitUntil: "networkidle",
+    })
+    const comment = page.getByRole("textbox", { name: "comment" })
+    await expect(comment).toBeEditable()
 
-  await context.clearCookies()
-  await comment.fill("typed after the session ended")
+    await context.clearCookies()
+    await comment.fill("typed after the session ended")
 
-  await expect(page.getByText(sessionEndedError)).toBeVisible()
-  await expect(comment).toHaveValue("typed after the session ended")
+    await expect(page.getByText(sessionEndedError)).toBeVisible()
+    await expect(comment).toHaveValue("typed after the session ended")
+  } finally {
+    await clearLock("3")
+  }
 })
