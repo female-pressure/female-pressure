@@ -29,15 +29,14 @@ jobs:
       PGDATABASE: fp_test
       PGOPTIONS: -c search_path=fp_admin
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'yarn'
       - name: set env
         run: |
           echo "APP_SECRET_KEY=xxx" >> $GITHUB_ENV
-          echo "ACCESS_TOKEN_SECRET=yyy" >> $GITHUB_ENV
       - name: install dependencies 
         run: yarn install
       - name: write .pgpass
@@ -88,8 +87,8 @@ jobs:
       E2E_BASE_URL: http://localhost:3000
       MAIL_LOG_ONLY: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'yarn'
@@ -120,7 +119,7 @@ jobs:
         run: yarn playwright test
       - name: keep the report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |
