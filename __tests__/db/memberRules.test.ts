@@ -411,4 +411,239 @@ dbTests("database rules on members and their names", () => {
       })
     })
   })
+
+  describe("member status (update_members)", () => {
+    const syntheticId = async (client: PoolClient, email: string) =>
+      (
+        await one<{ member_id: number }>(
+          client,
+          `SELECT member_id FROM members WHERE email = $1`,
+          [email]
+        )
+      ).member_id
+
+    const statusOf = async (client: PoolClient, id: number) =>
+      (
+        await one<{ member_status: string }>(
+          client,
+          `SELECT member_status FROM members WHERE member_id = $1`,
+          [id]
+        )
+      ).member_status
+
+    const setStatus = `UPDATE members SET member_status = $2 WHERE member_id = $1`
+
+    it("approves an applicant only with a link and an account hash", async () => {
+      await rolledBack(async (client) => {
+        const id = await syntheticId(client, "applicant@example.test")
+        const approve = `UPDATE members
+                            SET member_status = 'approved', account_hash = 'test-hash'
+                          WHERE member_id = $1`
+        await refused(
+          client,
+          approve,
+          [id],
+          /without web_link cannot be approved/
+        )
+
+        await client.query(
+          `INSERT INTO names (member_id, name_type, rank, web_link)
+           VALUES ($1, 'link', 1, 'https://example.test/applicant')`,
+          [id]
+        )
+        await refused(
+          client,
+          setStatus,
+          [id, "approved"],
+          /account_hash must be set/
+        )
+
+        await client.query(approve, [id])
+        const row = await one<{ approved: Date; account_until: Date }>(
+          client,
+          `SELECT approved, account_until FROM members WHERE member_id = $1`,
+          [id]
+        )
+        expect(row.approved).not.toBeNull()
+        expect(row.account_until).not.toBeNull()
+      })
+    })
+
+    it("creates the account only with password, display name, location and work field", async () => {
+      await rolledBack(async (client) => {
+        const id = await syntheticId(client, "applicant@example.test")
+        await client.query(
+          `INSERT INTO names (member_id, name_type, rank, web_link)
+           VALUES ($1, 'link', 1, 'https://example.test/applicant')`,
+          [id]
+        )
+        await client.query(
+          `UPDATE members
+              SET member_status = 'approved', account_hash = 'test-hash'
+            WHERE member_id = $1`,
+          [id]
+        )
+        // approved and member_since both take current_timestamp, the start of
+        // this one transaction, but members_ts_check wants
+        // created < approved < member_since: move approved between the two
+        await client.query("SET LOCAL session_replication_role = replica")
+        await client.query(
+          `UPDATE members SET approved = created + (approved - created) / 2
+            WHERE member_id = $1`,
+          [id]
+        )
+        await client.query("SET LOCAL session_replication_role = origin")
+        const createAccount = `UPDATE members
+                                  SET member_status = 'member', pw_hash = 'test'
+                                WHERE member_id = $1`
+
+        await refused(client, setStatus, [id, "member"], /password must be set/)
+        await refused(client, createAccount, [id], /display_name must exist/)
+        await client.query(
+          `INSERT INTO names (member_id, name_type, rank, name)
+           VALUES ($1, 'display_name', 1, 'Applicant Artist')`,
+          [id]
+        )
+        await refused(client, createAccount, [id], /location must exist/)
+        await client.query(
+          `INSERT INTO geo_conn (member_id, geo_id, rank)
+           SELECT $1, min(geo_id), 1 FROM geo.geo`,
+          [id]
+        )
+        await refused(client, createAccount, [id], /work field must exist/)
+        await client.query(
+          `INSERT INTO fieldsgenres_conn (member_id, name, rank)
+           SELECT $1, min(name), 1 FROM fieldsgenres_v
+            WHERE path[1] = 'work field' AND cardinality(path) > 1`,
+          [id]
+        )
+
+        await client.query(createAccount, [id])
+        const row = await one<{
+          member_status: string
+          account_hash: string | null
+          member_since: Date | null
+        }>(
+          client,
+          `SELECT member_status, account_hash, member_since
+             FROM members WHERE member_id = $1`,
+          [id]
+        )
+        expect(row.member_status).toBe("member")
+        expect(row.account_hash).toBeNull()
+        expect(row.member_since).not.toBeNull()
+      })
+    })
+
+    it("moves one step: no jump from applicant to member", async () => {
+      await rolledBack(async (client) => {
+        const id = await syntheticId(client, "applicant@example.test")
+        await refused(
+          client,
+          setStatus,
+          [id, "member"],
+          /can only be updated to the next status approved/
+        )
+      })
+    })
+
+    it("skips admin_only for an approved member who was not invited", async () => {
+      await rolledBack(async (client) => {
+        const id = await syntheticId(client, "approved@example.test")
+        await refused(
+          client,
+          setStatus,
+          [id, "admin_only"],
+          /can only be updated to the next status member/
+        )
+      })
+    })
+
+    it("moves an invited approved member to admin_only, not member", async () => {
+      await rolledBack(async (client) => {
+        const id = await syntheticId(client, "approved@example.test")
+        // no invited member is seeded: set the flag with the triggers off
+        await client.query("SET LOCAL session_replication_role = replica")
+        await client.query(
+          `UPDATE members SET invited = 'admin' WHERE member_id = $1`,
+          [id]
+        )
+        await client.query("SET LOCAL session_replication_role = origin")
+        await refused(
+          client,
+          setStatus,
+          [id, "member"],
+          /can only be updated to the next status admin_only/
+        )
+      })
+    })
+
+    it("never moves a member back", async () => {
+      await rolledBack(async (client) => {
+        await refused(
+          client,
+          setStatus,
+          [memberId, "approved"],
+          /can only be updated to the next status/
+        )
+      })
+    })
+
+    it("sets deceased_member only through year_deceased, and back", async () => {
+      await rolledBack(async (client) => {
+        await refused(
+          client,
+          setStatus,
+          [memberId, "deceased_member"],
+          /can only be set by setting a member's year_deceased/
+        )
+        await client.query(
+          `UPDATE members SET year_deceased = 2020 WHERE member_id = $1`,
+          [memberId]
+        )
+        expect(await statusOf(client, memberId)).toBe("deceased_member")
+        const { admin_status } = await one<{ admin_status: string | null }>(
+          client,
+          `SELECT admin_status FROM members WHERE member_id = $1`,
+          [memberId]
+        )
+        expect(admin_status).toBeNull()
+
+        await client.query(
+          `UPDATE members SET year_deceased = NULL WHERE member_id = $1`,
+          [memberId]
+        )
+        expect(await statusOf(client, memberId)).toBe("member")
+      })
+    })
+
+    it("sets year_deceased only for a member", async () => {
+      await rolledBack(async (client) => {
+        const id = await syntheticId(client, "approved@example.test")
+        await refused(
+          client,
+          `UPDATE members SET year_deceased = 2020 WHERE member_id = $1`,
+          [id],
+          /year_deceased can only be set if the member_status is member/
+        )
+      })
+    })
+
+    it("keeps admin_only as it is", async () => {
+      await rolledBack(async (client) => {
+        const { member_id: adminOnly } = await one<{ member_id: number }>(
+          client,
+          `SELECT member_id FROM members WHERE member_status = 'admin_only'
+            ORDER BY member_id LIMIT 1`,
+          []
+        )
+        await refused(
+          client,
+          setStatus,
+          [adminOnly, "member"],
+          /admin_only cannot be updated/
+        )
+      })
+    })
+  })
 })
