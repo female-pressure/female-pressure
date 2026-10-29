@@ -791,4 +791,165 @@ dbTests("database rules on members and their names", () => {
       })
     })
   })
+
+  describe("time limits (update_members, max_watch)", () => {
+    // the _until fields are set by the trigger only; replica mode skips it
+    const expire = async (client: PoolClient, field: string, id: number) => {
+      await client.query("SET LOCAL session_replication_role = replica")
+      await client.query(
+        `UPDATE members SET ${field} = now() - interval '1 minute'
+          WHERE member_id = $1`,
+        [id]
+      )
+      await client.query("SET LOCAL session_replication_role = origin")
+    }
+
+    const newApplicant = async (client: PoolClient) =>
+      (
+        await one<{ member_id: number }>(
+          client,
+          `INSERT INTO members (email_tobe, first_name, last_name, special_gender,
+                                gdpr_consent, email_verify_hash, member_status)
+           VALUES ('verify@example.test', 'Verify', 'Me', true, true,
+                   'test-hash', 'applicant')
+           RETURNING member_id`,
+          []
+        )
+      ).member_id
+
+    const verifyEmail = `UPDATE members SET email_verified = current_timestamp
+                          WHERE member_id = $1`
+
+    it("verifies an email within email_verify_until, not after", async () => {
+      await rolledBack(async (client) => {
+        const id = await newApplicant(client)
+        await client.query(verifyEmail, [id])
+        const row = await one<{ email: string; email_tobe: string | null }>(
+          client,
+          `SELECT email, email_tobe FROM members WHERE member_id = $1`,
+          [id]
+        )
+        expect(row).toEqual({ email: "verify@example.test", email_tobe: null })
+      })
+      await rolledBack(async (client) => {
+        const id = await newApplicant(client)
+        await expire(client, "email_verify_until", id)
+        await refused(
+          client,
+          verifyEmail,
+          [id],
+          /email_verify_until .* is expired/
+        )
+      })
+    })
+
+    describe("password reset", () => {
+      const startReset = (client: PoolClient) =>
+        client.query(
+          `UPDATE members SET pw_reset_hash = 'reset-hash' WHERE member_id = $1`,
+          [memberId]
+        )
+      const resetFields = async (client: PoolClient) =>
+        one<{ pw_reset_hash: string | null; pw_reset_until: Date | null }>(
+          client,
+          `SELECT pw_reset_hash, pw_reset_until FROM members WHERE member_id = $1`,
+          [memberId]
+        )
+
+      it("sets a new password within pw_reset_until and clears the reset", async () => {
+        await rolledBack(async (client) => {
+          await startReset(client)
+          expect((await resetFields(client)).pw_reset_until).not.toBeNull()
+          await client.query(
+            `UPDATE members SET pw_hash = 'new-hash' WHERE member_id = $1`,
+            [memberId]
+          )
+          expect(await resetFields(client)).toEqual({
+            pw_reset_hash: null,
+            pw_reset_until: null,
+          })
+        })
+      })
+
+      it("refuses a new password after pw_reset_until", async () => {
+        await rolledBack(async (client) => {
+          await startReset(client)
+          await expire(client, "pw_reset_until", memberId)
+          await refused(
+            client,
+            `UPDATE members SET pw_hash = 'new-hash' WHERE member_id = $1`,
+            [memberId],
+            /pw_reset_until is expired/
+          )
+        })
+      })
+
+      it("refuses a new password that changes the reset hash", async () => {
+        await rolledBack(async (client) => {
+          await startReset(client)
+          await refused(
+            client,
+            `UPDATE members SET pw_hash = 'new-hash', pw_reset_hash = 'other'
+              WHERE member_id = $1`,
+            [memberId],
+            /pw_reset_hash and pw_reset_until must not be updated/
+          )
+        })
+      })
+    })
+
+    it("refuses to create the account after account_until", async () => {
+      await rolledBack(async (client) => {
+        const { member_id: id } = await one<{ member_id: number }>(
+          client,
+          `SELECT member_id FROM members WHERE email = 'applicant@example.test'`,
+          []
+        )
+        await client.query(
+          `INSERT INTO names (member_id, name_type, rank, web_link)
+           VALUES ($1, 'link', 1, 'https://example.test/applicant')`,
+          [id]
+        )
+        await client.query(
+          `UPDATE members
+              SET member_status = 'approved', account_hash = 'test-hash'
+            WHERE member_id = $1`,
+          [id]
+        )
+        await expire(client, "account_until", id)
+        await refused(
+          client,
+          `UPDATE members SET member_status = 'member', pw_hash = 'test'
+            WHERE member_id = $1`,
+          [id],
+          /account_until is expired/
+        )
+      })
+    })
+
+    it("blocks a second slug change within the waiting period", async () => {
+      await rolledBack(async (client) => {
+        // start from no slug history, so the first change is allowed
+        await client.query(
+          `DELETE FROM hist_attributes WHERE member_id = $1 AND attribute = 'slug'`,
+          [memberId]
+        )
+        const rename = `UPDATE names SET name = $2
+                         WHERE member_id = $1 AND name_type = 'display_name'`
+        await client.query(rename, [memberId, "Renamed Artist One"])
+        await refused(
+          client,
+          rename,
+          [memberId, "Renamed Artist Two"],
+          /no update of display_name due to new slug/
+        )
+        await refused(
+          client,
+          `UPDATE members SET slug_raw = 'another-slug' WHERE member_id = $1`,
+          [memberId],
+          /slug waiting period|term to wait/
+        )
+      })
+    })
+  })
 })
