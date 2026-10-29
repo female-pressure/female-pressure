@@ -102,6 +102,7 @@ SELECT '\.';
 \qecho COPY fp_admin.pronouns_catalog FROM stdin;
 COPY (SELECT * FROM fp_admin.pronouns_catalog ORDER BY 1) TO STDOUT;
 SELECT '\.';
+SELECT 'SELECT setval(pg_get_serial_sequence(''fp_admin.pronouns_catalog'', ''rank''), (SELECT max(rank) FROM fp_admin.pronouns_catalog));';
 \qecho
 -- fp_admin.httpcodes has a generated column (category); explicit column list excludes it
 \qecho COPY fp_admin.httpcodes (status, msg, description, triggers_retry, comment) FROM stdin;

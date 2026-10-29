@@ -9754,6 +9754,7 @@ they/them/theirs	20
 xe/xem/xirs	50
 ze/hir/hirs	40
 \.
+SELECT setval(pg_get_serial_sequence('fp_admin.pronouns_catalog', 'rank'), (SELECT max(rank) FROM fp_admin.pronouns_catalog));
 
 COPY fp_admin.httpcodes (status, msg, description, triggers_retry, comment) FROM stdin;
 1	Informational Response	An informational response indicates that the request was received and understood. It is issued on a provisional basis while request processing continues. It alerts the client to wait for a final response. The message consists only of the status line and optional header fields, and is terminated by an empty line. As the HTTP/1.0 standard did not define any 1xx status codes, servers must not send a 1xx response to an HTTP/1.0 compliant client except under experimental conditions.	\N	\N

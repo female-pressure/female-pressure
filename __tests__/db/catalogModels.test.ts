@@ -199,5 +199,227 @@ dbTests("catalog models", () => {
         await fieldsGenresModel.deleteEntry(categoryName)
       }
     })
+
+    it("a music genre category is selectable itself and counts its members once", async () => {
+      const suffix = uniqueSuffix()
+      const category = `test-genre-category-${suffix}`
+      const genre = `test-genre-${suffix}`
+      // room for two more music genres
+      const [{ member_id: memberId }] = await db.runQuery<{
+        member_id: number
+      }>(
+        `SELECT m.member_id FROM members m
+          WHERE m.member_status = 'member'
+            AND (SELECT count(*) FROM fieldsgenres_conn c
+                   JOIN fieldsgenres_v v USING (name)
+                  WHERE c.member_id = m.member_id AND v.path[1] = 'music genre') + 2
+                <= (SELECT maximum FROM max_catalog
+                     WHERE table_name = 'fieldsgenres_conn' AND type = 'music genre')
+          ORDER BY m.member_id LIMIT 1`
+      )
+      const select = (name: string) =>
+        db.runQuery(
+          `INSERT INTO fieldsgenres_conn (member_id, name, rank) VALUES ($1, $2, 99)`,
+          [memberId, name]
+        )
+      const entry = async () =>
+        (await fieldsGenresModel.musicGenreCatalog()).find(
+          (c) => c.name === category
+        )
+
+      try {
+        await fieldsGenresModel.insertGenreCategory(category)
+        await fieldsGenresModel.insertGenre(genre, category)
+        expect(await fieldsGenresModel.musicGenreEntryKind(category)).toBe(
+          "category"
+        )
+        expect(await fieldsGenresModel.musicGenreEntryKind(genre)).toBe("genre")
+        expect(await fieldsGenresModel.workFieldEntryKind(category)).toBeNull()
+        expect(
+          await db.runQuery(
+            `SELECT name, connectable FROM fieldsgenres_v
+              WHERE name = ANY($1::text[]) ORDER BY name`,
+            [[category, genre]]
+          )
+        ).toEqual([
+          { name: genre, connectable: true },
+          { name: category, connectable: true },
+        ])
+
+        await select(category)
+        expect(await entry()).toMatchObject({
+          genre_count: 1,
+          member_count: 1,
+          family_member_count: 1,
+          genres: [{ name: genre, member_count: 0 }],
+        })
+
+        await select(genre)
+        expect(await entry()).toMatchObject({
+          member_count: 1,
+          family_member_count: 1,
+          genres: [{ name: genre, member_count: 1 }],
+        })
+      } finally {
+        await db.runQuery(
+          `DELETE FROM fieldsgenres_conn WHERE name = ANY($1::text[])`,
+          [[genre, category]]
+        )
+        await fieldsGenresModel.deleteEntry(genre)
+        await fieldsGenresModel.deleteEntry(category)
+      }
+    })
+  })
+
+  // reorders the whole catalog, put back afterwards
+  describe("pronounsCatalogModel: order, delete and restore", () => {
+    const suffix = uniqueSuffix()
+    const first = `zz first ${suffix}`
+    const second = `zz second ${suffix}`
+    let original: string[]
+
+    beforeAll(async () => {
+      original = await pronounsCatalogModel.getPronouns()
+    })
+
+    afterAll(async () => {
+      await db.runQuery(
+        `DELETE FROM pronouns_catalog WHERE pronouns = ANY($1::text[])`,
+        [[first, second]]
+      )
+      await pronounsCatalogModel.updatePronounsOrder(original)
+    })
+
+    it("appends a new set at the end", async () => {
+      await pronounsCatalogModel.insertPronounsSet(first)
+      expect(await pronounsCatalogModel.pronounsSetExists(first)).toBe(true)
+      const sets = await pronounsCatalogModel.getPronounsWithCounts()
+      expect(sets.at(-1)).toMatchObject({ pronouns: first, member_count: 0 })
+    })
+
+    it("reorders in steps of ten, and the next new set still lands at the end", async () => {
+      const ordered = [first, ...original]
+      await pronounsCatalogModel.updatePronounsOrder(ordered)
+      const sets = await pronounsCatalogModel.getPronounsWithCounts()
+      expect(sets.map((p) => p.pronouns)).toEqual(ordered)
+      expect(sets.map((p) => p.rank)).toEqual(
+        ordered.map((_, i) => (i + 1) * 10)
+      )
+
+      await pronounsCatalogModel.insertPronounsSet(second)
+      expect((await pronounsCatalogModel.getPronouns()).at(-1)).toBe(second)
+    })
+
+    it("refuses an order from before a change, and keeps the current one", async () => {
+      const before = await pronounsCatalogModel.getPronouns()
+      await expect(
+        pronounsCatalogModel.updatePronounsOrder(original)
+      ).rejects.toThrow("the pronouns catalog changed, please reload the page")
+      expect(await pronounsCatalogModel.getPronouns()).toEqual(before)
+    })
+
+    it("puts a deleted set back between its neighbours", async () => {
+      expect(await pronounsCatalogModel.deletePronounsSet(first)).toBe(true)
+      expect(await pronounsCatalogModel.pronounsSetExists(first)).toBe(false)
+
+      const rest = await pronounsCatalogModel.getPronouns()
+      const ordered = [...rest.slice(0, 2), first, ...rest.slice(2)]
+      await pronounsCatalogModel.restorePronounsSet(first, ordered)
+      expect(await pronounsCatalogModel.getPronouns()).toEqual(ordered)
+    })
+
+    it("refuses to delete a set a member uses", async () => {
+      const used = (await pronounsCatalogModel.getPronounsWithCounts()).find(
+        (p) => p.member_count > 0
+      )
+      expect(used).toBeDefined()
+      expect(
+        await pronounsCatalogModel.pronounsSetMemberCount(used!.pronouns)
+      ).toBe(used!.member_count)
+      await expect(
+        pronounsCatalogModel.deletePronounsSet(used!.pronouns)
+      ).rejects.toThrow(/foreign key/)
+      expect(await pronounsCatalogModel.pronounsSetExists(used!.pronouns)).toBe(
+        true
+      )
+    })
+  })
+
+  describe("maxCatalogModel: maximums and intervals", () => {
+    it("sets a maximum only where there is one, an interval only where there is one", async () => {
+      expect(
+        await maxCatalogModel.updateMaxCatalogInterval("names", "link", "1 day")
+      ).toBe(false)
+      expect(
+        await maxCatalogModel.updateMaxCatalogMaximum("names", "slug_update", 3)
+      ).toBe(false)
+
+      const [{ interval }] = await db.runQuery<{ interval: string }>(
+        `SELECT interval::text FROM max_catalog
+          WHERE table_name = 'names' AND type = 'slug_update'`
+      )
+      try {
+        expect(
+          await maxCatalogModel.updateMaxCatalogInterval(
+            "names",
+            "slug_update",
+            "7 months"
+          )
+        ).toBe(true)
+        expect(
+          await maxCatalogModel.getMaxCatalogInterval("names", "slug_update")
+        ).toEqual({ months: 7, days: 0, minutes: 0 })
+      } finally {
+        await maxCatalogModel.updateMaxCatalogInterval(
+          "names",
+          "slug_update",
+          interval
+        )
+      }
+    })
+
+    it("shows who holds more than a lowered maximum", async () => {
+      const [{ maximum }] = await db.runQuery<{ maximum: number }>(
+        `SELECT maximum FROM max_catalog WHERE table_name = 'names' AND type = 'link'`
+      )
+      const [{ member_id: memberId, links }] = await db.runQuery<{
+        member_id: number
+        links: number
+      }>(
+        `SELECT member_id, count(*)::int AS links FROM names
+          WHERE name_type = 'link'
+          GROUP BY member_id ORDER BY count(*) DESC, member_id LIMIT 1`
+      )
+      try {
+        await maxCatalogModel.updateMaxCatalogMaximum(
+          "names",
+          "link",
+          links - 1
+        )
+        expect(
+          await maxCatalogModel.membersOverMaximum("names", "link")
+        ).toContain(memberId)
+        const usage = (await maxCatalogModel.getMaxCatalogUsage()).find(
+          (u) => u.table_name === "names" && u.type === "link"
+        )
+        expect(usage?.highest).toBe(links)
+      } finally {
+        await maxCatalogModel.updateMaxCatalogMaximum("names", "link", maximum)
+      }
+    })
+
+    it("describes an interval as postgres stores it", async () => {
+      expect(await maxCatalogModel.describeInterval("90")).toMatchObject({
+        positive: true,
+        parts: { minutes: 1, seconds: 30 },
+      })
+      expect((await maxCatalogModel.describeInterval("0")).positive).toBe(false)
+      expect((await maxCatalogModel.describeInterval("-1 day")).positive).toBe(
+        false
+      )
+      await expect(
+        maxCatalogModel.describeInterval("nonsense")
+      ).rejects.toThrow()
+    })
   })
 })
