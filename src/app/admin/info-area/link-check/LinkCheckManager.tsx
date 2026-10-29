@@ -54,7 +54,12 @@ const SOURCE_GROUPS = [
   {
     key: "podcast",
     label: "podcast",
-    sources: ["podcasts.podcast_link", "podcast_desclinks.desclink"],
+    sources: [
+      "podcasts.podcast_link",
+      "podcast_embed.desc_link",
+      "podcast_embed.track_link",
+      "podcast_embed.comment_link",
+    ],
   },
   {
     key: "events",
@@ -145,13 +150,13 @@ const TargetLinks = ({
     ))}
     {row.podcasts.map((item) => (
       <Target
-        key={`podcast-${item.number}-${item.is_special}`}
+        key={`podcast-${item.number}-${item.is_special}-${item.field}`}
         href={podcastHref(item.number)}
         canOpen={canOpen}
       >
         podcast: #{item.number}
         {item.is_special ? " [special]" : ""}
-        {item.in_description ? " [description]" : " [episode link]"}
+        {` [${item.field}]`}
       </Target>
     ))}
     {row.events.map((item) => (

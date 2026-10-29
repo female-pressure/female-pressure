@@ -594,7 +594,7 @@ const podcastFields = {
   member_id: nullable(number().int().positive()),
   is_special: boolean(),
   special_title: stringMax(50),
-  description_html: podcastHtmlField(),
+  description: podcastHtmlField(),
   tracklist: podcastTracklistField(),
 }
 

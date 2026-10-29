@@ -67,7 +67,7 @@ const refetchEpisode = async (
 
   const oembed = await fetchSoundCloudOembed(trackUrl)
 
-  let text: { description_html: string; tracklist: string[] } | undefined
+  let text: { description: string; tracklist: string[] } | undefined
   if (mode === "cover-and-text") {
     const draft = parseSoundCloudOembed(oembed)
     // a special edition's title carries no episode number, so there is nothing
@@ -99,7 +99,7 @@ const refetchEpisode = async (
       }
     }
     text = {
-      description_html: draft.description_html,
+      description: draft.description,
       tracklist: draft.tracklist,
     }
   }

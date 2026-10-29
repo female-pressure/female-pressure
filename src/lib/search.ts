@@ -136,7 +136,7 @@ export const buildPodcastSearchEntry = (
   // joined with spaces a flattened term cannot contain, so a match cannot run
   // from one track or field into the next
   const tracklist = podcast.tracklist.map(flattenForSearch).join(" ")
-  const description = flattenForSearch(stripHtml(podcast.description_html))
+  const description = flattenForSearch(stripHtml(podcast.description))
   const blob = [
     String(podcast.number),
     flattenForSearch(podcast.recording_artist ?? ""),

@@ -42,7 +42,7 @@ const messageIds = (field: string, messages?: string[] | null) =>
 type PodcastFormState = {
   number: string
   recording_artist: string
-  description_html: string
+  description: string
   tracklistText: string
   podcast_link: string
   cover_url: string | null
@@ -75,7 +75,7 @@ const tracklistLines = (text: string): string[] =>
 const emptyPodcastForm = (): PodcastFormState => ({
   number: "",
   recording_artist: "",
-  description_html: "",
+  description: "",
   tracklistText: "",
   podcast_link: "",
   cover_url: null,
@@ -88,7 +88,7 @@ const draftToForm = (draft: ParsedPodcastDraft): PodcastFormState => ({
   // both are empty for a special edition, whose title carries neither
   number: draft.number?.toString() ?? "",
   recording_artist: draft.recording_artist,
-  description_html: draft.description_html,
+  description: draft.description,
   tracklistText: draft.tracklist.join("\n"),
   podcast_link: draft.podcast_link,
   cover_url: draft.cover_url,
@@ -100,7 +100,7 @@ const draftToForm = (draft: ParsedPodcastDraft): PodcastFormState => ({
 const podcastToForm = (podcast: Podcast): PodcastFormState => ({
   number: podcast.number.toString(),
   recording_artist: podcast.recording_artist ?? "",
-  description_html: podcast.description_html,
+  description: podcast.description,
   tracklistText: podcast.tracklist.join("\n"),
   podcast_link: podcast.podcast_link ?? "",
   cover_url: null,
@@ -125,7 +125,7 @@ const MARKED_FIELDS = [
   "member_id",
   "podcast_link",
   "cover_url",
-  "description_html",
+  "description",
   "tracklist",
   "special_title",
 ]
@@ -140,7 +140,7 @@ const ERROR_FIELDS_FOR: Record<string, string[]> = {
   selectedMember: ["member_id", "recording_artist"],
   podcast_link: ["podcast_link"],
   cover_url: ["cover_url"],
-  description_html: ["description_html"],
+  description: ["description"],
   tracklistText: ["tracklist"],
   // the special title is only required while the box is ticked
   is_special: ["special_title"],
@@ -324,7 +324,7 @@ const EditPodcastForm = ({
       member_id: form.selectedMember?.member_id ?? null,
       is_special: form.is_special,
       special_title: form.special_title.trim(),
-      description_html: applyHouseStyle(form.description_html.trim()),
+      description: applyHouseStyle(form.description.trim()),
       tracklist: tracklistLines(form.tracklistText),
     }
     const payload = podcastToEdit
@@ -414,7 +414,7 @@ const EditPodcastForm = ({
     return (
       form.number !== loaded.number ||
       form.recording_artist !== loaded.recording_artist ||
-      form.description_html !== loaded.description_html ||
+      form.description !== loaded.description ||
       form.tracklistText !== loaded.tracklistText ||
       form.podcast_link !== loaded.podcast_link ||
       form.cover_url !== loaded.cover_url ||
@@ -630,39 +630,39 @@ const EditPodcastForm = ({
             ))}
           </div>
 
-          <div className={formStyles.formGroup} data-field="description_html">
-            <label htmlFor="description_html" className={formStyles.label}>
+          <div className={formStyles.formGroup} data-field="description">
+            <label htmlFor="description" className={formStyles.label}>
               description
               <span className={formStyles.asterisk}>*</span>
             </label>
             <AutoGrowTextarea
-              id="description_html"
+              id="description"
               placeholder="add a podcast description"
-              value={form.description_html}
+              value={form.description}
               onChange={(event) =>
-                updateForm({ description_html: event.target.value })
+                updateForm({ description: event.target.value })
               }
               className={classnames(
                 formStyles.textarea,
                 styles.descriptionTextarea,
-                !!errorsFor("description_html") && formStyles.inputError
+                !!errorsFor("description") && formStyles.inputError
               )}
               {...invalidAria(
-                !!errorsFor("description_html"),
-                messageIds("description_html", errorsFor("description_html"))
+                !!errorsFor("description"),
+                messageIds("description", errorsFor("description"))
               )}
             />
-            {errorsFor("description_html")?.map((message, i) => (
+            {errorsFor("description")?.map((message, i) => (
               <InputError
                 key={message}
-                id={`${aria.id("description_html")}-${i}`}
+                id={`${aria.id("description")}-${i}`}
                 error={message}
               />
             ))}
             <PodcastTextPreview
               kind="description"
               defaultOpen
-              html={applyHouseStyle(form.description_html.trim())}
+              html={applyHouseStyle(form.description.trim())}
             />
           </div>
 

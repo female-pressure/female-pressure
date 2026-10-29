@@ -273,7 +273,7 @@ export default function PodcastClient({
                 lines={4}
                 moreLabel="read more"
                 lessLabel="read less"
-                html={podcast.description_html}
+                html={podcast.description}
               />
 
               {podcast.tracklist.length > 0 && (

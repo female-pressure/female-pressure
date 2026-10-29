@@ -67,12 +67,11 @@ export const refreshSources = () =>
      begin
        select 'insert into sourcelinks (link, table_name, fld_name, cnt) '
          || string_agg(
-              format('select %I as link, %L as table_name, %1$L as fld_name, count(*) as cnt from %2$I %s group by %1$I',
+              format('select %I as link, %L as table_name, %1$L as fld_name, count(*) as cnt from %2$I where %1$I is not null%3$s group by %1$I',
                 fld_name, table_name,
-                case when not not_null and excl_regex is not null
-                       then format('where %I is not null and %1$I !~ %L', fld_name, excl_regex)
-                     when not not_null then format('where %I is not null', fld_name)
-                     when excl_regex is not null then format('where %I !~ %L', fld_name, excl_regex)
+                case when excl_regex is not null
+                       then format(' and %I !~ %L', fld_name, excl_regex)
+                     else ''
                 end),
               ' union ')
          into stmt

@@ -10,7 +10,7 @@ interface PodcastInsert {
   recording_artist: string
   podcast_link: string | null
   cover: string
-  description_html: string
+  description: string
   tracklist: string[]
   comment: string | null
 }
@@ -18,7 +18,7 @@ interface PodcastInsert {
 interface PodcastImport {
   cover: string
   // both together or neither: a covers-only run leaves the text alone
-  description_html?: string
+  description?: string
   tracklist?: string[]
 }
 
@@ -30,7 +30,7 @@ interface PodcastUpdate {
   recording_artist: string | null
   podcast_link: string | null
   cover: string | null
-  description_html: string
+  description: string
   tracklist: string[]
 }
 
@@ -47,7 +47,7 @@ SELECT
   member_name.name AS member_display_name,
   p.podcast_link,
   p.cover,
-  p.description_html,
+  p.description,
   p.tracklist,
   p.comment,
   p.recording_artist,
@@ -119,7 +119,7 @@ const insertPodcast = async (podcast: PodcastInsert): Promise<void> => {
     `
 INSERT INTO fp_admin.podcasts (
   number, is_special, special_title, member_id,
-  recording_artist, podcast_link, cover, description_html, tracklist, comment
+  recording_artist, podcast_link, cover, description, tracklist, comment
 ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
     `,
     [
@@ -130,7 +130,7 @@ INSERT INTO fp_admin.podcasts (
       podcast.recording_artist,
       podcast.podcast_link,
       podcast.cover,
-      podcast.description_html,
+      podcast.description,
       podcast.tracklist,
       podcast.comment,
     ]
@@ -154,7 +154,7 @@ SET
   recording_artist = $5,
   podcast_link = $6,
   cover = $7,
-  description_html = $8,
+  description = $8,
   tracklist = $9
 WHERE number = $10 AND is_special = $11
   AND ${rowVersionSql("p")} = $12
@@ -167,7 +167,7 @@ WHERE number = $10 AND is_special = $11
       podcast.recording_artist,
       podcast.podcast_link,
       podcast.cover,
-      podcast.description_html,
+      podcast.description,
       podcast.tracklist,
       originalNumber,
       originalIsSpecial,
@@ -190,7 +190,7 @@ const updatePodcastImport = async (
   imported: PodcastImport
 ): Promise<boolean> => {
   const rowCount =
-    imported.description_html === undefined || imported.tracklist === undefined
+    imported.description === undefined || imported.tracklist === undefined
       ? await runUpdateQuery(
           `
 UPDATE fp_admin.podcasts
@@ -205,13 +205,13 @@ WHERE number = $2 AND is_special = $3
 UPDATE fp_admin.podcasts
 SET
   cover = $1,
-  description_html = $2,
+  description = $2,
   tracklist = $3
 WHERE number = $4 AND is_special = $5
           `,
           [
             imported.cover,
-            imported.description_html,
+            imported.description,
             imported.tracklist,
             number,
             isSpecial,

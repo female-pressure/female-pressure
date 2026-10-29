@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
       member_id,
       is_special,
       special_title,
-      description_html,
+      description,
       tracklist,
     } = parsed.data
 
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
         recording_artist,
         podcast_link,
         cover,
-        description_html,
+        description,
         tracklist,
         comment: null,
       })

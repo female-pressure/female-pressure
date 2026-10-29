@@ -12,7 +12,7 @@ export interface ParsedPodcastDraft {
   // for the admin to fill in, rather than the fetch failing
   number: number | null
   recording_artist: string
-  description_html: string
+  description: string
   tracklist: string[]
   podcast_link: string
   cover_url: string
@@ -202,16 +202,16 @@ export function parseSoundCloudOembed(
   const podcast_link = forceClassicPlayer(rawEmbedSrc)
 
   const { bioText, tracklist } = splitDescription(oembed.description)
-  const description_html = plainTextSectionToHtml(bioText)
+  const description = plainTextSectionToHtml(bioText)
 
-  if (!description_html) {
+  if (!description) {
     throw new Error("description is empty after parsing")
   }
 
   return {
     number: titleParts?.number ?? null,
     recording_artist: titleParts?.recording_artist ?? "",
-    description_html: applyHouseStyle(description_html),
+    description: applyHouseStyle(description),
     // plain text that the page renders as html, so escaped like the description
     tracklist: tracklist.map((line) => applyHouseStyle(escapeHtml(line))),
     podcast_link,

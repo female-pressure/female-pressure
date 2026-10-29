@@ -9,7 +9,9 @@ const NON_MEMBER_SOURCES = [
   "press.art_link",
   "links.link",
   "podcasts.podcast_link",
-  "podcast_desclinks.desclink",
+  "podcast_embed.desc_link",
+  "podcast_embed.track_link",
+  "podcast_embed.comment_link",
   "events.loc_link",
   "events.info_link",
   "projects.link",
@@ -100,7 +102,7 @@ interface ProjectTarget {
 interface PodcastTarget {
   number: number
   is_special: boolean
-  in_description: boolean
+  field: "episode link" | "description" | "tracklist" | "comment"
 }
 
 interface LinkCheckRow {
@@ -144,7 +146,7 @@ interface RedirectApplied {
   press: number
   catalog: number
   podcastLinks: number
-  descriptions: number
+  embedded: number
   events: number
   projects: number
 }
@@ -192,15 +194,12 @@ const REPLACEMENT_SQL = `
     l.r_ts::date::text AS r_date`
 
 // whether the old link is still in one of this queue's sources now, not at the
-// check. a description is matched on the quoted link, closing quote included,
-// so a longer link sharing the prefix does not match; strpos, as a % in an
-// encoded link would be a LIKE wildcard
+// check
 const OLD_IN_SOURCE_SQL = `
     (EXISTS (SELECT FROM press p WHERE p.art_link = l.link)
       OR EXISTS (SELECT FROM links k WHERE k.link = l.link::text)
-      OR EXISTS (SELECT FROM podcasts p
-                  WHERE p.podcast_link = l.link::text
-                     OR strpos(p.description_html, '"' || l.link::text || '"') > 0)
+      OR EXISTS (SELECT FROM podcasts p WHERE p.podcast_link = l.link::text)
+      OR EXISTS (SELECT FROM podcast_embed e WHERE e.link = l.link)
       OR EXISTS (SELECT FROM events e
                   WHERE e.loc_link = l.link OR e.info_link = l.link)
       OR EXISTS (SELECT FROM projects pj WHERE pj.link = l.link::text))`
@@ -242,15 +241,22 @@ const LINK_CHECK_FROM = `
   LEFT JOIN LATERAL (
     SELECT json_agg(
              json_build_object(
-               'number', p.number,
-               'is_special', p.is_special,
-               'in_description',
-                 strpos(p.description_html, '"' || lu.link::text || '"') > 0
-             ) ORDER BY p.number, p.is_special
+               'number', x.number,
+               'is_special', x.is_special,
+               'field', x.field
+             ) ORDER BY x.number, x.is_special, x.field
            ) AS items
-      FROM podcasts p
-     WHERE p.podcast_link = lu.link::text
-        OR strpos(p.description_html, '"' || lu.link::text || '"') > 0
+      FROM (SELECT p.number, p.is_special, 'episode link' AS field
+              FROM podcasts p
+             WHERE p.podcast_link = lu.link::text
+            UNION ALL
+            SELECT e.number, e.is_special,
+                   CASE WHEN e.desc_link IS NOT NULL THEN 'description'
+                        WHEN e.track_link IS NOT NULL THEN 'tracklist'
+                        ELSE 'comment'
+                   END
+              FROM podcast_embed e
+             WHERE e.link = lu.link) x
   ) pod ON true
   LEFT JOIN LATERAL (
     SELECT json_agg(
@@ -424,9 +430,8 @@ SELECT link::text AS link FROM upd
 
 /**
  * The link replaced by the target in press, links, podcasts, events and
- * projects. The delimiters are part of the description match, so a longer link
- * sharing the prefix is not touched. A description's link text is replaced with
- * and without protocol: the soundcloud line shows soundcloud.com/<name>
+ * projects. A link in a podcast's description, tracklist or comment is replaced
+ * in podcast_embed, whose trigger writes it into the podcast
  */
 const replaceInContent = async (
   client: PoolClient,
@@ -442,21 +447,12 @@ const replaceInContent = async (
     podcastLinks: await update(
       `UPDATE podcasts SET podcast_link = $2 WHERE podcast_link = $1`
     ),
-    descriptions: await update(`
-UPDATE podcasts
-   SET description_html =
-         replace(
-           replace(
-             replace(description_html, '"' || $1::text || '"', '"' || $2::text || '"'),
-             '>' || $1::text || '<',
-             '>' || $2::text || '<'
-           ),
-           '>' || regexp_replace($1::text, '^https?://', '') || '<',
-           '>' || regexp_replace($2::text, '^https?://', '') || '<'
-         )
- WHERE strpos(description_html, '"' || $1::text || '"') > 0
-    OR strpos(description_html, '>' || $1::text || '<') > 0
-    OR strpos(description_html, '>' || regexp_replace($1::text, '^https?://', '') || '<') > 0
+    embedded: await update(`
+UPDATE podcast_embed
+   SET desc_link = CASE WHEN desc_link = $1 THEN $2 ELSE desc_link END,
+       track_link = CASE WHEN track_link = $1 THEN $2 ELSE track_link END,
+       comment_link = CASE WHEN comment_link = $1 THEN $2 ELSE comment_link END
+ WHERE link = $1
       `),
     events: await update(`
 UPDATE events

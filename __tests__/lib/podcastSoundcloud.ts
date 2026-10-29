@@ -16,39 +16,37 @@ const oembed = (
 
 describe("parseSoundCloudOembed description", () => {
   it("labels a bare url with host and path", () => {
-    const { description_html } = parseSoundCloudOembed(
+    const { description } = parseSoundCloudOembed(
       oembed("https://www.instagram.com/someartist/\nTRACKLIST:\none")
     )
-    expect(description_html).toBe(
+    expect(description).toBe(
       '<a href="https://www.instagram.com/someartist/" title="https://www.instagram.com/someartist/" target="_blank" rel="noopener noreferrer">instagram.com/someartist</a>'
     )
   })
   it("keeps the host alone when there is no path", () => {
-    const { description_html } = parseSoundCloudOembed(
+    const { description } = parseSoundCloudOembed(
       oembed("https://someartist.bandcamp.com/\nTRACKLIST:\none")
     )
-    expect(description_html).toContain(">someartist.bandcamp.com</a>")
+    expect(description).toContain(">someartist.bandcamp.com</a>")
   })
   it("drops a query string from the label but not from the href", () => {
-    const { description_html } = parseSoundCloudOembed(
+    const { description } = parseSoundCloudOembed(
       oembed("https://example.com/artist?ref=fp\nTRACKLIST:\none")
     )
-    expect(description_html).toContain(
-      'href="https://example.com/artist?ref=fp"'
-    )
-    expect(description_html).toContain(">example.com/artist</a>")
+    expect(description).toContain('href="https://example.com/artist?ref=fp"')
+    expect(description).toContain(">example.com/artist</a>")
   })
   it("escapes a text line instead of linking it", () => {
-    const { description_html } = parseSoundCloudOembed(
+    const { description } = parseSoundCloudOembed(
       oembed("alex & robin <live>\nTRACKLIST:\none")
     )
-    expect(description_html).toBe("alex &amp; robin &lt;live&gt;")
+    expect(description).toBe("alex &amp; robin &lt;live&gt;")
   })
   it("joins lines with a line break", () => {
-    const { description_html } = parseSoundCloudOembed(
+    const { description } = parseSoundCloudOembed(
       oembed("first\nsecond\nTRACKLIST:\none")
     )
-    expect(description_html).toBe("first<br>\nsecond")
+    expect(description).toBe("first<br>\nsecond")
   })
 })
 
@@ -57,10 +55,10 @@ describe("parseSoundCloudOembed tracklist", () => {
   it.each(["TRACKLIST:", "TRACKLIST :", "TRACKLIST", "tracklist :"])(
     "splits on %s",
     (heading) => {
-      const { description_html, tracklist } = parseSoundCloudOembed(
+      const { description, tracklist } = parseSoundCloudOembed(
         oembed(`bio line\n${heading}\n01 Someone – Track`)
       )
-      expect(description_html).toBe("bio line")
+      expect(description).toBe("bio line")
       expect(tracklist).toEqual(["01 Someone - Track"])
     }
   )
@@ -133,7 +131,7 @@ describe("parseSoundCloudOembed title", () => {
     )
     expect(draft.number).toBe(null)
     expect(draft.recording_artist).toBe("")
-    expect(draft.description_html).toBe("bio")
+    expect(draft.description).toBe("bio")
     expect(draft.tracklist).toEqual(["one"])
     expect(draft.cover_url).toBe(
       "https://i1.sndcdn.com/artworks-abc-t500x500.jpg"
