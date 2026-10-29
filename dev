@@ -336,7 +336,7 @@ e2e() {
 
     info "Running the browser tests"
     local rc=0
-    docker compose --profile e2e run --rm playwright npx playwright test "$@" || rc=$?
+    docker compose --profile e2e run --rm playwright node_modules/.bin/playwright test "$@" || rc=$?
 
     e2e_stop
     return $rc

@@ -327,7 +327,7 @@ COPY (
 SELECT '\.';
 \qecho
 -- the browser tests' personas (e2e/helpers.ts): logging in needs a verified address
-SELECT 'UPDATE fp_admin.members SET email_verified = ''2026-01-01 00:00:00+01'' WHERE email IN (''member1@example.test'', ''pronouns@example.test'');';
+SELECT 'UPDATE fp_admin.members SET email_verified = ''2026-01-01 00:00:00+01'' WHERE email IN (''member1@example.test'', ''member3677@example.test'', ''pronouns@example.test'');';
 SELECT 'SELECT setval(pg_get_serial_sequence(''fp_admin.members'', ''member_id''), (SELECT max(member_id) FROM fp_admin.members));';
 \o
 

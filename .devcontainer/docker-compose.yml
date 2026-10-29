@@ -48,6 +48,11 @@ services:
     working_dir: /workspace
     environment:
       E2E_BASE_URL: http://localhost:3001
+      # e2e/db.ts: the test database, trust auth
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: ${PGUSER}
+      PGDATABASE: fp_test
     volumes:
       - type: bind
         source: ..

@@ -111,9 +111,12 @@ jobs:
           tail -50 /tmp/server.log
           exit 1
       - name: install the browser
-        run: npx playwright install --with-deps chromium
+        run: yarn playwright install --with-deps chromium
       - name: run the browser tests
-        run: npx playwright test
+        env:
+          # e2e/db.ts; the app above reads .pgpass
+          PGPASSWORD: ci
+        run: yarn playwright test
       - name: keep the report
         if: failure()
         uses: actions/upload-artifact@v4

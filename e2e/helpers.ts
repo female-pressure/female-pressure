@@ -13,6 +13,10 @@ export const personas = {
     email: "member1@example.test",
     state: "e2e/.auth/superadmin.json",
   },
+  secondAdmin: {
+    email: "member3677@example.test",
+    state: "e2e/.auth/second-admin.json",
+  },
 } as const
 
 // a fresh session in this page's browser context, apart from the shared ones
