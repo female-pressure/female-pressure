@@ -492,6 +492,119 @@ dbTests("memberModel", () => {
       expect(await memberModel.isRecordLockedByAdmin(memberId)).toBe(true)
     })
 
+    // locked_until is set by the update_members trigger only; replica mode
+    // skips it (the test database's role is a superuser)
+    const expireLock = (id: string) =>
+      db.withTransaction(async (client) => {
+        await client.query("SET LOCAL session_replication_role = replica")
+        await client.query(
+          `UPDATE members SET locked_until = now() - interval '1 minute'
+            WHERE member_id = $1`,
+          [id]
+        )
+      })
+
+    const tokenOf = async (id: string, adminId: string) =>
+      (await memberModel.ownLock(id, adminId))?.token ?? ""
+
+    it("renews her own active lock with a new token", async () => {
+      memberId = await createFullMember()
+      const adminId = await anyAdminId()
+      expect(await memberModel.lockMemberRecord(memberId, adminId)).toBe(1)
+      const first = await tokenOf(memberId, adminId)
+      expect(await memberModel.lockMemberRecord(memberId, adminId)).toBe(1)
+      const second = await tokenOf(memberId, adminId)
+
+      expect(second).not.toBe(first)
+      expect(await memberModel.memberLockState(memberId, adminId)).toBe("held")
+    })
+
+    it("refuses another admin's active lock", async () => {
+      memberId = await createFullMember()
+      const adminId = await anyAdminId()
+      const otherAdminId = await anyAdminId(adminId)
+      await memberModel.lockMemberRecord(memberId, adminId)
+
+      expect(await memberModel.lockMemberRecord(memberId, otherAdminId)).toBe(0)
+      expect(await memberModel.memberLockState(memberId, otherAdminId)).toBe(
+        "taken"
+      )
+      expect(await memberModel.memberLockState(memberId, adminId)).toBe("held")
+    })
+
+    it("takes over another admin's expired lock", async () => {
+      memberId = await createFullMember()
+      const adminId = await anyAdminId()
+      const otherAdminId = await anyAdminId(adminId)
+      await memberModel.lockMemberRecord(memberId, adminId)
+      await expireLock(memberId)
+      expect(await memberModel.memberLockState(memberId, adminId)).toBe(
+        "expired"
+      )
+
+      expect(await memberModel.lockMemberRecord(memberId, otherAdminId)).toBe(1)
+      expect(await memberModel.memberLockState(memberId, otherAdminId)).toBe(
+        "held"
+      )
+      expect(await memberModel.memberLockState(memberId, adminId)).toBe("taken")
+    })
+
+    it("keeps another admin's lock when unlocking with her token", async () => {
+      memberId = await createFullMember()
+      const adminId = await anyAdminId()
+      const otherAdminId = await anyAdminId(adminId)
+      await memberModel.lockMemberRecord(memberId, adminId)
+      const token = await tokenOf(memberId, adminId)
+
+      expect(
+        await memberModel.unlockMemberRecord(memberId, otherAdminId, token)
+      ).toBe(0)
+      expect(await memberModel.memberLockState(memberId, adminId)).toBe("held")
+    })
+
+    it("clears admin_id and locked_until on release", async () => {
+      memberId = await createFullMember()
+      const adminId = await anyAdminId()
+      await memberModel.lockMemberRecord(memberId, adminId)
+      const token = await tokenOf(memberId, adminId)
+
+      expect(
+        await memberModel.unlockMemberRecord(memberId, adminId, token)
+      ).toBe(1)
+      const rows = await db.runQuery<{
+        admin_id: number | null
+        locked_until: Date | null
+      }>(`SELECT admin_id, locked_until FROM members WHERE member_id = $1`, [
+        memberId,
+      ])
+      expect(rows[0]).toEqual({ admin_id: null, locked_until: null })
+      expect(await memberModel.memberLockState(memberId, adminId)).toBe(
+        "expired"
+      )
+    })
+
+    it("releases only the newer lock after a reload", async () => {
+      memberId = await createFullMember()
+      const adminId = await anyAdminId()
+      await memberModel.lockMemberRecord(memberId, adminId)
+      const before = await tokenOf(memberId, adminId)
+      await memberModel.lockMemberRecord(memberId, adminId)
+      const after = await tokenOf(memberId, adminId)
+
+      expect(
+        await memberModel.unlockMemberRecord(memberId, adminId, before)
+      ).toBe(0)
+      expect(await memberModel.memberLockState(memberId, adminId)).toBe("held")
+      expect(
+        await memberModel.unlockMemberRecord(memberId, adminId, after)
+      ).toBe(1)
+    })
+
+    it("reports no lock state for a member that does not exist", async () => {
+      const adminId = await anyAdminId()
+      expect(await memberModel.memberLockState("999999999", adminId)).toBeNull()
+    })
+
     it("subscribes to the mailing list and reports a recent request", async () => {
       memberId = await createFullMember()
       expect(await memberModel.hasRecentMailingListRequest(memberId)).toBe(

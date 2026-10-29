@@ -4,6 +4,7 @@
 import { describe, expect, it, jest, beforeAll, afterAll } from "@jest/globals"
 import { anonymous, member } from "./personas"
 import type { AuthMock } from "./personas"
+import { profileLockedMessage } from "@/lib/validation/errorMessages"
 
 const dbTests = process.env.DB_TESTS === "1" ? describe : describe.skip
 
@@ -197,6 +198,67 @@ dbTests("/api/member/* routes", () => {
           target.disclose_phone as never
         )
       }
+    })
+  })
+
+  describe("member settings while an admin holds the lock", () => {
+    const id = () => String(target.member_id)
+
+    const whileLocked = async (work: () => Promise<void>) => {
+      auth.mockResolvedValue(member({ memberId: id() }))
+      await memberModel.lockMemberRecord(id(), lockAdminId)
+      try {
+        await work()
+      } finally {
+        const lock = await memberModel.ownLock(id(), lockAdminId)
+        await memberModel.unlockMemberRecord(
+          id(),
+          lockAdminId,
+          lock?.token ?? ""
+        )
+      }
+    }
+
+    it("refuses a profile save and writes nothing", async () => {
+      const { update } = await import("@/app/member/profile-settings/actions")
+      const firstName = async () =>
+        (
+          await db.runQuery<{ first_name: string }>(
+            `SELECT first_name FROM members WHERE member_id = $1`,
+            [target.member_id]
+          )
+        )[0].first_name
+      const before = await firstName()
+
+      await whileLocked(async () => {
+        const result = await update({
+          firstName: "Locked Out",
+        } as unknown as Parameters<typeof update>[0])
+        expect(result).toEqual({ success: false, error: profileLockedMessage })
+      })
+      expect(await firstName()).toBe(before)
+    })
+
+    it("refuses a display name change and writes nothing", async () => {
+      const { updateDisplayName } =
+        await import("@/app/member/account-settings/actions")
+      const displayName = async () =>
+        (
+          await db.runQuery<{ name: string }>(
+            `SELECT name FROM names
+              WHERE member_id = $1 AND name_type = 'display_name'`,
+            [target.member_id]
+          )
+        )[0]?.name
+      const before = await displayName()
+
+      await whileLocked(async () => {
+        const formData = new FormData()
+        formData.set("displayName", "Locked Out Name")
+        const result = await updateDisplayName(null, formData)
+        expect(result).toEqual({ error: profileLockedMessage })
+      })
+      expect(await displayName()).toBe(before)
     })
   })
 })

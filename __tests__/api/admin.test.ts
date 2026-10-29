@@ -316,5 +316,42 @@ dbTests("admin endpoints: gating matrix + representative branches", () => {
       }
       expect(await memberModel.isRecordLockedByAdmin(lockTargetId)).toBe(false)
     })
+
+    it("refuses an unlock without a valid token", async () => {
+      const params = { params: Promise.resolve({ memberId: lockTargetId }) }
+      auth.mockResolvedValue(admin({ memberId: adminId }))
+
+      for (const query of ["", "?token=", "?token=abc"]) {
+        const response = await lockDELETE(jsonRequest(query, "DELETE"), params)
+        expect(response.status).toBe(400)
+      }
+    })
+
+    it("returns a token on lock and the own lock's state on GET ?own", async () => {
+      const params = { params: Promise.resolve({ memberId: lockTargetId }) }
+      const ownState = async (id: string) => {
+        auth.mockResolvedValue(admin({ memberId: id }))
+        const response = await lockGET(jsonRequest("?own=1", "GET"), params)
+        return (await response.json()).state
+      }
+
+      let token = ""
+      try {
+        auth.mockResolvedValue(admin({ memberId: adminId }))
+        const body = await (
+          await lockPOST(jsonRequest("", "POST"), params)
+        ).json()
+        token = body.token
+        expect(token).toMatch(/^\d+$/)
+        expect(body.secondsLeft).toBeGreaterThan(0)
+
+        expect(await ownState(adminId)).toBe("held")
+        expect(await ownState(otherAdminId)).toBe("taken")
+      } finally {
+        auth.mockResolvedValue(admin({ memberId: adminId }))
+        await lockDELETE(jsonRequest(`?token=${token}`, "DELETE"), params)
+      }
+      expect(await ownState(adminId)).toBe("expired")
+    })
   })
 })
