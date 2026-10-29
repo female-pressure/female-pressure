@@ -49,11 +49,12 @@ dbTests("member link check", () => {
     db = await import("@/db/db")
     model = await import("@/db/models/memberLinkCheckModel")
     replacement = await import("@/db/models/linkReplacementModel")
-    const admins = await db.runQuery<{ member_id: string }>(
+    ;[{ member_id: adminId }, { member_id: otherAdmin }] = await db.runQuery<{
+      member_id: string
+    }>(
       `SELECT member_id::text FROM members WHERE admin_status IS NOT NULL
         ORDER BY admin_status = 'superadmin' DESC, member_id LIMIT 2`
     )
-    ;[{ member_id: adminId }, { member_id: otherAdmin }] = admins
     ;[regular] = await pick(true)
     ;[legacy] = await pick(false)
     both = [regular.member_id, legacy.member_id].sort((a, b) => a - b)
