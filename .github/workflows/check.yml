@@ -8,6 +8,27 @@ on: [push, workflow_call]
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15.19
+        env:
+          POSTGRES_USER: fp_admin
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: fp_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: fp_admin
+      PGPASSWORD: ci
+      PGDATABASE: fp_test
+      PGOPTIONS: -c search_path=fp_admin
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,6 +41,8 @@ jobs:
           echo "ACCESS_TOKEN_SECRET=yyy" >> $GITHUB_ENV
       - name: install dependencies 
         run: yarn install
+      - name: build the test database
+        run: psql --version && sh scripts/test-db.sh
       - name: check source file syntax
         run: yarn check-format
       - name: lint source files
@@ -27,4 +50,6 @@ jobs:
       - name: run typecheck
         run: yarn typecheck
       - name: run tests
+        env:
+          DB_TESTS: "1"
         run: yarn test

@@ -38,13 +38,11 @@ dbTests("GET /api/profile-preview (getMemberProfileData handler)", () => {
       auth: AuthMock
     })
     ;({ GET } = await import("@/app/api/profile-preview/route"))
-
-    const rows = await db.runQuery<{ member_id: number; slug: string }>(
+    ;[viewer, target] = await db.runQuery<{ member_id: number; slug: string }>(
       `SELECT member_id, slug FROM members
         WHERE member_status >= 'member' ORDER BY member_id LIMIT 2`,
       []
     )
-    ;[viewer, target] = rows
   })
 
   afterAll(async () => {

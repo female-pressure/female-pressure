@@ -30,7 +30,7 @@ COPY fp_admin.members (member_id, email, disclose_email, old_login, pw_hash, fir
 COPY fp_admin.members (member_id, email, pw_hash, first_name, disclose_first_name, last_name, pronouns, disclose_pronouns, member_status, special_gender, slug_raw) FROM stdin;
 3680	applicant@example.test	\N	Applicant	members	Tester	\N	private	applicant	t	\N
 3681	approved@example.test	\N	Approved	members	Tester	\N	private	approved	t	\N
-3682	pronouns@example.test	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Pronouns	members	Tester	they/them	public	member	t	member-3682
+3682	pronouns@example.test	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Pronouns	members	Tester	they/them/theirs	public	member	t	member-3682
 \.
 
 COPY fp_admin.names (member_id, name_type, rank, name, web_link) FROM stdin;

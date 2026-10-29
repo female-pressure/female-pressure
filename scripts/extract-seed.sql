@@ -190,9 +190,9 @@ COPY (
            -- pw_hash must be NULL below admin_only and set at or above it
            -- (members_pw_hash_member_status_check); special_gender true
            -- satisfies members_gender_check without inventing a gender_explain
-           (1, 'applicant@example.test', NULL,         'Applicant', 'members', 'Tester', NULL,        'private', 'applicant', true),
-           (2, 'approved@example.test',  NULL,         'Approved',  'members', 'Tester', NULL,        'private', 'approved',  true),
-           (3, 'pronouns@example.test',  :'test_hash', 'Pronouns',  'members', 'Tester', 'they/them', 'public',  'member',    true)
+           (1, 'applicant@example.test', NULL,         'Applicant', 'members', 'Tester', NULL,               'private', 'applicant', true),
+           (2, 'approved@example.test',  NULL,         'Approved',  'members', 'Tester', NULL,               'private', 'approved',  true),
+           (3, 'pronouns@example.test',  :'test_hash', 'Pronouns',  'members', 'Tester', 'they/them/theirs', 'public',  'member',    true)
          ) AS t(n, email, pw_hash, first_name, disclose_first_name, last_name,
                 pronouns, disclose_pronouns, member_status, special_gender)
    ORDER BY t.n

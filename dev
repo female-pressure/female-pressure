@@ -291,27 +291,7 @@ seed_extract() {
 
 test_db() {
     info "Recreating fp_test from db/schema.sql + db/seed/"
-    run sh -c '
-        set -e
-        dropdb --if-exists fp_test
-        createdb fp_test
-        psql -d fp_test -q -v ON_ERROR_STOP=1 -f db/schema.sql
-        for f in db/seed/*.sql
-        do  echo "loading $f"
-            psql -d fp_test -q -v ON_ERROR_STOP=1 -f "$f"
-        done
-        psql -d fp_test -q -v ON_ERROR_STOP=1 \
-            -c "REFRESH MATERIALIZED VIEW fp_admin.fieldsgenres_v" \
-            -c "REFRESH MATERIALIZED VIEW geo.altnames_en" \
-            -c "REFRESH MATERIALIZED VIEW geo.geo_v"
-        members=$(psql -d fp_test -tAc "SELECT count(*) FROM fp_admin.members")
-        geo=$(psql -d fp_test -tAc "SELECT count(*) FROM geo.geo")
-        if [ "$members" -lt 20 ] || [ "$geo" -lt 100 ]
-        then echo "smoke check FAILED: members=$members geo=$geo" >&2
-            exit 1
-        fi
-        echo "fp_test ready: $members members, $geo geo rows"
-    '
+    run sh scripts/test-db.sh
     if [ "$1" = run ]
     then run sh -c 'DB_TESTS=1 PGDATABASE=fp_test yarn test'
     fi

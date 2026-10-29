@@ -33,13 +33,14 @@ dbTests("POST|DELETE /api/member-bookmark/[slug]", () => {
       auth: AuthMock
     })
     ;({ POST, DELETE } = await import("@/app/api/member-bookmark/[slug]/route"))
-
-    const rows = await db.runQuery<{ member_id: number; slug: string }>(
+    ;[bookmarker, target] = await db.runQuery<{
+      member_id: number
+      slug: string
+    }>(
       `SELECT member_id, slug FROM members
         WHERE member_status >= 'member' ORDER BY member_id LIMIT 2`,
       []
     )
-    ;[bookmarker, target] = rows
   })
 
   afterAll(async () => {
