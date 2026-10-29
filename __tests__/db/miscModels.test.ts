@@ -113,6 +113,7 @@ dbTests(
       accountToken: string
     }> {
       const { memberId, email } = await createVerifiedApplicant()
+      let created = false
       try {
         const accountToken = `account-${uniqueSuffix()}`
         const approved = await memberApplicationModel.approveMemberApplication(
@@ -122,15 +123,18 @@ dbTests(
         if (!approved) {
           throw new Error("fixture: failed to approve applicant")
         }
+        created = true
         return { memberId, email, accountToken }
-      } catch (error) {
-        await memberModel.deleteMember(memberId)
-        throw error
+      } finally {
+        if (!created) {
+          await memberModel.deleteMember(memberId)
+        }
       }
     }
 
     async function createFullMember(): Promise<string> {
       const { memberId, accountToken } = await createApprovedApplicant()
+      let created = false
       try {
         const geoId = await anyGeoId()
         const workfield = await anyWorkfieldName()
@@ -155,10 +159,12 @@ dbTests(
         if (result.isErr()) {
           throw new Error("fixture: createAccount failed")
         }
+        created = true
         return memberId
-      } catch (error) {
-        await memberModel.deleteMember(memberId)
-        throw error
+      } finally {
+        if (!created) {
+          await memberModel.deleteMember(memberId)
+        }
       }
     }
 
