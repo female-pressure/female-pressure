@@ -24,6 +24,7 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev schema` - Dump the schema to `db/schema.sql`
 - `./dev seed-extract` - Regenerate the anonymized fixtures in `db/seed/` from the dev db
 - `./dev test-db` - Recreate `fp_test` from `db/schema.sql` + `db/seed/`, refresh matviews, smoke-check
+- `./dev test-db run` - The same, then run all tests against `fp_test`, database suites included
 - `./dev deploy <target>` - Deploy to `production` or `staging`. Not the normal path and not to be suggested: it builds from the working tree, uncommitted changes included, and runs none of the CI checks. Production deploys on merge to `main`
 
 Raw yarn scripts are in `package.json`. Prefer `./dev`, which wraps them with the right container and environment.

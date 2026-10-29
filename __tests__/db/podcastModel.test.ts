@@ -1,0 +1,142 @@
+/**
+ * @jest-environment node
+ */
+import { describe, it, expect, beforeAll, afterAll } from "@jest/globals"
+const dbTests = process.env.DB_TESTS === "1" ? describe : describe.skip
+
+dbTests("podcastModel", () => {
+  let db: typeof import("@/db/db")
+  let podcastModel: typeof import("@/db/models/podcastModel")
+
+  beforeAll(async () => {
+    db = await import("@/db/db")
+    podcastModel = await import("@/db/models/podcastModel")
+  })
+
+  afterAll(async () => {
+    await db?.pool?.end()
+  })
+
+  function uniqueSuffix() {
+    return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+  }
+
+  async function anyMemberId(): Promise<number> {
+    const rows = await db.runQuery<{ member_id: number }>(
+      `SELECT member_id FROM members WHERE member_status >= 'member' ORDER BY member_id LIMIT 1`,
+      []
+    )
+    return rows[0].member_id
+  }
+
+  describe("podcastItems", () => {
+    it("returns every podcast ordered by number descending, then is_special", async () => {
+      const rows = await db.runQuery<{ count: string }>(
+        `SELECT COUNT(*) AS count FROM fp_admin.podcasts`,
+        []
+      )
+      const items = await podcastModel.podcastItems()
+      expect(items.length).toBe(Number(rows[0].count))
+      const numbers = items.map((i) => i.number)
+      expect(numbers).toEqual([...numbers].sort((a, b) => b - a))
+    })
+
+    it("attaches the member's slug and display name when a podcast has a member_id", async () => {
+      const rows = await db.runQuery<{ member_id: number; slug: string }>(
+        `SELECT member_id, slug FROM fp_admin.podcasts p JOIN members m USING (member_id) WHERE p.member_id IS NOT NULL LIMIT 1`,
+        []
+      )
+      expect(rows.length).toBe(1)
+      const items = await podcastModel.podcastItems()
+      const match = items.find((i) => i.member_id === rows[0].member_id)
+      expect(match?.slug).toBe(rows[0].slug)
+    })
+  })
+
+  describe("podcastExists", () => {
+    it("is true for a seeded number/is_special pair and false for a made-up one", async () => {
+      const rows = await db.runQuery<{ number: number; is_special: boolean }>(
+        `SELECT number, is_special FROM fp_admin.podcasts ORDER BY number LIMIT 1`,
+        []
+      )
+      const { number, is_special } = rows[0]
+      expect(await podcastModel.podcastExists(number, is_special)).toBe(true)
+      expect(await podcastModel.podcastExists(-1, is_special)).toBe(false)
+    })
+  })
+
+  describe("podcastMemberExists", () => {
+    it("is true for a seeded member at or above 'member' status and false otherwise", async () => {
+      const memberId = await anyMemberId()
+      expect(await podcastModel.podcastMemberExists(memberId)).toBe(true)
+      expect(await podcastModel.podcastMemberExists(999999999)).toBe(false)
+    })
+  })
+
+  describe("insertPodcast / updatePodcast / deletePodcast", () => {
+    it("creates, updates and deletes a podcast", async () => {
+      const suffix = uniqueSuffix()
+      const number = 900000 + Math.floor(Math.random() * 90000)
+      const memberId = await anyMemberId()
+
+      await podcastModel.insertPodcast({
+        number,
+        is_special: false,
+        special_title: null,
+        member_id: memberId,
+        recording_artist: `Test Artist ${suffix}`,
+        podcast_link: "https://example.test/podcast",
+        cover: `test-cover-${suffix}.jpg`,
+        description_html: "<p>test</p>",
+        tracklist: ["Track 1", "Track 2"],
+        comment: null,
+      })
+      try {
+        expect(await podcastModel.podcastExists(number, false)).toBe(true)
+
+        // a save is refused unless it carries the row version the form read
+        const items = await podcastModel.podcastItems({ withVersion: true })
+        const version = items.find(
+          (item) => item.number === number && !item.is_special
+        )?.version
+        expect(version).toBeDefined()
+
+        const updated = await podcastModel.updatePodcast(
+          number,
+          false,
+          {
+            number,
+            is_special: false,
+            special_title: null,
+            member_id: memberId,
+            recording_artist: `Test Artist ${suffix} updated`,
+            podcast_link: "https://example.test/podcast-updated",
+            cover: `test-cover-${suffix}-updated.jpg`,
+            description_html: "<p>updated</p>",
+            tracklist: ["Track 1"],
+          },
+          version!
+        )
+        expect(updated).toBe("saved")
+
+        const rows = await db.runQuery<{ recording_artist: string }>(
+          `SELECT recording_artist FROM fp_admin.podcasts WHERE number = $1 AND is_special = false`,
+          [number]
+        )
+        expect(rows[0].recording_artist).toBe(`Test Artist ${suffix} updated`)
+
+        const deleted = await podcastModel.deletePodcast(number, false)
+        expect(deleted).toBe(true)
+        expect(await podcastModel.podcastExists(number, false)).toBe(false)
+
+        const deletedAgain = await podcastModel.deletePodcast(number, false)
+        expect(deletedAgain).toBe(false)
+      } finally {
+        // deletePodcast is a no-op (returns false) if already gone; the
+        // (number, is_special) key never changes in this test, so a single
+        // unconditional call is a sufficient backstop.
+        await podcastModel.deletePodcast(number, false)
+      }
+    })
+  })
+})

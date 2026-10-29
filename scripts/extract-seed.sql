@@ -172,6 +172,62 @@ COPY (
 ) TO STDOUT;
 SELECT '\.';
 \qecho
+-- ---------- synthetic members ----------
+-- Production currently has no applicant or approved members, and none of the
+-- selected members has pronouns set, so three fixtures are invented rather than
+-- sampled. Their ids sit just above the real maximum: far-off ids stretch the
+-- span random_id() guesses across and break getRandomMember. The two
+-- pre-account members get no names, locations or genres; the full member gets
+-- what a profile needs.
+\qecho COPY fp_admin.members (member_id, email, pw_hash, first_name, disclose_first_name, last_name, pronouns, disclose_pronouns, member_status, special_gender, slug_raw) FROM stdin;
+COPY (
+  SELECT top.max_id + t.n,
+         t.email, t.pw_hash, t.first_name, t.disclose_first_name, t.last_name,
+         t.pronouns, t.disclose_pronouns, t.member_status, t.special_gender,
+         CASE WHEN t.member_status = 'member' THEN 'member-' || (top.max_id + t.n) END
+    FROM (SELECT max(member_id) AS max_id FROM fp_admin.members) top,
+         (VALUES
+           -- pw_hash must be NULL below admin_only and set at or above it
+           -- (members_pw_hash_member_status_check); special_gender true
+           -- satisfies members_gender_check without inventing a gender_explain
+           (1, 'applicant@example.test', NULL,         'Applicant', 'members', 'Tester', NULL,        'private', 'applicant', true),
+           (2, 'approved@example.test',  NULL,         'Approved',  'members', 'Tester', NULL,        'private', 'approved',  true),
+           (3, 'pronouns@example.test',  :'test_hash', 'Pronouns',  'members', 'Tester', 'they/them', 'public',  'member',    true)
+         ) AS t(n, email, pw_hash, first_name, disclose_first_name, last_name,
+                pronouns, disclose_pronouns, member_status, special_gender)
+   ORDER BY t.n
+) TO STDOUT;
+SELECT '\.';
+\qecho
+
+-- the full synthetic member needs a display name, link, location and work field
+\qecho COPY fp_admin.names (member_id, name_type, rank, name, web_link) FROM stdin;
+COPY (
+  SELECT max(member_id) + 3, 'display_name', 1, 'Pronouns Tester', NULL
+    FROM fp_admin.members
+   UNION ALL
+  SELECT max(member_id) + 3, 'link', 1, NULL, 'https://example.test/pronouns'
+    FROM fp_admin.members
+) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.geo_conn (member_id, geo_id, rank) FROM stdin;
+COPY (
+  SELECT (SELECT max(member_id) + 3 FROM fp_admin.members),
+         (SELECT min(geo_id) FROM seed_geo),
+         1
+) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.fieldsgenres_conn (member_id, name, rank) FROM stdin;
+COPY (
+  SELECT (SELECT max(member_id) + 3 FROM fp_admin.members),
+         (SELECT min(name) FROM fp_admin.fieldsgenres_v WHERE path[1] = 'work field'),
+         1
+) TO STDOUT;
+SELECT '\.';
+\qecho
+
 \qecho COPY fp_admin.names (member_id, name_type, rank, name, web_link, email, phone, region_project) FROM stdin;
 COPY (
   SELECT n.member_id, n.name_type, n.rank,

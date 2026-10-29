@@ -27,6 +27,25 @@ COPY fp_admin.members (member_id, email, disclose_email, old_login, pw_hash, fir
 3679	member3679@example.test	private	member3679	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Hana	private	Duarte	private	nick3679	private	private	\N	private	private	\N	admin_only	superadmin	\N	2026-10-05 16:29:25.957904+02	2026-10-05 13:47:43.637561+02	2026-10-05 16:28:23.624219+02	\N	\N	t	f	\N	member-3679	\N
 \.
 
+COPY fp_admin.members (member_id, email, pw_hash, first_name, disclose_first_name, last_name, pronouns, disclose_pronouns, member_status, special_gender, slug_raw) FROM stdin;
+3680	applicant@example.test	\N	Applicant	members	Tester	\N	private	applicant	t	\N
+3681	approved@example.test	\N	Approved	members	Tester	\N	private	approved	t	\N
+3682	pronouns@example.test	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Pronouns	members	Tester	they/them	public	member	t	member-3682
+\.
+
+COPY fp_admin.names (member_id, name_type, rank, name, web_link) FROM stdin;
+3682	display_name	1	Pronouns Tester	\N
+3682	link	1	\N	https://example.test/pronouns
+\.
+
+COPY fp_admin.geo_conn (member_id, geo_id, rank) FROM stdin;
+3682	53654	1
+\.
+
+COPY fp_admin.fieldsgenres_conn (member_id, name, rank) FROM stdin;
+3682	3d modeling	1
+\.
+
 COPY fp_admin.names (member_id, name_type, rank, name, web_link, email, phone, region_project) FROM stdin;
 1	display_name	1	Artist 1-display_name-1	\N	\N	\N	\N
 1	booking_contact	1	Artist 1-booking_contact-1	https://example.test/1-1	\N	\N	\N

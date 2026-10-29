@@ -75,7 +75,7 @@ main() {
             seed_extract
             ;;
         test-db)
-            test_db
+            test_db "$2"
             ;;
         seed)
             local dumpfile
@@ -126,6 +126,7 @@ Commands:
               Regenerate the anonymized test fixtures in db/seed/ from the dev db
     test-db   Recreate fp_test from db/schema.sql + db/seed/, refresh the
               materialized views and smoke-check the result
+              With "run": then run all tests against it, database suites included
 EOF
 }
 
@@ -311,6 +312,9 @@ test_db() {
         fi
         echo "fp_test ready: $members members, $geo geo rows"
     '
+    if [ "$1" = run ]
+    then run sh -c 'DB_TESTS=1 PGDATABASE=fp_test yarn test'
+    fi
 }
 
 # helpers
