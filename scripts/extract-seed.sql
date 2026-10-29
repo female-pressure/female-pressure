@@ -363,7 +363,7 @@ COPY (
 SELECT '\.';
 \qecho
 -- podcasts.recording_artist (often a member's real stage name, member_id FK) and
--- description_html (a free-text artist bio, frequently containing real legal names) are
+-- description (a free-text artist bio, frequently containing real legal names) are
 -- anonymized. tracklist is also anonymized (array length preserved): real playlist credits
 -- routinely name the podcast's own member_id artist (e.g. self-titled tracks in their own
 -- mix), which would re-identify an anonymized member the same way recording_artist would.
@@ -371,7 +371,7 @@ SELECT '\.';
 -- real stage name one hop away (same de-anonymization risk as tracklist). comment/cover were
 -- checked against the source db (comment: exactly one non-null row, generic "support the
 -- artists on Bandcamp" text, no names; cover: always NULL) and carry no personal data.
-\qecho COPY fp_admin.podcasts (number, is_special, special_title, member_id, recording_artist, podcast_link, description_html, tracklist, comment, cover) FROM stdin;
+\qecho COPY fp_admin.podcasts (number, is_special, special_title, member_id, recording_artist, podcast_link, description, tracklist, comment, cover) FROM stdin;
 COPY (
   SELECT p.number, p.is_special, p.special_title, p.member_id,
          CASE WHEN p.recording_artist IS NOT NULL THEN 'Podcast Artist ' || p.number ELSE NULL END,

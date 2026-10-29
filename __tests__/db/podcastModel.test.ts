@@ -87,7 +87,7 @@ dbTests("podcastModel", () => {
         recording_artist: `Test Artist ${suffix}`,
         podcast_link: "https://example.test/podcast",
         cover: `test-cover-${suffix}.jpg`,
-        description_html: "<p>test</p>",
+        description: "<p>test</p>",
         tracklist: ["Track 1", "Track 2"],
         comment: null,
       })
@@ -112,7 +112,7 @@ dbTests("podcastModel", () => {
             recording_artist: `Test Artist ${suffix} updated`,
             podcast_link: "https://example.test/podcast-updated",
             cover: `test-cover-${suffix}-updated.jpg`,
-            description_html: "<p>updated</p>",
+            description: "<p>updated</p>",
             tracklist: ["Track 1"],
           },
           version!

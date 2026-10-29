@@ -1030,55 +1030,6 @@ if a slug cannot be built, e.g. for the display_name ''語'', null is returned';
 
 
 --
--- Name: update_description_html(); Type: FUNCTION; Schema: fp_admin; Owner: -
---
-
-CREATE FUNCTION fp_admin.update_description_html() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-begin
-	if TG_OP <> all('{INSERT, UPDATE, DELETE}') or TG_TABLE_NAME <> 'podcast_desclinks'::name or TG_WHEN <> 'AFTER' then
-		raise exception 'trigger function update_description_html is supposed to be called after delete/insert/update of desclink on table podcast_desclinks';
-	elsif pg_trigger_depth() > 1 then
-		return null;	-- nothing to do if a trigger/referential constraint updates/inserts/deletes on table podcast_desclinks
-	end if;
-	-- throw error for not triggered insert/delete or update other than desclink, return if OLD = NEW
-	if TG_OP = any('{INSERT, DELETE}') then
-		raise exception 'insert/delete on podcast_desclinks can only be done by trigger or referential constraint';
-	elsif NEW.number <> OLD.number or NEW.is_special <> OLD.is_special or NEW.cnt <> OLD.cnt then	
-		raise exception 'update on podcast_desclinks is only allowed for the field desclink';
-	elsif NEW.desclink = OLD.desclink then
-		return null;
-	end if;
-	-- update all occurrencies of OLD.desclink with NEW.desclink if the link is embedded: "link"
-	update podcasts 
-		set description_html = replace(description_html, '"' || OLD.desclink || '"', '"' || NEW.desclink || '"')
-	where number = NEW.number
-	and is_special = NEW.is_special;
-	-- update all occurrencies if the link without protocol is the content of an a tag: >link without protocol<
-	update podcasts 
-		set description_html = replace(description_html, 
-								'>' || regexp_replace(OLD.desclink, 'https?://', '') || '<', 
-								'>' || regexp_replace(NEW.desclink, 'https?://', '') || '<')
-	where number = NEW.number
-	and is_special = NEW.is_special;
-	return null;
-end$$;
-
-
---
--- Name: FUNCTION update_description_html(); Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON FUNCTION fp_admin.update_description_html() IS 'to be called after update/insert/delete on table podcast_desclinks.
-allows and does not act on triggered update/insert/delete
-prevents not triggered update/insert/delete except the update of a podcast_desclinks.desclink
-if the update of podcast_desclinks.desclink is not done by a trigger, all instances of this link in the concerned podcast.description_html are updated as well.
-two updates are done: if the old link is embedded in doublequotes ("link") and if the link without protocol is the content of an a tag (>link without protocol<).
-such an update could e.g. be the result of a link check (where the link is to replace), which is popagated through all sources of links.';
-
-
---
 -- Name: update_media_dom(); Type: FUNCTION; Schema: fp_admin; Owner: -
 --
 
@@ -5497,50 +5448,61 @@ COMMENT ON COLUMN fp_admin.over_maximum.total_over_maximum IS 'sum of entries ex
 
 
 --
--- Name: podcast_desclinks; Type: TABLE; Schema: fp_admin; Owner: -
+-- Name: podcast_embed; Type: TABLE; Schema: fp_admin; Owner: -
 --
 
-CREATE TABLE fp_admin.podcast_desclinks (
+CREATE TABLE fp_admin.podcast_embed (
     number integer NOT NULL,
     is_special boolean NOT NULL,
-    desclink fp_admin.link NOT NULL,
-    cnt smallint NOT NULL
+    desc_link fp_admin.link,
+    track_link fp_admin.link,
+    comment_link fp_admin.link,
+    cnt smallint NOT NULL,
+    link fp_admin.link GENERATED ALWAYS AS (COALESCE(desc_link, track_link, comment_link)) STORED NOT NULL,
+    CONSTRAINT podcast_embed_check CHECK ((concat(desc_link, track_link, comment_link) = (link)::text))
 );
 
 
 --
--- Name: TABLE podcast_desclinks; Type: COMMENT; Schema: fp_admin; Owner: -
+-- Name: TABLE podcast_embed; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON TABLE fp_admin.podcast_desclinks IS 'table for links in podcasts.description_html, for better support of the link check runner';
-
-
---
--- Name: COLUMN podcast_desclinks.number; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.podcast_desclinks.number IS '1st part of foreign key referencing table podcasts';
+COMMENT ON TABLE fp_admin.podcast_embed IS 'table for embedded links in fields of table podcasts - to be loaded into table sourcelinks. only one link per record allowed. with update trigger to update the respective podcasts field if a link is updated';
 
 
 --
--- Name: COLUMN podcast_desclinks.is_special; Type: COMMENT; Schema: fp_admin; Owner: -
+-- Name: COLUMN podcast_embed.number; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.podcast_desclinks.is_special IS '2nd part of foreign key referencing table podcasts';
-
-
---
--- Name: COLUMN podcast_desclinks.desclink; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.podcast_desclinks.desclink IS 'a href external http link in the description_html';
+COMMENT ON COLUMN fp_admin.podcast_embed.number IS '1st part of foreign key referencing table podcasts';
 
 
 --
--- Name: COLUMN podcast_desclinks.cnt; Type: COMMENT; Schema: fp_admin; Owner: -
+-- Name: COLUMN podcast_embed.is_special; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.podcast_desclinks.cnt IS 'count of occurrencies of that link in the description_html field';
+COMMENT ON COLUMN fp_admin.podcast_embed.is_special IS '2nd part of foreign key referencing table podcasts';
+
+
+--
+-- Name: COLUMN podcast_embed.desc_link; Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON COLUMN fp_admin.podcast_embed.desc_link IS 'a href external http link in podcasts.comment';
+
+
+--
+-- Name: COLUMN podcast_embed.track_link; Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON COLUMN fp_admin.podcast_embed.track_link IS 'a href external http link in podcasts.tracklist';
+
+
+--
+-- Name: COLUMN podcast_embed.cnt; Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON COLUMN fp_admin.podcast_embed.cnt IS 'count of occurrencies of the link in the respective field (only one link per record allowed)';
 
 
 --
@@ -5554,7 +5516,7 @@ CREATE TABLE fp_admin.podcasts (
     member_id integer,
     recording_artist text,
     podcast_link fp_admin.link,
-    description_html text NOT NULL,
+    description text NOT NULL,
     tracklist text[] NOT NULL,
     comment text,
     cover text,
@@ -5562,7 +5524,7 @@ CREATE TABLE fp_admin.podcasts (
     CONSTRAINT podcasts_check1 CHECK (((member_id IS NULL) OR (recording_artist IS NOT NULL))),
     CONSTRAINT podcasts_comment_check CHECK (((comment <> ''::text) AND (comment = btrim(comment)))),
     CONSTRAINT podcasts_cover_check CHECK ((cover ~ '^\S+.*\.[A-Za-z0-9]{2,4}$'::text)),
-    CONSTRAINT podcasts_description_html_check CHECK (((description_html <> ''::text) AND (description_html = btrim(description_html)))),
+    CONSTRAINT podcasts_description_check CHECK (((description <> ''::text) AND (description = btrim(description)))),
     CONSTRAINT podcasts_recording_artist_check CHECK (((recording_artist <> ''::text) AND (recording_artist = btrim(recording_artist)))),
     CONSTRAINT podcasts_special_title_check CHECK (((special_title <> ''::text) AND (special_title = btrim(special_title)))),
     CONSTRAINT podcasts_tracklist_check CHECK (((array_length(tracklist, 1) IS NOT NULL) AND (array_position(tracklist, NULL::text) IS NULL) AND (''::text <> ALL (tracklist))))
@@ -5619,10 +5581,10 @@ COMMENT ON COLUMN fp_admin.podcasts.podcast_link IS 'link to the podcast, usuall
 
 
 --
--- Name: COLUMN podcasts.description_html; Type: COMMENT; Schema: fp_admin; Owner: -
+-- Name: COLUMN podcasts.description; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.podcasts.description_html IS 'description as html, including artist link(s)';
+COMMENT ON COLUMN fp_admin.podcasts.description IS 'description as html, including artist link(s)';
 
 
 --
@@ -5943,9 +5905,7 @@ CREATE TABLE fp_admin.sources_cat (
     table_name text NOT NULL,
     fld_name text NOT NULL,
     fld_type text NOT NULL,
-    not_null boolean DEFAULT false NOT NULL,
-    man_replace boolean DEFAULT false NOT NULL,
-    man_delete boolean DEFAULT false NOT NULL,
+    update_ok boolean DEFAULT true NOT NULL,
     excl_regex text
 );
 
@@ -5979,24 +5939,10 @@ COMMENT ON COLUMN fp_admin.sources_cat.fld_type IS 'data type of the field conta
 
 
 --
--- Name: COLUMN sources_cat.not_null; Type: COMMENT; Schema: fp_admin; Owner: -
+-- Name: COLUMN sources_cat.update_ok; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.sources_cat.not_null IS 'info if the link_fld can contain null values -> the query will contain where <link_fld> not null';
-
-
---
--- Name: COLUMN sources_cat.man_replace; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.sources_cat.man_replace IS 'info if link replacements in this source should be done by an admin (manually) or all occurrencies at once';
-
-
---
--- Name: COLUMN sources_cat.man_delete; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.sources_cat.man_delete IS 'info if broken links without replacement in this source should be deleted by an admin (manually) or all occurrencies at once';
+COMMENT ON COLUMN fp_admin.sources_cat.update_ok IS 'info if link replacements in this source should be done by an admin (manually) or all occurrencies at once';
 
 
 --
@@ -6490,11 +6436,11 @@ ALTER TABLE ONLY fp_admin.names
 
 
 --
--- Name: podcast_desclinks podcast_desclinks_pkey; Type: CONSTRAINT; Schema: fp_admin; Owner: -
+-- Name: podcast_embed podcast_embed_pkey; Type: CONSTRAINT; Schema: fp_admin; Owner: -
 --
 
-ALTER TABLE ONLY fp_admin.podcast_desclinks
-    ADD CONSTRAINT podcast_desclinks_pkey PRIMARY KEY (number, is_special, desclink);
+ALTER TABLE ONLY fp_admin.podcast_embed
+    ADD CONSTRAINT podcast_embed_pkey PRIMARY KEY (number, is_special, link);
 
 
 --
@@ -6826,13 +6772,6 @@ CREATE TRIGGER set_link_sm BEFORE INSERT OR UPDATE OF link, link_sm ON fp_admin.
 
 
 --
--- Name: podcast_desclinks update_description_html; Type: TRIGGER; Schema: fp_admin; Owner: -
---
-
-CREATE TRIGGER update_description_html AFTER INSERT OR DELETE OR UPDATE ON fp_admin.podcast_desclinks FOR EACH ROW EXECUTE FUNCTION fp_admin.update_description_html();
-
-
---
 -- Name: fieldsgenres update_fieldsgenres_v; Type: TRIGGER; Schema: fp_admin; Owner: -
 --
 
@@ -6851,13 +6790,6 @@ CREATE TRIGGER update_media_dom AFTER INSERT OR DELETE OR UPDATE ON fp_admin.med
 --
 
 CREATE TRIGGER update_members BEFORE INSERT OR DELETE OR UPDATE ON fp_admin.members FOR EACH ROW EXECUTE FUNCTION fp_admin.update_members();
-
-
---
--- Name: podcasts update_podcast_desclinks; Type: TRIGGER; Schema: fp_admin; Owner: -
---
-
-CREATE TRIGGER update_podcast_desclinks AFTER INSERT OR UPDATE OF description_html ON fp_admin.podcasts FOR EACH ROW EXECUTE FUNCTION fp_admin.update_podcast_desclinks();
 
 
 --
@@ -7095,11 +7027,11 @@ ALTER TABLE ONLY fp_admin.names
 
 
 --
--- Name: podcast_desclinks podcast_desclinks_number_is_special_fkey; Type: FK CONSTRAINT; Schema: fp_admin; Owner: -
+-- Name: podcast_embed podcast_embed_number_is_special_fkey; Type: FK CONSTRAINT; Schema: fp_admin; Owner: -
 --
 
-ALTER TABLE ONLY fp_admin.podcast_desclinks
-    ADD CONSTRAINT podcast_desclinks_number_is_special_fkey FOREIGN KEY (number, is_special) REFERENCES fp_admin.podcasts(number, is_special) ON UPDATE CASCADE ON DELETE CASCADE;
+ALTER TABLE ONLY fp_admin.podcast_embed
+    ADD CONSTRAINT podcast_embed_number_is_special_fkey FOREIGN KEY (number, is_special) REFERENCES fp_admin.podcasts(number, is_special) ON UPDATE CASCADE ON DELETE CASCADE;
 
 
 --
