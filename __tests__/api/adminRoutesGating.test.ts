@@ -244,11 +244,11 @@ dbTests("admin routes", () => {
       handler(
         new NextRequest(`http://test.local/api/admin/${path}`, {
           method,
-          // projects reads a form
+          // projects reads a form on POST and PUT
           body:
             method === "GET"
               ? undefined
-              : path === "projects"
+              : path === "projects" && method !== "DELETE"
                 ? new FormData()
                 : "{}",
         }),

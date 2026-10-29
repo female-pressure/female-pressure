@@ -222,9 +222,22 @@ dbTests("create account expired", () => {
       await expire(memberId)
       sendMail.mockClear()
       sendMail.mockRejectedValueOnce(new Error("mail server down"))
-
-      const response = await call({ member_id: Number(memberId), log: logFile })
-      expect(response.status).toBe(500)
+      const consoleErrors = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {})
+      try {
+        const response = await call({
+          member_id: Number(memberId),
+          log: logFile,
+        })
+        expect(response.status).toBe(500)
+        expect(consoleErrors).toHaveBeenCalledWith(
+          expect.any(String),
+          expect.objectContaining({ message: "mail server down" })
+        )
+      } finally {
+        consoleErrors.mockRestore()
+      }
       expect(await statusOf(memberId)).toBe("approved")
       expect(
         await applications.getExpiredAccountRecipient(Number(memberId))
@@ -234,10 +247,23 @@ dbTests("create account expired", () => {
     it("writes no line to a relative or missing log path", async () => {
       const { memberId } = await approved()
       await writeFile(logFile, "")
-      for (const log of ["maintenance.log", join(dir, "missing.log")]) {
-        expect((await call({ member_id: Number(memberId), log })).status).toBe(
-          404
+      const consoleErrors = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {})
+      try {
+        for (const log of ["maintenance.log", join(dir, "missing.log")]) {
+          expect(
+            (await call({ member_id: Number(memberId), log })).status
+          ).toBe(404)
+        }
+        // the missing file is logged, the relative path just ignored
+        expect(consoleErrors).toHaveBeenCalledTimes(1)
+        expect(consoleErrors).toHaveBeenCalledWith(
+          expect.any(String),
+          expect.objectContaining({ code: "ENOENT" })
         )
+      } finally {
+        consoleErrors.mockRestore()
       }
       expect(await logged()).toBe("")
     })

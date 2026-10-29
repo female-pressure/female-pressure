@@ -272,14 +272,23 @@ dbTests(
       })
 
       it("returns an error array (not a throw) for an invalid call", async () => {
-        const errors = await updateSettingsModel.updateSettings(
-          "999999999",
-          "names",
-          "alias",
-          ["Alias"]
-        )
-        expect(errors.length).toBeGreaterThan(0)
-        expect(errors[0]).toBeInstanceOf(Error)
+        // updateSettings logs the database's refusal before returning it
+        const consoleError = jest
+          .spyOn(console, "error")
+          .mockImplementation(() => {})
+        try {
+          const errors = await updateSettingsModel.updateSettings(
+            "999999999",
+            "names",
+            "alias",
+            ["Alias"]
+          )
+          expect(errors.length).toBeGreaterThan(0)
+          expect(errors[0]).toBeInstanceOf(Error)
+          expect(consoleError).toHaveBeenCalled()
+        } finally {
+          consoleError.mockRestore()
+        }
       })
     })
 
