@@ -1,0 +1,334 @@
+-- Regenerates db/seed/*.sql from the current database (anonymized subset).
+-- Run via: ./dev seed-extract
+-- Deterministic: same source db -> same output. Safe to commit.
+\set ON_ERROR_STOP on
+\pset tuples_only on
+\pset format unaligned
+
+-- bcrypt of 'test-password'
+\set test_hash '$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.'
+
+-- ---------- selection ----------
+CREATE TEMP TABLE seed_members AS
+WITH by_status AS (
+    SELECT member_id,
+           row_number() OVER (PARTITION BY member_status ORDER BY member_id) AS rn
+      FROM fp_admin.members
+), admins AS (
+    -- per tier, so a new approval or admin is picked up and not crowded out by
+    -- lower member_ids
+    SELECT member_id,
+           row_number() OVER (PARTITION BY admin_status ORDER BY member_id) AS rn
+      FROM fp_admin.members
+     WHERE admin_status IS NOT NULL
+)
+SELECT member_id FROM by_status WHERE rn <= 10
+ UNION
+SELECT member_id FROM admins WHERE rn <= 5;
+
+-- pull in admin_id parents so the self-referencing FK stays intact
+INSERT INTO seed_members
+SELECT DISTINCT m.admin_id
+  FROM fp_admin.members m
+  JOIN seed_members s ON s.member_id = m.member_id
+ WHERE m.admin_id IS NOT NULL
+   AND m.admin_id NOT IN (SELECT member_id FROM seed_members);
+
+CREATE TEMP TABLE seed_geo AS
+SELECT DISTINCT gc.geo_id
+  FROM fp_admin.geo_conn gc
+  JOIN seed_members s ON s.member_id = gc.member_id
+ UNION
+SELECT geo_id FROM geo.geo WHERE f_code = 'PPLC';  -- country capitals
+
+-- ---------- 01_catalogs.sql : full copies of small catalog tables ----------
+\o db/seed/01_catalogs.sql
+\qecho SET session_replication_role = replica;
+\qecho
+\qecho COPY geo.continents (cont_code, continent, geo_id) FROM stdin;
+COPY (SELECT cont_code, continent, geo_id FROM geo.continents ORDER BY cont_code) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY geo.feature_classes FROM stdin;
+COPY (SELECT * FROM geo.feature_classes ORDER BY 1) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY geo.feature_codes FROM stdin;
+COPY (SELECT * FROM geo.feature_codes ORDER BY 1, 2) TO STDOUT;
+SELECT '\.';
+\qecho
+-- geo.countries has a generated column (flag); explicit column list excludes it
+\qecho COPY geo.countries (iso2, iso3, isonum, fips, country, capital, area_km2, population, cont_code, tld, curr_code, curr_name, phone, post_code_format, post_code_regex, languages, geo_id, neighbours, equivalentfipscode, dependent_on) FROM stdin;
+COPY (
+  SELECT iso2, iso3, isonum, fips, country, capital, area_km2, population, cont_code, tld, curr_code, curr_name, phone, post_code_format, post_code_regex, languages, geo_id, neighbours, equivalentfipscode, dependent_on
+    FROM geo.countries
+   ORDER BY iso2
+) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY geo.timezones FROM stdin;
+COPY (SELECT * FROM geo.timezones ORDER BY timezone) TO STDOUT;
+SELECT '\.';
+\qecho
+-- geo.languages has a generated column (lang_code); explicit column list excludes it
+\qecho COPY geo.languages (lang3, lang2, lang1, language) FROM stdin;
+COPY (SELECT lang3, lang2, lang1, language FROM geo.languages ORDER BY lang_code) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.categories FROM stdin;
+COPY (SELECT * FROM fp_admin.categories ORDER BY 1) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.fieldsgenres FROM stdin;
+COPY (SELECT * FROM fp_admin.fieldsgenres ORDER BY 1) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.hist_catalog FROM stdin;
+COPY (SELECT * FROM fp_admin.hist_catalog ORDER BY 1) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.media_catalog FROM stdin;
+COPY (SELECT * FROM fp_admin.media_catalog ORDER BY 1) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.media_dom FROM stdin;
+COPY (SELECT * FROM fp_admin.media_dom ORDER BY sm_name, dom_part) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.max_catalog FROM stdin;
+COPY (SELECT * FROM fp_admin.max_catalog ORDER BY table_name, type) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.pronouns_catalog FROM stdin;
+COPY (SELECT * FROM fp_admin.pronouns_catalog ORDER BY 1) TO STDOUT;
+SELECT '\.';
+\qecho
+-- fp_admin.httpcodes has a generated column (category); explicit column list excludes it
+\qecho COPY fp_admin.httpcodes (status, msg, description, triggers_retry, comment) FROM stdin;
+COPY (SELECT status, msg, description, triggers_retry, comment FROM fp_admin.httpcodes ORDER BY 1) TO STDOUT;
+SELECT '\.';
+\o
+
+-- ---------- 02_geo.sql : geo subset ----------
+\o db/seed/02_geo.sql
+\qecho SET session_replication_role = replica;
+\qecho
+-- geo.geo has 6 generated columns (adm1key..adm5key, adm_f_code); explicit column list excludes them
+\qecho COPY geo.geo (geo_id, name, asciiname, latitude, longitude, f_class, f_code, iso2, iso2_alt, admin1, admin2, admin3, admin4, admin5, population, elevation, elevmodel, timezone, moddate) FROM stdin;
+COPY (
+  SELECT g.geo_id, g.name, g.asciiname, g.latitude, g.longitude, g.f_class, g.f_code, g.iso2, g.iso2_alt, g.admin1, g.admin2, g.admin3, g.admin4, g.admin5, g.population, g.elevation, g.elevmodel, g.timezone, g.moddate
+    FROM geo.geo g
+    JOIN seed_geo s USING (geo_id)
+   ORDER BY g.geo_id
+) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY geo.altnames FROM stdin;
+COPY (SELECT a.* FROM geo.altnames a JOIN seed_geo s USING (geo_id) ORDER BY a.geo_id, a.altname_id) TO STDOUT;
+SELECT '\.';
+\o
+
+-- ---------- 03_members.sql : anonymized members + dependents ----------
+\o db/seed/03_members.sql
+\qecho SET session_replication_role = replica;
+\qecho
+\qecho COPY fp_admin.members (member_id, email, disclose_email, old_login, pw_hash, first_name, disclose_first_name, last_name, disclose_last_name, nickname, disclose_nickname, disclose_phone, pronouns, disclose_pronouns, disclose_blurb, year_deceased, member_status, admin_status, invited, last_updated, created, approved, member_since, admin_id, gdpr_consent, special_gender, subscribe_ml, slug_raw, slug_cnt) FROM stdin;
+COPY (
+  SELECT m.member_id,
+         'member' || m.member_id || '@example.test',
+         m.disclose_email,
+         'member' || m.member_id,
+         -- pw_hash must be NULL for member_status < admin_only (check constraint), set otherwise
+         CASE WHEN m.member_status < 'admin_only'::fp_admin.member_status THEN NULL ELSE :'test_hash' END,
+         CASE WHEN m.first_name IS NULL THEN NULL
+              ELSE (ARRAY['Alex','Billie','Charlie','Dana','Eli','Fenna','Gio','Hana'])[1 + m.member_id % 8] END,
+         m.disclose_first_name,
+         CASE WHEN m.last_name IS NULL THEN NULL
+              ELSE (ARRAY['Adler','Berg','Chen','Duarte','Eriksen','Fontaine','Garcia','Holm'])[1 + (m.member_id / 8) % 8] END,
+         m.disclose_last_name,
+         CASE WHEN m.nickname IS NULL THEN NULL ELSE 'nick' || m.member_id END,
+         m.disclose_nickname,
+         m.disclose_phone,
+         m.pronouns,
+         m.disclose_pronouns,
+         m.disclose_blurb,
+         m.year_deceased,
+         m.member_status,
+         m.admin_status,
+         m.invited,
+         m.last_updated,
+         m.created,
+         m.approved,
+         m.member_since,
+         m.admin_id,
+         m.gdpr_consent,
+         m.special_gender,
+         m.subscribe_ml,
+         'member-' || m.member_id,
+         NULL::smallint
+    FROM fp_admin.members m
+    JOIN seed_members s USING (member_id)
+   ORDER BY m.member_id
+) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.names (member_id, name_type, rank, name, web_link, email, phone, region_project) FROM stdin;
+COPY (
+  SELECT n.member_id, n.name_type, n.rank,
+         -- name_type is part of the string: display_name/alias rows share a unique
+         -- (member_id, name) index, so rank alone isn't enough to keep them distinct
+         'Artist ' || n.member_id || '-' || n.name_type || '-' || n.rank,
+         CASE WHEN n.web_link IS NULL AND n.name_type <> 'booking_contact' THEN NULL
+              ELSE 'https://example.test/' || n.member_id || '-' || n.rank END,
+         NULL::fp_admin.mail,
+         NULL::fp_admin.tel,
+         CASE WHEN n.region_project IS NULL THEN NULL ELSE 'Region ' || n.member_id END
+    FROM fp_admin.names n
+    JOIN seed_members s USING (member_id)
+   WHERE n.name_type <> 'link'
+   ORDER BY n.member_id, n.name_type, n.rank
+) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.names (member_id, name_type, rank, web_link) FROM stdin;
+COPY (
+  SELECT n.member_id, n.name_type, n.rank,
+         'https://example.test/' || n.member_id || '-link-' || n.rank
+    FROM fp_admin.names n
+    JOIN seed_members s USING (member_id)
+   WHERE n.name_type = 'link'
+   ORDER BY n.member_id, n.rank
+) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.geo_conn FROM stdin;
+COPY (SELECT gc.* FROM fp_admin.geo_conn gc JOIN seed_members s USING (member_id) ORDER BY 1, 2) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.fieldsgenres_conn FROM stdin;
+COPY (SELECT fc.* FROM fp_admin.fieldsgenres_conn fc JOIN seed_members s USING (member_id) ORDER BY 1, 2) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.bookmarks FROM stdin;
+COPY (
+  SELECT b.* FROM fp_admin.bookmarks b
+   WHERE b.member_id IN (SELECT member_id FROM seed_members)
+     AND b.bookmark_id IN (SELECT member_id FROM seed_members)
+   ORDER BY 1, 2
+) TO STDOUT;
+SELECT '\.';
+\qecho
+-- hist_attributes tracks real historical display_name/aliases/slug values for a member_id;
+-- left untouched this would re-leak the exact identity the members/names anonymization hides.
+-- value/value_arr are synthesized from member_id instead of the real historical content.
+-- NOTE: the synthesized value only encodes (member_id, attribute) - 2 of the table's 4 PK
+-- columns (member_id, attribute, created, value); `created` is passed through unchanged from
+-- the source, so the PK stays unique only because (member_id, attribute, created) is unique in
+-- the source today. If a future source-data change ever produced two hist_attributes rows for
+-- the same member_id/attribute with an identical `created` timestamp, the synthesized `value`
+-- would collide too and this COPY would fail on a duplicate-PK load.
+\qecho COPY fp_admin.hist_attributes (member_id, attribute, created, value, value_arr) FROM stdin;
+COPY (
+  SELECT h.member_id, h.attribute, h.created,
+         CASE h.attribute
+           WHEN 'display_name' THEN 'Artist ' || h.member_id
+           WHEN 'slug' THEN 'member-' || h.member_id
+           WHEN 'aliases' THEN 'alias' || h.member_id
+           ELSE 'value-' || h.member_id
+         END,
+         CASE WHEN h.attribute = 'aliases' THEN ARRAY['alias' || h.member_id] ELSE NULL END
+    FROM fp_admin.hist_attributes h
+    JOIN seed_members s USING (member_id)
+   ORDER BY 1, 2, 3
+) TO STDOUT;
+SELECT '\.';
+\qecho
+SELECT 'SELECT setval(pg_get_serial_sequence(''fp_admin.members'', ''member_id''), (SELECT max(member_id) FROM fp_admin.members));';
+\o
+
+-- ---------- 04_content.sql : content tables ----------
+\o db/seed/04_content.sql
+\qecho SET session_replication_role = replica;
+\qecho
+\qecho COPY fp_admin.links FROM stdin;
+COPY (SELECT * FROM fp_admin.links ORDER BY category, link_name) TO STDOUT;
+SELECT '\.';
+\qecho
+-- press.author is a real (non-member) journalist name: anonymized. article/art_link routinely
+-- name or link to a specific member (e.g. many articles are literally titled/URLed around a
+-- founding member's real public alias), which would re-identify an anonymized member the same
+-- way recording_artist/eventartists.artist would, so both are anonymized too. journal is
+-- anonymized as well: while it's nominally the publication's name (e.g. "Groove", "taz"), in
+-- practice a number of rows carry a member's real stage name/handle plus outlet (e.g.
+-- "AGF / Mixcloud", "@poemproducer / Medium") instead, so it's anonymized unconditionally rather
+-- than trusting the column's intended meaning. iso2 carries no personal data.
+\qecho COPY fp_admin.press (date, journal, article, art_link, iso2, author) FROM stdin;
+COPY (
+  SELECT p.date,
+         'Journal ' || row_number() OVER (ORDER BY p.date, p.journal, p.article),
+         'Press coverage #' || row_number() OVER (ORDER BY p.date, p.journal, p.article),
+         CASE WHEN p.art_link IS NOT NULL
+              THEN 'https://example.test/press/' || row_number() OVER (ORDER BY p.date, p.journal, p.article)
+              ELSE NULL END,
+         p.iso2,
+         CASE WHEN p.author IS NOT NULL
+              THEN 'Journalist ' || row_number() OVER (ORDER BY p.date, p.journal, p.article)
+              ELSE NULL END
+    FROM fp_admin.press p
+   ORDER BY 1, 2, 3
+) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.events FROM stdin;
+COPY (SELECT * FROM fp_admin.events ORDER BY date, event, location) TO STDOUT;
+SELECT '\.';
+\qecho
+-- eventartists.artist is frequently a member's real stage/performing name (member_id FK);
+-- anonymized so it can't be used to re-identify an anonymized member.
+\qecho COPY fp_admin.eventartists (date, event, location, rank, artist, delimiter, member_id) FROM stdin;
+COPY (
+  SELECT ea.date, ea.event, ea.location, ea.rank,
+         'Event Artist ' || ea.date || '-' || ea.rank,
+         ea.delimiter, ea.member_id
+    FROM fp_admin.eventartists ea
+   WHERE ea.member_id IS NULL
+      OR ea.member_id IN (SELECT member_id FROM seed_members)
+   ORDER BY 1, 2, 3, 4
+) TO STDOUT;
+SELECT '\.';
+\qecho
+-- fp_admin.projects has a generated column (year); explicit column list excludes it
+\qecho COPY fp_admin.projects (year_from, year_to, project, img, link, description, current) FROM stdin;
+COPY (
+  SELECT year_from, year_to, project, img, link, description, current
+    FROM fp_admin.projects
+   ORDER BY year_from, project
+) TO STDOUT;
+SELECT '\.';
+\qecho
+-- podcasts.recording_artist (often a member's real stage name, member_id FK) and
+-- description_html (a free-text artist bio, frequently containing real legal names) are
+-- anonymized. tracklist is also anonymized (array length preserved): real playlist credits
+-- routinely name the podcast's own member_id artist (e.g. self-titled tracks in their own
+-- mix), which would re-identify an anonymized member the same way recording_artist would.
+-- podcast_link is anonymized too: the real soundcloud/mixcloud URL's page names the member's
+-- real stage name one hop away (same de-anonymization risk as tracklist). comment/cover were
+-- checked against the source db (comment: exactly one non-null row, generic "support the
+-- artists on Bandcamp" text, no names; cover: always NULL) and carry no personal data.
+\qecho COPY fp_admin.podcasts (number, is_special, special_title, member_id, recording_artist, podcast_link, description_html, tracklist, comment, cover) FROM stdin;
+COPY (
+  SELECT p.number, p.is_special, p.special_title, p.member_id,
+         CASE WHEN p.recording_artist IS NOT NULL THEN 'Podcast Artist ' || p.number ELSE NULL END,
+         CASE WHEN p.podcast_link IS NOT NULL
+              THEN ('https://example.test/podcast/' || p.number)::fp_admin.link ELSE NULL END,
+         'Bio text for podcast #' || p.number || '.',
+         (SELECT array_agg('Track ' || gs || ' - Podcast Artist ' || p.number ORDER BY gs)
+            FROM generate_series(1, array_length(p.tracklist, 1)) gs),
+         p.comment, p.cover
+    FROM fp_admin.podcasts p
+   WHERE p.member_id IS NULL
+      OR p.member_id IN (SELECT member_id FROM seed_members)
+   ORDER BY 1
+) TO STDOUT;
+SELECT '\.';
+\o

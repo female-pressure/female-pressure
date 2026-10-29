@@ -16,11 +16,7 @@
     "typecheck": "next typegen && npx tsc --project tsconfig.json --noEmit",
     "db-export": "node scripts/export-db-functions.js",
     "check-media-icons": "node scripts/check-media-icons.js",
-    "generate-unaccent-map": "node scripts/generate-unaccent-map.js",
-    "migrate:up": "node-pg-migrate up",
-    "migrate:down": "node-pg-migrate down",
-    "migrate:redo": "node-pg-migrate redo",
-    "migrate:create": "node-pg-migrate create"
+    "generate-unaccent-map": "node scripts/generate-unaccent-map.js"
   },
   "dependencies": {
     "@amcharts/amcharts5": "^5.17.1",
@@ -33,7 +29,6 @@
     "js-cookie": "^3.0.7",
     "neverthrow": "^8.2.0",
     "next": "16.4",
-    "node-pg-migrate": "^8.0.4",
     "nodemailer": "^10.1.4",
     "pg": "^8.22.0",
     "pgpass": "^1.0.6",

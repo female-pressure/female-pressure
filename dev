@@ -65,12 +65,17 @@ main() {
             shift 1
             deploy "$@"
             ;;
-        migrate)
-            shift 1
-            migrate "$@"
-            ;;
         rebuild)
             rebuild "$2"
+            ;;
+        schema)
+            schema
+            ;;
+        seed-extract)
+            seed_extract
+            ;;
+        test-db)
+            test_db
             ;;
         seed)
             local dumpfile
@@ -116,7 +121,11 @@ Commands:
     test      Run tests or one particular test or test-suite
     db-export Write source code of functions, procedures, types and views
               currently defined in the database to db-sources/
-    migrate   Run migration commands: create, up, down, redo
+    schema    Dump the schema to db/schema.sql
+    seed-extract
+              Regenerate the anonymized test fixtures in db/seed/ from the dev db
+    test-db   Recreate fp_test from db/schema.sql + db/seed/, refresh the
+              materialized views and smoke-check the result
 EOF
 }
 
@@ -232,12 +241,6 @@ format() {
     run yarn format
 }
 
-migrate() {
-    local command=$1
-    shift 1
-    run yarn "migrate:$command" "$@"
-}
-
 rebuild() {
     local container=$1
 
@@ -271,6 +274,43 @@ sync() {
 
 db-export() {
     run yarn db-export
+}
+
+schema() {
+    info "Dumping schema to db/schema.sql"
+    run sh -c 'pg_dump --schema-only --no-owner --no-acl --restrict-key=fp -e "*" -n fp_admin -n geo "$PGDATABASE" > db/schema.sql'
+}
+
+seed_extract() {
+    info "Extracting anonymized seed data from $PGDATABASE to db/seed/"
+    mkdir -p db/seed
+    run psql -v ON_ERROR_STOP=1 -f scripts/extract-seed.sql
+    info "Done. Review 'git diff db/seed/' before committing."
+}
+
+test_db() {
+    info "Recreating fp_test from db/schema.sql + db/seed/"
+    run sh -c '
+        set -e
+        dropdb --if-exists fp_test
+        createdb fp_test
+        psql -d fp_test -q -v ON_ERROR_STOP=1 -f db/schema.sql
+        for f in db/seed/*.sql
+        do  echo "loading $f"
+            psql -d fp_test -q -v ON_ERROR_STOP=1 -f "$f"
+        done
+        psql -d fp_test -q -v ON_ERROR_STOP=1 \
+            -c "REFRESH MATERIALIZED VIEW fp_admin.fieldsgenres_v" \
+            -c "REFRESH MATERIALIZED VIEW geo.altnames_en" \
+            -c "REFRESH MATERIALIZED VIEW geo.geo_v"
+        members=$(psql -d fp_test -tAc "SELECT count(*) FROM fp_admin.members")
+        geo=$(psql -d fp_test -tAc "SELECT count(*) FROM geo.geo")
+        if [ "$members" -lt 20 ] || [ "$geo" -lt 100 ]
+        then echo "smoke check FAILED: members=$members geo=$geo" >&2
+            exit 1
+        fi
+        echo "fp_test ready: $members members, $geo geo rows"
+    '
 }
 
 # helpers

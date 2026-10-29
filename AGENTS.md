@@ -20,8 +20,10 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev shell` - Drop into a bash shell in the dev container
 - `./dev sync` - Sync/install JavaScript dependencies in the dev container; run it after switching to a branch whose `package.json` differs
 - `./dev rebuild [container]` - Rebuild specific container or all containers
-- `./dev migrate <command>` - node-pg-migrate wrapper (dormant: the `migrations/` folder no longer exists)
 - `./dev db-export` - Export source of database functions, procedures, types, and views to db-source/
+- `./dev schema` - Dump the schema to `db/schema.sql`
+- `./dev seed-extract` - Regenerate the anonymized fixtures in `db/seed/` from the dev db
+- `./dev test-db` - Recreate `fp_test` from `db/schema.sql` + `db/seed/`, refresh matviews, smoke-check
 - `./dev deploy <target>` - Deploy to `production` or `staging`. Not the normal path and not to be suggested: it builds from the working tree, uncommitted changes included, and runs none of the CI checks. Production deploys on merge to `main`
 
 Raw yarn scripts are in `package.json`. Prefer `./dev`, which wraps them with the right container and environment.
