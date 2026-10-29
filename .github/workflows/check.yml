@@ -26,7 +26,6 @@ jobs:
       PGHOST: localhost
       PGPORT: 5432
       PGUSER: fp_admin
-      PGPASSWORD: ci
       PGDATABASE: fp_test
       PGOPTIONS: -c search_path=fp_admin
     steps:
@@ -41,6 +40,10 @@ jobs:
           echo "ACCESS_TOKEN_SECRET=yyy" >> $GITHUB_ENV
       - name: install dependencies 
         run: yarn install
+      - name: write .pgpass
+        run: |
+          echo "localhost:5432:*:fp_admin:ci" > ~/.pgpass
+          chmod 600 ~/.pgpass
       - name: build the test database
         run: psql --version && sh scripts/test-db.sh
       - name: check source file syntax

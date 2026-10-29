@@ -1,4 +1,4 @@
-import * as pgpass from "pgpass"
+import pgpass from "pgpass"
 import { Pool, PoolClient } from "pg"
 import { logError } from "@/lib/log"
 
