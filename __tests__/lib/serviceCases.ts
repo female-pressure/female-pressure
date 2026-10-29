@@ -2,8 +2,9 @@ import { describe, expect, it } from "@jest/globals"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 // links and the medium set_web_link_sm stores for them, "web" for null. for
-// the JS copy of the rule now, for the trigger once tests reach a database.
-// the results are the same with the full media_dom
+// the JS copy of the rule here, for the trigger in
+// __tests__/db/serviceParity.test.ts, which also checks that the results are
+// the same with the full media_dom
 const domains: MediaDomain[] = [
   { smName: "bandcamp", domPart: "bandcamp" },
   { smName: "bandcamp", domPart: "bc.fm" },
