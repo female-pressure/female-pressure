@@ -27,10 +27,10 @@ COPY fp_admin.members (member_id, email, disclose_email, old_login, pw_hash, fir
 3679	member3679@example.test	private	member3679	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Hana	private	Duarte	private	nick3679	private	private	\N	private	private	\N	admin_only	superadmin	\N	2026-10-05 16:29:25.957904+02	2026-10-05 13:47:43.637561+02	2026-10-05 16:28:23.624219+02	\N	\N	t	f	\N	member-3679	\N
 \.
 
-COPY fp_admin.members (member_id, email, pw_hash, first_name, disclose_first_name, last_name, pronouns, disclose_pronouns, member_status, special_gender, slug_raw) FROM stdin;
-3680	applicant@example.test	\N	Applicant	members	Tester	\N	private	applicant	t	\N
-3681	approved@example.test	\N	Approved	members	Tester	\N	private	approved	t	\N
-3682	pronouns@example.test	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Pronouns	members	Tester	they/them/theirs	public	member	t	member-3682
+COPY fp_admin.members (member_id, email, pw_hash, first_name, disclose_first_name, last_name, pronouns, disclose_pronouns, member_status, special_gender, slug_raw, gdpr_consent) FROM stdin;
+3680	applicant@example.test	\N	Applicant	members	Tester	\N	private	applicant	t	\N	t
+3681	approved@example.test	\N	Approved	members	Tester	\N	private	approved	t	\N	t
+3682	pronouns@example.test	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Pronouns	members	Tester	they/them/theirs	public	member	t	member-3682	t
 \.
 
 COPY fp_admin.names (member_id, name_type, rank, name, web_link) FROM stdin;

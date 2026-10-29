@@ -203,12 +203,14 @@ SELECT '\.';
 -- span random_id() guesses across and break getRandomMember. The two
 -- pre-account members get no names, locations or genres; the full member gets
 -- what a profile needs.
-\qecho COPY fp_admin.members (member_id, email, pw_hash, first_name, disclose_first_name, last_name, pronouns, disclose_pronouns, member_status, special_gender, slug_raw) FROM stdin;
+\qecho COPY fp_admin.members (member_id, email, pw_hash, first_name, disclose_first_name, last_name, pronouns, disclose_pronouns, member_status, special_gender, slug_raw, gdpr_consent) FROM stdin;
 COPY (
   SELECT top.max_id + t.n,
          t.email, t.pw_hash, t.first_name, t.disclose_first_name, t.last_name,
          t.pronouns, t.disclose_pronouns, t.member_status, t.special_gender,
-         CASE WHEN t.member_status = 'member' THEN 'member-' || (top.max_id + t.n) END
+         CASE WHEN t.member_status = 'member' THEN 'member-' || (top.max_id + t.n) END,
+         -- the trigger refuses a member not invited without consent
+         true
     FROM (SELECT max(member_id) AS max_id FROM fp_admin.members) top,
          (VALUES
            -- pw_hash must be NULL below admin_only and set at or above it
