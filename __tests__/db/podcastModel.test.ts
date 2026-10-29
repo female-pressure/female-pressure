@@ -150,13 +150,13 @@ dbTests("podcastModel", () => {
         (
           await db.runQuery<{
             cover: string
-            description_html: string
+            description: string
             tracklist: string[]
             recording_artist: string
             podcast_link: string
             comment: string
           }>(
-            `SELECT cover, description_html, tracklist, recording_artist,
+            `SELECT cover, description, tracklist, recording_artist,
                     podcast_link, comment
                FROM fp_admin.podcasts WHERE number = $1 AND is_special = false`,
             [number]
@@ -175,7 +175,7 @@ dbTests("podcastModel", () => {
         member_id: memberId,
         ...editorial,
         cover: `test-cover-${suffix}.jpg`,
-        description_html: "<p>written by hand</p>",
+        description: "<p>written by hand</p>",
         tracklist: ["Track 1"],
       })
       try {
@@ -187,21 +187,21 @@ dbTests("podcastModel", () => {
         expect(await row()).toEqual({
           ...editorial,
           cover: `test-cover-${suffix}-new.jpg`,
-          description_html: "<p>written by hand</p>",
+          description: "<p>written by hand</p>",
           tracklist: ["Track 1"],
         })
 
         expect(
           await podcastModel.updatePodcastImport(number, false, {
             cover: `test-cover-${suffix}-again.jpg`,
-            description_html: "<p>imported</p>",
+            description: "<p>imported</p>",
             tracklist: ["Imported 1", "Imported 2"],
           })
         ).toBe(true)
         expect(await row()).toEqual({
           ...editorial,
           cover: `test-cover-${suffix}-again.jpg`,
-          description_html: "<p>imported</p>",
+          description: "<p>imported</p>",
           tracklist: ["Imported 1", "Imported 2"],
         })
 

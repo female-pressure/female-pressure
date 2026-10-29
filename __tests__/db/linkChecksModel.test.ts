@@ -19,14 +19,14 @@ dbTests("linkChecksModel", () => {
   const name = `admin test ${suffix}`
   let adminId: string
   let adminName: string
-  let podcast: { number: number; is_special: boolean; html: string | null }
+  let podcast: { number: number; is_special: boolean }
 
   const sources: [table: string, field: string, value: string][] = [
     ["links", "link", link],
     ["press", "art_link", link],
     ["events", "info_link", link],
     ["projects", "link", link],
-    ["podcast_desclinks", "desclink", link],
+    ["podcast_embed", "desc_link", link],
     ["names", "web_link", memberLink],
     ["staticlinks", "link", staticLink],
   ]
@@ -43,13 +43,8 @@ dbTests("linkChecksModel", () => {
                      AND d.name_type = 'display_name'
         WHERE m.admin_status IS NOT NULL ORDER BY m.member_id LIMIT 1`
     )
-    ;[podcast] = await db.runQuery<{
-      number: number
-      is_special: boolean
-      html: string | null
-    }>(
-      `SELECT number, is_special, description_html AS html
-         FROM podcasts ORDER BY number, is_special LIMIT 1`
+    ;[podcast] = await db.runQuery<{ number: number; is_special: boolean }>(
+      `SELECT number, is_special FROM podcasts ORDER BY number, is_special LIMIT 1`
     )
 
     await db.runQuery(
@@ -73,9 +68,9 @@ dbTests("linkChecksModel", () => {
       [link, name]
     )
     await db.runQuery(
-      `UPDATE podcasts SET description_html = $1
-        WHERE number = $2 AND is_special = $3`,
-      [`Bio <a href="${link}">${link}</a>`, podcast.number, podcast.is_special]
+      `INSERT INTO podcast_embed (number, is_special, desc_link, cnt)
+       VALUES ($1, $2, $3, 1)`,
+      [podcast.number, podcast.is_special, link]
     )
     await db.runQuery(
       `INSERT INTO staticlinks (link, file, cnt)
@@ -119,9 +114,9 @@ dbTests("linkChecksModel", () => {
     await db.runQuery(`DELETE FROM events WHERE event = $1`, [name])
     await db.runQuery(`DELETE FROM projects WHERE project = $1`, [name])
     await db.runQuery(
-      `UPDATE podcasts SET description_html = $1
-        WHERE number = $2 AND is_special = $3`,
-      [podcast.html, podcast.number, podcast.is_special]
+      `DELETE FROM podcast_embed
+        WHERE number = $1 AND is_special = $2 AND link = ANY($3::text[])`,
+      [podcast.number, podcast.is_special, all]
     )
     await db?.pool?.end()
   })
@@ -142,7 +137,7 @@ dbTests("linkChecksModel", () => {
         sources: [
           "events.info_link",
           "links.link",
-          "podcast_desclinks.desclink",
+          "podcast_embed.desc_link",
           "press.art_link",
           "projects.link",
         ],
@@ -156,7 +151,7 @@ dbTests("linkChecksModel", () => {
       expect(found?.podcasts).toEqual([
         expect.objectContaining({
           number: podcast.number,
-          in_description: true,
+          field: "description",
         }),
       ])
     })
@@ -265,17 +260,18 @@ dbTests("linkChecksModel", () => {
         press: 1,
         catalog: 1,
         podcastLinks: 0,
-        descriptions: 1,
+        embedded: 1,
         events: 1,
         projects: 1,
       })
 
-      const [{ html }] = await db.runQuery<{ html: string }>(
-        `SELECT description_html AS html FROM podcasts
-          WHERE number = $1 AND is_special = $2`,
-        [podcast.number, podcast.is_special]
+      // podcast_embed's trigger, once there, writes it into the description
+      const embedded = await db.runQuery<{ link: string }>(
+        `SELECT link::text FROM podcast_embed
+          WHERE number = $1 AND is_special = $2 AND desc_link = $3`,
+        [podcast.number, podcast.is_special, target]
       )
-      expect(html).toBe(`Bio <a href="${target}">${target}</a>`)
+      expect(embedded).toEqual([{ link: target }])
 
       const found = await row()
       expect(found).toMatchObject({

@@ -357,7 +357,7 @@ dbTests("member link check", () => {
           press: 0,
           catalog: 1,
           podcastLinks: 0,
-          descriptions: 0,
+          embedded: 0,
           events: 0,
           projects: 0,
           profiles: 2,
