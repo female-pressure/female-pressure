@@ -646,4 +646,149 @@ dbTests("database rules on members and their names", () => {
       })
     })
   })
+
+  describe("new members (update_members on insert)", () => {
+    let superadmin: number
+    let nonAdmin: number
+    let takenEmail: string
+
+    beforeAll(async () => {
+      ;[{ member_id: superadmin }] = await db.runQuery<{ member_id: number }>(
+        `SELECT member_id FROM members WHERE admin_status = 'superadmin'
+          ORDER BY member_id LIMIT 1`
+      )
+      ;[{ member_id: nonAdmin, email: takenEmail }] = await db.runQuery<{
+        member_id: number
+        email: string
+      }>(
+        `SELECT member_id, email FROM members
+          WHERE admin_status IS NULL AND email IS NOT NULL
+          ORDER BY member_id LIMIT 1`
+      )
+    })
+
+    // what the join form writes; each test changes one thing
+    const applicant = (changes: Record<string, unknown> = {}) => ({
+      email_tobe: "new-member@example.test",
+      first_name: "New",
+      last_name: "Member",
+      special_gender: true,
+      gdpr_consent: true,
+      email_verify_hash: "test-hash",
+      member_status: "applicant",
+      ...changes,
+    })
+    // what an invitation writes
+    const invited = (changes: Record<string, unknown> = {}) =>
+      applicant({
+        invited: "admin",
+        inviter_id: superadmin,
+        gdpr_consent: false,
+        ...changes,
+      })
+
+    const insert = (row: Record<string, unknown>) => {
+      const columns = Object.keys(row)
+      return {
+        sql: `INSERT INTO members (${columns.join(", ")})
+              VALUES (${columns.map((_, i) => `$${i + 1}`).join(", ")})
+              RETURNING email_verify_until`,
+        values: Object.values(row),
+      }
+    }
+
+    it("accepts an applicant and an invited member as the app writes them", async () => {
+      await rolledBack(async (client) => {
+        for (const row of [
+          applicant(),
+          invited({ email_tobe: "invited@example.test" }),
+        ]) {
+          const { sql, values } = insert(row)
+          const result = await client.query<{ email_verify_until: Date }>(
+            sql,
+            values
+          )
+          expect(result.rows[0].email_verify_until).not.toBeNull()
+        }
+      })
+    })
+
+    it.each([
+      [
+        "without gdpr consent",
+        () => applicant({ gdpr_consent: false }),
+        /no insert possible without gdpr_consent/,
+      ],
+      [
+        "invited with gdpr consent",
+        () => invited({ gdpr_consent: true }),
+        /invited applicant not possible with gdpr_consent/,
+      ],
+      [
+        "with year_deceased",
+        () => applicant({ year_deceased: 2020 }),
+        /Posthum new membership not possible/,
+      ],
+      [
+        "starting above applicant",
+        () => applicant({ member_status: "approved" }),
+        /must start with status applicant/,
+      ],
+      [
+        "without email_verify_hash",
+        () => applicant({ email_verify_hash: null }),
+        /without email_verify_hash|witout email_verify_hash/,
+      ],
+      [
+        "without email_tobe",
+        () => applicant({ email_tobe: null }),
+        /without email_tobe|witout email_tobe/,
+      ],
+      [
+        "without first_name",
+        () => applicant({ first_name: null }),
+        /without first_name|witout first_name/,
+      ],
+      [
+        "without last_name",
+        () => applicant({ last_name: null }),
+        /without last_name|witout last_name/,
+      ],
+      [
+        "invited without inviter",
+        () => invited({ inviter_id: null }),
+        /invited admin_only without inviter_id/,
+      ],
+      [
+        "invited by someone not superadmin",
+        () => invited({ inviter_id: nonAdmin }),
+        /is not the id of a superadmin/,
+      ],
+      [
+        "with an email already set",
+        () => applicant({ email: "set@example.test" }),
+        /on insert null is mandatory/,
+      ],
+      [
+        "with a password",
+        () => applicant({ pw_hash: "test" }),
+        /on insert null is mandatory/,
+      ],
+      [
+        "with an inviter but not invited",
+        () => applicant({ inviter_id: superadmin }),
+        /on insert null is mandatory/,
+      ],
+      [
+        "with an email_tobe that is someone's email",
+        () => applicant({ email_tobe: takenEmail }),
+        /email_tobe exists in column email/,
+      ],
+    ])("refuses a new member %s", async (_case, row, pattern) => {
+      await rolledBack(async (client) => {
+        const { sql, values } = insert(row())
+        await refused(client, sql, values, pattern)
+      })
+    })
+  })
 })
