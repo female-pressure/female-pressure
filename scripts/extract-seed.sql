@@ -107,6 +107,30 @@ SELECT '\.';
 \qecho COPY fp_admin.httpcodes (status, msg, description, triggers_retry, comment) FROM stdin;
 COPY (SELECT status, msg, description, triggers_retry, comment FROM fp_admin.httpcodes ORDER BY 1) TO STDOUT;
 SELECT '\.';
+\qecho
+\qecho COPY fp_admin.sources_cat FROM stdin;
+COPY (SELECT * FROM fp_admin.sources_cat ORDER BY 1, 2) TO STDOUT;
+SELECT '\.';
+\qecho
+\qecho COPY fp_admin.linkcheck_rules FROM stdin;
+COPY (SELECT * FROM fp_admin.linkcheck_rules ORDER BY 1) TO STDOUT;
+SELECT '\.';
+\qecho
+-- made-up hosts, one per verdict: the real ones include members' own domains. the
+-- seeded member links are on example.test, the podcast bios link to the other two
+\qecho COPY fp_admin.linkcheck_hosts (host, verdict, status_live, status_invented, probe_url, invented_url, checked_from, checked_on, location_invented) FROM stdin;
+COPY (
+  SELECT host, verdict, status_live, status_invented, probe_url::fp_admin.link,
+         invented_url::fp_admin.link, 'local', DATE '2026-10-30',
+         location_invented::fp_admin.link
+    FROM (VALUES
+      ('example.test',          'strict',   200, 404, 'https://example.test/',          'https://example.test/no-such-page',          NULL),
+      ('redirect.example.test', 'redirect', 200, 301, 'https://redirect.example.test/', 'https://redirect.example.test/no-such-page', 'https://redirect.example.test/'),
+      ('soft404.example.test',  'soft404',  200, 200, 'https://soft404.example.test/',  'https://soft404.example.test/no-such-page',  NULL)
+    ) AS h(host, verdict, status_live, status_invented, probe_url, invented_url, location_invented)
+   ORDER BY 1
+) TO STDOUT;
+SELECT '\.';
 \o
 
 -- ---------- 02_geo.sql : geo subset ----------
@@ -377,7 +401,9 @@ COPY (
          CASE WHEN p.recording_artist IS NOT NULL THEN 'Podcast Artist ' || p.number ELSE NULL END,
          CASE WHEN p.podcast_link IS NOT NULL
               THEN ('https://example.test/podcast/' || p.number)::fp_admin.link ELSE NULL END,
-         'Bio text for podcast #' || p.number || '.',
+         'Bio text for podcast #' || p.number || '. <a href="https://soft404.example.test/podcast/'
+           || p.number || '">more</a>, <a href="https://redirect.example.test/podcast/'
+           || p.number || '">old page</a>',
          (SELECT array_agg('Track ' || gs || ' - Podcast Artist ' || p.number ORDER BY gs)
             FROM generate_series(1, array_length(p.tracklist, 1)) gs),
          p.comment, p.cover
