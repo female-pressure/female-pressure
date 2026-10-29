@@ -21,7 +21,7 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev sync` - Sync/install JavaScript dependencies in the dev container; run it after switching to a branch whose `package.json` differs
 - `./dev rebuild [container]` - Rebuild specific container or all containers
 - `./dev db-export` - Export source of database functions, procedures, types, and views to db-source/
-- `./dev schema` - Dump the schema to `db/schema.sql`
+- `./dev schema` - Dump the server's schema to `db/schema.sql`
 - `./dev seed-extract` - Regenerate the anonymized fixtures in `db/seed/` from the dev db
 - `./dev test-db` - Recreate `fp_test` from `db/schema.sql` + `db/seed/`, refresh matviews, smoke-check
 - `./dev test-db run` - The same, then run all tests against `fp_test`, database suites included

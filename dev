@@ -47,6 +47,15 @@ require_env() {
     fi
 }
 
+require_production_env() {
+    if [ -z "$PRODUCTION_PORT" ] || [ -z "$PRODUCTION_HOST" ] || [ -z "$PRODUCTION_USER" ]
+    then
+        error 'please set environment variables PRODUCTION_HOST, PRODUCTION_PORT and PRODUCTION_USER'
+        error 'to enable the connection to the server.'
+        exit $ERROR
+    fi
+}
+
 
 main() {
     require_env
@@ -121,7 +130,7 @@ Commands:
     test      Run tests or one particular test or test-suite
     db-export Write source code of functions, procedures, types and views
               currently defined in the database to db-sources/
-    schema    Dump the schema to db/schema.sql
+    schema    Dump the server's schema to db/schema.sql
     seed-extract
               Regenerate the anonymized test fixtures in db/seed/ from the dev db
     test-db   Recreate fp_test from db/schema.sql + db/seed/, refresh the
@@ -158,12 +167,7 @@ seed() {
 
     if [ ! -f "db/$dumpfile" ]
     then
-        if [ -z "$PRODUCTION_PORT" ] || [ -z "$PRODUCTION_HOST" ] || [ -z "$PRODUCTION_USER" ]
-        then
-            error 'please set environment variables PRODUCTION_HOST, PRODUCTION_PORT and PRODUCTION_USER'
-            error 'to enable the connection to the server hosting the database dumps.'
-            exit $ERROR
-        fi
+        require_production_env
 
         if [ -z "$dumpfile" ]
         then
@@ -277,9 +281,14 @@ db-export() {
     run yarn db-export
 }
 
+# the views left out serve the project docs, not the app
 schema() {
-    info "Dumping schema to db/schema.sql"
-    run sh -c 'pg_dump --schema-only --no-owner --no-acl --restrict-key=fp -e "*" -n fp_admin -n geo "$PGDATABASE" > db/schema.sql'
+    require_production_env
+    info "Dumping the server's schema to db/schema.sql"
+    local tmp
+    tmp=$(mktemp)
+    run_remote 'pg_dump -h localhost -U fp_admin -d fp_db_p --schema-only --no-owner --no-acl --restrict-key=fp -e "*" -n fp_admin -n geo -T fp_admin.db_functions -T fp_admin.db_tables -T fp_admin.db_types' > "$tmp"
+    mv "$tmp" db/schema.sql
 }
 
 seed_extract() {
