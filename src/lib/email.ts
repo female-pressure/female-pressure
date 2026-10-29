@@ -14,7 +14,11 @@ async function sendMail(to: string, email: Email) {
     text,
   }
 
-  if (process.env.NODE_ENV !== "production") {
+  // MAIL_LOG_ONLY: the e2e build, a production build without a mail server
+  if (
+    process.env.NODE_ENV !== "production" ||
+    process.env.MAIL_LOG_ONLY === "1"
+  ) {
     // eslint-disable-next-line no-console
     console.log(message)
     return

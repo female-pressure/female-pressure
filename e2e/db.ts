@@ -37,6 +37,25 @@ export const clearLock = (memberId: string) =>
     [memberId]
   )
 
+// the seed's synthetic applicant as a join request an admin can approve: a
+// verified address and a web link; reset, so a retry finds it pending again
+export async function prepareApplicant(memberId: string) {
+  await withoutTriggers(
+    `UPDATE fp_admin.members
+        SET member_status = 'applicant', approved = NULL, account_hash = NULL,
+            account_until = NULL, email_verified = '2026-01-01 00:00:00+01'
+      WHERE member_id = $1`,
+    [memberId]
+  )
+  await db().query(
+    `INSERT INTO fp_admin.names (member_id, name_type, rank, web_link)
+     SELECT $1, 'link', 1, 'https://example.test/applicant'
+      WHERE NOT EXISTS (SELECT FROM fp_admin.names
+                         WHERE member_id = $1 AND name_type = 'link')`,
+    [memberId]
+  )
+}
+
 export async function addAliases(memberId: string, aliases: string[]) {
   for (const alias of aliases) {
     await db().query(
