@@ -142,8 +142,8 @@ dbTests("POST /api/auth/login and /api/auth/logout", () => {
   let unverifiedEmail: string
 
   // Fixture for the two tests that need a real signed-in session (cookie
-  // set, session row created): every one of the 28 seeded members has
-  // `email_verified IS NULL` (confirmed against fp_test directly), so the
+  // set, session row created): every seeded member but the browser tests'
+  // two personas has `email_verified IS NULL`, so the
   // real fp-auth plugin would take its "redirect to verify-email" branch
   // for all of them, never reaching session creation. Rather than mutate a
   // shared seeded row's email_verified (blocked anyway by the
@@ -254,6 +254,7 @@ dbTests("POST /api/auth/login and /api/auth/logout", () => {
     const rows = await db.runQuery<{ email: string }>(
       `SELECT email FROM members
         WHERE member_status > 'approved' AND pw_hash IS NOT NULL
+          AND email_verified IS NULL
      ORDER BY member_id LIMIT 1`,
       []
     )

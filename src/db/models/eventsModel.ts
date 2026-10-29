@@ -53,7 +53,7 @@ const getEvents = async ({
              , e.info
              , e.info_link
              , e.start_word
-             , a.lineup
+             , COALESCE(a.lineup, '[]'::jsonb) AS lineup
              ${withVersion ? `, ${EVENT_VERSION_SQL} AS version` : ""}
         FROM events e
         LEFT JOIN (

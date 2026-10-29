@@ -342,4 +342,5 @@ COPY fp_admin.hist_attributes (member_id, attribute, created, value, value_arr) 
 3679	slug	2026-10-05 16:29:25.957904+02	member-3679	\N
 \.
 
+UPDATE fp_admin.members SET email_verified = '2026-01-01 00:00:00+01' WHERE email IN ('member1@example.test', 'pronouns@example.test');
 SELECT setval(pg_get_serial_sequence('fp_admin.members', 'member_id'), (SELECT max(member_id) FROM fp_admin.members));

@@ -56,3 +56,69 @@ jobs:
         env:
           DB_TESTS: "1"
         run: yarn test
+
+  # the browser tests (e2e/) against the production build on the test database
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15.19
+        env:
+          POSTGRES_USER: fp_admin
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: fp_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: fp_admin
+      PGDATABASE: fp_test
+      PGOPTIONS: -c search_path=fp_admin
+      APP_SECRET_KEY: xxx
+      BETTER_AUTH_SECRET: yyy
+      BASE_URL: http://localhost:3000
+      NEXT_PUBLIC_BASE_URL: http://localhost:3000
+      BETTER_AUTH_URL: http://localhost:3000
+      E2E_BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'yarn'
+      - name: install dependencies
+        run: yarn install
+      - name: write .pgpass
+        run: |
+          echo "localhost:5432:*:fp_admin:ci" > ~/.pgpass
+          chmod 600 ~/.pgpass
+      - name: build the test database
+        run: sh scripts/test-db.sh
+      - name: build the app
+        run: yarn build
+      - name: start the app
+        run: |
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+          cd .next/standalone && PORT=3000 nohup node server.js > /tmp/server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3000 && exit 0; sleep 1; done
+          tail -50 /tmp/server.log
+          exit 1
+      - name: install the browser
+        run: npx playwright install --with-deps chromium
+      - name: run the browser tests
+        run: npx playwright test
+      - name: keep the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report
+            e2e/test-results

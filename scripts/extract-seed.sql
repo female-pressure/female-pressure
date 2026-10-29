@@ -326,6 +326,8 @@ COPY (
 ) TO STDOUT;
 SELECT '\.';
 \qecho
+-- the browser tests' personas (e2e/helpers.ts): logging in needs a verified address
+SELECT 'UPDATE fp_admin.members SET email_verified = ''2026-01-01 00:00:00+01'' WHERE email IN (''member1@example.test'', ''pronouns@example.test'');';
 SELECT 'SELECT setval(pg_get_serial_sequence(''fp_admin.members'', ''member_id''), (SELECT max(member_id) FROM fp_admin.members));';
 \o
 
@@ -367,15 +369,16 @@ COPY (SELECT * FROM fp_admin.events ORDER BY date, event, location) TO STDOUT;
 SELECT '\.';
 \qecho
 -- eventartists.artist is frequently a member's real stage/performing name (member_id FK);
--- anonymized so it can't be used to re-identify an anonymized member.
+-- anonymized so it can't be used to re-identify an anonymized member. every artist is kept,
+-- so every event has its lineup; an unseeded member's artist loses the member_id.
 \qecho COPY fp_admin.eventartists (date, event, location, rank, artist, delimiter, member_id) FROM stdin;
 COPY (
   SELECT ea.date, ea.event, ea.location, ea.rank,
          'Event Artist ' || ea.date || '-' || ea.rank,
-         ea.delimiter, ea.member_id
+         ea.delimiter,
+         CASE WHEN ea.member_id IN (SELECT member_id FROM seed_members)
+              THEN ea.member_id END
     FROM fp_admin.eventartists ea
-   WHERE ea.member_id IS NULL
-      OR ea.member_id IN (SELECT member_id FROM seed_members)
    ORDER BY 1, 2, 3, 4
 ) TO STDOUT;
 SELECT '\.';

@@ -37,6 +37,22 @@ services:
       && chmod 600 "$$HOME/.pgpass"
       && sleep infinity'
 
+  # browser tests (./dev e2e): playwright's browsers don't run on alpine. it
+  # shares the app's network, so the build started there is on localhost
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.64.1-noble
+    profiles: [e2e]
+    network_mode: service:app
+    ipc: host
+    init: true
+    working_dir: /workspace
+    environment:
+      E2E_BASE_URL: http://localhost:3001
+    volumes:
+      - type: bind
+        source: ..
+        target: /workspace
+
   db:
     restart: always
     user: postgres

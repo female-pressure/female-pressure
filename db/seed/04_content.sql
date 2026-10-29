@@ -556,13 +556,47 @@ COPY fp_admin.events FROM stdin;
 \.
 
 COPY fp_admin.eventartists (date, event, location, rank, artist, delimiter, member_id) FROM stdin;
+2024-10-08	female:pressure	radio orange	1	Event Artist 2024-10-08-1	\N	\N
+2024-10-21	female:pressure	refuge worldwide	1	Event Artist 2024-10-21-1	\N	\N
+2024-11-12	female:pressure	radio orange	1	Event Artist 2024-11-12-1	\N	\N
+2024-11-18	female:pressure	refuge worldwide	1	Event Artist 2024-11-18-1	\N	\N
+2026-01-13	female:pressure	radio orange	1	Event Artist 2026-01-13-1	\N	\N
+2026-02-10	female:pressure	radio orange	1	Event Artist 2026-02-10-1	\N	\N
+2026-03-02	female:pressure	refuge worldwide	1	Event Artist 2026-03-02-1	\N	\N
+2026-03-10	female:pressure	radio orange	1	Event Artist 2026-03-10-1	\N	\N
+2026-03-23	female:pressure	refuge worldwide	1	Event Artist 2026-03-23-1	\N	\N
+2026-04-14	female:pressure	radio orange	1	Event Artist 2026-04-14-1	\N	\N
+2026-04-27	female:pressure	refuge worldwide	1	Event Artist 2026-04-27-1	\N	\N
+2026-05-12	female:pressure	radio orange	1	Event Artist 2026-05-12-1	\N	\N
+2026-05-25	female:pressure	refuge worldwide	1	Event Artist 2026-05-25-1	\N	\N
+2026-06-09	female:pressure	radio orange	1	Event Artist 2026-06-09-1	\N	\N
+2026-06-22	female:pressure	refuge worldwide	1	Event Artist 2026-06-22-1	\N	\N
+2026-07-14	female:pressure	radio orange	1	Event Artist 2026-07-14-1	\N	\N
 2026-07-23	polyphonic garden	maaya	1	Event Artist 2026-07-23-1	, 	\N
 2026-07-23	polyphonic garden	maaya	2	Event Artist 2026-07-23-2	, 	\N
+2026-07-23	polyphonic garden	maaya	3	Event Artist 2026-07-23-3	 & 	\N
 2026-07-23	polyphonic garden	maaya	4	Event Artist 2026-07-23-4	, 	\N
 2026-07-23	polyphonic garden	maaya	5	Event Artist 2026-07-23-5	, 	1
+2026-07-23	polyphonic garden	maaya	6	Event Artist 2026-07-23-6	 live, 	\N
 2026-07-23	polyphonic garden	maaya	7	Event Artist 2026-07-23-7	\N	\N
+2026-07-27	female:pressure	refuge worldwide	1	Event Artist 2026-07-27-1	\N	\N
+2026-08-11	female:pressure	radio orange	1	Event Artist 2026-08-11-1	\N	\N
+2026-08-24	female:pressure	refuge worldwide	1	Event Artist 2026-08-24-1	\N	\N
+2026-09-08	female:pressure	radio orange	1	Event Artist 2026-09-08-1	\N	\N
+2026-09-11	female:pressure at gängeviertel	fabrique	1	Event Artist 2026-09-11-1	, 	\N
+2026-09-11	female:pressure at gängeviertel	fabrique	2	Event Artist 2026-09-11-2	, 	\N
+2026-09-11	female:pressure at gängeviertel	fabrique	3	Event Artist 2026-09-11-3	, 	\N
 2026-09-11	female:pressure at gängeviertel	fabrique	4	Event Artist 2026-09-11-4	, 	\N
+2026-09-11	female:pressure at gängeviertel	fabrique	5	Event Artist 2026-09-11-5	, 	\N
 2026-09-11	female:pressure at gängeviertel	fabrique	6	Event Artist 2026-09-11-6	\N	\N
+2026-09-28	female:pressure	refuge worldwide	1	Event Artist 2026-09-28-1	\N	\N
+2026-10-13	female:pressure	radio orange	1	Event Artist 2026-10-13-1	\N	\N
+2026-10-26	female:pressure	refuge worldwide	1	Event Artist 2026-10-26-1	\N	\N
+2026-11-10	female:pressure	radio orange	1	Event Artist 2026-11-10-1	\N	\N
+2026-11-23	female:pressure	refuge worldwide	1	Event Artist 2026-11-23-1	\N	\N
+2026-12-08	female:pressure	radio orange	1	Event Artist 2026-12-08-1	\N	\N
+2026-12-21	female:pressure	refuge worldwide	1	Event Artist 2026-12-21-1	 , exact date to be confirmed	\N
+2027-01-11	female:pressure	radio orange	1	Event Artist 2027-01-11-1	\N	\N
 \.
 
 COPY fp_admin.projects (year_from, year_to, project, img, link, description, current) FROM stdin;

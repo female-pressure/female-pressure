@@ -86,6 +86,10 @@ main() {
         test-db)
             test_db "$2"
             ;;
+        e2e)
+            shift 1
+            e2e "$@"
+            ;;
         seed)
             local dumpfile
             if [ ! 0 == "$(find db -iname "*.sql" | wc -l)" ]
@@ -136,6 +140,8 @@ Commands:
     test-db   Recreate fp_test from db/schema.sql + db/seed/, refresh the
               materialized views and smoke-check the result
               With "run": then run all tests against it, database suites included
+    e2e       Recreate fp_test, build the app against it and run the browser
+              tests (e2e/); arguments go to playwright, e.g. e2e/auth.spec.ts
 EOF
 }
 
@@ -304,6 +310,41 @@ test_db() {
     if [ "$1" = run ]
     then run sh -c 'DB_TESTS=1 PGDATABASE=fp_test yarn test'
     fi
+}
+
+# the production build on port 3001, beside a running yarn dev; the browser
+# runs in the playwright container, which shares the app's network
+e2e() {
+    local url=http://localhost:3001
+    e2e_stop
+    test_db
+
+    info "Building the app against fp_test"
+    run sh -c "PGDATABASE=fp_test BASE_URL=$url NEXT_PUBLIC_BASE_URL=$url yarn build"
+    run sh -c 'cp -r .next/static .next/standalone/.next/static && ln -sfn /workspace/public .next/standalone/public'
+
+    info "Starting the build on $url"
+    # exec keeps the pid: next renames its process, so pkill can't find it
+    docker compose exec -d app sh -c "cd .next/standalone && echo \$\$ > /tmp/e2e-server.pid && exec env PGDATABASE=fp_test PORT=3001 HOSTNAME=0.0.0.0 BASE_URL=$url BETTER_AUTH_URL=$url node server.js > /tmp/e2e-server.log 2>&1"
+    if ! run sh -c "for i in \$(seq 1 30); do wget -qO /dev/null http://127.0.0.1:3001 && exit 0; sleep 1; done; exit 1"
+    then
+        error "the build did not start, its log:"
+        run tail -50 /tmp/e2e-server.log
+        e2e_stop
+        exit "$ERROR"
+    fi
+
+    info "Running the browser tests"
+    local rc=0
+    docker compose --profile e2e run --rm playwright npx playwright test "$@" || rc=$?
+
+    e2e_stop
+    return $rc
+}
+
+e2e_stop() {
+    info "Stopping the e2e build, if one is running"
+    run sh -c 'if [ -f /tmp/e2e-server.pid ]; then kill "$(cat /tmp/e2e-server.pid)" 2>/dev/null; rm -f /tmp/e2e-server.pid; fi; true'
 }
 
 # helpers
