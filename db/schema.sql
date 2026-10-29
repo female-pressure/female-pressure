@@ -467,6 +467,28 @@ COMMENT ON FUNCTION fp_admin.check_ml_requests() IS 'trigger function to check i
 
 
 --
+-- Name: get_embed_links(text); Type: FUNCTION; Schema: fp_admin; Owner: -
+--
+
+CREATE FUNCTION fp_admin.get_embed_links(embed_txt text) RETURNS TABLE(ret_link text, ret_cnt smallint)
+    LANGUAGE plpgsql
+    AS $$
+begin
+	return query
+	select emb_link, count(*)::smallint
+	from (select (regexp_matches(embed_txt, 'href="(http[^"]+)"', 'g'))[1] as emb_link) x
+	group by emb_link;
+end$$;
+
+
+--
+-- Name: FUNCTION get_embed_links(embed_txt text); Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON FUNCTION fp_admin.get_embed_links(embed_txt text) IS 'returns a table of distinct embedded external href links (ret_link) and the occurrencies of that link in the embed_txt (ret_cnt)';
+
+
+--
 -- Name: lt_unaccent(text); Type: FUNCTION; Schema: fp_admin; Owner: -
 --
 
