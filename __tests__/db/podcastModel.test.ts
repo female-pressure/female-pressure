@@ -139,4 +139,80 @@ dbTests("podcastModel", () => {
       }
     })
   })
+
+  // a re-import writes only what it imports, so editorial work survives it
+  describe("updatePodcastImport", () => {
+    it("writes the cover alone, or with the text, and nothing else", async () => {
+      const suffix = uniqueSuffix()
+      const number = 900000 + Math.floor(Math.random() * 90000)
+      const memberId = await anyMemberId()
+      const row = async () =>
+        (
+          await db.runQuery<{
+            cover: string
+            description_html: string
+            tracklist: string[]
+            recording_artist: string
+            podcast_link: string
+            comment: string
+          }>(
+            `SELECT cover, description_html, tracklist, recording_artist,
+                    podcast_link, comment
+               FROM fp_admin.podcasts WHERE number = $1 AND is_special = false`,
+            [number]
+          )
+        )[0]
+      const editorial = {
+        recording_artist: `Test Artist ${suffix}`,
+        podcast_link: "https://example.test/podcast",
+        comment: "edited by hand",
+      }
+
+      await podcastModel.insertPodcast({
+        number,
+        is_special: false,
+        special_title: null,
+        member_id: memberId,
+        ...editorial,
+        cover: `test-cover-${suffix}.jpg`,
+        description_html: "<p>written by hand</p>",
+        tracklist: ["Track 1"],
+      })
+      try {
+        expect(
+          await podcastModel.updatePodcastImport(number, false, {
+            cover: `test-cover-${suffix}-new.jpg`,
+          })
+        ).toBe(true)
+        expect(await row()).toEqual({
+          ...editorial,
+          cover: `test-cover-${suffix}-new.jpg`,
+          description_html: "<p>written by hand</p>",
+          tracklist: ["Track 1"],
+        })
+
+        expect(
+          await podcastModel.updatePodcastImport(number, false, {
+            cover: `test-cover-${suffix}-again.jpg`,
+            description_html: "<p>imported</p>",
+            tracklist: ["Imported 1", "Imported 2"],
+          })
+        ).toBe(true)
+        expect(await row()).toEqual({
+          ...editorial,
+          cover: `test-cover-${suffix}-again.jpg`,
+          description_html: "<p>imported</p>",
+          tracklist: ["Imported 1", "Imported 2"],
+        })
+
+        expect(
+          await podcastModel.updatePodcastImport(number, true, {
+            cover: `test-cover-${suffix}-none.jpg`,
+          })
+        ).toBe(false)
+      } finally {
+        await podcastModel.deletePodcast(number, false)
+      }
+    })
+  })
 })
