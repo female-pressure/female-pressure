@@ -17,6 +17,8 @@ const config: Config = {
     "^@/(.*)$": "<rootDir>/src/$1",
   },
   roots: ["__tests__"],
+  // the database suites share one fp_test, so they run one file at a time
+  ...(process.env.DB_TESTS === "1" ? { maxWorkers: 1 } : {}),
 }
 
 // createJestConfig is exported this way to ensure that next/jest can load the
