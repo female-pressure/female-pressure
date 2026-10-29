@@ -16,16 +16,13 @@ psql -d fp_test -q -v ON_ERROR_STOP=1 \
     -c "REFRESH MATERIALIZED VIEW geo.altnames_en" \
     -c "REFRESH MATERIALIZED VIEW geo.geo_v"
 
-# what production fills by itself: the static links (loaded as deploy does), the
-# podcast description links (a trigger, off while the seeds load) and the link
-# check's sources
+# what production fills by itself: the static links (loaded as deploy does) and
+# the link check's sources
 links=$(mktemp)
 node scripts/extract-static-links.js > "$links"
 psql -d fp_test -q -v ON_ERROR_STOP=1 \
     -c "\\copy fp_admin.staticlinks (link, file, cnt) from '$links'"
 rm "$links"
-psql -d fp_test -q -v ON_ERROR_STOP=1 \
-    -c "UPDATE fp_admin.podcasts SET description_html = description_html"
 PGDATABASE=fp_test node -e \
     'import("./scripts/deployment/linkcheck/db.ts").then((db) => db.refreshSources())'
 members=$(psql -d fp_test -tAc "SELECT count(*) FROM fp_admin.members")
@@ -37,9 +34,9 @@ fi
 psql -d fp_test -q -v ON_ERROR_STOP=1 -f scripts/validate-fks.sql
 
 # every table needs rows: a new one fails here until extract-seed.sql seeds it or
-# it joins this list
+# it joins this list. podcast_embed until its trigger fills it
 empty_ok="fp_admin.bookmarks fp_admin.legacy_del fp_admin.linkcheck_changes fp_admin.log fp_admin.ml_requests
-    fp_admin.sessions geo.admin1_help geo.hierarchy geo.lastupdate"
+    fp_admin.podcast_embed fp_admin.sessions geo.admin1_help geo.hierarchy geo.lastupdate"
 empty=$(psql -d fp_test -tA -v ON_ERROR_STOP=1 -c "
     SELECT n.nspname || '.' || c.relname
       FROM pg_class c

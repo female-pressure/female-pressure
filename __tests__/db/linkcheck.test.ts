@@ -50,84 +50,6 @@ dbTests("link check: the database side", () => {
       (await db.runQuery<{ n: string }>(query, values))[0]?.n ?? Number.NaN
     )
 
-  describe("podcast description links (triggers)", () => {
-    let podcast: { number: number; is_special: boolean; html: string | null }
-
-    beforeAll(async () => {
-      ;[podcast] = await db.runQuery<{
-        number: number
-        is_special: boolean
-        html: string | null
-      }>(
-        `SELECT number, is_special, description_html AS html
-           FROM podcasts ORDER BY number, is_special LIMIT 1`
-      )
-    })
-
-    afterAll(async () => {
-      await db.runQuery(
-        `UPDATE podcasts SET description_html = $1
-          WHERE number = $2 AND is_special = $3`,
-        [podcast.html, podcast.number, podcast.is_special]
-      )
-    })
-
-    const setHtml = (html: string) =>
-      db.runQuery(
-        `UPDATE podcasts SET description_html = $1
-          WHERE number = $2 AND is_special = $3`,
-        [html, podcast.number, podcast.is_special]
-      )
-
-    const desclinks = () =>
-      db.runQuery<{ desclink: string; cnt: number }>(
-        `SELECT desclink, cnt FROM podcast_desclinks
-          WHERE number = $1 AND is_special = $2 ORDER BY desclink`,
-        [podcast.number, podcast.is_special]
-      )
-
-    it("fills podcast_desclinks from the description, counting repeats", async () => {
-      await setHtml(
-        '<a href="https://example.test/a">a</a> <a href="https://example.test/a">a</a> <a href="https://example.test/b">b</a>'
-      )
-      expect(await desclinks()).toEqual([
-        { desclink: "https://example.test/a", cnt: 2 },
-        { desclink: "https://example.test/b", cnt: 1 },
-      ])
-    })
-
-    it("carries a changed desclink into the description", async () => {
-      await db.runQuery(
-        `UPDATE podcast_desclinks SET desclink = 'https://example.test/a2'
-          WHERE number = $1 AND is_special = $2
-            AND desclink = 'https://example.test/a'`,
-        [podcast.number, podcast.is_special]
-      )
-      const [{ html }] = await db.runQuery<{ html: string }>(
-        `SELECT description_html AS html FROM podcasts
-          WHERE number = $1 AND is_special = $2`,
-        [podcast.number, podcast.is_special]
-      )
-      expect(html.match(/example\.test\/a2"/g)).toHaveLength(2)
-      expect(html).not.toContain('example.test/a"')
-    })
-
-    it("refuses a direct insert", async () => {
-      await expect(
-        db.runQuery(
-          `INSERT INTO podcast_desclinks (number, is_special, desclink, cnt)
-           VALUES ($1, $2, 'https://example.test/c', 1)`,
-          [podcast.number, podcast.is_special]
-        )
-      ).rejects.toThrow(/can only be done by trigger/)
-    })
-
-    it("empties podcast_desclinks when the links are gone", async () => {
-      await setHtml("no links any more")
-      expect(await desclinks()).toEqual([])
-    })
-  })
-
   describe("refreshSources", () => {
     it("takes every source in, and every distinct link into linkchecks", async () => {
       const sources = await db.runQuery<{ source: string }>(
@@ -138,7 +60,6 @@ dbTests("link check: the database side", () => {
         expect.arrayContaining([
           "links.link",
           "names.web_link",
-          "podcast_desclinks.desclink",
           "podcasts.podcast_link",
           "projects.link",
           "staticlinks.link",

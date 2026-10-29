@@ -9856,53 +9856,56 @@ COPY fp_admin.httpcodes (status, msg, description, triggers_retry, comment) FROM
 \.
 
 COPY fp_admin.sources_cat FROM stdin;
-events	info_link	link	f	f	f	\N
-events	loc_link	link	f	f	f	\N
-links	link	link	t	f	f	\N
-names	web_link	link	f	f	f	\N
-podcast_desclinks	desclink	link	t	f	f	\N
-podcasts	podcast_link	link	f	f	f	\N
-press	art_link	link	f	f	f	\N
-projects	link	text	f	f	f	^/project
-staticlinks	link	link	t	f	f	\N
+events	info_link	link	t	\N
+events	loc_link	link	t	\N
+links	link	link	t	\N
+names	web_link	link	t	\N
+podcast_embed	comment_link	link	t	\N
+podcast_embed	desc_link	link	t	\N
+podcast_embed	track_link	link	t	\N
+podcasts	podcast_link	link	t	\N
+press	art_link	link	t	\N
+projects	link	text	t	^/
+staticlinks	link	link	f	\N
 \.
 
 COPY fp_admin.linkcheck_rules FROM stdin;
-bandcamp-canonical	t	2026-10-28
-bandcamp-embedded-player	t	2026-10-28
-bandcamp-not-found	t	2026-10-28
-behance-oembed	t	2026-10-28
-blogspot-feed	t	2026-10-28
-bluesky-resolvehandle	t	2026-10-28
-discogs-api	t	2026-10-28
-facebook-csp	t	2026-10-28
-facebook-graph	t	2026-10-28
-flickr-status	t	2026-10-28
-github-api	t	2026-10-28
-host-default	t	2026-10-28
-imdb-suggestion	t	2026-10-28
-instagram-document-only	t	2026-10-27
-instagram-embed-account	t	2026-10-28
-instagram-policy-set	t	2026-10-27
+bandcamp-canonical	t	2026-10-29
+bandcamp-embedded-player	t	2026-10-29
+bandcamp-not-found	t	2026-10-29
+behance-oembed	t	2026-10-29
+blogspot-feed	t	2026-10-29
+bluesky-resolvehandle	t	2026-10-29
+discogs-api	t	2026-10-29
+facebook-csp	t	2026-10-29
+facebook-graph	t	2026-10-29
+flickr-status	t	2026-10-29
+github-api	t	2026-10-29
+host-default	t	2026-10-29
+imdb-suggestion	t	2026-10-29
+instagram-document-only	t	2026-10-28
+instagram-embed-account	t	2026-10-29
+instagram-policy-set	t	2026-10-28
 linkedin-status	t	2026-10-26
-linktree-status	t	2026-10-28
-mixcloud-genre-status	t	2026-10-28
-mixcloud-oembed	t	2026-10-28
-residentadvisor-graphql	t	2026-10-28
-reverbnation-status	t	2026-10-28
-soundcloud-oembed	t	2026-10-28
-soundcloud-profile-status	t	2026-10-28
-spotify-oembed	t	2026-10-28
-tiktok-oembed	t	2026-10-27
-tumblr-avatar	t	2026-10-28
-vimeo-oembed	t	2026-10-28
-vimeo-profile-status	t	2026-10-28
-wikipedia-api	t	2026-10-28
-wordpress-not-found	t	2026-10-28
-wordpress-status	t	2026-10-28
-x-status	t	2026-10-28
-youtube-channel-status	t	2026-10-28
-youtube-oembed	t	2026-10-28
+linktree-status	t	2026-10-29
+mixcloud-genre-status	t	2026-10-29
+mixcloud-oembed	t	2026-10-29
+residentadvisor-graphql	t	2026-10-29
+reverbnation-status	t	2026-10-29
+soundcloud-oembed	t	2026-10-29
+soundcloud-profile-status	t	2026-10-29
+spotify-oembed	t	2026-10-29
+tiktok-oembed	t	2026-10-29
+tumblr-avatar	t	2026-10-29
+vimeo-oembed	t	2026-10-29
+vimeo-profile-status	t	2026-10-29
+wayback-status	t	2026-10-29
+wikipedia-api	t	2026-10-29
+wordpress-not-found	t	2026-10-29
+wordpress-status	t	2026-10-29
+x-status	t	2026-10-29
+youtube-channel-status	t	2026-10-29
+youtube-oembed	t	2026-10-29
 \.
 
 COPY fp_admin.linkcheck_hosts (host, verdict, status_live, status_invented, probe_url, invented_url, checked_from, checked_on, location_invented) FROM stdin;
