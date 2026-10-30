@@ -6,6 +6,7 @@ import { connection } from "next/server"
 import { cacheLife } from "next/cache"
 
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import FempressAnchorRedirect from "@/components/shared/FempressAnchorRedirect"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import PublicEmail from "@/components/shared/PublicEmail"
@@ -69,6 +70,7 @@ export default async function AboutPage() {
   return (
     <>
       <ScrollToTopOnMount />
+      <FempressAnchorRedirect />
       <div className="contentWidth">
         <section>
           <h1>about</h1>

@@ -111,6 +111,21 @@ export default async (
           destination: "/projects/die-vorspielservice",
           permanent: true,
         },
+        {
+          source: "/fempress.html",
+          destination: "/about",
+          permanent: true,
+        },
+        {
+          source: "/eventguidelines.html",
+          destination: "/event-guidelines",
+          permanent: true,
+        },
+        {
+          source: "/coc.html",
+          destination: "/code-of-conduct",
+          permanent: true,
+        },
       ]
     },
   }
