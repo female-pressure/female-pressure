@@ -73,6 +73,10 @@ to fetch the dump.
 ./dev check
 ```
 
+With server access set up (PRODUCTION_HOST, PRODUCTION_PORT, PRODUCTION_USER),
+it also compares the server's schema with db/schema.sql and lists the objects
+that differ.
+
 ### Test your code
 
 ```sh
@@ -105,12 +109,14 @@ synchronize the project dependencies with your dev-container.
 ## Deployment
 
 CI/CD runs on github actions. Every push runs the checks: format, lint,
-typecheck and tests. Pull requests run the checks only; they are not
-deployed anywhere.
+typecheck, the tests including the database suites, and the browser tests,
+both against a test database built from db/schema.sql and db/seed/. Pull
+requests run the checks only; they are not deployed anywhere.
 
 Every merge to main deploys to production: the checks run again, the app is
 built, and ./deploy production copies the release to the server and restarts
-it through monit.
+it through monit. Before that, ./deploy production compares the server's schema
+with db/schema.sql and stops if they differ.
 
 Besides the release, ./deploy uploads scripts/deployment and the static links
 list to ~/prod/deployment on the server, outside public_html. The folder is
@@ -171,6 +177,39 @@ Filename usually follows the pattern `2024-11-01.fp_db_p.sql` and are announced 
 ```
 ./dev seed <filename>
 ```
+
+### Schema and test data
+
+db/schema.sql is the structure of the production database, dumped from the
+server. db/seed/ holds anonymized test data, extracted from the local database.
+Together they build the test database fp_test, which the database tests and the
+browser tests run against, locally and in the github checks. Building it needs
+neither server access nor member data.
+
+```
+./dev schema          # dump the server's schema to db/schema.sql
+./dev schema check    # compare only, list the objects that differ
+./dev seed-extract    # regenerate db/seed/ from the local database
+./dev test-db         # recreate fp_test from db/schema.sql + db/seed/
+./dev test-db run     # the same, then run all tests against it
+```
+
+When the structure changes on the server:
+
+1. ./dev schema, then check git diff db/schema.sql
+2. if tables changed: ./dev seed, then ./dev seed-extract, check git diff db/seed/
+3. ./dev test-db run, fix what fails
+4. commit
+
+### Browser tests
+
+```
+./dev e2e [playwright arguments]
+```
+
+Recreates fp_test, builds the app against it on port 3001, beside the dev
+server, and runs the playwright tests in e2e/ in their own container. Mails are
+only logged. To run one file: ./dev e2e e2e/auth.spec.ts
 
 ### Schema snapshot
 

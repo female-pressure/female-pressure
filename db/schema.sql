@@ -816,6 +816,32 @@ end $$;
 
 
 --
+-- Name: replace_embed_link(text, text, text); Type: FUNCTION; Schema: fp_admin; Owner: -
+--
+
+CREATE FUNCTION fp_admin.replace_embed_link(embed_txt text, old_link text, new_link text) RETURNS text
+    LANGUAGE plpgsql
+    AS $$
+begin
+	-- replace all occurrencies of "old_link" with "new_link"
+	embed_txt := replace(embed_txt, '"' || old_link || '"', '"' || new_link || '"');
+	-- replace all occurrencies of >old_link< or >old_link without protocol< with >new_link without protocol<
+	return regexp_replace(embed_txt, 
+						'>(https?://)?' || regexp_replace(old_link, 'https?://', '') || '<',
+						'>' || regexp_replace(new_link, 'https?://', '') || '<', 'g');
+end$$;
+
+
+--
+-- Name: FUNCTION replace_embed_link(embed_txt text, old_link text, new_link text); Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON FUNCTION fp_admin.replace_embed_link(embed_txt text, old_link text, new_link text) IS 'returns the text with the embedded links where the old_link is replaced with the new_link.
+two replacements are done: 1) all occurrencies of old_link in doublequotes are replaced with new_link in doublequotes.
+2) all occurrencies of old_link, with or without protocol, in angel brackets, are replaced with new_link without protocol, in angel brackets. >https://example.com< is replaced with >example.com< (this will be in almost all cases the content of an a tag)';
+
+
+--
 -- Name: set_web_link_sm(); Type: FUNCTION; Schema: fp_admin; Owner: -
 --
 
@@ -1611,68 +1637,6 @@ COMMENT ON FUNCTION fp_admin.update_members() IS 'trigger function to check cons
 	on update of slug into hist_attributes,
 	on update of member_status to member into ml_requests if subscribe_ml is set (does not apply to member_status admin_only),
 	on approval and on delete into log: fields are member_id, action = ''delete row'', reason, actor, display_name, web_link, member_status, admin_status, inviter_id, admin_id (set if app updated it before delete), created, approved, member_since, email, email_tobe, first_name, last_name, nickname, special_gender, gender_explain, join_motive, leave_motive, subscribe_ml, workfields, comment';
-
-
---
--- Name: update_podcast_desclinks(); Type: FUNCTION; Schema: fp_admin; Owner: -
---
-
-CREATE FUNCTION fp_admin.update_podcast_desclinks() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-/* to be called after insert/update of description_html, but not if the update was triggered */
-declare
-	comp_rec record;
-begin
-	if TG_OP <> all('{INSERT, UPDATE}') or TG_TABLE_NAME <> 'podcasts'::name or TG_WHEN <> 'AFTER' then
-		raise exception 'trigger function update_podcast_desclinks is supposed to be called after insert/update of description_html on table podcasts';
-	elsif pg_trigger_depth() > 1 and TG_OP = 'INSERT' then
-		raise exception 'no trigger is supposed to insert into table podcasts';
-	elsif pg_trigger_depth() > 1 then
-		-- nothing to do if a trigger updates the description_html and nothing else
-		comp_rec = OLD;
-		comp_rec.description_html = NEW.description_html;
-		if comp_rec is distinct from NEW then
-			raise exception 'a trigger may only update a podcasts.description_html, no other fields';
-		end if;
-		return null;	
-	end if;
-	-- the normal case: a user updates an existing podcast or adds a new one
-	-- delete possible entries in podcast_desclinks for this podcast
-	delete from podcast_desclinks where number = NEW.number and is_special = NEW.is_special;
-	-- return if no description_html
-	if NEW.description_html is null then 
-		return null;
-	elsif NEW.description_html !~ 'href="(http[^"]+)"' then
-		return null;
-	end if;
-	-- insert all links into table podcast_desclinks
-	insert into podcast_desclinks (number, is_special, desclink, cnt)
-	select number, is_special, desclink, count(*) as cnt
-	from (
-		select number
-			, is_special
-			, (regexp_matches(description_html, 'href="(http[^"]+)"', 'g'))[1] as desclink
-		from podcasts
-		where number = NEW.number
-		and is_special = NEW.is_special
-	) l group by number, is_special, desclink
-	;
-	-- return
-	return null;
-end$$;
-
-
---
--- Name: FUNCTION update_podcast_desclinks(); Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON FUNCTION fp_admin.update_podcast_desclinks() IS 'to be called after insert/update of description_html. updates table podcast_desclinks with the links in the respective description_html.
-the update is only done if the podcast update was not done by trigger - see trigger update_description_html.
-if a link cannot be inserted (because it violates a constraint of the datatype link) an error is thrown
-if for whatever reason table podcast_desclinks is to be re generated then execute the following statements:
-truncate podcast_desclinks;
-update podcasts set description_html = description_html where description_html is not null;';
 
 
 --

@@ -78,7 +78,7 @@ main() {
             rebuild "$2"
             ;;
         schema)
-            schema
+            schema "$2"
             ;;
         seed-extract)
             seed_extract
@@ -135,6 +135,7 @@ Commands:
     db-export Write source code of functions, procedures, types and views
               currently defined in the database to db-sources/
     schema    Dump the server's schema to db/schema.sql
+              With "check": only compare it with db/schema.sql
     seed-extract
               Regenerate the anonymized test fixtures in db/seed/ from the dev db
     test-db   Recreate fp_test from db/schema.sql + db/seed/, refresh the
@@ -208,6 +209,10 @@ check() {
     run yarn test
     # needs the local database, so it runs here and not in the github check
     run yarn check-media-icons
+    if [ -n "$PRODUCTION_HOST" ] && [ -n "$PRODUCTION_PORT" ] && [ -n "$PRODUCTION_USER" ]
+    then schema check
+    else info "No server access set up, skipping the schema check"
+    fi
 }
 
 run_tests() {
@@ -287,14 +292,44 @@ db-export() {
     run yarn db-export
 }
 
-# the views left out serve the project docs, not the app
 schema() {
     require_production_env
-    info "Dumping the server's schema to db/schema.sql"
     local tmp
     tmp=$(mktemp)
-    run_remote 'pg_dump -h localhost -U fp_admin -d fp_db_p --schema-only --no-owner --no-acl --restrict-key=fp -e "*" -n fp_admin -n geo -T fp_admin.db_functions -T fp_admin.db_tables -T fp_admin.db_types' > "$tmp"
-    mv "$tmp" db/schema.sql
+    run_remote sh -s < scripts/dump-schema.sh > "$tmp"
+    if [ "$1" != check ]
+    then
+        info "Dumping the server's schema to db/schema.sql"
+        mv "$tmp" db/schema.sql
+        return
+    fi
+    info "Comparing the server's schema with db/schema.sql"
+    if ! cmp -s db/schema.sql "$tmp"
+    then
+        error "The server's schema differs from db/schema.sql:"
+        schema_objects db/schema.sql "$tmp" >&2
+        rm -f "$tmp"
+        error "Run ./dev schema to get the differences (git diff db/schema.sql), then ./dev test-db run"
+        exit "$ERROR"
+    fi
+    rm -f "$tmp"
+}
+
+# the objects that differ between two pg_dump files, by their "-- Name:"
+# headers: + only in the second, - only in the first, ~ changed
+schema_objects() {
+    awk '
+        FNR == 1 { file++; name = "header" }
+        /^-- Name: / { split(substr($0, 10), part, "; "); name = substr(part[2], 7) " " part[1] }
+        { text[file, name] = text[file, name] $0 "\n"; seen[name] = 1 }
+        END {
+            for (n in seen) {
+                if (!((1, n) in text)) print "+ " n
+                else if (!((2, n) in text)) print "- " n
+                else if (text[1, n] != text[2, n]) print "~ " n
+            }
+        }
+    ' "$1" "$2" | sort -k2
 }
 
 seed_extract() {

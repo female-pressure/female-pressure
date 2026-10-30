@@ -8,7 +8,7 @@ This project uses a custom `./dev` script for development tasks:
 
 - `./dev` - Start the Next.js development server with Turbopack (equivalent to `yarn dev`)
 - `./dev setup` - Initial setup of dev containers and dependencies (creates .envrc, builds containers, installs dependencies)
-- `./dev check` - Run format check, linting, typecheck, and tests
+- `./dev check` - Run format check, linting, typecheck, and tests; with server access also `./dev schema check`
 - `./dev knip` - Find unused files, dependencies, and exports (knip)
 - `./dev test [module]` - Run tests (optionally for a specific module)
 - `./dev build` - Build the application for production with Turbopack
@@ -22,9 +22,11 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev rebuild [container]` - Rebuild specific container or all containers
 - `./dev db-export` - Export source of database functions, procedures, types, and views to db-source/
 - `./dev schema` - Dump the server's schema to `db/schema.sql`
+- `./dev schema check` - Compare the server's schema with `db/schema.sql` without writing; lists the objects that differ
 - `./dev seed-extract` - Regenerate the anonymized fixtures in `db/seed/` from the dev db
 - `./dev test-db` - Recreate `fp_test` from `db/schema.sql` + `db/seed/`, refresh matviews, smoke-check
 - `./dev test-db run` - The same, then run all tests against `fp_test`, database suites included
+- `./dev e2e [args]` - Recreate `fp_test`, build the app against it on port 3001 and run the playwright tests in `e2e/`; arguments go to playwright
 - `./dev deploy <target>` - Deploy to `production` or `staging`. Not the normal path and not to be suggested: it builds from the working tree, uncommitted changes included, and runs none of the CI checks. Production deploys on merge to `main`
 
 Raw yarn scripts are in `package.json`. Prefer `./dev`, which wraps them with the right container and environment.
@@ -171,7 +173,8 @@ Two rules that are deliberate and easy to trip over:
 - **Package Manager**: Yarn (version pinned in the `packageManager` field)
 - **Deployment**: the `./deploy` script, run by GitHub Actions. Production deploys on every merge to `main`; staging only when `deploy to staging` is dispatched by hand. Running `./deploy` by hand is for rollback (`./deploy production rollback`) or when Actions is unavailable, never for ordinary deploys
 - **`~/prod/deployment`**: besides the release, `./deploy` uploads `scripts/deployment` and the static links list (`staticlinks.txt`) there, outside `public_html`, and replaces the folder as a whole, so nothing in it is edited on the server. It holds the link check (`scripts/deployment/linkcheck`), which a cron job runs through `linkcheck/linkcheck.sh`
-- **Remote Access**: production server access is required for database dumps (PRODUCTION_HOST, PRODUCTION_PORT, PRODUCTION_USER)
+- **Schema check**: `./deploy production` first compares the server's schema with `db/schema.sql` (the dump in `scripts/dump-schema.sh`, shared with `./dev schema`) and stops on any difference. Fix: `./dev schema`, `git diff db/schema.sql`, `./dev seed` + `./dev seed-extract` if tables changed, `./dev test-db run`, commit
+- **Remote Access**: production server access is required for database dumps, `./dev schema` and the schema check (PRODUCTION_HOST, PRODUCTION_PORT, PRODUCTION_USER)
 
 ### Assets
 
