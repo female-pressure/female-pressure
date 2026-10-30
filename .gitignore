@@ -12,6 +12,7 @@ package-lock.json
 # database dumps and keys
 db/*.sql
 !db/schema.sql
+db/stage/
 db/*.pem
 db/password.txt
 

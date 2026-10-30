@@ -176,8 +176,12 @@ the existing database.
 Filename usually follows the pattern `2024-11-01.fp_db_p.sql` and are announced in slack.
 
 ```
-./dev seed <filename>
+./dev seed [<filename>]   # the given dump, else the newest local one, else the newest on the server
+./dev seed stage          # the newest dump of the stage database on the server, kept in db/stage/
 ```
+
+Stage dumps belong to the stage database's own user fp_admin_s; ./dev seed stage
+switches the owner to the local fp_admin while loading.
 
 ### Schema and test data
 
@@ -190,6 +194,8 @@ neither server access nor member data.
 ```
 ./dev schema          # dump the server's schema to db/schema.sql
 ./dev schema check    # compare only, list the objects that differ
+./dev schema stage    # the same two from the stage database
+./dev schema check stage
 ./dev seed-extract    # regenerate db/seed/ from the local database
 ./dev test-db         # recreate fp_test from db/schema.sql + db/seed/
 ./dev test-db run     # the same, then run all tests against it

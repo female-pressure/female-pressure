@@ -15,14 +15,16 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev fix` - Format code with prettier (alias for `./dev format`)
 - `./dev format` - Format code with prettier
 - `./dev start` / `./dev stop` - Start or stop docker containers
-- `./dev seed [filename]` - Load database dump from production server (auto-detects latest if not specified)
+- `./dev seed [filename]` - Load a production dump: the given file, else the newest local dump, else the newest on the server
+- `./dev seed stage [filename]` - Load a stage dump, by default the newest on the server; kept in `db/stage/`, owner `fp_admin_s` mapped to the local `fp_admin` while loading
 - `./dev psql` - Access PostgreSQL shell in the dev container
 - `./dev shell` - Drop into a bash shell in the dev container
 - `./dev sync` - Sync/install JavaScript dependencies in the dev container; run it after switching to a branch whose `package.json` differs
 - `./dev rebuild [container]` - Rebuild specific container or all containers
 - `./dev db-export` - Export source of database functions, procedures, types, and views to db-source/
-- `./dev schema` - Dump the server's schema to `db/schema.sql`
-- `./dev schema check` - Compare the server's schema with `db/schema.sql` without writing; lists the objects that differ
+- `./dev schema` - Dump the production schema to `db/schema.sql`
+- `./dev schema check` - Compare the production schema with `db/schema.sql` without writing; lists the objects that differ
+- `./dev schema stage`, `./dev schema check stage` - The same with the stage database
 - `./dev seed-extract` - Regenerate the anonymized fixtures in `db/seed/` from the dev db
 - `./dev test-db` - Recreate `fp_test` from `db/schema.sql` + `db/seed/`, refresh matviews, smoke-check
 - `./dev test-db run` - The same, then run all tests against `fp_test`, database suites included
@@ -174,7 +176,7 @@ Two rules that are deliberate and easy to trip over:
 - **Deployment**: the `./deploy` script, run by GitHub Actions. Production deploys on every merge to `main`; staging only when `deploy to staging` is dispatched by hand. Running `./deploy` by hand is for rollback (`./deploy production rollback`) or when Actions is unavailable, never for ordinary deploys
 - **`~/prod/deployment`**: `./deploy` uploads the repo's `deployment` folder and the static links list (`staticlinks.txt`) there, outside `public_html`, and replaces the folder as a whole, so nothing in it is edited on the server. `scripts/` holds what cron runs: the link check (`scripts/linkcheck/linkcheck.sh`) and `scripts/maintenance.sh`; staging gets no `scripts/`. `maintenance-pages/` holds the two pages shown while the app is down, linked from `public_html/<env>` by symlinks
 - **Schema check**: `./deploy production` first compares the server's schema with `db/schema.sql` (the dump in `scripts/dump-schema.sh`, shared with `./dev schema`) and stops on any difference. Fix: `./dev schema`, `git diff db/schema.sql`, `./dev seed` + `./dev seed-extract` if tables changed, `./dev test-db run`, commit
-- **Remote Access**: production server access is required for database dumps, `./dev schema` and the schema check (PRODUCTION_HOST, PRODUCTION_PORT, PRODUCTION_USER)
+- **Remote Access**: production server access is required for database dumps (production and stage), `./dev schema` and the schema check (PRODUCTION_HOST, PRODUCTION_PORT, PRODUCTION_USER)
 
 ### Assets
 
