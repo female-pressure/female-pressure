@@ -296,7 +296,7 @@ schema() {
     require_production_env
     local tmp
     tmp=$(mktemp)
-    run_remote sh -s < scripts/dump-schema.sh > "$tmp"
+    run_remote "sh -s" < scripts/dump-schema.sh > "$tmp"
     if [ "$1" != check ]
     then
         info "Dumping the server's schema to db/schema.sql"

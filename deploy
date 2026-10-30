@@ -136,7 +136,7 @@ check-schema() {
 
     local tmp
     tmp=$(mktemp)
-    run-remote sh -s < scripts/dump-schema.sh > "$tmp"
+    run-remote "sh -s" < scripts/dump-schema.sh > "$tmp"
     if ! diff -u db/schema.sql "$tmp"
     then rm -f "$tmp"
          error "the server's schema differs from db/schema.sql: run ./dev schema and ./dev test-db run"
