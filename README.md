@@ -118,10 +118,11 @@ built, and ./deploy production copies the release to the server and restarts
 it through monit. Before that, ./deploy production compares the server's schema
 with db/schema.sql and stops if they differ.
 
-Besides the release, ./deploy uploads scripts/deployment and the static links
-list to ~/prod/deployment on the server, outside public_html. The folder is
-replaced as a whole on every deploy, so nothing in it is edited on the server.
-It holds the link check, which a cron job runs from there.
+Besides the release, ./deploy uploads the deployment folder and the static
+links list to ~/prod/deployment on the server, outside public_html. The folder
+is replaced as a whole on every deploy, so nothing in it is edited on the
+server. It holds the scripts cron runs (the link check and maintenance.sh)
+and the maintenance pages, which public_html links to. Staging gets no scripts.
 
 A staging deploy is manual: Actions -> deploy to staging -> Run workflow,
 from any branch. It runs the same checks and build, then ./deploy staging.

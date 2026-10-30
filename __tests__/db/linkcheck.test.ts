@@ -7,10 +7,10 @@ import { execFileSync } from "node:child_process"
 const dbTests = process.env.DB_TESTS === "1" ? describe : describe.skip
 
 // the link check runner's db.ts, run as on the server: node strips its types
-// (the root tsconfig leaves scripts/deployment out). sets and maps come back as
+// (the root tsconfig leaves deployment out). sets and maps come back as
 // arrays and objects
 function runner<T = unknown>(fn: string, ...args: unknown[]): T {
-  const code = `import("./scripts/deployment/linkcheck/db.ts").then((db) => {
+  const code = `import("./deployment/scripts/linkcheck/db.ts").then((db) => {
     const value = db[${JSON.stringify(fn)}](...${JSON.stringify(args)})
     process.stdout.write(JSON.stringify(value ?? null, (_, v) =>
       v instanceof Set ? [...v] : v instanceof Map ? Object.fromEntries(v) : v))

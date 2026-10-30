@@ -1,10 +1,10 @@
 #!/bin/bash
-# the nightly link check, called by cron from ~/<env>/deployment/linkcheck.
+# the nightly link check, called by cron from ~/<env>/deployment/scripts/linkcheck.
 # errors are mailed with the end of the log, a finished run with its summary
 set -uo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-envdir="$(cd "$here/../.." && pwd)"
+envdir="$(cd "$here/../../.." && pwd)"
 log="$envdir/logs/linkcheck.log"
 addr=error@femalepressure.net
 report=links@femalepressure.net

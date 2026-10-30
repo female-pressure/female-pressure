@@ -130,7 +130,7 @@ const page = `<!DOCTYPE HTML>
 <main class="docs-page">
 \t<h1>link check rules</h1>
 \t<p>Every rule the runner knows, by medium. A link goes through the rules of its medium in this order: API rules first, then website rules, each by its order. The first rule that concludes decides. A link no rule is for goes to the host default. The rules conclude alive or dead, shown on the admin pages as ok or broken. Many API rules ask a platform's oEmbed service. These words are explained in the overview's <a href="linkcheck.html#terminology">terminology</a>.</p>
-\t<p>This page is written by <code>scripts/deployment/linkcheck/rules-page.ts</code> from the rule files and the table <code>linkcheck_rules</code>. Changes made by hand are lost the next time it runs.</p>
+\t<p>This page is written by <code>deployment/scripts/linkcheck/rules-page.ts</code> from the rule files and the table <code>linkcheck_rules</code>. Changes made by hand are lost the next time it runs.</p>
 
 \t<table>
 \t\t<tr><td><strong>rule</strong></td><td><strong>medium</strong></td><td><strong>kind</strong></td><td><strong>concludes</strong></td><td><strong>active</strong></td><td><strong>last passed</strong></td></tr>

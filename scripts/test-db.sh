@@ -24,7 +24,7 @@ psql -d fp_test -q -v ON_ERROR_STOP=1 \
     -c "\\copy fp_admin.staticlinks (link, file, cnt) from '$links'"
 rm "$links"
 PGDATABASE=fp_test node -e \
-    'import("./scripts/deployment/linkcheck/db.ts").then((db) => db.refreshSources())'
+    'import("./deployment/scripts/linkcheck/db.ts").then((db) => db.refreshSources())'
 members=$(psql -d fp_test -tAc "SELECT count(*) FROM fp_admin.members")
 geo=$(psql -d fp_test -tAc "SELECT count(*) FROM geo.geo")
 if [ "$members" -lt 20 ] || [ "$geo" -lt 100 ]

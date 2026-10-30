@@ -77,7 +77,6 @@ deploy() {
     setup-remote
     copy-files
     copy-deployment
-    copy-maintenance-pages
     load-static-links
     swap-deployment
     switch-alias
@@ -183,15 +182,19 @@ copy-files() {
 }
 
 
-# scripts/deployment and the static links list, outside the release: uploaded
+# deployment and the static links list, outside the release: uploaded
 # beside ~/<env>/deployment and swapped in after the load, so nothing renamed or
 # removed in the repo stays behind
 copy-deployment() {
-    log "copy scripts/deployment and the static links"
+    log "copy deployment and the static links"
 
     run-remote "rm -rf $deploy_dir.new"
-    transfer-dir scripts/deployment "$deploy_dir.new"
-    run-remote "chmod 755 $deploy_dir.new/linkcheck/linkcheck.sh"
+    transfer-dir deployment "$deploy_dir.new"
+    # the cron scripts are for production only
+    if [ "$target" = production ]
+    then run-remote "chmod 755 $deploy_dir.new/scripts/linkcheck/linkcheck.sh $deploy_dir.new/scripts/maintenance.sh"
+    else run-remote "rm -rf $deploy_dir.new/scripts"
+    fi
     # absent when the build did not write one - not worth failing a deploy for
     if [ -f staticlinks.txt ]
     then transfer-file staticlinks.txt "$deploy_dir.new/staticlinks.txt"
@@ -223,13 +226,6 @@ load-static-links() {
     # newline here, and psql's flags must stay on one line. one transaction: a
     # failed copy must not leave the table empty
     run-remote "cd $deploy_dir.new && . $remote_config_dir/env && psql -v ON_ERROR_STOP=1 --single-transaction -c 'truncate fp_admin.staticlinks' -c '\\copy fp_admin.staticlinks (link, file, cnt) from staticlinks.txt'"
-}
-
-
-copy-maintenance-pages() {
-    log "copy maintenance pages"
-
-    transfer-dir maintenance-pages "$remote_root"
 }
 
 
