@@ -3,7 +3,11 @@ name: run tests and checks
 env:
   NODE_VERSION: '24.14.0'
 
-on: [push, workflow_call]
+# main gets its checks from deploy.yml, which calls this before deploying
+on:
+  push:
+    branches-ignore: [main]
+  workflow_call:
 
 jobs:
   check:
