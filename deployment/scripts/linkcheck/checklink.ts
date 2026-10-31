@@ -1,5 +1,6 @@
 import type { Failure } from "./ask.ts"
 import { decide, type Asked, type Decision, type Queue } from "./decide.ts"
+import { isChallenge } from "./judge.ts"
 import type { Answer, HostVerdict } from "./rule.ts"
 import { applies, type NamedRule } from "./rules.ts"
 
@@ -48,6 +49,8 @@ export interface Outcome {
   // nothing decided while a rule that applies sat the run out: the row keeps
   // what the last run that could ask wrote
   keep: boolean
+  // a bot check answered instead of the page: kept like an outage
+  challenged: boolean
 }
 
 // the first rule with a result decides. status and redirects come from the
@@ -90,6 +93,7 @@ function outcome(
     location: seen ? movedTo(seen) : null,
     checkTs: new Date().toISOString(),
     keep: held && !decided,
+    challenged: tried.some(([, d]) => !!d.answer && isChallenge(d.answer)),
   }
 }
 

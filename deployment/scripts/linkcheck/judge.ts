@@ -1,4 +1,4 @@
-import type { Judgement } from "./rule.ts"
+import type { Hop, Judgement } from "./rule.ts"
 
 // 200 alive, 404 or 400 dead. anything else, a refusal included, concludes
 // nothing: rule C2. the status is the evidence, since an api-decided link
@@ -17,6 +17,11 @@ export const outages = [502, 503, 504]
 
 export const isOutage = (status: number | null) =>
   status !== null && outages.includes(status)
+
+// fastly's bot check: a 200 page with a challenge cookie instead of the page
+// asked for [bandcamp track and album pages, 2026-10-30]
+export const isChallenge = ({ hops }: { hops: Hop[] }) =>
+  hops.some((hop) => !!hop.headers.get("set-cookie")?.includes("_fs_ch_"))
 
 // a site that declined to answer, was down, or no answer at all: rule C2
 export const isRefusal = (status: number | null) =>

@@ -1,5 +1,6 @@
 import type { Rule } from "../rule.ts"
 import { bandcampTarget, bare } from "../bandcamp.ts"
+import { isChallenge } from "../judge.ts"
 
 const rule: Rule = {
   medium: "bandcamp",
@@ -25,7 +26,9 @@ const rule: Rule = {
       bare(served).split("/")[0] === bare(asked).split("/")[0]
     return {
       result: status === 200 && own ? "alive" : null,
-      evidence: `${status} ${canonical ?? "no canonical"}`,
+      evidence: isChallenge({ hops })
+        ? `${status} bot check`
+        : `${status} ${canonical ?? "no canonical"}`,
     }
   },
   testLinks: {

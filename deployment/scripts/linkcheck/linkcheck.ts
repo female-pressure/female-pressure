@@ -138,13 +138,15 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
   down.forEach((i, n) => (first[i] = again[n] as Outcome))
   const outcomes = guardNotFound(first)
   // a refusal never replaces a result the other location decided, an outage
-  // no result at all, while max_catalog's linkchecks / result holds it
+  // or a bot check no result at all, while max_catalog's linkchecks / result
+  // holds it
   const held = outcomes.map(
     (o, i) =>
       !o.keep &&
       !!rows[i]?.resultFrom &&
       o.result === null &&
       (isOutage(o.status) ||
+        o.challenged ||
         (rows[i]?.resultFrom !== from && isRefusal(o.status)))
   )
   // 5. the results
