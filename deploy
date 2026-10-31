@@ -44,6 +44,7 @@ main() {
     remote_install_dir="$remote_root/_versions/$(date +%F_%H-%M)"
     remote_config_dir="$remote_home/$config_env/config"
     deploy_dir="$remote_home/$config_env/deployment"
+    changes_dir="$remote_home/$config_env/postgres/changes"
 
     case "$command" in deploy|rollback)
             "$command" "$target"
@@ -61,6 +62,9 @@ main() {
 }
 
 
+# production: the app only when something outside db/ changed since the live
+# version; pending change scripts run on their own, or together with the app
+# behind the maintenance page. staging: the app, as always
 deploy() {
     log "start deploying $branch to $target"
 
@@ -68,25 +72,133 @@ deploy() {
     local duration
 
     SECONDS=0
+    app_changed=1
+    pending=''
+    [ "$target" != production ] || find-changes
 
-    [ "$target" != production ] || check-schema
+    if [ -z "$pending" ]
+    then
+        [ "$target" != production ] || check-schema
+        if [ -z "$app_changed" ]
+        then
+            log "no app change and no pending change script: nothing to deploy"
+            return
+        fi
+    fi
+
     notify ":sparkles: $USER started deploy to *$target* on [$host]\nbranch $branch\nrevision $revision"
     echo
 
-    [ -n "$skip_build" ] || build-local
-    setup-remote
-    copy-files
-    copy-deployment
-    load-static-links
-    swap-deployment
-    switch-alias
-    restart-app
+    if [ -n "$app_changed" ]
+    then
+        [ -n "$skip_build" ] || build-local
+        setup-remote
+        copy-files
+        copy-deployment
+    fi
+
+    if [ -n "$pending" ]
+    then
+        [ -z "$app_changed" ] || maintenance-on
+        apply-changes
+        check-schema
+    fi
+
+    if [ -n "$app_changed" ]
+    then
+        load-static-links
+        swap-deployment
+        switch-alias
+        restart-app
+        maintenance-off
+    fi
 
     duration=$SECONDS
     notify ":beer: Finished $target to [$host]\nDuration *$((duration / 60))m and $((duration % 60))s*."
 
     echo
     log 'done!'
+}
+
+
+# sets app_changed (empty when only files in db/ changed since the live version,
+# whose commit the last app deploy wrote to REVISION) and pending (the scripts in
+# db/change/ whose checksum production hasn't recorded, one per line)
+find-changes() {
+    local live changed applied f
+    live=$(run-remote "cat $remote_root/current/REVISION 2>/dev/null" || true)
+    if [ -n "$live" ] && git cat-file -e "$live^{commit}" 2>/dev/null
+    then
+        changed=$(git diff --name-only "$live" HEAD)
+        if [ -z "$changed" ] || ! grep -qv '^db/' <<< "$changed"
+        then app_changed=''
+        fi
+        log "live version $live, app changed: $([ -n "$app_changed" ] && echo yes || echo no)"
+    else
+        log "live version unknown, deploying the app"
+    fi
+
+    ls db/change/*.sql > /dev/null 2>&1 || return 0
+    applied=$(run-remote ". $remote_config_dir/env && psql -tA -v ON_ERROR_STOP=1 -c 'SELECT checksum FROM fp_admin.db_deployments'")
+    for f in db/change/*.sql
+    do
+        grep -qx "$(sha256 "$f")" <<< "$applied" || pending="$pending$f"$'\n'
+    done
+    [ -z "$pending" ] || log "pending change scripts:"$'\n'"$pending"
+}
+
+
+# all pending scripts in one transaction, each followed by its db_deployments
+# row; scripts and output (deploy_<date>_<hhmm>.log) stay in changes_dir
+apply-changes() {
+    local f name args='' log_file
+    log_file="deploy_$(date +%F_%H%M).log"
+    log "apply the change scripts"
+
+    run-remote "mkdir -p $changes_dir"
+    while read -r f
+    do
+        [ -n "$f" ] || continue
+        name=${f##*/}
+        transfer-file "$f" "$changes_dir/$name"
+        args="$args -c '\\echo == $name' -f $name -c \"INSERT INTO fp_admin.db_deployments (version, checksum, file) VALUES ('${name:0:15}', '$(sha256 "$f")', '$name')\""
+    done <<< "$pending"
+    run-remote "cd $changes_dir && . $remote_config_dir/env && psql -v ON_ERROR_STOP=1 --single-transaction$args > $log_file 2>&1; status=\$?; cat $log_file; exit \$status"
+    scripts_applied=1
+}
+
+
+maintenance-on() {
+    log "maintenance page on"
+    run-remote "touch $remote_root/maintenance.flag"
+    maintenance_on=1
+}
+
+# only a flag this deploy set
+maintenance-off() {
+    [ -n "$maintenance_on" ] || return 0
+    log "maintenance page off"
+    run-remote "rm -f $remote_root/maintenance.flag"
+    maintenance_on=''
+}
+
+# a failed deploy takes its maintenance page down again unless the change
+# scripts were applied: then database and app may not fit together
+on-exit() {
+    local status=$?
+    [ "$status" -ne 0 ] && [ -n "$maintenance_on" ] || return 0
+    if [ -n "$scripts_applied" ]
+    then >&2 echo -e "${red}the change scripts were applied, the deploy failed afterwards: the maintenance page stays on until it's fixed${neutral}"
+    else maintenance-off
+         log "production unchanged"
+    fi
+}
+
+sha256() {
+    if command -v sha256sum > /dev/null
+    then sha256sum "$1"
+    else shasum -a 256 "$1"
+    fi | cut -d ' ' -f 1
 }
 
 rollback() {
@@ -152,6 +264,8 @@ setup-remote() {
     run-remote "[ -f $remote_config_dir/env ]" \
         || error "no env file at $remote_config_dir/env on $host"
     run-remote "cp $remote_config_dir/env $remote_install_dir/.env.local"
+    # the next deploy compares with this commit
+    run-remote "echo $(git rev-parse HEAD) > $remote_install_dir/REVISION"
 }
 
 
@@ -311,5 +425,11 @@ notify() {
         curl -X POST "$slack_webhook" --data "{\"text\": \"$text\", \"icon_emoji\": \":rocket:\"}"
 }
 
+
+app_changed=1
+pending=''
+maintenance_on=''
+scripts_applied=''
+trap on-exit EXIT
 
 main "$@"

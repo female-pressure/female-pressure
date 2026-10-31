@@ -141,7 +141,9 @@ Commands:
     db-export Write source code of functions, procedures, types and views
               currently defined in the database to db-sources/
     schema    Dump the production schema to db/schema.sql
-              With "check": only compare it with db/schema.sql, comments ignored
+              With "check": only compare it with db/schema.sql, comments ignored;
+              while change scripts in db/change/ are pending, stage with
+              db/schema.sql and production with db/schema.sql on main
               With "stage": the stage schema instead
     seed-extract
               Regenerate the anonymized test fixtures in db/seed/ from the dev db
@@ -295,6 +297,17 @@ check_not_applied() {
     done
 }
 
+# the scripts in db/change/ whose checksum production hasn't recorded, in order
+pending_changes() {
+    local applied f
+    ls db/change/*.sql > /dev/null 2>&1 || return 0
+    applied=$(applied_checksums)
+    for f in db/change/*.sql
+    do
+        grep -qx "$(sha256 "$f")" <<< "$applied" || echo "$f"
+    done
+}
+
 # the checksums of the change scripts production has applied
 applied_checksums() {
     run_remote ". ~/prod/config/env && psql -tA -v ON_ERROR_STOP=1 -c 'SELECT checksum FROM fp_admin.db_deployments'"
@@ -311,19 +324,15 @@ catalog_tables="fp_admin.categories fp_admin.fieldsgenres fp_admin.hist_catalog
 # local database, which holds the frozen stage state after ./dev seed stage
 rehearse() {
     require_production_env
-    local applied f sum name pending='' args='' dump start t a b differ=
-    applied=$(applied_checksums)
-    for f in db/change/*.sql
-    do
-        [ -f "$f" ] || continue
-        sum=$(sha256 "$f")
-        grep -qx "$sum" <<< "$applied" && continue
-        pending="$pending $f"
-        name=${f##*/}
-        args="$args -f $f -c \"INSERT INTO fp_admin.db_deployments (version, checksum, file) VALUES ('${name:0:15}', '$sum', '$name')\""
-    done
+    local f name pending args='' dump start t a b differ=''
+    pending=$(pending_changes)
     [ -n "$pending" ] || { info "No scripts in db/change/ that production hasn't applied"; return; }
-    info "Pending:$pending"
+    while read -r f
+    do
+        name=${f##*/}
+        args="$args -f $f -c \"INSERT INTO fp_admin.db_deployments (version, checksum, file) VALUES ('${name:0:15}', '$(sha256 "$f")', '$name')\""
+    done <<< "$pending"
+    info "Pending: $(tr '\n' ' ' <<< "$pending")"
 
     mkdir -p db/rehearse
     rm -f db/rehearse/*.sql
@@ -488,33 +497,57 @@ db-export() {
     run yarn db-export
 }
 
-# ./dev schema [check] [stage]
+# ./dev schema [check] [stage]. "check" alone, while change scripts are
+# pending: stage against db/schema.sql (it holds the stage state then), and
+# production against db/schema.sql on main (unchanged until the deploy)
 schema() {
-    local mode=dump env=prod hint='' arg tmp
+    local mode=dump env='' arg tmp
     for arg in "$@"
     do
         case $arg in
             check) mode=check ;;
-            stage) env=stage; hint=" stage" ;;
+            stage) env=stage ;;
             *) error "unknown argument: $arg"; exit "$ERROR" ;;
         esac
     done
     require_production_env
-    tmp=$(mktemp)
-    run_remote "sh -s $env" < scripts/dump-schema.sh > "$tmp"
     if [ "$mode" = dump ]
     then
+        env=${env:-prod}
+        tmp=$(mktemp)
+        run_remote "sh -s $env" < scripts/dump-schema.sh > "$tmp"
         info "Dumping the $env schema to db/schema.sql"
         mv "$tmp" db/schema.sql
         return
     fi
-    info "Comparing the $env schema with db/schema.sql, comments ignored"
-    if ! same_schema db/schema.sql "$tmp"
+    if [ -z "$env" ] && [ -n "$(pending_changes)" ]
     then
-        error "The $env schema differs from db/schema.sql:"
-        schema_objects db/schema.sql "$tmp" >&2
+        info "Change scripts pending: stage is compared with db/schema.sql, production with db/schema.sql on main"
+        tmp=$(mktemp)
+        git show main:db/schema.sql > "$tmp"
+        compare_schema stage db/schema.sql
+        compare_schema prod "$tmp" "production differs from db/schema.sql on main: was it changed directly, or is your main outdated?"
         rm -f "$tmp"
-        error "Run ./dev schema$hint to get the differences (git diff db/schema.sql), then ./dev test-db run"
+        return
+    fi
+    compare_schema "${env:-prod}" db/schema.sql
+}
+
+# compare_schema <env> <schema file> [hint]: the env's schema on the server
+# against the file, comments ignored; lists the differing objects and stops
+compare_schema() {
+    local env=$1 file=$2 hint=${3:-} suffix='' tmp
+    [ "$env" != stage ] || suffix=" stage"
+    [ -n "$hint" ] || hint="Run ./dev schema$suffix to get the differences (git diff db/schema.sql), then ./dev test-db run"
+    tmp=$(mktemp)
+    run_remote "sh -s $env" < scripts/dump-schema.sh > "$tmp"
+    info "Comparing the $env schema with $file, comments ignored"
+    if ! same_schema "$file" "$tmp"
+    then
+        error "The $env schema differs from $file:"
+        schema_objects "$file" "$tmp" >&2
+        rm -f "$tmp"
+        error "$hint"
         exit "$ERROR"
     fi
     rm -f "$tmp"
