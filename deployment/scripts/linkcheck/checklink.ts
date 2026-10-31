@@ -1,6 +1,6 @@
 import type { Failure } from "./ask.ts"
 import { decide, type Asked, type Decision, type Queue } from "./decide.ts"
-import { isChallenge } from "./judge.ts"
+import { isChallenge, isOutage, isRefusal } from "./judge.ts"
 import type { Answer, HostVerdict } from "./rule.ts"
 import { applies, type NamedRule } from "./rules.ts"
 
@@ -51,7 +51,13 @@ export interface Outcome {
   keep: boolean
   // a bot check answered instead of the page: kept like an outage
   challenged: boolean
+  // nothing decided and an answer, an api one included, was down or refused
+  outage: boolean
+  refused: boolean
 }
+
+const statusOf = (answer: Answer | Failure) =>
+  "failed" in answer ? answer.failed : answer.status
 
 // the first rule with a result decides. status and redirects come from the
 // answer it decided on, or, where nothing decided, from the last website or
@@ -94,6 +100,12 @@ function outcome(
     checkTs: new Date().toISOString(),
     keep: held && !decided,
     challenged: tried.some(([, d]) => !!d.answer && isChallenge(d.answer)),
+    outage:
+      !decided &&
+      tried.some(([, d]) => !!d.answer && isOutage(statusOf(d.answer))),
+    refused:
+      !decided &&
+      tried.some(([, d]) => !!d.answer && isRefusal(statusOf(d.answer))),
   }
 }
 

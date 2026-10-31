@@ -29,7 +29,7 @@ import {
   type Outcome,
 } from "./checklink.ts"
 import { sleep } from "./ask.ts"
-import { isOutage, isRefusal } from "./judge.ts"
+import { isRefusal } from "./judge.ts"
 import {
   checkRules,
   inFlight,
@@ -128,7 +128,7 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
     rows.map((row) => checkLink(row, rules, names, queue))
   )
   // 4b. the outages once more, at the end
-  const down = first.flatMap((o, i) => (isOutage(o.status) ? [i] : []))
+  const down = first.flatMap((o, i) => (o.outage ? [i] : []))
   if (down.length) {
     await sleep(Math.max(0, asked + outageRetryAfter - Date.now()))
   }
@@ -137,17 +137,14 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
   )
   down.forEach((i, n) => (first[i] = again[n] as Outcome))
   const outcomes = guardNotFound(first)
-  // a refusal never replaces a result the other location decided, an outage
-  // or a bot check no result at all, while max_catalog's linkchecks / result
-  // holds it
+  // a refusal, an outage or a bot check never replaces a result, from either
+  // location, while max_catalog's linkchecks / result holds it
   const held = outcomes.map(
     (o, i) =>
       !o.keep &&
       !!rows[i]?.resultFrom &&
       o.result === null &&
-      (isOutage(o.status) ||
-        o.challenged ||
-        (rows[i]?.resultFrom !== from && isRefusal(o.status)))
+      (o.refused || o.challenged)
   )
   // 5. the results
   const written = outcomes.filter((o, i) => !o.keep && !held[i])
@@ -160,7 +157,7 @@ async function run(rules: NamedRule[], queue: Queue, from: string) {
       `${outcomes.length - written.length} kept from an earlier run ` +
       `(${held.filter(Boolean).length} refused or down), ` +
       `${down.length} down asked again, ` +
-      `${again.filter((o) => !isOutage(o.status)).length} answered, ` +
+      `${again.filter((o) => !o.outage).length} answered, ` +
       (from === "local"
         ? `${all.length - rows.length} left to the server, `
         : "") +
