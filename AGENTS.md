@@ -16,7 +16,7 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev format` - Format code with prettier
 - `./dev start` / `./dev stop` - Start or stop docker containers
 - `./dev seed [filename]` - Load a production dump: the given file, else the newest local dump, else the newest on the server
-- `./dev seed stage [filename]` - Load a stage dump, by default the newest on the server; kept in `db/stage/`, owner `fp_admin_s` mapped to the local `fp_admin` while loading
+- `./dev seed stage [dir]` - Load a round of a database change from a hand-over directory in `~/stage/postgres/` (newest by default): dumps the stage database into it if it has no dump yet (freezes the round, asks first), downloads to `db/stage/<dir>/`, loads it, copies the script to `db/change/<dir>_<script>`; stops if that script differs from one in `db/change/` or a script there already ran on production (`fp_admin.db_deployments`)
 - `./dev psql` - Access PostgreSQL shell in the dev container
 - `./dev shell` - Drop into a bash shell in the dev container
 - `./dev sync` - Sync/install JavaScript dependencies in the dev container; run it after switching to a branch whose `package.json` differs

@@ -177,11 +177,17 @@ Filename usually follows the pattern `2024-11-01.fp_db_p.sql` and are announced 
 
 ```
 ./dev seed [<filename>]   # the given dump, else the newest local one, else the newest on the server
-./dev seed stage          # the newest dump of the stage database on the server, kept in db/stage/
+./dev seed stage [<dir>]  # a round of a database change from stage, the newest by default
 ```
 
-Stage dumps belong to the stage database's own user fp_admin_s; ./dev seed stage
-switches the owner to the local fp_admin while loading.
+./dev seed stage takes a hand-over directory in ~/stage/postgres/ on the server
+(named like 2026-10-31_0148, one per round of a database change). If it holds no
+dump yet, it asks, then dumps the stage database into it: that freezes the round.
+It downloads the dump and the round's script to db/stage/<dir>/, loads the dump,
+and copies the script to db/change/<dir>_<script>. It stops if that script differs
+from one already in db/change/, or if a script in db/change/ has already run on
+production (recorded in fp_admin.db_deployments). Owner lines for the stage user
+fp_admin_s in older dumps become the local fp_admin while loading.
 
 ### Schema and test data
 
