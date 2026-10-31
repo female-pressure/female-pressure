@@ -240,7 +240,7 @@ seed_stage() {
     scripts=$(run_remote "cd $remote && ls -1 | grep '\.sql\$' | grep -v '\.fp_db_s\.sql\$'" || true)
     if [ "$(printf '%s\n' "$scripts" | grep -c .)" -ne 1 ]
     then
-        error "~/$remote needs exactly one change script, found: ${scripts:-none}"
+        error "$remote on the server needs exactly one change script, found: ${scripts:-none}"
         exit "$ERROR"
     fi
     script=$scripts
@@ -311,7 +311,7 @@ catalog_tables="fp_admin.categories fp_admin.fieldsgenres fp_admin.hist_catalog
 # local database, which holds the frozen stage state after ./dev seed stage
 rehearse() {
     require_production_env
-    local applied f sum name pending= args= dump start t a b differ=
+    local applied f sum name pending='' args='' dump start t a b differ=
     applied=$(applied_checksums)
     for f in db/change/*.sql
     do
@@ -490,7 +490,7 @@ db-export() {
 
 # ./dev schema [check] [stage]
 schema() {
-    local mode=dump env=prod hint= arg tmp
+    local mode=dump env=prod hint='' arg tmp
     for arg in "$@"
     do
         case $arg in
