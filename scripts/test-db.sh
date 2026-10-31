@@ -35,7 +35,7 @@ psql -d fp_test -q -v ON_ERROR_STOP=1 -f scripts/validate-fks.sql
 
 # every table needs rows: a new one fails here until extract-seed.sql seeds it or
 # it joins this list. podcast_embed until its trigger fills it
-empty_ok="fp_admin.bookmarks fp_admin.legacy_del fp_admin.linkcheck_changes fp_admin.log fp_admin.ml_requests
+empty_ok="fp_admin.bookmarks fp_admin.db_deployments fp_admin.legacy_del fp_admin.linkcheck_changes fp_admin.log fp_admin.ml_requests
     fp_admin.podcast_embed fp_admin.sessions geo.admin1_help geo.hierarchy geo.lastupdate"
 empty=$(psql -d fp_test -tA -v ON_ERROR_STOP=1 -c "
     SELECT n.nspname || '.' || c.relname

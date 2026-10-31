@@ -2444,6 +2444,55 @@ COMMENT ON COLUMN fp_admin.categories.cat_title IS 'the category''s long name';
 
 
 --
+-- Name: db_deployments; Type: TABLE; Schema: fp_admin; Owner: -
+--
+
+CREATE TABLE fp_admin.db_deployments (
+    version text NOT NULL,
+    checksum text NOT NULL,
+    file text NOT NULL,
+    applied_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    CONSTRAINT db_deployments_checksum_check CHECK ((checksum ~ '^[0-9a-f]{64}$'::text)),
+    CONSTRAINT db_deployments_version_check CHECK ((version ~ '^\d{4}-\d{2}-\d{2}_\d{4}$'::text))
+);
+
+
+--
+-- Name: TABLE db_deployments; Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON TABLE fp_admin.db_deployments IS 'change scripts the deploy has applied to this database, one row per script, written in the same transaction as the scripts';
+
+
+--
+-- Name: COLUMN db_deployments.version; Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON COLUMN fp_admin.db_deployments.version IS 'date and time of the script''s hand-over directory on stage, e.g. 2026-11-07_0930 for ~/stage/postgres/2026-11-07_0930/';
+
+
+--
+-- Name: COLUMN db_deployments.checksum; Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON COLUMN fp_admin.db_deployments.checksum IS 'sha256 of the script''s content, in hex; a script whose checksum is here is not run again';
+
+
+--
+-- Name: COLUMN db_deployments.file; Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON COLUMN fp_admin.db_deployments.file IS 'file name of the script in the repo, e.g. 2026-11-07_0930_podcast-embed-2.sql';
+
+
+--
+-- Name: COLUMN db_deployments.applied_at; Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON COLUMN fp_admin.db_deployments.applied_at IS 'when the deploy applied the script';
+
+
+--
 -- Name: eventartists; Type: TABLE; Schema: fp_admin; Owner: -
 --
 
@@ -6219,6 +6268,22 @@ ALTER TABLE ONLY fp_admin.bookmarks
 
 ALTER TABLE ONLY fp_admin.categories
     ADD CONSTRAINT categories_pkey PRIMARY KEY (category);
+
+
+--
+-- Name: db_deployments db_deployments_checksum_key; Type: CONSTRAINT; Schema: fp_admin; Owner: -
+--
+
+ALTER TABLE ONLY fp_admin.db_deployments
+    ADD CONSTRAINT db_deployments_checksum_key UNIQUE (checksum);
+
+
+--
+-- Name: db_deployments db_deployments_pkey; Type: CONSTRAINT; Schema: fp_admin; Owner: -
+--
+
+ALTER TABLE ONLY fp_admin.db_deployments
+    ADD CONSTRAINT db_deployments_pkey PRIMARY KEY (version);
 
 
 --
