@@ -1,0 +1,49 @@
+@use "../../../../../styles/variables.module" as v;
+
+.help {
+  max-width: 1040px;
+
+  h2 {
+    margin-top: v.$mid-gap;
+    color: v.$admin-tab-info-area;
+  }
+
+  // "bolder" than the lists' thin weight is not bold enough
+  strong {
+    font-weight: bold;
+  }
+
+  li::before {
+    color: v.$admin-accent;
+  }
+
+  table {
+    margin-bottom: v.$small-gap;
+    border-collapse: collapse;
+  }
+
+  // markdown tables need a header row: an empty one is not shown
+  thead:has(th:empty) {
+    display: none;
+  }
+
+  th {
+    text-align: left;
+    font-weight: bold;
+  }
+
+  th,
+  td {
+    padding: 4px 24px 4px 0;
+    vertical-align: top;
+    line-height: 22px;
+  }
+
+  td {
+    font-weight: 100;
+  }
+
+  td:first-child {
+    white-space: nowrap;
+  }
+}

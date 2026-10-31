@@ -1,0 +1,48 @@
+@use "../../../styles/variables.module" as v;
+
+.help {
+  margin-bottom: v.$small-gap;
+}
+
+.summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.arrow {
+  transition: transform 0.3s ease;
+}
+
+.help[open] .arrow {
+  transform: rotate(90deg);
+}
+
+.topics {
+  display: grid;
+  gap: 4px;
+  margin: v.$mini-gap 0 0;
+  padding: 0 10px;
+  font-size: 13px;
+
+  li {
+    margin-bottom: 0;
+    line-height: normal;
+    font-weight: inherit;
+
+    &::before {
+      color: v.$admin-accent;
+    }
+  }
+}
+
+.description {
+  margin-left: 8px;
+}

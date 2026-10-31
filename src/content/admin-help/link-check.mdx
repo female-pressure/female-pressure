@@ -1,0 +1,66 @@
+import LinkCheckFlow from "./LinkCheckFlow"
+
+the link check asks every link female:pressure shows whether it still works: the links on member profiles, in the press review, on the links page, in the podcasts, events and projects, and the links written into the app's code. the links that need a person's attention appear on four admin pages, where admins give them a verdict, replace them or fix them where they are used.
+
+<LinkCheckFlow />
+
+## terminology
+
+- **result**: what the run found: ok, broken or undecided.
+- **verdict**: an admin's decision, ok or broken, given with mark ok and mark broken. while a verdict holds, the pages use it instead of the result. it holds for six weeks at present, and only as long as no later check changes the link's result or status.
+- **refusal**: the site declined to answer; it did not say the page is gone. that is 401, 403, 406, 429, 999, or no answer at all [8xx]. a refusal never replaces a result.
+- **outage**: 502, 503 or 504. the site is down for the moment, so the link is asked again at the end of the run. an outage never replaces a result either.
+- **oembed**: a standard that lets a site describe one of its pages to other sites, for embedding a player or a preview. many platforms answer an oembed request with 200 for a page that exists and 404 for one that does not, which makes it a reliable check. the rules named …-oembed use it.
+- **host verdict**: strict, soft404 or redirect, from the probe [see how a link is decided].
+
+## the admin pages
+
+|                                                           |                                                                           |
+| --------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [static links](/admin/info-area/static-links)             | links in the app's code, fixed by a code change and a deploy              |
+| [link check](/admin/info-area/link-check)                 | links from press, links, podcasts, events and projects                    |
+| [member link check](/admin/info-area/member-link-check)   | links on member profiles: web links, affiliations, booking contacts       |
+| [member link repair](/admin/info-area/member-link-repair) | one row per member with one or more broken links, or with no working link |
+
+what each part of a row shows is explained in the legend on each of these pages.
+
+## an undecided link: what to do
+
+a link the run could not decide stays undecided. many of them got a timeout [828], a refused connection [807], or 502, 503 or 504, and many of those problems are temporary: in the first five days of the history [late october 2026], 14 of 19 links with a timeout answered again within those days.
+
+- open it in a browser. if it works, mark it ok. the mark holds: a change between 200 and a timeout, refusal or outage does not count as a new status.
+- if it does not work, wait about two weeks. the row shows since when the link has been undecided.
+- still down after four to six weeks: look for a new address [a moved site, a new domain, the member's other profiles] and replace the link. if there is none, mark it broken, so it stays on the list until it is repaired.
+- act at once if the site says it has closed, the domain shows a parking page or a new owner, or the member tells you.
+
+the waiting times are a first estimate and are being checked against the history.
+
+## link replacement
+
+a broken or moved link can be replaced in two ways:
+
+- **use new link**: the run found a permanent redirect [301 or 308 as the link's first answer] and stored its target. the button writes that target in place of the old link. it is offered on the redirected tab, not when the redirect only leads to a homepage.
+- **replace**: a person enters the new address, or takes one an admin suggested. for a link used in two or more places, or marked broken.
+
+either way, the new link is written wherever the old one was used, and stored with the old link as its replacement, with who set it and when. it is not a verdict and writes no history row. the app's code is not changed: there the new link shows as a suggestion until the code is fixed by hand. the next run drops the old link once it is no longer used anywhere; the new link is checked like any other. a suggestion is stored in the same place. when someone uses it, it stays there as the replacement, now with who used it and when.
+
+## who can do what
+
+- **every kind of admin**: can see the four pages, give a link a verdict [ok or broken] and suggest a new link.
+- **admins who may edit pages**: can also use the new link of a permanent redirect in press, links, podcasts, events and projects. on member profiles, every admin can use it when the redirect only changes http to https, adds or drops www or a trailing slash, or changes the letter case of the path; any other redirect there is for superadmins.
+- **superadmins**: can also replace a link everywhere it is used, profiles included, use the new link of any permanent redirect and mark a static link fixed in code.
+
+## the runs
+
+- **nightly**, from the server: every link.
+- **locally** [now and then, on an admin's own computer], for the links the server could not decide: some sites refuse data-centre addresses but answer a home connection. a local run asks only those, and its result is kept: a later refusal from the server does not replace it.
+
+## how a link is decided
+
+each link goes through its rules in a fixed order, and the first rule that reaches a result decides:
+
+- **API rules**: a platform's own interface, e.g. the oembed endpoints of soundcloud, youtube or vimeo, the facebook graph API. these answer the same from any address.
+- **website rules**: for one medium, what the page itself shows, e.g. a status code that platform uses reliably, or a marker in the page.
+- **the host default**, for a link no rule covers. it uses what is known about the link's host: a host that answers 404 for a page that does not exist is strict, so a 200 there means the link works and a 404 means it is broken. on a host that answers 200 for anything [soft404], a 200 says nothing. these host verdicts come from a probe that asks each host for an invented address.
+
+two principles hold throughout: a refusal decides nothing [401, 403, 429, a timeout: the site declined, it did not say the page is gone], and a bare 200 decides nothing unless the host is known to answer 404 for missing pages. whatever no rule can decide stays undecided and goes to a person.

@@ -1,4 +1,5 @@
 import type { NextConfig } from "next"
+import createMDX from "@next/mdx"
 
 import {
   PHASE_DEVELOPMENT_SERVER,
@@ -6,10 +7,15 @@ import {
   PHASE_PRODUCTION_SERVER,
 } from "next/constants"
 
-export default async (
+// plugins as strings: Turbopack cannot take functions
+const withMDX = createMDX({
+  options: { remarkPlugins: ["remark-gfm"] },
+})
+
+const nextConfig = async (
   phase: string,
   { defaultConfig }: { defaultConfig: NextConfig }
-) => {
+): Promise<NextConfig> => {
   const config: NextConfig = {
     ...defaultConfig,
     turbopack: {},
@@ -155,3 +161,6 @@ export default async (
   }
   return config
 }
+
+export default async (phase: string, context: { defaultConfig: NextConfig }) =>
+  withMDX(await nextConfig(phase, context))

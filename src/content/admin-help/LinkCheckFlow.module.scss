@@ -1,0 +1,37 @@
+@use "../../styles/variables.module" as v;
+
+.flow {
+  width: 100%;
+  height: auto;
+  margin: 8px 0 24px;
+
+  rect {
+    fill: rgb(0 131 165 / 10%);
+    stroke: v.$admin-tab-info-area;
+    stroke-width: 1.5;
+  }
+
+  text {
+    font-size: 18px;
+    fill: black;
+  }
+}
+
+.db rect {
+  fill: white;
+}
+
+.flow .small {
+  font-size: 15px;
+}
+
+.line {
+  fill: none;
+  stroke: v.$admin-tab-info-area;
+  stroke-width: 1.5;
+  marker-end: url(#linkCheckFlowArrow);
+}
+
+.arrowHead {
+  fill: v.$admin-tab-info-area;
+}

@@ -18,6 +18,7 @@ import {
 } from "@/db/models/memberLinkCheckModel"
 import TrendChart, { type ChartColorVar } from "./TrendChart"
 import OverviewTrendChart from "./OverviewTrendChart"
+import AdminHelp from "./AdminHelp"
 import { connection } from "next/server"
 import { auth } from "@/lib/auth-server"
 import { hasAdminLevel, ADMIN_SECTION_MIN_LEVEL } from "@/lib/adminAccess"
@@ -179,10 +180,7 @@ export default async function AdminInfoAreaPage() {
       note: memberLinkRepair.rundate
         ? `${memberLinkRepair.links} link${memberLinkRepair.links === 1 ? "" : "s"}`
         : "no scan yet",
-      // fixing happens in admin members, superadmin only
-      link: canSeeAdminMembers
-        ? "/admin/info-area/member-link-repair"
-        : undefined,
+      link: "/admin/info-area/member-link-repair",
     },
     {
       title: "number of admins",
@@ -250,6 +248,7 @@ export default async function AdminInfoAreaPage() {
     <>
       <ScrollToTopOnMount />
       <h1>admin info area</h1>
+      <AdminHelp role={session?.user?.role} />
       <section className={styles.grid}>
         {metrics.map((metric) => {
           const card = (
