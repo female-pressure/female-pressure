@@ -86,6 +86,9 @@ main() {
         seed-extract)
             seed_extract
             ;;
+        rehearse)
+            rehearse
+            ;;
         test-db)
             test_db "$2"
             ;;
@@ -138,10 +141,14 @@ Commands:
     db-export Write source code of functions, procedures, types and views
               currently defined in the database to db-sources/
     schema    Dump the production schema to db/schema.sql
-              With "check": only compare it with db/schema.sql
+              With "check": only compare it with db/schema.sql, comments ignored
               With "stage": the stage schema instead
     seed-extract
               Regenerate the anonymized test fixtures in db/seed/ from the dev db
+    rehearse  Run the scripts in db/change/ that production hasn't applied on a
+              fresh copy of production (fp_rehearse), as the deploy will, and
+              compare the result with the local database (the stage state after
+              ./dev seed stage); comments ignored
     test-db   Recreate fp_test from db/schema.sql + db/seed/, refresh the
               materialized views and smoke-check the result
               With "run": then run all tests against it, database suites included
@@ -277,7 +284,7 @@ seed_stage() {
 check_not_applied() {
     local applied f
     ls db/change/*.sql > /dev/null 2>&1 || return 0
-    applied=$(run_remote ". ~/prod/config/env && psql -tA -v ON_ERROR_STOP=1 -c 'SELECT checksum FROM fp_admin.db_deployments'")
+    applied=$(applied_checksums)
     for f in db/change/*.sql
     do
         if grep -qx "$(sha256 "$f")" <<< "$applied"
@@ -286,6 +293,81 @@ check_not_applied() {
             exit "$ERROR"
         fi
     done
+}
+
+# the checksums of the change scripts production has applied
+applied_checksums() {
+    run_remote ". ~/prod/config/env && psql -tA -v ON_ERROR_STOP=1 -c 'SELECT checksum FROM fp_admin.db_deployments'"
+}
+
+# catalog tables copied 1:1, as in scripts/extract-seed.sql; without the link
+# check tables, which the nightly run changes on production
+catalog_tables="fp_admin.categories fp_admin.fieldsgenres fp_admin.hist_catalog
+    fp_admin.httpcodes fp_admin.max_catalog fp_admin.media_catalog fp_admin.media_dom
+    fp_admin.pronouns_catalog fp_admin.sources_cat"
+
+# ./dev rehearse: the scripts in db/change/ that production hasn't applied, as
+# the deploy runs them, on a fresh copy of production; then compared with the
+# local database, which holds the frozen stage state after ./dev seed stage
+rehearse() {
+    require_production_env
+    local applied f sum name pending= args= dump start t a b differ=
+    applied=$(applied_checksums)
+    for f in db/change/*.sql
+    do
+        [ -f "$f" ] || continue
+        sum=$(sha256 "$f")
+        grep -qx "$sum" <<< "$applied" && continue
+        pending="$pending $f"
+        name=${f##*/}
+        args="$args -f $f -c \"INSERT INTO fp_admin.db_deployments (version, checksum, file) VALUES ('${name:0:15}', '$sum', '$name')\""
+    done
+    [ -n "$pending" ] || { info "No scripts in db/change/ that production hasn't applied"; return; }
+    info "Pending:$pending"
+
+    mkdir -p db/rehearse
+    rm -f db/rehearse/*.sql
+    dump="db/rehearse/$(date +%F_%H%M).fp_db_p.sql"
+    info "Dumping production to $dump"
+    run_remote "bash -o pipefail -c '. ~/prod/config/env && pg_dump --no-owner | gzip'" > "$dump.gz"
+    run sh -c "gunzip -f $dump.gz"
+
+    info "Loading it into fp_rehearse"
+    run sh -c 'dropdb --if-exists fp_rehearse && createdb fp_rehearse'
+    run sh -c "$(prepare_dump "$dump") | psql -d fp_rehearse -q -v ON_ERROR_STOP=1 --single-transaction > /dev/null"
+
+    info "Running the scripts in one transaction, as the deploy will"
+    start=$(date +%s)
+    run sh -c "psql -d fp_rehearse -v ON_ERROR_STOP=1 --single-transaction$args"
+    info "The scripts took $(( $(date +%s) - start ))s"
+
+    info "Comparing fp_rehearse with $PGDATABASE (the stage state), comments ignored"
+    run_t sh -c 'PGDATABASE=fp_rehearse sh scripts/dump-schema.sh local' > db/rehearse/fp_rehearse.schema.sql
+    run_t sh scripts/dump-schema.sh local > db/rehearse/stage.schema.sql
+    if ! same_schema db/rehearse/stage.schema.sql db/rehearse/fp_rehearse.schema.sql
+    then
+        error "After the scripts, production would differ from the stage state:"
+        schema_objects db/rehearse/stage.schema.sql db/rehearse/fp_rehearse.schema.sql >&2
+        error "+ only after the scripts, - only on stage, ~ different"
+        exit "$ERROR"
+    fi
+
+    for t in $catalog_tables
+    do
+        a=$(run_t psql -d fp_rehearse -tA -c "SELECT count(*) || ' ' || coalesce(md5(string_agg(x::text, E'\\n' ORDER BY x::text)), '') FROM $t x")
+        b=$(run_t psql -tA -c "SELECT count(*) || ' ' || coalesce(md5(string_agg(x::text, E'\\n' ORDER BY x::text)), '') FROM $t x")
+        if [ "$a" != "$b" ]
+        then
+            error "$t differs: ${b%% *} rows on stage, ${a%% *} after the scripts"
+            differ=1
+        fi
+    done
+    if [ -n "$differ" ]
+    then
+        error "Catalog rows differ: from the scripts, or edited on production since stage was refreshed"
+        exit "$ERROR"
+    fi
+    info "Rehearsal passed: production after the scripts matches the stage state"
 }
 
 sha256() {
@@ -301,7 +383,15 @@ load_dump() {
     info "seeding from $1"
     run sh -c 'dropdb --if-exists "$PGDATABASE"'
     run sh -c 'createdb "$PGDATABASE"'
-    run sh -c "sed 's/ OWNER TO fp_admin_s;\$/ OWNER TO fp_admin;/' $1 | psql -v ON_ERROR_STOP=1 --single-transaction -b"
+    run sh -c "$(prepare_dump "$1") | psql -v ON_ERROR_STOP=1 --single-transaction -b"
+}
+
+# the command that prints a dump ready to load: owner fp_admin_s becomes
+# fp_admin, and the freshly loaded tables are analyzed before the materialized
+# views are refreshed (a plain pg_dump doesn't, and geo.geo_v then takes ages;
+# Andreas's dump script does it itself)
+prepare_dump() {
+    printf '%s' "sed 's/ OWNER TO fp_admin_s;\$/ OWNER TO fp_admin;/' $1 | awk '/^REFRESH MATERIALIZED VIEW/ && !done { print \"ANALYZE;\"; done = 1 } 1'"
 }
 
 dev() {
@@ -418,8 +508,8 @@ schema() {
         mv "$tmp" db/schema.sql
         return
     fi
-    info "Comparing the $env schema with db/schema.sql"
-    if ! cmp -s db/schema.sql "$tmp"
+    info "Comparing the $env schema with db/schema.sql, comments ignored"
+    if ! same_schema db/schema.sql "$tmp"
     then
         error "The $env schema differs from db/schema.sql:"
         schema_objects db/schema.sql "$tmp" >&2
@@ -430,8 +520,14 @@ schema() {
     rm -f "$tmp"
 }
 
+# two pg_dump files with the same objects, comments ignored
+same_schema() {
+    cmp -s <(awk -f scripts/strip-schema-comments.awk "$1") \
+           <(awk -f scripts/strip-schema-comments.awk "$2")
+}
+
 # the objects that differ between two pg_dump files, by their "-- Name:"
-# headers: + only in the second, - only in the first, ~ changed
+# headers: + only in the second, - only in the first, ~ changed. comments left out
 schema_objects() {
     awk '
         FNR == 1 { file++; name = "header" }
@@ -439,6 +535,7 @@ schema_objects() {
         { text[file, name] = text[file, name] $0 "\n"; seen[name] = 1 }
         END {
             for (n in seen) {
+                if (n ~ /^COMMENT /) continue
                 if (!((1, n) in text)) print "+ " n
                 else if (!((2, n) in text)) print "- " n
                 else if (text[1, n] != text[2, n]) print "~ " n
@@ -501,6 +598,11 @@ e2e_stop() {
 
 run() {
     docker compose exec app "$@"
+}
+
+# without a pseudo terminal, for output that is captured or redirected
+run_t() {
+    docker compose exec -T app "$@"
 }
 
 run_remote() {

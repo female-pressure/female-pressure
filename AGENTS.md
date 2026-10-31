@@ -23,9 +23,10 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev rebuild [container]` - Rebuild specific container or all containers
 - `./dev db-export` - Export source of database functions, procedures, types, and views to db-source/
 - `./dev schema` - Dump the production schema to `db/schema.sql`
-- `./dev schema check` - Compare the production schema with `db/schema.sql` without writing; lists the objects that differ
+- `./dev schema check` - Compare the production schema with `db/schema.sql` without writing; lists the objects that differ. Comments (`COMMENT ON`) are ignored in every schema comparison, since Andreas may change them directly on production
 - `./dev schema stage`, `./dev schema check stage` - The same with the stage database
 - `./dev seed-extract` - Regenerate the anonymized fixtures in `db/seed/` from the dev db
+- `./dev rehearse` - Run the scripts in `db/change/` that production hasn't applied on a fresh copy of production (`fp_rehearse`, dump in `db/rehearse/`), in one transaction with the `db_deployments` inserts, as the deploy will; then compare its structure and catalog tables with the local database (the stage state after `./dev seed stage`)
 - `./dev test-db` - Recreate `fp_test` from `db/schema.sql` + `db/seed/`, refresh matviews, smoke-check
 - `./dev test-db run` - The same, then run all tests against `fp_test`, database suites included
 - `./dev e2e [args]` - Recreate `fp_test`, build the app against it on port 3001 and run the playwright tests in `e2e/`; arguments go to playwright
@@ -175,7 +176,7 @@ Two rules that are deliberate and easy to trip over:
 - **Package Manager**: Yarn (version pinned in the `packageManager` field)
 - **Deployment**: the `./deploy` script, run by GitHub Actions. Production deploys on every merge to `main`; staging only when `deploy to staging` is dispatched by hand. Running `./deploy` by hand is for rollback (`./deploy production rollback`) or when Actions is unavailable, never for ordinary deploys
 - **`~/prod/deployment`**: `./deploy` uploads the repo's `deployment` folder and the static links list (`staticlinks.txt`) there, outside `public_html`, and replaces the folder as a whole, so nothing in it is edited on the server. `scripts/` holds what cron runs: the link check (`scripts/linkcheck/linkcheck.sh`) and `scripts/maintenance.sh`; staging gets no `scripts/`. `maintenance-pages/` holds the two pages shown while the app is down, linked from `public_html/<env>` by symlinks
-- **Schema check**: `./deploy production` first compares the server's schema with `db/schema.sql` (the dump in `scripts/dump-schema.sh`, shared with `./dev schema`) and stops on any difference. Fix: `./dev schema`, `git diff db/schema.sql`, `./dev seed` + `./dev seed-extract` if tables changed, `./dev test-db run`, commit
+- **Schema check**: `./deploy production` first compares the server's schema with `db/schema.sql` (the dump in `scripts/dump-schema.sh`, shared with `./dev schema`) and stops on any difference; comments are ignored. Fix: `./dev schema`, `git diff db/schema.sql`, `./dev seed` + `./dev seed-extract` if tables changed, `./dev test-db run`, commit
 - **Remote Access**: production server access is required for database dumps (production and stage), `./dev schema` and the schema check (PRODUCTION_HOST, PRODUCTION_PORT, PRODUCTION_USER)
 
 ### Assets

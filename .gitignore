@@ -13,6 +13,7 @@ package-lock.json
 db/*.sql
 !db/schema.sql
 db/stage/
+db/rehearse/
 db/*.pem
 db/password.txt
 
