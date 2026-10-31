@@ -4,8 +4,8 @@
 # comes from the environment's config. "local": the connection from the
 # environment, for ./dev rehearse in the dev container. the views left out
 # serve the project docs, not the app
+# shellcheck source=/dev/null
 case ${1:-prod} in
-    # shellcheck source=/dev/null
     prod|stage) . "$HOME/${1:-prod}/config/env" ;;
     local) ;;
     *) echo "unknown environment: $1" >&2; exit 2 ;;
