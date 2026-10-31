@@ -841,10 +841,10 @@ export default () => {
             <br />
             <Link
               className="clickLink"
-              href="http://wickedstyle.neural.it/2013/12/femalepressure-pussy-riot-freedom-compilation/"
+              href="https://web.archive.org/web/20260614062137/http://wickedstyle.neural.it/2013/12/femalepressure-pussy-riot-freedom-compilation/"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://wickedstyle.neural.it/2013/12/femalepressure-pussy-riot-freedom-compilation/"
+              title="https://web.archive.org/web/20260614062137/http://wickedstyle.neural.it/2013/12/femalepressure-pussy-riot-freedom-compilation/"
             >
               <em>Female:Pressure - Pussy Riot Freedom Compilation</em>
             </Link>
