@@ -299,6 +299,7 @@ const EditPodcastForm = ({
     const fields = Object.keys(errors)
     const marked = fields.filter((field) => MARKED_FIELDS.includes(field))
     const shownUnderFields =
+      fields.length > 0 &&
       marked.length === fields.length &&
       fields.every((field) => errors[field].length > 0)
     setFieldErrors(errors)
