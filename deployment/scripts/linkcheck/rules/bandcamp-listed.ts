@@ -17,6 +17,8 @@ const rule: Rule = {
     const m = album.exec(link)
     return m ? { url: `https://${m[1]}.bandcamp.com/music` } : null
   },
+  // a label's later releases are only in the page's embedded data, as
+  // &quot;/album/<name>&quot;
   judge: ({ status, body }, link) => {
     const name = (album.exec(link)?.[2] ?? "").replace(
       /[.*+?^${}()|[\]\\]/g,
@@ -25,7 +27,7 @@ const rule: Rule = {
     const listed =
       status === 200 &&
       !!name &&
-      new RegExp(`/album/${name}["?#]`, "i").test(body)
+      new RegExp(`/album/${name}(["?#]|&quot;)`, "i").test(body)
     return {
       result: listed ? "alive" : null,
       evidence: listed ? "listed" : `${status} not listed`,
