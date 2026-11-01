@@ -317,10 +317,10 @@ export default async () => {
           We presented our #Rojava project at{" "}
           <Link
             className="clickLink"
-            href="https://archive2013-2020.ctm-festival.de/festival2016/calendar/2016/02/06/femalepressure-music-awareness-for-the-rojava-revolution/"
+            href="https://archive2013-2020.ctm-festival.de/festival2016/calendar/2016/02/06/event/tx_cal_phpicalendar/femalepressure-music-awareness-for-the-rojava-revolution/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://archive2013-2020.ctm-festival.de/festival2016/calendar/2016/02/06/femalepressure-music-awareness-for-the-rojava-revolution/"
+            title="https://archive2013-2020.ctm-festival.de/festival2016/calendar/2016/02/06/event/tx_cal_phpicalendar/femalepressure-music-awareness-for-the-rojava-revolution/"
           >
             CTM Festival
           </Link>{" "}
