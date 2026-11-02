@@ -192,8 +192,9 @@ Filename usually follows the pattern `2024-11-01.fp_db_p.sql` and are announced 
 
 ./dev seed stage takes a hand-over directory in ~/stage/postgres/ on the server
 (named like 2026-10-31_0148, one per round of a database change). If it holds no
-dump yet, it asks, then dumps the stage database into it: that freezes the round.
-It downloads the dump and the round's script to db/stage/<dir>/, loads the dump,
+dump yet, it asks, then dumps the stage database and its schema into it: that
+freezes the round. It downloads the dump, the schema (<dir>.schema.sql) and the
+round's script to db/stage/<dir>/, loads the dump,
 and copies the script to db/change/<dir>_<script>. It stops if that script differs
 from one already in db/change/, or if a script in db/change/ has already run on
 production (recorded in fp_admin.db_deployments). Owner lines for the stage user
@@ -210,8 +211,8 @@ neither server access nor member data.
 ```
 ./dev schema          # dump the server's schema to db/schema.sql
 ./dev schema check    # compare only, list the objects that differ (comments ignored)
-./dev schema stage    # the same two from the stage database
-./dev schema check stage
+./dev schema stage    # the schema frozen with the newest pending round to db/schema.sql
+./dev schema check stage  # compare the live stage database with db/schema.sql
 ./dev seed-extract    # regenerate db/seed/ from the local database
 ./dev rehearse        # run the pending scripts in db/change/ on a fresh copy of production
                       # and compare the result with the local database (the stage state)

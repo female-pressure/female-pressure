@@ -123,8 +123,8 @@ Commands:
     seed      Load a dump into the local postgres database: the given file, else
               the newest local dump, else the newest on the server
               With "stage" [<hand-over directory>]: a round of a database change,
-              the newest by default; dumps it on stage if needed (freezes the
-              round), loads it, puts its script into db/change/
+              the newest by default; dumps it and its schema on stage if needed
+              (freezes the round), loads it, puts its script into db/change/
               Requires ssh access to the production server
     start     Start containers
     stop      Stop containers
@@ -142,9 +142,12 @@ Commands:
               currently defined in the database to db-sources/
     schema    Dump the production schema to db/schema.sql
               With "check": only compare it with db/schema.sql, comments ignored;
-              while change scripts in db/change/ are pending, stage with
-              db/schema.sql and production with db/schema.sql on main
-              With "stage": the stage schema instead
+              while change scripts in db/change/ are pending, db/schema.sql with
+              the schema frozen with the newest round, and production with
+              db/schema.sql on main
+              With "stage": the schema frozen with the newest pending round
+              (live stage for rounds frozen without one); with "check stage":
+              live stage
     seed-extract
               Regenerate the anonymized test fixtures in db/seed/ from the dev db
     rehearse  Run the scripts in db/change/ that production hasn't applied on a
@@ -238,8 +241,8 @@ seed_stage() {
     remote="$stage_handover_dir/$handover"
     run_remote "test -d $remote" || { error "no hand-over directory ~/$remote"; exit "$ERROR"; }
 
-    # the script is the one .sql file that isn't the dump
-    scripts=$(run_remote "cd $remote && ls -1 | grep '\.sql\$' | grep -v '\.fp_db_s\.sql\$'" || true)
+    # the script is the one .sql file that isn't the dump or the frozen schema
+    scripts=$(run_remote "cd $remote && ls -1 | grep '\.sql\$' | grep -v -e '\.fp_db_s\.sql\$' -e '\.schema\.sql\$'" || true)
     if [ "$(printf '%s\n' "$scripts" | grep -c .)" -ne 1 ]
     then
         error "$remote on the server needs exactly one change script, found: ${scripts:-none}"
@@ -256,6 +259,8 @@ seed_stage() {
         info "Dumping fp_db_s into ~/$remote"
         run_remote ". ~/stage/config/env && pg_dump --no-owner -f $remote/dump.tmp && gzip $remote/dump.tmp && mv $remote/dump.tmp.gz $remote/$handover.fp_db_s.sql.gz"
         dump="$handover.fp_db_s.sql.gz"
+        info "Writing the frozen schema to ~/$remote/$handover.schema.sql"
+        run_remote "sh -s stage > $remote/$handover.schema.sql" < scripts/dump-schema.sh
     fi
 
     # before the long load: the frozen script must match db/change/, and nothing
@@ -263,6 +268,10 @@ seed_stage() {
     local_dir="db/stage/$handover"
     mkdir -p "$local_dir" db/change
     scp -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":"$remote/$script" "$local_dir/"
+    if run_remote "test -f $remote/$handover.schema.sql"
+    then
+        scp -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":"$remote/$handover.schema.sql" "$local_dir/"
+    fi
     if [ -f "$target" ] && ! cmp -s "$local_dir/$script" "$target"
     then
         error "$target differs from the frozen script ~/$remote/$script"
@@ -497,11 +506,12 @@ db-export() {
     run yarn db-export
 }
 
-# ./dev schema [check] [stage]. "check" alone, while change scripts are
-# pending: stage against db/schema.sql (it holds the stage state then), and
-# production against db/schema.sql on main (unchanged until the deploy)
+# ./dev schema [check] [stage]. "stage" takes the schema frozen with the newest
+# pending round. "check" alone, while change scripts are pending: db/schema.sql
+# against that frozen schema, and production against db/schema.sql on main
+# (unchanged until the deploy). rounds frozen without a schema file: live stage
 schema() {
-    local mode=dump env='' arg tmp
+    local mode=dump env='' arg tmp pending frozen=''
     for arg in "$@"
     do
         case $arg in
@@ -514,18 +524,37 @@ schema() {
     if [ "$mode" = dump ]
     then
         env=${env:-prod}
+        if [ "$env" = stage ]
+        then
+            frozen=$(frozen_schema "$(pending_changes)")
+            if [ -n "$frozen" ]
+            then
+                info "Copying the frozen schema $frozen to db/schema.sql"
+                cp "$frozen" db/schema.sql
+                return
+            fi
+            info "No frozen schema for the newest round, dumping the live stage database"
+        fi
         tmp=$(mktemp)
         run_remote "sh -s $env" < scripts/dump-schema.sh > "$tmp"
         info "Dumping the $env schema to db/schema.sql"
         mv "$tmp" db/schema.sql
         return
     fi
-    if [ -z "$env" ] && [ -n "$(pending_changes)" ]
+    [ -n "$env" ] || pending=$(pending_changes)
+    if [ -n "$pending" ]
     then
-        info "Change scripts pending: stage is compared with db/schema.sql, production with db/schema.sql on main"
         tmp=$(mktemp)
         git show main:db/schema.sql > "$tmp"
-        compare_schema stage db/schema.sql
+        frozen=$(frozen_schema "$pending")
+        if [ -n "$frozen" ]
+        then
+            info "Change scripts pending: db/schema.sql is compared with the frozen schema, production with db/schema.sql on main"
+            compare_files db/schema.sql "$frozen" "the frozen schema $frozen" "Run ./dev schema stage, then ./dev test-db run"
+        else
+            info "Change scripts pending, no frozen schema for the newest round: stage is compared with db/schema.sql, production with db/schema.sql on main"
+            compare_schema stage db/schema.sql
+        fi
         compare_schema prod "$tmp" "production differs from db/schema.sql on main: was it changed directly, or is your main outdated?"
         rm -f "$tmp"
         return
@@ -541,16 +570,32 @@ compare_schema() {
     [ -n "$hint" ] || hint="Run ./dev schema$suffix to get the differences (git diff db/schema.sql), then ./dev test-db run"
     tmp=$(mktemp)
     run_remote "sh -s $env" < scripts/dump-schema.sh > "$tmp"
-    info "Comparing the $env schema with $file, comments ignored"
-    if ! same_schema "$file" "$tmp"
+    compare_files "$file" "$tmp" "the $env schema" "$hint"
+    rm -f "$tmp"
+}
+
+# compare_files <file> <other> <label> <hint>: stops with the differing objects
+# if the two schema files differ, comments ignored
+compare_files() {
+    info "Comparing $3 with $1, comments ignored"
+    if ! same_schema "$1" "$2"
     then
-        error "The $env schema differs from $file:"
-        schema_objects "$file" "$tmp" >&2
-        rm -f "$tmp"
-        error "$hint"
+        error "$3 differs from $1:"
+        schema_objects "$1" "$2" >&2
+        error "$4"
         exit "$ERROR"
     fi
-    rm -f "$tmp"
+}
+
+# frozen_schema <pending scripts>: the schema file frozen with the newest of
+# them, if its round has one
+frozen_schema() {
+    local round
+    round=$(printf '%s\n' "$1" | tail -n 1)
+    round=${round##*/}
+    round=${round:0:15}
+    [ -n "$round" ] && [ -f "db/stage/$round/$round.schema.sql" ] || return 0
+    echo "db/stage/$round/$round.schema.sql"
 }
 
 # two pg_dump files with the same objects, comments ignored
