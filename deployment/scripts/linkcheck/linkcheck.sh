@@ -13,7 +13,10 @@ start=$({ wc -l <"$log"; } 2>/dev/null || echo 0)
 {
   echo "== $(date '+%F_%T') start"
   . "$envdir/config/env" &&
-    "$HOME/usr/bin/node" "$here/linkcheck.ts" run --from server
+    "$HOME/usr/bin/node" "$here/linkcheck.ts" run --from server &&
+    # the rules page, where the server's env names a file for it
+    { [ -z "${RULES_PAGE:-}" ] ||
+      "$HOME/usr/bin/node" "$here/rules-page.ts" --out "$RULES_PAGE"; }
 } >>"$log" 2>&1
 status=$?
 echo "== $(date '+%F_%T') end, exit $status" >>"$log"
