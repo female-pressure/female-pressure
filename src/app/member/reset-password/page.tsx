@@ -36,8 +36,12 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
       <FlowResult title="link invalid" status="error">
         sorry, the link you have clicked is invalid. please start the process
         again{" "}
-        <Link href="/member/forgot-password">
-          <a className="errorLink">here</a>
+        <Link
+          href="/member/forgot-password"
+          className="errorLink"
+          scroll={true}
+        >
+          here
         </Link>
         .
       </FlowResult>
@@ -51,8 +55,12 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
       <FlowResult title="link expired" status="error">
         sorry, the link you have clicked has expired. please start the process
         again{" "}
-        <Link href="/member/forgot-password">
-          <a className="errorLink">here</a>
+        <Link
+          href="/member/forgot-password"
+          className="errorLink"
+          scroll={true}
+        >
+          here
         </Link>
         .
       </FlowResult>
