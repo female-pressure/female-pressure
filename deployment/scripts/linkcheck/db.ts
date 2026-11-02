@@ -52,11 +52,26 @@ export function passed(names: string[]) {
   ])
 }
 
-// sourcelinks from sources_cat, then linkchecks from sourcelinks. a source
-// that loses more than half its links rolls all of it back
+// podcast_embed rebuilt from the podcasts' texts, as its table comment says,
+// which repairs it where its triggers were bypassed. then sourcelinks from
+// sources_cat, and linkchecks from sourcelinks. a source that loses more than
+// half its links rolls all of it back
 export const refreshSources = () =>
   psql([
     "set search_path to fp_admin",
+    "alter table podcast_embed disable trigger update_podcast_embed",
+    "truncate podcast_embed",
+    `insert into podcast_embed (number, is_special, desc_link, cnt)
+     select number, is_special, ret_link, ret_cnt
+       from podcasts join get_embed_links(description) on true`,
+    `insert into podcast_embed (number, is_special, track_link, cnt)
+     select number, is_special, ret_link, ret_cnt
+       from podcasts
+       join get_embed_links(array_to_string(tracklist, '<no such 🤪 tag>')) on true`,
+    `insert into podcast_embed (number, is_special, comment_link, cnt)
+     select number, is_special, ret_link, ret_cnt
+       from podcasts join get_embed_links(comment) on true`,
+    "alter table podcast_embed enable trigger update_podcast_embed",
     `create temp table before_cnt on commit drop as
        select table_name, fld_name, count(*) as n
          from sourcelinks group by table_name, fld_name`,
