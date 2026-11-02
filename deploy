@@ -9,6 +9,8 @@ host="$PRODUCTION_HOST"
 port="$PRODUCTION_PORT"
 user="$PRODUCTION_USER"
 remote_home="/usr/home/femaly"
+# files that aren't part of the app: changes to them alone deploy no app
+non_app_paths='^(db/|__tests__/|e2e/|scripts/(test-db\.sh|extract-seed\.sql|validate-fks\.sql)$|[^/]*\.md$)'
 monit="/usr/home/femaly/usr/bin/monit"
 
 revision=$(git rev-parse --short HEAD)
@@ -124,7 +126,7 @@ deploy() {
 }
 
 
-# sets app_changed (empty when only files in db/ changed since the live version,
+# sets app_changed (empty when only non-app files changed since the live version,
 # whose commit the last app deploy wrote to REVISION) and pending (the scripts in
 # db/change/ whose checksum production hasn't recorded, one per line)
 find-changes() {
@@ -133,7 +135,7 @@ find-changes() {
     if [ -n "$live" ] && git cat-file -e "$live^{commit}" 2>/dev/null
     then
         changed=$(git diff --name-only "$live" HEAD)
-        if [ -z "$changed" ] || ! grep -qv '^db/' <<< "$changed"
+        if [ -z "$changed" ] || ! grep -qvE "$non_app_paths" <<< "$changed"
         then app_changed=''
         fi
         log "live version $live, app changed: $([ -n "$app_changed" ] && echo yes || echo no)"

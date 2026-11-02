@@ -122,7 +122,8 @@ Database changes come as change scripts in db/change/ (see Schema and test
 data). ./deploy production runs the ones production hasn't applied yet, all in
 one transaction, and records each in fp_admin.db_deployments. It compares the
 new commit with the live one (REVISION in the live version folder): if only
-files in db/ changed, it runs the scripts and leaves the app alone; if the app
+non-app files changed (db/, tests, the test database scripts, *.md), it runs the
+scripts and leaves the app alone; if the app
 changed too, it uploads the new version first, shows the maintenance page while
 the scripts run, then switches. The schema check then runs after the scripts.
 The scripts and the output of each run stay in ~/prod/postgres/changes/ on the
