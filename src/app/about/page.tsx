@@ -101,8 +101,7 @@ export default async function AboutPage() {
             </Link>{" "}
             in 1998, female:pressure started as the technological answer to an
             alleged lack of female artists in electronic music. the project
-            began as a simple html list until viennese media artist and open
-            source expert{" "}
+            began as a simple html list until viennese media artist{" "}
             <Link
               className="clickLink"
               href="https://www.turtlestitch.org/"
@@ -114,12 +113,11 @@ export default async function AboutPage() {
             </Link>{" "}
             programmed the first database in 2001. since 2022 we have been
             working on a completely overhauled and redesigned website and
-            database, and in 2026 we are finally able to launch it. compared to
-            the old femalepressure.net it is an enormous leap in speed and
-            usability: much quicker search, direct links to search results and
-            member profiles, a web form for new members to join the network, and
-            a playful, interactive world map to explore our network. from 176
-            listed artists in 19 countries back in 2001, we have grown to{" "}
+            database, and in november 2026 we were finally able to launch it. it
+            is an enormous leap in speed and usability: much quicker search,
+            direct links to search results and member profiles, and a playful,
+            interactive world map to explore our network. from 176 listed
+            artists in 19 countries back in 2001, we have grown to{" "}
             <span className={styles.stat}>
               {memberCount} members in {countryCount} countries
             </span>{" "}
@@ -177,12 +175,13 @@ export default async function AboutPage() {
             the female:pressure project is continuously growing and advancing.
             initially planned as a mere insight into the status quo, it now also
             serves an archival purpose with links to works of artists who are no
-            longer active or who are sadly deceased. over the years, we
-            broadened the simple focus on women in favour of an explicit
-            inclusion of transgender and non-binary members. we practice an
-            intersectional and anti-racist approach to our work and try to
-            listen to and learn from each other on the female:pressure mailing
-            list.
+            longer active or who are sadly deceased. to keep this archive
+            usable, we regularly check all links on the site and fix the broken
+            ones. over the years, we broadened the simple focus on women in
+            favour of an explicit inclusion of transgender and non-binary
+            members. we practice an intersectional and anti-racist approach to
+            our work and try to listen to and learn from each other on the
+            female:pressure mailing list.
           </p>
 
           <p>
@@ -218,6 +217,26 @@ export default async function AboutPage() {
             .
           </p>
           <p>you never walk alone!</p>
+        </section>
+
+        <section>
+          <h2>donations</h2>
+          <p>
+            female:pressure has no legal body and the maintenance work is
+            unpaid, but the running costs for hosting, mailing list, domains and
+            tools have to be covered. you can help keep the project online with
+            a one-time or recurring donation via{" "}
+            <Link
+              className="clickLink"
+              href="https://liberapay.com/female_pressure"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://liberapay.com/female_pressure"
+            >
+              liberapay
+            </Link>
+            .
+          </p>
         </section>
 
         <section>
