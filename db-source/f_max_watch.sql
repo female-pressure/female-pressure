@@ -73,7 +73,7 @@ begin
 						select member_status into m_status
 						from members where member_id = NEW.member_id;
 						if m_status > 'approved'::member_status then
-							raise exception 'insert of display_name only for member_status < admin_only possible, not for % (member_id %)',
+							raise exception 'insert of display_name only up to and including member_status approved possible, not for % (member_id %)',
 								m_status::text, NEW.member_id;
 						end if;
 						/* update members.slug_raw and members.slug_cnt (members.slug is the concatenation of those fields)

@@ -389,18 +389,18 @@ begin
 			end if;
 			-- not null constraints here because there are legacy members with null values
 			if NEW.email_verify_hash is null then
-				raise exception 'id %: no insert witout email_verify_hash', NEW.member_id;
+				raise exception 'id %: no insert without email_verify_hash', NEW.member_id;
 			end if;
 			if NEW.email_tobe is null then
-				raise exception 'id %: no insert witout email_tobe', NEW.member_id
+				raise exception 'id %: no insert without email_tobe', NEW.member_id
 				using column = 'email_tobe', table = TG_TABLE_NAME, hint = 'no insert without email_tobe';
 			end if;
 			if NEW.first_name is null then
-				raise exception 'id %: no insert witout first_name', NEW.member_id
+				raise exception 'id %: no insert without first_name', NEW.member_id
 				using column = 'first_name', table = TG_TABLE_NAME, hint = 'no insert without first_name';
 			end if;
 			if NEW.last_name is null then
-				raise exception 'id %: no insert witout last_name', NEW.member_id
+				raise exception 'id %: no insert without last_name', NEW.member_id
 				using column = 'last_name', table = TG_TABLE_NAME, hint = 'no insert without last_name';
 			end if;
 			-- end of not null constraints here because there are legacy members with null values

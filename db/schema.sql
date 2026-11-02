@@ -5699,6 +5699,7 @@ END) STORED NOT NULL,
 
 COMMENT ON TABLE fp_admin.podcast_embed IS 'table for embedded links in fields of table podcasts - to be loaded into table sourcelinks. only one link per record allowed. if a link is updated then trigger update_podcast_embed to updates the respective podcasts field.
 statements for a fresh load of table podcast_embed:
+begin;
 alter table podcast_embed disable trigger update_podcast_embed;
 truncate podcast_embed;
 insert into podcast_embed (number, is_special, desc_link, cnt)
@@ -5710,7 +5711,8 @@ from podcasts join get_embed_links(array_to_string(tracklist, ''<no such 🤪 ta
 insert into podcast_embed (number, is_special, comment_link, cnt)
 select number, is_special, ret_link, ret_cnt
 from podcasts join get_embed_links(comment) on true;
-alter table podcast_embed enable trigger update_podcast_embed;';
+alter table podcast_embed enable trigger update_podcast_embed;
+commit;';
 
 
 --
