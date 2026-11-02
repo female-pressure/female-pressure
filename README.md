@@ -216,6 +216,8 @@ neither server access nor member data.
 ./dev seed-extract    # regenerate db/seed/ from the local database
 ./dev rehearse        # run the pending scripts in db/change/ on a fresh copy of production
                       # and compare the result with the local database (the stage state)
+./dev cleanup         # after a deploy: delete the applied rounds' hand-over directories,
+                      # db/stage/<dir>/, their scripts in db/change/ and the rehearsal; asks first
 ./dev test-db         # recreate fp_test from db/schema.sql + db/seed/
 ./dev test-db run     # the same, then run all tests against it
 ```

@@ -9,6 +9,8 @@ export ERROR=2
 # hand-over directories (one per round of a database change)
 remote_dumps_dir=prod/postgres/dumps
 stage_handover_dir=stage/postgres
+# a hand-over directory's name, the round's version
+round_glob='[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]_[0-9][0-9][0-9][0-9]'
 
 project_root=$(dirname "$0")
 
@@ -89,6 +91,9 @@ main() {
         rehearse)
             rehearse
             ;;
+        cleanup)
+            cleanup
+            ;;
         test-db)
             test_db "$2"
             ;;
@@ -154,6 +159,10 @@ Commands:
               fresh copy of production (fp_rehearse), as the deploy will, and
               compare the result with the local database (the stage state after
               ./dev seed stage); comments ignored
+    cleanup   After a deploy: delete what the rounds production has applied leave
+              behind (hand-over directories on stage, db/stage/<dir>/, their
+              scripts in db/change/) and the rehearsal (db/rehearse/,
+              fp_rehearse); lists it and asks first
     test-db   Recreate fp_test from db/schema.sql + db/seed/, refresh the
               materialized views and smoke-check the result
               With "run": then run all tests against it, database suites included
@@ -234,7 +243,7 @@ seed_stage() {
     local handover=$1 remote local_dir scripts script dump answer target
     if [ -z "$handover" ]
     then
-        handover=$(run_remote "find $stage_handover_dir -mindepth 1 -maxdepth 1 -type d -name '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]_[0-9][0-9][0-9][0-9]'" | sort | tail -n 1)
+        handover=$(run_remote "find $stage_handover_dir -mindepth 1 -maxdepth 1 -type d -name '$round_glob'" | sort | tail -n 1)
         handover=${handover##*/}
         [ -n "$handover" ] || { error "no hand-over directory in ~/$stage_handover_dir"; exit "$ERROR"; }
     fi
@@ -327,6 +336,57 @@ applied_checksums() {
 catalog_tables="fp_admin.categories fp_admin.fieldsgenres fp_admin.hist_catalog
     fp_admin.httpcodes fp_admin.max_catalog fp_admin.media_catalog fp_admin.media_dom
     fp_admin.pronouns_catalog fp_admin.sources_cat"
+
+# ./dev cleanup: after a deploy, what the rounds production has applied leave
+# behind: their hand-over directories on stage, db/stage/<dir>/, their scripts in
+# db/change/, and the rehearsal (db/rehearse/, fp_rehearse). lists, then asks
+cleanup() {
+    require_production_env
+    local versions applied name d f remote_dirs='' local_dirs='' scripts='' rehearsal='' answer
+    versions=$(run_remote ". ~/prod/config/env && psql -tA -v ON_ERROR_STOP=1 -c 'SELECT version FROM fp_admin.db_deployments'")
+    applied=$(applied_checksums)
+
+    for d in $(run_remote "find $stage_handover_dir -mindepth 1 -maxdepth 1 -type d -name '$round_glob'" | sort)
+    do
+        name=${d##*/}
+        ! grep -qx "$name" <<< "$versions" || remote_dirs="$remote_dirs $name"
+    done
+    for d in db/stage/$round_glob
+    do
+        [ -d "$d" ] || continue
+        ! grep -qx "${d##*/}" <<< "$versions" || local_dirs="$local_dirs $d"
+    done
+    for f in db/change/*.sql
+    do
+        [ -f "$f" ] || continue
+        ! grep -qx "$(sha256 "$f")" <<< "$applied" || scripts="$scripts $f"
+    done
+    [ ! -d db/rehearse ] || rehearsal="db/rehearse/"
+    [ -z "$(run_t psql -tAc "SELECT 1 FROM pg_database WHERE datname = 'fp_rehearse'")" ] || rehearsal="$rehearsal fp_rehearse"
+
+    if [ -z "$remote_dirs$local_dirs$scripts$rehearsal" ]
+    then
+        info "Nothing to clean up"
+        return
+    fi
+    info "To delete:"
+    for name in $remote_dirs; do echo "  server: ~/$stage_handover_dir/$name/"; done
+    for d in $local_dirs $scripts $rehearsal
+    do
+        [ "$d" != fp_rehearse ] || d="database fp_rehearse"
+        echo "  local:  $d"
+    done
+    read -r -p "Delete all of it? [y/N] " answer
+    [ "$answer" = y ] || exit "$ERROR"
+
+    [ -z "$remote_dirs" ] || run_remote "cd $stage_handover_dir && rm -rf --$remote_dirs"
+    # shellcheck disable=SC2086 # word splitting intended: lists of paths without spaces
+    [ -z "$local_dirs$scripts" ] || rm -rf -- $local_dirs $scripts
+    rm -rf db/rehearse
+    run sh -c 'dropdb --if-exists fp_rehearse'
+    info "Done"
+    [ -z "$scripts" ] || info "Commit the removal of the scripts from db/change/"
+}
 
 # ./dev rehearse: the scripts in db/change/ that production hasn't applied, as
 # the deploy runs them, on a fresh copy of production; then compared with the
