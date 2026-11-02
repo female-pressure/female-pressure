@@ -126,7 +126,9 @@ files in db/ changed, it runs the scripts and leaves the app alone; if the app
 changed too, it uploads the new version first, shows the maintenance page while
 the scripts run, then switches. The schema check then runs after the scripts.
 The scripts and the output of each run stay in ~/prod/postgres/changes/ on the
-server.
+server. At the end of a successful deploy it deletes the applied rounds'
+hand-over directories on stage and the batch's start dump in
+~/stage/postgres/start/; ./dev cleanup deletes the local copies.
 
 Besides the release, ./deploy uploads the deployment folder and the static
 links list to ~/prod/deployment on the server, outside public_html. The folder
@@ -216,8 +218,9 @@ neither server access nor member data.
 ./dev seed-extract    # regenerate db/seed/ from the local database
 ./dev rehearse        # run the pending scripts in db/change/ on a fresh copy of production
                       # and compare the result with the local database (the stage state)
-./dev cleanup         # after a deploy: delete the applied rounds' hand-over directories,
-                      # db/stage/<dir>/, their scripts in db/change/ and the rehearsal; asks first
+./dev cleanup         # after a deploy: delete the applied rounds' db/stage/<dir>/, their
+                      # scripts in db/change/ and the rehearsal (and any hand-over
+                      # directories the deploy left on stage); asks first
 ./dev test-db         # recreate fp_test from db/schema.sql + db/seed/
 ./dev test-db run     # the same, then run all tests against it
 ```

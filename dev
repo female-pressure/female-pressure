@@ -160,9 +160,9 @@ Commands:
               compare the result with the local database (the stage state after
               ./dev seed stage); comments ignored
     cleanup   After a deploy: delete what the rounds production has applied leave
-              behind (hand-over directories on stage, db/stage/<dir>/, their
-              scripts in db/change/) and the rehearsal (db/rehearse/,
-              fp_rehearse); lists it and asks first
+              behind (db/stage/<dir>/, their scripts in db/change/, hand-over
+              directories the deploy left on stage) and the rehearsal
+              (db/rehearse/, fp_rehearse); lists it and asks first
     test-db   Recreate fp_test from db/schema.sql + db/seed/, refresh the
               materialized views and smoke-check the result
               With "run": then run all tests against it, database suites included
@@ -338,8 +338,9 @@ catalog_tables="fp_admin.categories fp_admin.fieldsgenres fp_admin.hist_catalog
     fp_admin.pronouns_catalog fp_admin.sources_cat"
 
 # ./dev cleanup: after a deploy, what the rounds production has applied leave
-# behind: their hand-over directories on stage, db/stage/<dir>/, their scripts in
-# db/change/, and the rehearsal (db/rehearse/, fp_rehearse). lists, then asks
+# behind: db/stage/<dir>/, their scripts in db/change/, their hand-over
+# directories on stage if the deploy couldn't remove them, and the rehearsal
+# (db/rehearse/, fp_rehearse). lists, then asks
 cleanup() {
     require_production_env
     local versions applied name d f remote_dirs='' local_dirs='' scripts='' rehearsal='' answer

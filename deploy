@@ -45,6 +45,7 @@ main() {
     remote_config_dir="$remote_home/$config_env/config"
     deploy_dir="$remote_home/$config_env/deployment"
     changes_dir="$remote_home/$config_env/postgres/changes"
+    handover_dir="$remote_home/stage/postgres"
 
     case "$command" in deploy|rollback)
             "$command" "$target"
@@ -113,6 +114,8 @@ deploy() {
         maintenance-off
     fi
 
+    [ -z "$pending" ] || clean-stage
+
     duration=$SECONDS
     notify ":beer: Finished $target to [$host]\nDuration *$((duration / 60))m and $((duration % 60))s*."
 
@@ -150,6 +153,37 @@ find-changes() {
 
 # all pending scripts in one transaction, each followed by its db_deployments
 # row; scripts and output (deploy_<date>_<hhmm>.log) stay in changes_dir
+# on stage, after the rounds just applied: their hand-over directories, and the
+# start dumps (start/<date>_<hhmm>.fp_db_p.sql) older than the newest of them.
+# a failure here doesn't fail the deploy: ./dev cleanup lists what is left
+clean-stage() {
+    local f round newest='' dirs='' starts old=''
+    while read -r f
+    do
+        f=${f##*/}
+        round=${f:0:15}
+        if [[ $round =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}$ ]]
+        then
+            dirs="$dirs $round"
+            [[ $round < $newest ]] || newest=$round
+        fi
+    done <<< "$pending"
+    [ -n "$dirs" ] || return 0
+    log "remove the hand-over directories on stage:$dirs"
+    run-remote "cd $handover_dir && rm -rf --$dirs" || log "could not remove them"
+
+    starts=$(run-remote "ls -1 $handover_dir/start 2>/dev/null" || true)
+    while read -r f
+    do
+        if [[ $f =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}\.fp_db_p\.sql$ ]] && [[ ${f:0:15} < $newest ]]
+        then old="$old $f"
+        fi
+    done <<< "$starts"
+    [ -n "$old" ] || return 0
+    log "remove the start dumps on stage:$old"
+    run-remote "cd $handover_dir/start && rm -f --$old" || log "could not remove them"
+}
+
 apply-changes() {
     local f name args='' log_file
     log_file="deploy_$(date +%F_%H%M).log"
