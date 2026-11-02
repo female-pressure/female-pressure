@@ -19,7 +19,12 @@ dbTests("linkChecksModel", () => {
   const name = `admin test ${suffix}`
   let adminId: string
   let adminName: string
-  let podcast: { number: number; is_special: boolean }
+  let podcast: {
+    number: number
+    is_special: boolean
+    description: string
+    tracklist: string[]
+  }
 
   const sources: [table: string, field: string, value: string][] = [
     ["links", "link", link],
@@ -27,6 +32,7 @@ dbTests("linkChecksModel", () => {
     ["events", "info_link", link],
     ["projects", "link", link],
     ["podcast_embed", "desc_link", link],
+    ["podcast_embed", "track_link", link],
     ["names", "web_link", memberLink],
     ["staticlinks", "link", staticLink],
   ]
@@ -43,8 +49,9 @@ dbTests("linkChecksModel", () => {
                      AND d.name_type = 'display_name'
         WHERE m.admin_status IS NOT NULL ORDER BY m.member_id LIMIT 1`
     )
-    ;[podcast] = await db.runQuery<{ number: number; is_special: boolean }>(
-      `SELECT number, is_special FROM podcasts ORDER BY number, is_special LIMIT 1`
+    ;[podcast] = await db.runQuery<typeof podcast>(
+      `SELECT number, is_special, description, tracklist
+         FROM podcasts ORDER BY number, is_special LIMIT 1`
     )
 
     await db.runQuery(
@@ -67,10 +74,14 @@ dbTests("linkChecksModel", () => {
        VALUES (2026, $2, 'test.png', $1, 'test')`,
       [link, name]
     )
+    // podcast_embed's trigger takes the link from the description and tracklist
+    const anchor = `<a href="${link}">${name}</a>`
     await db.runQuery(
-      `INSERT INTO podcast_embed (number, is_special, desc_link, cnt)
-       VALUES ($1, $2, $3, 1)`,
-      [podcast.number, podcast.is_special, link]
+      `UPDATE podcasts
+          SET description = description || ' ' || $3,
+              tracklist = array_append(tracklist, $3)
+        WHERE number = $1 AND is_special = $2`,
+      [podcast.number, podcast.is_special, anchor]
     )
     await db.runQuery(
       `INSERT INTO staticlinks (link, file, cnt)
@@ -114,9 +125,14 @@ dbTests("linkChecksModel", () => {
     await db.runQuery(`DELETE FROM events WHERE event = $1`, [name])
     await db.runQuery(`DELETE FROM projects WHERE project = $1`, [name])
     await db.runQuery(
-      `DELETE FROM podcast_embed
-        WHERE number = $1 AND is_special = $2 AND link = ANY($3::text[])`,
-      [podcast.number, podcast.is_special, all]
+      `UPDATE podcasts SET description = $3, tracklist = $4
+        WHERE number = $1 AND is_special = $2`,
+      [
+        podcast.number,
+        podcast.is_special,
+        podcast.description,
+        podcast.tracklist,
+      ]
     )
     await db?.pool?.end()
   })
@@ -133,11 +149,12 @@ dbTests("linkChecksModel", () => {
         in_source: true,
         redirect_applied: false,
         to_homepage: false,
-        places: 5,
+        places: 6,
         sources: [
           "events.info_link",
           "links.link",
           "podcast_embed.desc_link",
+          "podcast_embed.track_link",
           "press.art_link",
           "projects.link",
         ],
@@ -152,6 +169,10 @@ dbTests("linkChecksModel", () => {
         expect.objectContaining({
           number: podcast.number,
           field: "description",
+        }),
+        expect.objectContaining({
+          number: podcast.number,
+          field: "tracklist",
         }),
       ])
     })
@@ -245,7 +266,7 @@ dbTests("linkChecksModel", () => {
       try {
         expect((await row())?.to_homepage).toBe(true)
         expect(await model.applyRedirect(link, adminId)).toBeNull()
-        expect((await row())?.places).toBe(5)
+        expect((await row())?.places).toBe(6)
       } finally {
         await db.runQuery(
           `UPDATE linkchecks SET location = $2 WHERE link = $1`,
@@ -260,18 +281,34 @@ dbTests("linkChecksModel", () => {
         press: 1,
         catalog: 1,
         podcastLinks: 0,
-        embedded: 1,
+        embedded: 2,
         events: 1,
         projects: 1,
       })
 
-      // podcast_embed's trigger, once there, writes it into the description
-      const embedded = await db.runQuery<{ link: string }>(
-        `SELECT link::text FROM podcast_embed
-          WHERE number = $1 AND is_special = $2 AND desc_link = $3`,
+      // podcast_embed's trigger writes it into the description and tracklist
+      const embedded = await db.runQuery<{ field: string }>(
+        `SELECT field FROM podcast_embed
+          WHERE number = $1 AND is_special = $2 AND link = $3
+          ORDER BY field`,
         [podcast.number, podcast.is_special, target]
       )
-      expect(embedded).toEqual([{ link: target }])
+      expect(embedded).toEqual([
+        { field: "desc_link" },
+        { field: "track_link" },
+      ])
+      const [texts] = await db.runQuery<{
+        description: string
+        tracklist: string
+      }>(
+        `SELECT description, array_to_string(tracklist, ' ') AS tracklist
+           FROM podcasts WHERE number = $1 AND is_special = $2`,
+        [podcast.number, podcast.is_special]
+      )
+      for (const text of [texts.description, texts.tracklist]) {
+        expect(text).toContain(`href="${target}"`)
+        expect(text).not.toContain(`href="${link}"`)
+      }
 
       const found = await row()
       expect(found).toMatchObject({

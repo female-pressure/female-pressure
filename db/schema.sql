@@ -590,7 +590,7 @@ begin
 						select member_status into m_status
 						from members where member_id = NEW.member_id;
 						if m_status > 'approved'::member_status then
-							raise exception 'insert of display_name only for member_status < admin_only possible, not for % (member_id %)',
+							raise exception 'insert of display_name only up to and including member_status approved possible, not for % (member_id %)',
 								m_status::text, NEW.member_id;
 						end if;
 						/* update members.slug_raw and members.slug_cnt (members.slug is the concatenation of those fields)
@@ -822,13 +822,16 @@ end $$;
 CREATE FUNCTION fp_admin.replace_embed_link(embed_txt text, old_link text, new_link text) RETURNS text
     LANGUAGE plpgsql
     AS $$
+declare
+	new_link_without constant text := regexp_replace(new_link, '^https?://', '');	-- the link without protocol + delimiter (//)
 begin
 	-- replace all occurrencies of "old_link" with "new_link"
 	embed_txt := replace(embed_txt, '"' || old_link || '"', '"' || new_link || '"');
-	-- replace all occurrencies of >old_link< or >old_link without protocol< with >new_link without protocol<
-	return regexp_replace(embed_txt, 
-						'>(https?://)?' || regexp_replace(old_link, 'https?://', '') || '<',
-						'>' || regexp_replace(new_link, 'https?://', '') || '<', 'g');
+	-- replacements between > and <
+	-- replace all occurrencies of >old_link< with >new_link without protocol<
+	embed_txt := replace(embed_txt, '>' || old_link || '<', '>' || new_link_without || '<');
+	-- replace all occurrencies of  >old_link without protocol< with >new_link without protocol<
+	return replace(embed_txt, '>' || regexp_replace(old_link, '^https?://', '') || '<',	'>' || new_link_without || '<');
 end$$;
 
 
@@ -1516,18 +1519,18 @@ begin
 			end if;
 			-- not null constraints here because there are legacy members with null values
 			if NEW.email_verify_hash is null then
-				raise exception 'id %: no insert witout email_verify_hash', NEW.member_id;
+				raise exception 'id %: no insert without email_verify_hash', NEW.member_id;
 			end if;
 			if NEW.email_tobe is null then
-				raise exception 'id %: no insert witout email_tobe', NEW.member_id
+				raise exception 'id %: no insert without email_tobe', NEW.member_id
 				using column = 'email_tobe', table = TG_TABLE_NAME, hint = 'no insert without email_tobe';
 			end if;
 			if NEW.first_name is null then
-				raise exception 'id %: no insert witout first_name', NEW.member_id
+				raise exception 'id %: no insert without first_name', NEW.member_id
 				using column = 'first_name', table = TG_TABLE_NAME, hint = 'no insert without first_name';
 			end if;
 			if NEW.last_name is null then
-				raise exception 'id %: no insert witout last_name', NEW.member_id
+				raise exception 'id %: no insert without last_name', NEW.member_id
 				using column = 'last_name', table = TG_TABLE_NAME, hint = 'no insert without last_name';
 			end if;
 			-- end of not null constraints here because there are legacy members with null values
@@ -1637,6 +1640,191 @@ COMMENT ON FUNCTION fp_admin.update_members() IS 'trigger function to check cons
 	on update of slug into hist_attributes,
 	on update of member_status to member into ml_requests if subscribe_ml is set (does not apply to member_status admin_only),
 	on approval and on delete into log: fields are member_id, action = ''delete row'', reason, actor, display_name, web_link, member_status, admin_status, inviter_id, admin_id (set if app updated it before delete), created, approved, member_since, email, email_tobe, first_name, last_name, nickname, special_gender, gender_explain, join_motive, leave_motive, subscribe_ml, workfields, comment';
+
+
+--
+-- Name: update_podcast_embed(); Type: FUNCTION; Schema: fp_admin; Owner: -
+--
+
+CREATE FUNCTION fp_admin.update_podcast_embed() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+/* to be called after insert/delete/update on table podcast_embed */
+declare
+	old_fld text;
+	new_fld text;
+	old_link text;
+	new_link text;
+	podcasts_fld text;
+	delim constant text := '<no such 🤪 tag>';
+begin
+	if TG_OP <> all('{INSERT, UPDATE, DELETE}') or TG_TABLE_NAME <> 'podcast_embed'::name or TG_WHEN <> 'AFTER' then
+		raise exception 'trigger function update_podcast_embed is supposed to be called after insert/update/delete on table podcast_embed';
+	elsif -- nothing to do if a trigger/referential constraint updates/inserts/deletes on table podcast_embed
+		-- in the case of an update in podcasts followed by an update of podcasts.number in the same transaction
+		-- the setting "custom.triggered_by_podcasts" is false and the cascade would be prevented -> DELETE/UPDATE need special handling
+		current_setting('custom.triggered_by_podcasts', true) = 'true'
+		or (TG_OP = 'DELETE' and not exists (select from podcasts where number = OLD.number and is_special = OLD.is_special))
+	    or (TG_OP = 'UPDATE' and (NEW.number, NEW.is_special) is distinct from (OLD.number, OLD.is_special)
+	        and not exists (select from podcasts where number = OLD.number and is_special = OLD.is_special)) then
+		return null;	-- default for after triggers
+	end if;
+	-- throw error for not triggered insert/delete or update other than desc_link or track_link or comment_link
+	if TG_OP = any('{INSERT, DELETE}') then
+		raise exception 'insert/delete on podcast_embed can only be done by trigger or referential constraint';
+	elsif NEW.number <> OLD.number or NEW.is_special <> OLD.is_special or NEW.cnt <> OLD.cnt then	
+		raise exception 'update on podcast_embed is only allowed for desc_link or track_link or comment_link if the old value is not null';
+	end if;
+	-- set old_field and old_link - only old_link may be updated (there is only one link allowed)
+	if OLD.desc_link is not null then
+		old_fld := 'desc_link';
+		old_link := OLD.desc_link;
+		podcasts_fld := 'description';
+	elsif OLD.track_link is not null then
+		old_fld := 'track_link';
+		old_link := OLD.track_link;
+		podcasts_fld := 'tracklist';
+	elsif OLD.comment_link is not null then
+		old_fld := 'comment_link';
+		old_link := OLD.comment_link;
+		podcasts_fld := 'comment';
+	end if;
+	-- set new_field and new_link
+	if NEW.desc_link is not null then
+		new_fld := 'desc_link';
+		new_link := NEW.desc_link;
+	elsif NEW.track_link is not null then
+		new_fld := 'track_link';
+		new_link := NEW.track_link;
+	elsif NEW.comment_link is not null then
+		new_fld := 'comment_link';
+		new_link := NEW.comment_link;
+	end if;
+	-- raise exception if old_fld <> new_fld
+	if old_fld <> new_fld then
+		raise exception 'update on a link in podcast_embed is only allowed where the old link field (%) is not null. update on % not possible',
+			old_fld, new_fld;
+	end if;
+	-- return if old_link = new_link
+	if old_link = new_link then
+		return null;	-- default for after triggers
+	end if;
+	-- add the configuration setting triggered_by_podcast_embed to inform the after trigger update_podcasts()
+	-- -> the 3rd parameter true scope-limits this setting to the current transaction only. the dot is mandatory
+	PERFORM set_config('custom.triggered_by_podcast_embed', 'true', true);
+	-- update all occurrencies of old_link with new_link in the podcasts_fld
+	-- two replacements are done, see function replace_embed_link
+	case podcasts_fld
+		when 'description' then
+			update podcasts set description = replace_embed_link(description, old_link, new_link)
+			where number = NEW.number and is_special = NEW.is_special;
+		when 'tracklist' then
+			-- convert the tracklist array to a string, replace the link and convert back to array and update
+			update podcasts set tracklist = 
+				string_to_array(
+					replace_embed_link(array_to_string(tracklist, delim), old_link, new_link),
+					delim)
+			where number = NEW.number and is_special = NEW.is_special;
+		when 'comment' then
+			update podcasts set comment = replace_embed_link(comment, old_link, new_link)
+			where number = NEW.number and is_special = NEW.is_special;
+	end case;
+	-- disable the config setting to prevent delete/insert on podcast_embed outside this trigger if an outer transaction exists
+	PERFORM set_config('custom.triggered_by_podcast_embed', 'false', true);
+	return null;	-- default for after triggers
+end$$;
+
+
+--
+-- Name: FUNCTION update_podcast_embed(); Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON FUNCTION fp_admin.update_podcast_embed() IS 'to be called after update/insert/delete on table podcast_embed.
+sets the configuration setting "custom.triggered_by_podcast_embed" to inform the trigger function update_podcasts() that the update is a triggered one.
+allows and does not act on triggered update/insert/delete (by reading the configuration setting "custom.triggered_by_podcasts")
+prevents not triggered update/insert/delete except the update of a podcast_embed.desc_link/track_link/comment_link
+if the update is not done by a trigger, all instances of this link in the respective field of table podcast (description/tracklist/comment) are updated as well.
+two updates are done -> see function replace_embed_link()
+such an update is e.g. done as the result of a link check (where the link is to replace), during the linkcheck process';
+
+
+--
+-- Name: update_podcasts(); Type: FUNCTION; Schema: fp_admin; Owner: -
+--
+
+CREATE FUNCTION fp_admin.update_podcasts() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+/* to be called after insert/update/delete on podcasts
+	updates table podcast_embed unless trigger function update_podcast_embed() does the update */
+declare
+	comp_rec record;
+	delim constant text := '<no such 🤪 tag>';
+begin
+	if TG_OP <> all('{INSERT, UPDATE, DELETE}') or TG_TABLE_NAME <> 'podcasts'::name or TG_WHEN <> 'AFTER' then
+		raise exception 'trigger function update_podcasts is supposed to be called after insert/update/delete on table podcasts';
+	elsif TG_OP = 'UPDATE' and current_setting('custom.triggered_by_podcast_embed', true) = 'true' then
+		-- nothing to do if trigger function update_podcast_embed() updates description/tracklist/comment and nothing else
+		comp_rec := OLD;
+		comp_rec.description := NEW.description;
+		comp_rec.tracklist := NEW.tracklist;
+		comp_rec.comment := NEW.comment;
+		if comp_rec is distinct from NEW then
+			raise exception 'trigger function update_podcast_embed may only update the fields description/tracklist/comment, no other fields';
+		end if;
+		return null;	-- default for after triggers
+	elsif current_setting('custom.triggered_by_podcast_embed', true) = 'true' then
+		raise exception 'trigger function update_podcast_embed is not supposed to insert into table podcasts';
+	end if;
+	-- the normal case: a user updates an existing podcast or adds a new one
+	--
+	-- inform update_podcast_embed that these updates (delete/insert) are triggered by update_podcasts()
+	-- -> the 3rd parameter true scope-limits this setting to the current transaction only. the dot is mandatory
+	PERFORM set_config('custom.triggered_by_podcasts', 'true', true);	
+	-- -> insert is not handled seperately, so on insert OLD can be null
+	if NEW.description is distinct from OLD.description then -- NEW.description is not null
+		if TG_OP = 'UPDATE' then
+			delete from podcast_embed
+			where number = NEW.number and is_special = NEW.is_special and desc_link is not null;
+		end if;
+		insert into podcast_embed (number, is_special, desc_link, cnt)
+		select NEW.number, NEW.is_special, ret_link, ret_cnt
+		from get_embed_links(NEW.description);
+	end if;
+	if NEW.tracklist is distinct from OLD.tracklist then	-- NEW.tracklist is not null
+		if TG_OP = 'UPDATE' then
+			delete from podcast_embed 
+			where number = NEW.number and is_special = NEW.is_special and track_link is not null;
+		end if;
+		insert into podcast_embed (number, is_special, track_link, cnt)
+		select NEW.number, NEW.is_special, ret_link, ret_cnt
+		from get_embed_links(array_to_string(NEW.tracklist, delim));
+	end if;
+	if NEW.comment is distinct from OLD.comment then	-- NEW.comment can be null
+		if TG_OP = 'UPDATE' then
+			delete from podcast_embed 
+			where number = NEW.number and is_special = NEW.is_special and comment_link is not null;
+		end if;
+		if  NEW.comment is not null then
+			insert into podcast_embed (number, is_special, comment_link, cnt)
+			select NEW.number, NEW.is_special, ret_link, ret_cnt
+			from get_embed_links(NEW.comment);
+		end if;
+	end if;
+	-- disable the config setting to prevent delete/insert on podcast_embed outside this trigger if an outer transaction exists
+	PERFORM set_config('custom.triggered_by_podcasts', 'false', true);	
+	return null;	-- default for after triggers
+end$$;
+
+
+--
+-- Name: FUNCTION update_podcasts(); Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON FUNCTION fp_admin.update_podcasts() IS 'to be called after insert/update/delete on table podcasts.
+updates table podcast_embed unless trigger function update_podcast_embed() does the update.
+to know if the update is done by update_podcast_embed(), a configuration setting set by update_podcast_embed() is read.
+such an update happens if a link is updated in table podcast_embed - then the trigger update_podcast_embed updates table podcasts.';
 
 
 --
@@ -5494,6 +5682,13 @@ CREATE TABLE fp_admin.podcast_embed (
     comment_link fp_admin.link,
     cnt smallint NOT NULL,
     link fp_admin.link GENERATED ALWAYS AS (COALESCE(desc_link, track_link, comment_link)) STORED NOT NULL,
+    field text GENERATED ALWAYS AS (
+CASE
+    WHEN (desc_link IS NOT NULL) THEN 'desc_link'::text
+    WHEN (track_link IS NOT NULL) THEN 'track_link'::text
+    WHEN (comment_link IS NOT NULL) THEN 'comment_link'::text
+    ELSE NULL::text
+END) STORED NOT NULL,
     CONSTRAINT podcast_embed_check CHECK ((concat(desc_link, track_link, comment_link) = (link)::text))
 );
 
@@ -5502,7 +5697,20 @@ CREATE TABLE fp_admin.podcast_embed (
 -- Name: TABLE podcast_embed; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON TABLE fp_admin.podcast_embed IS 'table for embedded links in fields of table podcasts - to be loaded into table sourcelinks. only one link per record allowed. with update trigger to update the respective podcasts field if a link is updated';
+COMMENT ON TABLE fp_admin.podcast_embed IS 'table for embedded links in fields of table podcasts - to be loaded into table sourcelinks. only one link per record allowed. if a link is updated then trigger update_podcast_embed to updates the respective podcasts field.
+statements for a fresh load of table podcast_embed:
+alter table podcast_embed disable trigger update_podcast_embed;
+truncate podcast_embed;
+insert into podcast_embed (number, is_special, desc_link, cnt)
+select number, is_special, ret_link, ret_cnt
+from podcasts join get_embed_links(description) on true;
+insert into podcast_embed (number, is_special, track_link, cnt)
+select number, is_special, ret_link, ret_cnt
+from podcasts join get_embed_links(array_to_string(tracklist, ''<no such 🤪 tag>'')) on true;
+insert into podcast_embed (number, is_special, comment_link, cnt)
+select number, is_special, ret_link, ret_cnt
+from podcasts join get_embed_links(comment) on true;
+alter table podcast_embed enable trigger update_podcast_embed;';
 
 
 --
@@ -5523,7 +5731,7 @@ COMMENT ON COLUMN fp_admin.podcast_embed.is_special IS '2nd part of foreign key 
 -- Name: COLUMN podcast_embed.desc_link; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.podcast_embed.desc_link IS 'a href external http link in podcasts.comment';
+COMMENT ON COLUMN fp_admin.podcast_embed.desc_link IS 'a href external http link in podcasts.description';
 
 
 --
@@ -5531,6 +5739,13 @@ COMMENT ON COLUMN fp_admin.podcast_embed.desc_link IS 'a href external http link
 --
 
 COMMENT ON COLUMN fp_admin.podcast_embed.track_link IS 'a href external http link in podcasts.tracklist';
+
+
+--
+-- Name: COLUMN podcast_embed.comment_link; Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON COLUMN fp_admin.podcast_embed.comment_link IS 'a href external http link in podcasts.comment';
 
 
 --
@@ -6491,7 +6706,7 @@ ALTER TABLE ONLY fp_admin.names
 --
 
 ALTER TABLE ONLY fp_admin.podcast_embed
-    ADD CONSTRAINT podcast_embed_pkey PRIMARY KEY (number, is_special, link);
+    ADD CONSTRAINT podcast_embed_pkey PRIMARY KEY (number, is_special, field, link);
 
 
 --
@@ -6841,6 +7056,20 @@ CREATE TRIGGER update_media_dom AFTER INSERT OR DELETE OR UPDATE ON fp_admin.med
 --
 
 CREATE TRIGGER update_members BEFORE INSERT OR DELETE OR UPDATE ON fp_admin.members FOR EACH ROW EXECUTE FUNCTION fp_admin.update_members();
+
+
+--
+-- Name: podcast_embed update_podcast_embed; Type: TRIGGER; Schema: fp_admin; Owner: -
+--
+
+CREATE TRIGGER update_podcast_embed AFTER INSERT OR DELETE OR UPDATE ON fp_admin.podcast_embed FOR EACH ROW EXECUTE FUNCTION fp_admin.update_podcast_embed();
+
+
+--
+-- Name: podcasts update_podcasts; Type: TRIGGER; Schema: fp_admin; Owner: -
+--
+
+CREATE TRIGGER update_podcasts AFTER INSERT OR DELETE OR UPDATE ON fp_admin.podcasts FOR EACH ROW EXECUTE FUNCTION fp_admin.update_podcasts();
 
 
 --

@@ -74,10 +74,22 @@ dbTests("podcastModel", () => {
   })
 
   describe("insertPodcast / updatePodcast / deletePodcast", () => {
-    it("creates, updates and deletes a podcast", async () => {
+    it("creates, renumbers and deletes a podcast, podcast_embed following", async () => {
       const suffix = uniqueSuffix()
       const number = 900000 + Math.floor(Math.random() * 90000)
+      const renumbered = number + 100000
       const memberId = await anyMemberId()
+      const descLink = `https://example.test/desc-${suffix}`
+      const newDescLink = `https://example.test/desc-new-${suffix}`
+      const trackLink = `https://example.test/track-${suffix}`
+      const tracklist = ["Track 1", `<a href="${trackLink}">Track 2</a>`]
+      // filled by the podcasts trigger
+      const embedded = (podcastNumber: number) =>
+        db.runQuery<{ field: string; link: string }>(
+          `SELECT field, link::text FROM fp_admin.podcast_embed
+            WHERE number = $1 AND is_special = false ORDER BY field`,
+          [podcastNumber]
+        )
 
       await podcastModel.insertPodcast({
         number,
@@ -87,12 +99,16 @@ dbTests("podcastModel", () => {
         recording_artist: `Test Artist ${suffix}`,
         podcast_link: "https://example.test/podcast",
         cover: `test-cover-${suffix}.jpg`,
-        description: "<p>test</p>",
-        tracklist: ["Track 1", "Track 2"],
+        description: `<p><a href="${descLink}">test</a></p>`,
+        tracklist,
         comment: null,
       })
       try {
         expect(await podcastModel.podcastExists(number, false)).toBe(true)
+        expect(await embedded(number)).toEqual([
+          { field: "desc_link", link: descLink },
+          { field: "track_link", link: trackLink },
+        ])
 
         // a save is refused unless it carries the row version the form read
         const items = await podcastModel.podcastItems({ withVersion: true })
@@ -101,19 +117,20 @@ dbTests("podcastModel", () => {
         )?.version
         expect(version).toBeDefined()
 
+        // as the edit form saves: a new number and a changed description at once
         const updated = await podcastModel.updatePodcast(
           number,
           false,
           {
-            number,
+            number: renumbered,
             is_special: false,
             special_title: null,
             member_id: memberId,
             recording_artist: `Test Artist ${suffix} updated`,
             podcast_link: "https://example.test/podcast-updated",
             cover: `test-cover-${suffix}-updated.jpg`,
-            description: "<p>updated</p>",
-            tracklist: ["Track 1"],
+            description: `<p><a href="${newDescLink}">updated</a></p>`,
+            tracklist,
           },
           version!
         )
@@ -121,26 +138,30 @@ dbTests("podcastModel", () => {
 
         const rows = await db.runQuery<{ recording_artist: string }>(
           `SELECT recording_artist FROM fp_admin.podcasts WHERE number = $1 AND is_special = false`,
-          [number]
+          [renumbered]
         )
         expect(rows[0].recording_artist).toBe(`Test Artist ${suffix} updated`)
+        expect(await embedded(number)).toEqual([])
+        expect(await embedded(renumbered)).toEqual([
+          { field: "desc_link", link: newDescLink },
+          { field: "track_link", link: trackLink },
+        ])
 
-        const deleted = await podcastModel.deletePodcast(number, false)
+        const deleted = await podcastModel.deletePodcast(renumbered, false)
         expect(deleted).toBe(true)
-        expect(await podcastModel.podcastExists(number, false)).toBe(false)
+        expect(await podcastModel.podcastExists(renumbered, false)).toBe(false)
+        expect(await embedded(renumbered)).toEqual([])
 
-        const deletedAgain = await podcastModel.deletePodcast(number, false)
+        const deletedAgain = await podcastModel.deletePodcast(renumbered, false)
         expect(deletedAgain).toBe(false)
       } finally {
-        // deletePodcast is a no-op (returns false) if already gone; the
-        // (number, is_special) key never changes in this test, so a single
-        // unconditional call is a sufficient backstop.
+        // a no-op (false) for the number the podcast doesn't have
         await podcastModel.deletePodcast(number, false)
+        await podcastModel.deletePodcast(renumbered, false)
       }
     })
   })
 
-  // a re-import writes only what it imports, so editorial work survives it
   describe("updatePodcastImport", () => {
     it("writes the cover alone, or with the text, and nothing else", async () => {
       const suffix = uniqueSuffix()

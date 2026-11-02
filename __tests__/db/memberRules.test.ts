@@ -312,7 +312,7 @@ dbTests("database rules on members and their names", () => {
           `INSERT INTO names (member_id, name_type, rank, name)
            VALUES ($1, 'display_name', 1, 'Too Late Name')`,
           [memberId],
-          /insert of display_name only for member_status/
+          /insert of display_name only up to and including member_status approved/
         )
 
         const { member_id: approved } = await one<{ member_id: number }>(

@@ -16,6 +16,23 @@ psql -d fp_test -q -v ON_ERROR_STOP=1 \
     -c "REFRESH MATERIALIZED VIEW geo.altnames_en" \
     -c "REFRESH MATERIALIZED VIEW geo.geo_v"
 
+# the seeds load with triggers off, so podcast_embed is built from the podcasts'
+# texts, as the fresh-load statements in its table comment do
+psql -d fp_test -q -v ON_ERROR_STOP=1 --single-transaction \
+    -c "ALTER TABLE fp_admin.podcast_embed DISABLE TRIGGER update_podcast_embed" \
+    -c "TRUNCATE fp_admin.podcast_embed" \
+    -c "INSERT INTO fp_admin.podcast_embed (number, is_special, desc_link, cnt)
+        SELECT number, is_special, ret_link, ret_cnt
+          FROM fp_admin.podcasts JOIN fp_admin.get_embed_links(description) ON true" \
+    -c "INSERT INTO fp_admin.podcast_embed (number, is_special, track_link, cnt)
+        SELECT number, is_special, ret_link, ret_cnt
+          FROM fp_admin.podcasts
+          JOIN fp_admin.get_embed_links(array_to_string(tracklist, '<no such 🤪 tag>')) ON true" \
+    -c "INSERT INTO fp_admin.podcast_embed (number, is_special, comment_link, cnt)
+        SELECT number, is_special, ret_link, ret_cnt
+          FROM fp_admin.podcasts JOIN fp_admin.get_embed_links(comment) ON true" \
+    -c "ALTER TABLE fp_admin.podcast_embed ENABLE TRIGGER update_podcast_embed"
+
 # what production fills by itself: the static links (loaded as deploy does) and
 # the link check's sources
 links=$(mktemp)
@@ -34,9 +51,9 @@ fi
 psql -d fp_test -q -v ON_ERROR_STOP=1 -f scripts/validate-fks.sql
 
 # every table needs rows: a new one fails here until extract-seed.sql seeds it or
-# it joins this list. podcast_embed until its trigger fills it
+# it joins this list
 empty_ok="fp_admin.bookmarks fp_admin.db_deployments fp_admin.legacy_del fp_admin.linkcheck_changes fp_admin.log fp_admin.ml_requests
-    fp_admin.podcast_embed fp_admin.sessions geo.admin1_help geo.hierarchy geo.lastupdate"
+    fp_admin.sessions geo.admin1_help geo.hierarchy geo.lastupdate"
 empty=$(psql -d fp_test -tA -v ON_ERROR_STOP=1 -c "
     SELECT n.nspname || '.' || c.relname
       FROM pg_class c
