@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: https://test.femalepressure.net
+      url: https://femalepressure.net
     env:
       BASE_URL: ${{ vars.BASE_URL }}
       NEXT_PUBLIC_BASE_URL: ${{ vars.BASE_URL }}

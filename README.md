@@ -266,7 +266,7 @@ running the app, read from $HOME/.pgpass
 #### application settings
 
     NODE_ENV: production
-    BASE_URL: the root URL of the deployed application. production: https://test.femalepressure.net (https://femalepressure.net after go-live), staging: https://stage.femalepressure.net
+    BASE_URL: the root URL of the deployed application. production: https://femalepressure.net, staging: https://stage.femalepressure.net
     ASSETS_DIR: absolute path of the assets doc-root behind assets.femalepressure.net, where uploaded project logos and podcast covers are written
     FEEDBACK_EMAIL: recipient of the feedback form, defaults to info@femalepressure.net
 

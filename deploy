@@ -27,7 +27,7 @@ main() {
     # directory holding config and postgres.
     case "$target" in
         production)
-            export NEXT_PUBLIC_BASE_URL=https://test.femalepressure.net
+            export NEXT_PUBLIC_BASE_URL=https://femalepressure.net
             environment="prod"
             config_env="prod"
             ;;
