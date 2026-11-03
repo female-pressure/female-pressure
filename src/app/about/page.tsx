@@ -220,7 +220,7 @@ export default async function AboutPage() {
         </section>
 
         <section>
-          <h2>donations</h2>
+          <h2>support</h2>
           <p>
             female:pressure has no legal body and the maintenance work is
             unpaid, but the running costs for hosting, mailing list, domains and
@@ -419,7 +419,21 @@ export default async function AboutPage() {
 
         <section>
           <div>
-            <h2>supported by</h2>
+            <h2>funded by</h2>
+            <p>
+              the development of this website was made possible by the
+              institutions below and by the donors of our{" "}
+              <Link
+                className="clickLink"
+                href="https://www.gofundme.com/f/femalepressure"
+                target="_blank"
+                rel="noopener noreferrer"
+                title="https://www.gofundme.com/f/femalepressure"
+              >
+                crowdfunding campaign
+              </Link>
+              . thank you!
+            </p>
             <div
               style={{
                 display: "flex",
