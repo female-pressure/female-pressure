@@ -522,13 +522,6 @@ const WorkFieldsManager = ({ categories }: Props) => {
         </button>
       </div>
 
-      {/* TODO: remove before production */}
-      <p className={styles.warning}>
-        until the legacy migration is finished, do not rename a work field!
-        adding new ones, moving a work field to another category and renaming
-        categories are okay.
-      </p>
-
       {renderUndo()}
 
       {activeTab === "fields" && (

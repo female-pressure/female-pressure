@@ -275,14 +275,6 @@ const MusicGenresManager = ({ categories }: Props) => {
     </span>
   )
 
-  // TODO: remove before production
-  const renameWarning = (
-    <p className={styles.warning}>
-      until the legacy migration is finished, do not rename a music genre or a
-      category! adding new ones and moving a genre to another category are okay.
-    </p>
-  )
-
   const saveEntry = async (
     originalName: string,
     body: { name: string; newName?: string; newParent?: string },
@@ -574,8 +566,6 @@ const MusicGenresManager = ({ categories }: Props) => {
           categories
         </button>
       </div>
-
-      {renameWarning}
 
       {renderUndo()}
 

@@ -255,17 +255,6 @@ $field-grid: minmax(0, 1fr) minmax(0, 1fr) 160px 100px 100px;
   max-width: 400px;
 }
 
-// the pre-launch rename caution above both editors' tabs, worded differently
-// because only music genre categories are migration mapping targets.
-// TODO: remove with the warning markup before going into production
-.warning {
-  max-width: v.$content-max-width;
-  margin-bottom: v.$large-gap;
-  padding: 8px 10px;
-  border: 2px solid v.$error;
-  font-size: 16px;
-}
-
 @media (max-width: v.$small-tablet) {
   .addRow {
     grid-template-columns: 1fr;
