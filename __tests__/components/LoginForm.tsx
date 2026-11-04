@@ -94,4 +94,22 @@ describe("LoginForm", () => {
     expect(onLoggedIn).not.toHaveBeenCalled()
     expect(mockGoTo).not.toHaveBeenCalled()
   })
+
+  it("shows the server's message when the login isn't a wrong password", async () => {
+    answer(429, { error: "too many attempts, please try again later" })
+    render(<LoginForm acceptsUsername />)
+    await logIn("member1", "a long password")
+    await screen.findByText(/too many attempts/)
+    expect(
+      screen.queryByText(/username \/ password combo does not exist/)
+    ).toBeNull()
+  })
+
+  it("shows a server fault as a flash, not as the form's error", async () => {
+    answer(500, { error: "an unexpected error occurred [code abc123]" })
+    render(<LoginForm acceptsUsername />)
+    await logIn("member1", "a long password")
+    await screen.findByText(/code abc123/)
+    expect(document.getElementById("login-error")).toBeNull()
+  })
 })
