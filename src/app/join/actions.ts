@@ -5,8 +5,9 @@ import {
   refusedRows,
 } from "@/lib/validation/databaseErrors"
 import { ZodError } from "zod"
+import { headers } from "next/headers"
 
-import { checkEmailExists } from "@/db/models/authModel"
+import { findPossibleMemberByEmail } from "@/db/models/authModel"
 import { createMemberApplication } from "@/db/models/memberApplicationModel"
 import { joinFormSchema } from "@/lib/validation/schemas"
 import { createRandomString } from "@/lib/auth"
@@ -18,12 +19,33 @@ import {
 } from "@/db/models/maxCatalogModel"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { formatDuration } from "@/lib/timeFormat"
+import { cleanUpExpired, expiredLink } from "@/lib/expiredLinks"
+import { isRateLimited } from "@/lib/rateLimit"
 import {
   emailExistsCode,
   emailTakenError,
+  tooManyAttemptsError,
 } from "@/lib/validation/errorMessages"
 
+// a row whose link has expired goes, as the nightly job would remove it, so the
+// address can apply again
+async function addressTaken(email: string) {
+  const member = await findPossibleMemberByEmail(email)
+  if (member === null) {
+    return false
+  }
+  const expired = expiredLink(member, email)
+  if (expired && (await cleanUpExpired(member, expired))) {
+    return false
+  }
+  return true
+}
+
 export async function submitJoinForm(formData: unknown) {
+  if (isRateLimited(await headers(), "join")) {
+    return { success: false, error: tooManyAttemptsError }
+  }
+
   // a text is shown under its field, an empty list only outlines it
   const errors: { [key: string]: string | string[] } = {}
   let data
@@ -41,22 +63,27 @@ export async function submitJoinForm(formData: unknown) {
     }
   }
 
-  // even if validation failed
-  const { email } = data!
+  // even if validation failed, so the form shows every error at once; then
+  // only what the raw input safely gives
+  const input = (data ?? formData ?? {}) as {
+    email?: unknown
+    workfields?: unknown
+  }
+  const email = typeof input.email === "string" ? input.email : ""
+  const workfields = Array.isArray(input.workfields) ? input.workfields : []
 
   // the join form asks for fewer work fields than a full profile allows, so the
   // join-specific cap replaces the catalog one for this check
   const limits = await getMaxCatalog()
-  const limitErrors = checkCatalogLimits(data!, {
-    ...limits,
-    work_fields: limits.join_work_fields,
-  })
+  const limitErrors = checkCatalogLimits(
+    { workfields },
+    { ...limits, work_fields: limits.join_work_fields }
+  )
   Object.entries(limitErrors).forEach(([key, messages]) => {
     errors[key] = messages[0]
   })
 
-  const emailExists = await checkEmailExists(email)
-  if (emailExists) {
+  if (email && (await addressTaken(email))) {
     errors.email = emailExistsCode
   }
 
