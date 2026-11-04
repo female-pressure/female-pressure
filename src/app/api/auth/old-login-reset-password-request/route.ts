@@ -2,8 +2,13 @@ import { NextResponse, NextRequest } from "next/server"
 import { decryptObject } from "@/lib/crypto"
 import { verifyOldLoginMember } from "@/db/models/authModel"
 import { logError } from "@/lib/log"
+import { isRateLimited } from "@/lib/rateLimit"
 
 export async function POST(req: NextRequest) {
+  if (isRateLimited(req.headers, "oldLogin")) {
+    return NextResponse.json({ errors: ["too-many-requests"] }, { status: 429 })
+  }
+
   try {
     const data: { oldLogin: string; token: string } = await req.json()
 

@@ -3,10 +3,16 @@ import { z } from "zod"
 import { auth } from "@/lib/better-auth"
 import { AuthenticationFailure } from "@/db/models/authModel"
 import { genericDatabaseError } from "@/lib/validation/databaseErrors"
+import { isRateLimited } from "@/lib/rateLimit"
+import { tooManyAttemptsError } from "@/lib/validation/errorMessages"
 
 export async function POST(req: NextRequest) {
   try {
     const { email, password } = await req.json()
+
+    if (isRateLimited(req.headers, "login", email)) {
+      return NextResponse.json({ error: tooManyAttemptsError }, { status: 429 })
+    }
 
     // asResponse, so the Set-Cookie headers come back too
     const response = await auth.api.signInFp({

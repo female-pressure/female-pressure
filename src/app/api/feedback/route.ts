@@ -4,8 +4,14 @@ import FeedbackEmail from "@/email/FeedbackEmail"
 import { logError } from "@/lib/log"
 import { feedbackFormSchema } from "@/lib/validation/schemas"
 import { fromZodError } from "@/lib/validation"
+import { isRateLimited } from "@/lib/rateLimit"
+import { tooManyAttemptsError } from "@/lib/validation/errorMessages"
 
 export async function POST(req: NextRequest) {
+  if (isRateLimited(req.headers, "feedback")) {
+    return NextResponse.json({ error: tooManyAttemptsError }, { status: 429 })
+  }
+
   try {
     const parsed = feedbackFormSchema.safeParse(await req.json())
 

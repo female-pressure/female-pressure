@@ -110,6 +110,8 @@ const inviteLinkExpiredError =
 
 const emailExistsCode = "email-exists"
 
+const tooManyAttemptsError = "too many attempts, please try again later"
+
 export {
   aliasMatchesDisplayNameError,
   displayNameIsAliasError,
@@ -162,4 +164,5 @@ export {
   inviteLinkExpiredError,
   // join flow: email already in use (code, resolved to a rich message client-side)
   emailExistsCode,
+  tooManyAttemptsError,
 }

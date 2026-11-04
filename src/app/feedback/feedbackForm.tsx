@@ -5,6 +5,7 @@ import type FormError from "@/interfaces/FormError"
 import React, { useState } from "react"
 import { deleteKey } from "@/lib/object"
 import { fromZodError } from "@/lib/validation"
+import { tooManyAttemptsError } from "@/lib/validation/errorMessages"
 import styles from "@/components/form/Form.module.scss"
 import SubmitButton from "@/components/form/SubmitButton"
 import {
@@ -34,7 +35,7 @@ const FeedbackForm = () => {
   const [errors, setErrors] = useState<FormError>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<
-    "idle" | "success" | "error"
+    "idle" | "success" | "error" | "limited"
   >("idle")
 
   const handleChange = (
@@ -114,6 +115,8 @@ const FeedbackForm = () => {
           subject: "",
           message: "",
         })
+      } else if (response.status === 429) {
+        setSubmitStatus("limited")
       } else {
         const errorData = await response.json()
         setSubmitStatus("error")
@@ -143,6 +146,14 @@ const FeedbackForm = () => {
           <div className={styles.errorMessage}>
             <h1>feedback</h1>
             <p>there was an error sending your feedback. please try again.</p>
+          </div>
+        </span>
+      )}
+      {submitStatus === "limited" && (
+        <span>
+          <div className={styles.errorMessage}>
+            <h1>feedback</h1>
+            <p>{tooManyAttemptsError}</p>
           </div>
         </span>
       )}

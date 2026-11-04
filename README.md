@@ -193,8 +193,12 @@ links to `/member/verify-email-redeem/<token>`, which leads on to
      `pw_reset_hash`, and the mail links to `/member/reset-password?token=…`
    - a legacy member: a link to the step that asks for the old username; she
      then verifies the email address first
-   - an applicant: a new link to verify the address and finish the application
-   - approved, account not created: a new create-account link
+   - an applicant who hasn't verified the address yet: a reminder to finish the
+     application with the verification link sent earlier, and until when it is
+     valid
+   - an applicant who has verified it: her application is being reviewed
+   - approved, account not created: a reminder to create the account with the
+     link sent earlier, and until when it is valid
    - someone's new address, not verified yet: a reminder to verify it, or to
      use the previous one
 3. Requests are rate limited per IP address and per email address, and so is

@@ -10,6 +10,7 @@ import {
   invalidTokenError,
   multipleRecordsFoundError,
   internalServerError,
+  tooManyAttemptsError,
 } from "@/lib/validation/errorMessages"
 import ForgotPasswordForm from "@/components/member/ForgotPasswordForm"
 import LegacyUsernameForm from "@/components/member/LegacyUsernameForm"
@@ -23,6 +24,7 @@ type ForgotPasswordErrorCode =
   | "multiple-records-found"
   | "internal-server-error"
   | "invalid-token"
+  | "too-many-requests"
 
 enum FlowState {
   Initiated,
@@ -68,6 +70,8 @@ const ForgotPassword = () => {
         return multipleRecordsFoundError
       case "internal-server-error":
         return internalServerError
+      case "too-many-requests":
+        return tooManyAttemptsError
     }
   }
 
