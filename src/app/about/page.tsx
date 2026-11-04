@@ -85,7 +85,9 @@ export default async function AboutPage() {
             of women, afab, transgender, transfeminine, transmasculine, intersex
             [+gender optional], genderqueer, gender nonconforming, agender
             and/or non-binary djs, musicians, composers, producers, visual
-            artists, agents, journalists, and researchers.
+            artists, agents, journalists, and researchers. to keep this
+            information useful, we regularly check all links on the site and fix
+            the broken ones.
           </p>
 
           <p>
@@ -176,13 +178,12 @@ export default async function AboutPage() {
             the female:pressure project is continuously growing and advancing.
             initially planned as a mere insight into the status quo, it now also
             serves an archival purpose with links to works of artists who are no
-            longer active or who are sadly deceased. to keep this archive
-            usable, we regularly check all links on the site and fix the broken
-            ones. over the years, we broadened the simple focus on women in
-            favour of an explicit inclusion of transgender and non-binary
-            members. we practice an intersectional and anti-racist approach to
-            our work and try to listen to and learn from each other on the
-            female:pressure mailing list.
+            longer active or who are sadly deceased. over the years, we
+            broadened the simple focus on women in favour of an explicit
+            inclusion of transgender and non-binary members. we practice an
+            intersectional and anti-racist approach to our work and try to
+            listen to and learn from each other on the female:pressure mailing
+            list.
           </p>
 
           <p>
