@@ -138,13 +138,14 @@ Commands:
     build     Build the app locally
     deploy    Deploy to <target>
     format    Format code with prettier
+    fix       Same as format
     rebuild   Rebuild container <container>
     shell     Drop into a shell in the dev-container
     sync      Sync dependencies in the dev-container
     psql      Drop into a postgres shell in the dev-container
     test      Run tests or one particular test or test-suite
     db-export Write source code of functions, procedures, types and views
-              currently defined in the database to db-sources/
+              currently defined in the database to db-source/
     schema    Dump the production schema to db/schema.sql
               With "check": only compare it with db/schema.sql, comments ignored;
               while change scripts in db/change/ are pending, db/schema.sql with
@@ -768,6 +769,5 @@ error() {
 }
 
 
-pushd "$project_root"
+cd "$project_root"
 main "$@"
-popd
