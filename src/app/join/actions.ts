@@ -35,10 +35,9 @@ async function addressTaken(email: string) {
     return false
   }
   const expired = expiredLink(member, email)
-  if (expired && (await cleanUpExpired(member, expired))) {
-    return false
-  }
-  return true
+  const freed =
+    expired !== null && Boolean(await cleanUpExpired(member, expired))
+  return !freed
 }
 
 export async function submitJoinForm(formData: unknown) {
