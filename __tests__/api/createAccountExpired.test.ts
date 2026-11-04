@@ -137,6 +137,7 @@ dbTests("create account expired", () => {
       expect(await applications.getExpiredAccountRecipient(id)).toEqual({
         email,
         greeting_name: "Expiring",
+        invited: false,
       })
       await expire(memberId, "Nick")
       expect(
@@ -215,6 +216,41 @@ dbTests("create account expired", () => {
       expect(sendMail).toHaveBeenCalledTimes(1)
       expect(sendMail.mock.calls[0][0]).toBe(email)
       expect(await statusOf(memberId)).toBeNull()
+    })
+
+    it("sends an invited admin the invitation mail, not the join link", async () => {
+      const email = `invited-${suffix}-${++counter}@example.test`
+      const token = `invite-${suffix}-${counter}`
+      const [{ member_id: inviter }] = await db.runQuery<{
+        member_id: number
+      }>(
+        `SELECT member_id FROM members WHERE admin_status = 'superadmin'
+          ORDER BY member_id LIMIT 1`
+      )
+      const memberId = await applications.createAdminOnlyInvite(
+        {
+          email,
+          firstName: "Invited",
+          lastName: "Admin",
+          adminStatus: "admin",
+        },
+        String(inviter),
+        token
+      )
+      if (!memberId) {
+        throw new Error("fixture: invite failed")
+      }
+      created.push(String(memberId))
+      await authModel.redeemVerifyEmailHash(token)
+      await expire(String(memberId))
+      sendMail.mockClear()
+
+      const response = await call({ member_id: Number(memberId), log: logFile })
+      expect(response.status).toBe(204)
+      expect(sendMail.mock.calls[0][1].subject).toBe(
+        "your invitation link has expired"
+      )
+      expect(await statusOf(String(memberId))).toBeNull()
     })
 
     it("keeps the row when the mail fails, for the next night", async () => {

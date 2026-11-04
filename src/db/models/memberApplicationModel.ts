@@ -727,20 +727,26 @@ async function createAdminOnlyAccount(
 
 // the caller supplies the member_id, but only an expired approval matches, so
 // the secret alone cannot pick a recipient
+interface ExpiredAccountRecipient {
+  email: string
+  greeting_name: string | null
+  invited: boolean
+}
+
 const getExpiredAccountRecipient = async function (
   memberId: number
-): Promise<{ email: string; greeting_name: string | null } | null> {
+): Promise<ExpiredAccountRecipient | null> {
   const query = `
-    SELECT email, coalesce(nickname, first_name) AS greeting_name
+    SELECT email
+         , coalesce(nickname, first_name) AS greeting_name
+         , invited IS NOT NULL AS invited
       FROM members
      WHERE member_id = $1
        AND member_status = 'approved'::member_status
        AND account_until < current_timestamp
   `
   return await fetchOne(
-    await runQuery<{ email: string; greeting_name: string | null }>(query, [
-      memberId,
-    ])
+    await runQuery<ExpiredAccountRecipient>(query, [memberId])
   )
 }
 
@@ -753,6 +759,20 @@ const deleteExpiredAccount = async function (
           WHERE member_id = $1
             AND member_status = 'approved'::member_status
             AND account_until < current_timestamp
+      RETURNING member_id
+  `
+  return (await runQuery<{ member_id: number }>(query, [memberId])).length
+}
+
+// as maintenance.sh does at night; a trigger writes the log entry
+const deleteExpiredApplicant = async function (
+  memberId: number
+): Promise<number> {
+  const query = `
+    DELETE FROM members
+          WHERE member_id = $1
+            AND member_status = 'applicant'::member_status
+            AND email_verify_until < current_timestamp
       RETURNING member_id
   `
   return (await runQuery<{ member_id: number }>(query, [memberId])).length
@@ -778,5 +798,6 @@ export {
   fetchJoinRequests,
   getExpiredAccountRecipient,
   deleteExpiredAccount,
+  deleteExpiredApplicant,
   resetCreateAccountHash,
 }

@@ -13,6 +13,7 @@ import { appendFile, stat } from "fs/promises"
 import { isAbsolute } from "path"
 
 import { CreateAccountExpiredEmail } from "@/email/CreateAccountExpiredEmail"
+import { InvitationExpiredEmail } from "@/email/ResetRequestEmails"
 import {
   deleteExpiredAccount,
   getExpiredAccountRecipient,
@@ -82,16 +83,19 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const validity = await getMaxCatalogInterval("members", "create_account")
+    const name = recipient.greeting_name ?? ""
+    // an invited admin can't start again through the join form
+    const mail = recipient.invited
+      ? InvitationExpiredEmail(name)
+      : CreateAccountExpiredEmail(
+          name,
+          buildUrl("join"),
+          formatDuration(
+            await getMaxCatalogInterval("members", "create_account")
+          )
+        )
 
-    await sendMail(
-      recipient.email,
-      CreateAccountExpiredEmail(
-        recipient.greeting_name ?? "",
-        buildUrl("join"),
-        formatDuration(validity)
-      )
-    )
+    await sendMail(recipient.email, mail)
 
     // the mail is out; a failed delete is retried with the next run's mail
     let deleted = 0

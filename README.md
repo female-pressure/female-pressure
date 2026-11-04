@@ -176,7 +176,9 @@ or ending their sessions in the admin area (all sessions).
 Under pending accounts, admins can resend the create-account link or revoke
 the approval. The nightly maintenance job (`deployment/scripts/maintenance.sh`)
 deletes applicants whose verification link expired, and approved members whose
-create-account link expired, after mailing them.
+create-account link expired; only the latter get a mail. When an expired
+address is used on the forgot-password page or the join form before that, the
+app does the same at once, so the address can apply again.
 
 Superadmins invite `admin_only` admins from the admin area. The invite mail
 links to `/member/verify-email-redeem/<token>`, which leads on to
@@ -194,11 +196,13 @@ links to `/member/verify-email-redeem/<token>`, which leads on to
    - a legacy member: a link to the step that asks for the old username; she
      then verifies the email address first
    - an applicant who hasn't verified the address yet: a reminder to finish the
-     application with the verification link sent earlier, and until when it is
-     valid
+     application with the verification link sent earlier, and how long it is
+     still valid; an invited admin: the same for the invitation link
    - an applicant who has verified it: her application is being reviewed
    - approved, account not created: a reminder to create the account with the
-     link sent earlier, and until when it is valid
+     link sent earlier, and how long it is still valid
+   - an expired link: a mail saying so; the app then does what the nightly job
+     would do (see Joining)
    - someone's new address, not verified yet: a reminder to verify it, or to
      use the previous one
 3. Requests are rate limited per IP address and per email address, and so is

@@ -11,9 +11,10 @@ export const formatDate = (date: Date | null): string => {
   return `${year}-${month}-${day}`
 }
 
+const unit = (n: number, name: string): string =>
+  `${n} ${name}${n !== 1 ? "s" : ""}`
+
 export function formatDuration(interval: CatalogInterval): string {
-  const unit = (n: number, name: string): string =>
-    `${n} ${name}${n !== 1 ? "s" : ""}`
   if (interval.months) {
     return unit(interval.months, "month")
   }
@@ -21,4 +22,23 @@ export function formatDuration(interval: CatalogInterval): string {
     return unit(interval.days, "day")
   }
   return unit(interval.minutes, "minute")
+}
+
+// rounded down, so it never promises more time than is left
+export function formatTimeLeft(seconds: number): string {
+  const days = Math.floor(seconds / 86400)
+  const hours = Math.floor((seconds % 86400) / 3600)
+  const minutes = Math.floor(seconds / 60)
+  if (days > 0) {
+    return hours > 0
+      ? `${unit(days, "day")} and ${unit(hours, "hour")}`
+      : unit(days, "day")
+  }
+  if (hours > 0) {
+    return unit(hours, "hour")
+  }
+  if (minutes > 0) {
+    return unit(minutes, "minute")
+  }
+  return "less than a minute"
 }

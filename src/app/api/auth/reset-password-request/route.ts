@@ -3,71 +3,60 @@ import {
   createPasswordResetHash,
   findPossibleMemberByEmail,
 } from "@/db/models/authModel"
+import type { PossibleMember } from "@/db/models/authModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
 import { encryptObject } from "@/lib/crypto"
 import { sendMail } from "@/lib/email"
-import { formatDuration } from "@/lib/timeFormat"
+import { cleanUpExpired, expiredLink } from "@/lib/expiredLinks"
+import type { ExpiredLink } from "@/lib/expiredLinks"
+import { isRateLimited } from "@/lib/rateLimit"
+import { formatDuration, formatTimeLeft } from "@/lib/timeFormat"
 import ResetPasswordEmail from "@/email/ResetPassword"
+import { CreateAccountExpiredEmail } from "@/email/CreateAccountExpiredEmail"
+import {
+  ApplicationExpiredEmail,
+  ApplicationReviewEmail,
+  CreateAccountFirstEmail,
+  FinishApplicationEmail,
+  InvitationExpiredEmail,
+  LegacyResetEmail,
+  NewAddressExpiredEmail,
+  UseInvitationEmail,
+  VerifyNewAddressEmail,
+} from "@/email/ResetRequestEmails"
+import type Email from "@/interfaces/Email"
 import { logError } from "@/lib/log"
 
+// every known address gets the same answer; the mail says what applies
 export async function POST(req: NextRequest) {
   try {
     const data: { email: string } = await req.json()
-    const resetPasswordToken = createRandomString(64)
 
-    const [resetRows, validityMinutes] = await Promise.all([
-      createPasswordResetHash(data.email, resetPasswordToken),
-      getMaxCatalogInterval("members", "pw_reset"),
-    ])
-
-    // no password reset hash was created
-    if (resetRows.length === 0) {
-      const possibleMember = await findPossibleMemberByEmail(data.email)
-
-      if (possibleMember === null) {
-        return NextResponse.json(
-          { errors: ["email-not-found"] },
-          { status: 404 }
-        )
-      }
-
-      const { old_login, member_status, member_id } = possibleMember
-
-      if (old_login && member_status === "member") {
-        // old member legacy username flow, send back token
-        const encrypted = encryptObject({ memberId: member_id })
-        const token = Buffer.from(encrypted).toString("base64")
-        return NextResponse.json({ nextState: "old-member", token })
-      }
-
-      return NextResponse.json({ nextState: member_status })
-    }
-
-    if (resetRows.length > 1) {
-      // should never happen
+    if (isRateLimited(req.headers, "reset", data.email)) {
       return NextResponse.json(
-        { errors: ["multiple-records-found"] },
-        { status: 500 }
+        { errors: ["too-many-requests"] },
+        { status: 429 }
       )
     }
 
-    const resetPasswordUrl = buildUrl("member/reset-password", {
-      token: resetPasswordToken,
-    })
-    const linkValidity = formatDuration(validityMinutes)
-    const resetPasswordEmail = ResetPasswordEmail(
-      resetRows[0].greeting_name ?? "",
-      resetPasswordUrl,
-      linkValidity
-    )
-    await sendMail(data.email, resetPasswordEmail)
+    const member = await findPossibleMemberByEmail(data.email)
 
-    return NextResponse.json({
-      nextState: "success",
-      linkValidity,
-    })
+    if (member === null) {
+      return NextResponse.json({ errors: ["email-not-found"] }, { status: 404 })
+    }
+
+    // mail first, as the nightly job does: a failed send leaves the row for it
+    const expired = expiredLink(member, data.email)
+    if (expired) {
+      await sendMail(data.email, await expiredMail(member, expired))
+      await cleanUpExpired(member, expired)
+    } else {
+      await sendMail(data.email, await reminderMail(member, data.email))
+    }
+
+    return NextResponse.json({ nextState: "success" })
   } catch (e) {
     logError(e)
     return NextResponse.json(
@@ -75,4 +64,83 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     )
   }
+}
+
+async function expiredMail(
+  member: PossibleMember,
+  expired: ExpiredLink
+): Promise<Email> {
+  const name = member.greeting_name ?? ""
+  switch (expired) {
+    case "application":
+      return ApplicationExpiredEmail(name)
+    case "invitation":
+      return InvitationExpiredEmail(name)
+    case "new-address":
+      return NewAddressExpiredEmail(name)
+    case "account":
+      if (member.invited) {
+        return InvitationExpiredEmail(name)
+      }
+      // the nightly job's mail
+      return CreateAccountExpiredEmail(
+        name,
+        buildUrl("join"),
+        formatDuration(await getMaxCatalogInterval("members", "create_account"))
+      )
+  }
+}
+
+async function reminderMail(
+  member: PossibleMember,
+  address: string
+): Promise<Email> {
+  const name = member.greeting_name ?? ""
+
+  if (member.member_status === "applicant") {
+    if (member.email_verified) {
+      return ApplicationReviewEmail(name)
+    }
+    const timeLeft = formatTimeLeft(member.verify_seconds_left ?? 0)
+    return member.invited
+      ? UseInvitationEmail(name, timeLeft)
+      : FinishApplicationEmail(name, timeLeft)
+  }
+
+  if (member.member_status === "approved") {
+    return CreateAccountFirstEmail(
+      name,
+      formatTimeLeft(member.account_seconds_left ?? 0)
+    )
+  }
+
+  if (member.old_login) {
+    const token = Buffer.from(
+      encryptObject({ memberId: member.member_id })
+    ).toString("base64")
+    return LegacyResetEmail(
+      name,
+      buildUrl("member/forgot-password", { legacy: token })
+    )
+  }
+
+  if (address === member.email_tobe && address !== member.email) {
+    return VerifyNewAddressEmail(name)
+  }
+
+  const resetPasswordToken = createRandomString(64)
+  const [resetRows, validityMinutes] = await Promise.all([
+    createPasswordResetHash(address, resetPasswordToken),
+    getMaxCatalogInterval("members", "pw_reset"),
+  ])
+  if (resetRows.length !== 1) {
+    throw new Error(
+      `password reset: ${resetRows.length} rows for member ${member.member_id}`
+    )
+  }
+  return ResetPasswordEmail(
+    resetRows[0].greeting_name ?? "",
+    buildUrl("member/reset-password", { token: resetPasswordToken }),
+    formatDuration(validityMinutes)
+  )
 }

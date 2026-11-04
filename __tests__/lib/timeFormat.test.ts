@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals"
-import { formatDate, formatDuration } from "@/lib/timeFormat"
+import { formatDate, formatDuration, formatTimeLeft } from "@/lib/timeFormat"
 
 describe("formatDate", () => {
   it("formats a fixed date as YYYY-MM-DD using UTC fields", () => {
@@ -44,5 +44,33 @@ describe("formatDuration", () => {
 
   it("prefers months over days and minutes when all are set", () => {
     expect(formatDuration({ months: 2, days: 5, minutes: 10 })).toBe("2 months")
+  })
+})
+
+describe("formatTimeLeft", () => {
+  const MINUTE = 60
+  const HOUR = 60 * MINUTE
+  const DAY = 24 * HOUR
+
+  it("gives days and hours", () => {
+    expect(formatTimeLeft(2 * DAY + 5 * HOUR + 59 * MINUTE)).toBe(
+      "2 days and 5 hours"
+    )
+    expect(formatTimeLeft(DAY + HOUR)).toBe("1 day and 1 hour")
+  })
+
+  it("leaves out zero hours", () => {
+    expect(formatTimeLeft(DAY + 59 * MINUTE)).toBe("1 day")
+  })
+
+  it("gives hours under a day, minutes under an hour", () => {
+    expect(formatTimeLeft(5 * HOUR + 59 * MINUTE)).toBe("5 hours")
+    expect(formatTimeLeft(HOUR)).toBe("1 hour")
+    expect(formatTimeLeft(40 * MINUTE + 59)).toBe("40 minutes")
+    expect(formatTimeLeft(MINUTE)).toBe("1 minute")
+  })
+
+  it("says less than a minute below that", () => {
+    expect(formatTimeLeft(59)).toBe("less than a minute")
   })
 })

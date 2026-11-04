@@ -89,27 +89,56 @@ const createPasswordResetHash = async function (email: string, token: string) {
   return await runQuery<{ greeting_name: string | null }>(query, filter)
 }
 
-// also finds those a reset excludes, so the answer can say what the matter is
-const findPossibleMemberByEmail = async function (email: string): Promise<{
+interface PossibleMember {
   member_id: number
+  email: string | null
+  email_tobe: string | null
   old_login: string | null
   member_status: MemberStatus
-} | null> {
+  email_verified: boolean
+  invited: boolean
+  // negative once expired; null without a deadline
+  verify_seconds_left: number | null
+  account_seconds_left: number | null
+  greeting_name: string | null
+}
+
+// also finds those a reset excludes, so the mail can say what the matter is
+const findPossibleMemberByEmail = async function (
+  email: string
+): Promise<PossibleMember | null> {
   const queryString = `
     SELECT member_id
+         , email
+         , email_tobe
          , old_login
          , member_status
+         , email_verified IS NOT NULL AS email_verified
+         , invited IS NOT NULL AS invited
+         , extract(epoch FROM email_verify_until - current_timestamp)::int
+             AS verify_seconds_left
+         , extract(epoch FROM account_until - current_timestamp)::int
+             AS account_seconds_left
+         , coalesce(nickname, first_name) AS greeting_name
       FROM members
      WHERE email_tobe = $1
            OR email = $1
   `
   const filter = [email]
-  const result = await runQuery<{
-    member_id: number
-    old_login: string | null
-    member_status: MemberStatus
-  }>(queryString, filter)
+  const result = await runQuery<PossibleMember>(queryString, filter)
   return fetchOne(result)
+}
+
+// as maintenance.sh does at night: the trigger then clears email_tobe
+const clearExpiredNewAddress = async function (memberId: number) {
+  const query = `
+    UPDATE members
+       SET email_verify_hash = null
+     WHERE member_id = $1
+       AND member_status <> 'applicant'
+       AND email_verify_until < current_timestamp
+  `
+  return await runUpdateQuery(query, [memberId])
 }
 
 const verifyOldLoginMember = async function (
@@ -295,6 +324,7 @@ export {
   checkCurrentPassword,
   checkEmailExists,
   checkVerifyEmailHash,
+  clearExpiredNewAddress,
   createPasswordResetHash,
   createVerifyEmailHash,
   destroyPasswordResetHash,
@@ -307,3 +337,5 @@ export {
   updateCurrentPassword,
   AuthenticationFailure,
 }
+
+export type { PossibleMember }
