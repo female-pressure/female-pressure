@@ -258,7 +258,7 @@ export default () => {
             </Link>
             . They are managing the International Support Fund for Pussy Riot to
             aid with legal efforts to secure the freedom of the imprisoned
-            members of the group, to meet the security, care and support needs
+            members of the group, to meet the security, care, and support needs
             of Nadya [Tolokonnikova] and Masha [Alyokhina] while they are
             incarcerated in the labor camps, and to care for their young
             children.

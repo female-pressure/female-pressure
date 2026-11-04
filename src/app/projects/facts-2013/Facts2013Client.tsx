@@ -15,7 +15,7 @@ import styles from "./facts-2013.module.scss"
 const graphics = [
   {
     file: "faders_labels-festivals_1.png",
-    alt: "quota faders comparing female, male and mixed ratios for labels and festivals",
+    alt: "quota faders comparing female, male, and mixed ratios for labels and festivals",
     caption: "female ratios in label rosters and festival line-ups",
     credit: {
       prefix: "design by ",
@@ -27,7 +27,7 @@ const graphics = [
   },
   {
     file: "festivals.jpg",
-    alt: "festival overview: share of women, mixed and men acts across all countries",
+    alt: "festival overview: share of women, mixed, and men acts across all countries",
     caption: "festival overview",
     credit: {
       prefix: "design by ",
@@ -63,7 +63,7 @@ const graphics = [
   },
   {
     file: "labels.jpg",
-    alt: "label overview: share of women, mixed and men acts across all countries",
+    alt: "label overview: share of women, mixed, and men acts across all countries",
     caption: "label overview",
     credit: {
       prefix: "design by ",

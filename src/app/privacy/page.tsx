@@ -17,7 +17,7 @@ const GDPR: React.FC = () => {
       <ScrollToTopOnMount />
       <div className="contentWidth">
         <h1>privacy notice</h1>
-        <p>last updated: 2 september 2026</p>
+        <p>last updated: 4 november 2026</p>
         <section>
           <h2>introduction</h2>
           <p>
@@ -43,8 +43,8 @@ const GDPR: React.FC = () => {
             able to administer the network, such as the records our server keeps
             of requests made to it and the notes our admins keep about members
             [Art. 6(1)(f) GDPR, legitimate interests]. Wherever we rely on your
-            can withdraw it at any time, and the section on withdrawing your
-            consent explains how.
+            consent, you can withdraw it at any time, and the section on
+            withdrawing your consent explains how.
           </p>
         </section>
 
@@ -264,7 +264,7 @@ const GDPR: React.FC = () => {
             contact you for your views on our services and to notify you
             occasionally about important changes or developments to the Website
             or our services. We will also use and analyze information collected
-            so that we can administer, support, improve and develop our
+            so that we can administer, support, improve, and develop our
             services.
           </p>
           <p>
@@ -400,7 +400,7 @@ const GDPR: React.FC = () => {
           <h2>embedded media players</h2>
           <p>
             Some pages on our Website present music and video hosted by third
-            parties: SoundCloud, YouTube, Vimeo and Bandcamp. These players do
+            parties: SoundCloud, YouTube, Vimeo, and Bandcamp. These players do
             not load automatically. In their place we show a still image with a
             button, and nothing at all is requested from the provider until you
             press it.
@@ -530,7 +530,7 @@ const GDPR: React.FC = () => {
         <section>
           <h2>contact</h2>
           <p>
-            All comments, queries and requests relating to our use of your
+            All comments, queries, and requests relating to our use of your
             information are welcomed and should be emailed to us at{" "}
             <PublicEmail className="clickLink" {...EMAILS.info} />.
           </p>
