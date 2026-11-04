@@ -28,17 +28,11 @@ export const metadata: Metadata = GenerateMetaData({
 async function getAboutStats() {
   "use cache"
   cacheLife("days")
-  const [memberCount, countries, topTaxonomy, topLocations] = await Promise.all(
-    [
-      getMemberCount(),
-      getMembersPerCountry(),
-      getTopTaxonomyMetrics(),
-      getTopLocationMetrics(),
-    ]
-  )
+  const [topTaxonomy, topLocations] = await Promise.all([
+    getTopTaxonomyMetrics(),
+    getTopLocationMetrics(),
+  ])
   return {
-    memberCount,
-    countryCount: countries.length,
     topWorkFields: topTaxonomy.top_work_fields,
     topMusicGenres: topTaxonomy.top_music_genres,
     countriesWithMostMembers: topLocations.countries_with_most_members,
@@ -48,14 +42,21 @@ async function getAboutStats() {
 
 export default async function AboutPage() {
   await connection()
-  const {
+  const [
     memberCount,
-    countryCount,
-    topWorkFields,
-    topMusicGenres,
-    countriesWithMostMembers,
-    citiesWithMostMembers,
-  } = await getAboutStats()
+    countries,
+    {
+      topWorkFields,
+      topMusicGenres,
+      countriesWithMostMembers,
+      citiesWithMostMembers,
+    },
+  ] = await Promise.all([
+    getMemberCount(),
+    getMembersPerCountry(),
+    getAboutStats(),
+  ])
+  const countryCount = countries.length
 
   const numberTiles = [
     { title: "top 3 work fields", rows: topWorkFields },
