@@ -61,13 +61,18 @@ function clientIp(headers: Headers) {
   return ip || null
 }
 
-// without the proxy header (local dev, ci, e2e) nothing is limited
+// RATE_LIMIT_OFF: the e2e build, which logs in more often from one address than
+// the limits allow. next.js fills in x-forwarded-for when no proxy did, so the
+// header alone doesn't tell
 function isRateLimited(
   headers: Headers,
   name: LimitName,
   email?: string,
   now = Date.now()
 ) {
+  if (process.env.RATE_LIMIT_OFF === "1") {
+    return false
+  }
   const ip = clientIp(headers)
   if (!ip) {
     return false

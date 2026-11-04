@@ -80,7 +80,18 @@ describe("isRateLimited", () => {
     ).toBe(false)
   })
 
-  it("limits nothing without the proxy header", () => {
+  it("limits nothing with RATE_LIMIT_OFF", () => {
+    process.env.RATE_LIMIT_OFF = "1"
+    try {
+      for (let i = 0; i < 20; i++) {
+        expect(isRateLimited(fromIp("1.1.1.1"), "feedback")).toBe(false)
+      }
+    } finally {
+      delete process.env.RATE_LIMIT_OFF
+    }
+  })
+
+  it("limits nothing without the header", () => {
     for (let i = 0; i < 20; i++) {
       expect(isRateLimited(new Headers(), "feedback")).toBe(false)
     }

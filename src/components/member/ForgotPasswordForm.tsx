@@ -43,7 +43,7 @@ const ForgotPasswordForm = (props: Props) => {
 
       {errors && <FormError id="forgot-password-error" errors={errors} />}
 
-      <SubmitButton value="send reset link" />
+      <SubmitButton value="continue" />
     </form>
   )
 }

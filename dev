@@ -712,7 +712,7 @@ e2e() {
 
     info "Starting the build on $url"
     # exec keeps the pid: next renames its process, so pkill can't find it
-    docker compose exec -d app sh -c "cd .next/standalone && echo \$\$ > /tmp/e2e-server.pid && exec env PGDATABASE=fp_test PORT=3001 HOSTNAME=0.0.0.0 BASE_URL=$url BETTER_AUTH_URL=$url MAIL_LOG_ONLY=1 node server.js > /tmp/e2e-server.log 2>&1"
+    docker compose exec -d app sh -c "cd .next/standalone && echo \$\$ > /tmp/e2e-server.pid && exec env PGDATABASE=fp_test PORT=3001 HOSTNAME=0.0.0.0 BASE_URL=$url BETTER_AUTH_URL=$url MAIL_LOG_ONLY=1 RATE_LIMIT_OFF=1 node server.js > /tmp/e2e-server.log 2>&1"
     if ! run sh -c "for i in \$(seq 1 30); do wget -qO /dev/null http://127.0.0.1:3001 2>/dev/null && exit 0; sleep 1; done; exit 1"
     then
         error "the build did not start, its log:"

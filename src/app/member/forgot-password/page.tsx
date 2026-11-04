@@ -10,17 +10,22 @@ export const metadata: Metadata = GenerateMetaData({
   title: "forgot password",
 })
 
-export default async function ForgotPasswordPage() {
+interface Props {
+  searchParams: Promise<{ legacy?: string }>
+}
+
+export default async function ForgotPasswordPage({ searchParams }: Props) {
   await connection()
   const session = await auth()
   if (session?.user) {
     redirect("/")
   }
+  const { legacy } = await searchParams
 
   return (
     <>
       <ScrollToTopOnMount />
-      <ForgotPassword />
+      <ForgotPassword legacyToken={legacy} />
     </>
   )
 }

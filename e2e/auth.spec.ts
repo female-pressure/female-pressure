@@ -63,6 +63,46 @@ test("logging out on a one-time link page leads home", async ({ page }) => {
   await expect(page.getByRole("button", { name: "login" })).toBeVisible()
 })
 
+test("forgot password: an unknown address gets the answer on the page", async ({
+  page,
+}) => {
+  await page.goto("/member/forgot-password", { waitUntil: "networkidle" })
+  const main = page.getByRole("main")
+  await main.getByLabel("email").fill("nobody-at-all@example.test")
+  await main.getByRole("button", { name: "continue" }).click()
+
+  await expect(
+    main.getByText("sorry, we can't find this email address")
+  ).toBeVisible()
+})
+
+// a legacy member: the mail goes to the old-username step, nothing is written
+test("forgot password: a known address only says an email was sent", async ({
+  page,
+}) => {
+  await page.goto("/member/forgot-password", { waitUntil: "networkidle" })
+  const main = page.getByRole("main")
+  await main.getByLabel("email").fill(personas.superadmin.email)
+  await main.getByRole("button", { name: "continue" }).click()
+
+  await expect(main.getByText("email sent")).toBeVisible()
+  await expect(
+    main.getByText(`we sent an email to ${personas.superadmin.email}`)
+  ).toBeVisible()
+})
+
+test("forgot password: the legacy link asks for the old username", async ({
+  page,
+}) => {
+  await page.goto("/member/forgot-password?legacy=x", {
+    waitUntil: "networkidle",
+  })
+  const main = page.getByRole("main")
+
+  await expect(main.getByLabel("username")).toBeVisible()
+  await expect(main.getByLabel("email")).toHaveCount(0)
+})
+
 // member 3: the persona member and member 2 are other specs' own
 test("an ended session in the admin area keeps the typed text", async ({
   page,

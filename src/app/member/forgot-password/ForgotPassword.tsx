@@ -28,22 +28,16 @@ type ForgotPasswordErrorCode =
 
 enum FlowState {
   Initiated,
-  Member,
-  LegacyMember,
-  Applicant,
-  Approved,
   Success,
 }
 
-const ForgotPassword = () => {
+// legacyToken: from the link in the mail a legacy member gets
+const ForgotPassword = ({ legacyToken }: { legacyToken?: string }) => {
   const [email, setEmail] = useState("")
   const [oldLogin, setOldLogin] = useState("")
   const [errors, setErrors] = useState<React.ReactNode[] | undefined>()
   const [flowState, setFlowState] = useState<FlowState | undefined>()
-  const [token, setToken] = useState<string | undefined>()
-  const [linkValidity, setLinkValidity] = useState<string | undefined>(
-    undefined
-  )
+  const token = legacyToken
   const router = useRouter()
 
   useEffect(() => {
@@ -103,21 +97,9 @@ const ForgotPassword = () => {
 
     const result = await response.json().catch(() => null)
 
-    if (response.ok) {
-      if (result?.nextState === "success") {
-        setFlowState(FlowState.Success)
-        setEmail(data.email)
-        setLinkValidity(result.linkValidity)
-      } else if (result?.nextState === "old-member") {
-        setFlowState(FlowState.LegacyMember)
-        setToken(result.token)
-      } else if (result?.nextState === "approved") {
-        setFlowState(FlowState.Approved)
-      } else if (result?.nextState === "applicant") {
-        setFlowState(FlowState.Applicant)
-      } else {
-        setFlowState(FlowState.Member)
-      }
+    if (response.ok && result?.nextState === "success") {
+      setFlowState(FlowState.Success)
+      setEmail(data.email)
     } else {
       if (result?.errors) {
         setErrors(
@@ -161,37 +143,13 @@ const ForgotPassword = () => {
   }
 
   return flowState === FlowState.Success ? (
-    <FlowResult title="reset link sent">
-      we sent an email to {email} with a link to reset your password. the link
-      will be valid for {linkValidity}.
+    <FlowResult title="email sent">
+      we sent an email to {email} with the next step.
       <br />
       <br />
-      if it doesn’t arrive shortly, please check your spam or junk folder.
+      check your spam or junk folder if you can’t find it.
     </FlowResult>
-  ) : flowState === FlowState.Applicant ? (
-    <FlowResult status="error">
-      please finish your application by clicking the link we sent to verify your
-      email address.
-      <br />
-      <br />
-      check your spam or junk folder if you can’t find the email.
-    </FlowResult>
-  ) : flowState === FlowState.Approved ? (
-    <FlowResult status="error">
-      please create your account first using the link we sent you.
-      <br />
-      <br />
-      check your spam or junk folder if you can’t find the email.
-    </FlowResult>
-  ) : flowState === FlowState.Member ? (
-    <FlowResult status="error">
-      please verify your new email address using the link we sent you, or
-      continue with your previous email address.
-      <br />
-      <br />
-      check your spam or junk folder if you can’t find the email.
-    </FlowResult>
-  ) : flowState === FlowState.LegacyMember && token ? (
+  ) : token ? (
     <FlowNode title="forgot password?">
       <p>please verify your identity by entering your old username.</p>
       <LegacyUsernameForm
@@ -203,7 +161,7 @@ const ForgotPassword = () => {
     </FlowNode>
   ) : (
     <FlowNode title="forgot password?">
-      <p>we will send a password reset link to your address.</p>
+      <p>we’ll send you an email with the next step.</p>
       <ForgotPasswordForm
         email={email}
         setEmail={setEmail}
