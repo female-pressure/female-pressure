@@ -10,7 +10,7 @@ port="$PRODUCTION_PORT"
 user="$PRODUCTION_USER"
 remote_home="/usr/home/femaly"
 # files that aren't part of the app: changes to them alone deploy no app
-non_app_paths='^(db/|db-source/|__tests__/|e2e/|scripts/(test-db\.sh|extract-seed\.sql|validate-fks\.sql)$|[^/]*\.md$)'
+non_app_paths='^(db/|db-source/|dev$|__tests__/|e2e/|scripts/(test-db\.sh|extract-seed\.sql|validate-fks\.sql)$|[^/]*\.md$)'
 monit="/usr/home/femaly/usr/bin/monit"
 
 revision=$(git rev-parse --short HEAD)
