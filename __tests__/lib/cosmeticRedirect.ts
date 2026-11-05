@@ -6,6 +6,7 @@ import { isCosmeticRedirect } from "@/lib/cosmeticRedirect"
 describe("isCosmeticRedirect", () => {
   it.each([
     ["http://example.test/a", "https://example.test/a"],
+    ["https://example.test/a", "http://example.test/a"],
     ["https://example.test/a", "https://www.example.test/a"],
     ["https://www.example.test/a", "https://example.test/a"],
     ["https://example.test/a", "https://example.test/a/"],
@@ -19,7 +20,6 @@ describe("isCosmeticRedirect", () => {
   })
 
   it.each([
-    ["https://example.test/a", "http://example.test/a"],
     ["https://example.test/a", "https://other.test/a"],
     ["https://example.test/a", "https://blog.example.test/a"],
     ["https://example.test/a", "https://example.test:8443/a"],

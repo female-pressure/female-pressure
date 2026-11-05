@@ -265,6 +265,16 @@ dbTests("member link check", () => {
       expect(found?.members).toHaveLength(2)
     })
 
+    it("applies an https to http change below superadmin", async () => {
+      const target = `${base.replace("https:", "http:")}/tls`
+      const link = await place("tls", { location: target })
+      expect(await model.applyMemberRedirect(link, adminId, false)).toEqual({
+        ok: true,
+        profiles: 2,
+      })
+      expect(await onProfiles(target)).toEqual(both)
+    })
+
     it("leaves any other redirect to a superadmin", async () => {
       const link = await place("moved", { location: `${base}/elsewhere` })
       expect(await model.applyMemberRedirect(link, adminId, false)).toEqual({

@@ -1,6 +1,7 @@
-import type { Failure } from "./ask.ts"
+import { ask, type Failure } from "./ask.ts"
 import { decide, type Asked, type Decision, type Queue } from "./decide.ts"
 import { isChallenge, isOutage, isRefusal } from "./judge.ts"
+import { finalUrl, sameTarget } from "./probe.ts"
 import type { Answer, HostVerdict } from "./rule.ts"
 import { applies, type NamedRule } from "./rules.ts"
 
@@ -109,6 +110,70 @@ function outcome(
   }
 }
 
+// the same address with the other protocol
+const swapped = (link: string) =>
+  link.startsWith("https:") ? "http:" + link.slice(6) : "https:" + link.slice(5)
+
+// no connection or no handshake: not a missing host (806), not a slow site (828)
+const unconnected = new Set([800, 807, 860])
+
+// for a link the host rule asked. a link that cannot be reached is broken when
+// the other protocol works; an http link that works gets its https address
+// where that works too. either goes to location, for "use new link"
+async function otherProtocol(
+  row: LinkRow,
+  o: Outcome,
+  tried: [NamedRule, Decision][],
+  queue: Queue,
+  key: string
+): Promise<Outcome> {
+  const [rule, decision] = tried.at(-1) ?? []
+  const answer = decision?.answer
+  if (rule?.checker !== "host" || !answer || o.result === "broken") {
+    return o
+  }
+  const other = swapped(row.link)
+  const protocol = (url: string) => url.slice(0, url.indexOf(":"))
+  if ("failed" in answer) {
+    if (answer.hops.length || !unconnected.has(answer.failed)) {
+      return o
+    }
+    const there = await queue(key, () => ask({ url: other }, true))
+    if ("failed" in there || there.status !== 200) {
+      return o
+    }
+    const landed = finalUrl(other, there.hops)
+    // back on the link itself: it only failed once
+    if (
+      protocol(landed) === protocol(row.link) &&
+      sameTarget(landed, row.link)
+    ) {
+      return o
+    }
+    return {
+      ...o,
+      result: "broken",
+      rule: rule.name,
+      evidence: `only ${protocol(other)} works`,
+      location: landed,
+      keep: false,
+      outage: false,
+      refused: false,
+    }
+  }
+  if (
+    !row.link.startsWith("http:") ||
+    answer.status !== 200 ||
+    answer.hops.length > 1
+  ) {
+    return o
+  }
+  const there = await queue(key, () => ask({ url: other }, true))
+  return !("failed" in there) && there.status === 200 && there.hops.length === 1
+    ? { ...o, evidence: `${o.evidence}; https works too`, location: other }
+    : o
+}
+
 // a link's own rules in order: its medium's api rules, then its website rules
 // (rule C1)
 const ownRules = (rules: NamedRule[], row: LinkRow) =>
@@ -162,5 +227,5 @@ export async function checkLink(
       break
     }
   }
-  return outcome(row.link, tried, held)
+  return otherProtocol(row, outcome(row.link, tried, held), tried, queue, key)
 }

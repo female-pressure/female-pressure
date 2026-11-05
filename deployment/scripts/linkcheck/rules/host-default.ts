@@ -17,7 +17,7 @@ const rule: Rule = {
   order: 1,
   links: "every link no other rule is for",
   checks:
-    "decides only on a host with a known verdict (strict or redirect): 200 on the same host and not the homepage ok, 404 or 410 broken; on a redirect host a link sent to the host's fixed target broken; a host name that no longer exists broken",
+    "decides only on a host with a known verdict (strict or redirect): 200 on the same host and not the homepage ok, 404 or 410 broken; on a redirect host a link sent to the host's fixed target broken; a host name that no longer exists broken; a link that cannot connect but works with the other protocol (http or https) broken, that address offered as the new link; an http link that works gets its https address offered where that works too",
   applies: /^https?:\/\//,
   mayConclude: "both",
   request: (link) => ({ url: link }),

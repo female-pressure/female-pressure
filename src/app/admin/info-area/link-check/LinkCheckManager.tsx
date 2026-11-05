@@ -617,7 +617,7 @@ const LinkCheckManager = ({
                     {/* no button for an article that lands on a homepage:
                         that content is gone, not moved */}
                     {canApplyRedirects &&
-                      row.state === "redirected" &&
+                      !!row.location &&
                       !row.to_homepage && (
                         <button
                           type="button"
@@ -659,7 +659,7 @@ const LinkCheckManager = ({
                   !(
                     row.verdict === null &&
                     canApplyRedirects &&
-                    row.state === "redirected" &&
+                    !!row.location &&
                     !row.to_homepage
                   ) && (
                     <button

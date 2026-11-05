@@ -389,9 +389,7 @@ const MemberLinkCheckManager = ({
           pagedRows.map((row) => {
             const cosmetic = isCosmetic(row)
             const canApply =
-              row.state === "redirected" &&
-              !row.to_homepage &&
-              (cosmetic || isSuperadmin)
+              !!row.location && !row.to_homepage && (cosmetic || isSuperadmin)
             return (
               <div
                 key={row.link}
