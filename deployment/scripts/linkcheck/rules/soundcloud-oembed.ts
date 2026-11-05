@@ -27,6 +27,8 @@ const rule: Rule = {
         return null
       }
     }
+    // oembed answers 404 for a trailing slash
+    target = target.replace(/\/+(?=[?#]|$)/, "")
     return {
       url:
         "https://soundcloud.com/oembed?format=json&url=" +
