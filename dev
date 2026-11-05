@@ -251,15 +251,15 @@ seed_stage() {
     remote="$stage_handover_dir/$handover"
     run_remote "test -d $remote" || { error "no hand-over directory ~/$remote"; exit "$ERROR"; }
 
-    # the script is the one .sql file that isn't the dump or the frozen schema
-    scripts=$(run_remote "cd $remote && ls -1 | grep '\.sql\$' | grep -v -e '\.fp_db_s\.sql\$' -e '\.schema\.sql\$'" || true)
+    # the script is the one .sql or .psql file that isn't the dump or the frozen schema
+    scripts=$(run_remote "cd $remote && ls -1 | grep -E '\.p?sql\$' | grep -v -e '\.fp_db_s\.sql\$' -e '\.schema\.sql\$'" || true)
     if [ "$(printf '%s\n' "$scripts" | grep -c .)" -ne 1 ]
     then
         error "$remote on the server needs exactly one change script, found: ${scripts:-none}"
         exit "$ERROR"
     fi
     script=$scripts
-    target="db/change/${handover}_$script"
+    target="db/change/${handover}_${script%.*}.sql"
 
     dump=$(run_remote "cd $remote && ls -1 $handover.fp_db_s.sql* 2>/dev/null" | head -n 1 || true)
     if [ -z "$dump" ]
