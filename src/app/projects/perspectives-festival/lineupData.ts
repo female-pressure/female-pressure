@@ -1,5 +1,5 @@
 // PERSPECTIVES festival 2013 line-up, transcribed from the retired WordPress page
-// https://femalepressure.wordpress.com/festival2013/artists/
+// femalepressure.wordpress.com/festival2013/artists/
 
 export type LineupLink = {
   label: string

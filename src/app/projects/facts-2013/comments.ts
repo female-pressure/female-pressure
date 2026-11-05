@@ -15,7 +15,7 @@ export type FactsComment = {
   replyTo?: string
 }
 
-/** comments from https://femalepressure.wordpress.com/facts-graphic/ */
+/** comments from femalepressure.wordpress.com/facts-graphic/ */
 export const graphicsComments: FactsComment[] = [
   {
     author: "Adi-j",
@@ -58,7 +58,7 @@ export const graphicsComments: FactsComment[] = [
   },
 ]
 
-/** comments from https://femalepressure.wordpress.com/facts-graphic/facts2013/ */
+/** comments from femalepressure.wordpress.com/facts-graphic/facts2013/ */
 export const numbersComments: FactsComment[] = [
   {
     author: "vjmina",
