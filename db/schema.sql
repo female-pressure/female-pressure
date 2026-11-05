@@ -3584,7 +3584,8 @@ COMMENT ON COLUMN fp_admin.linkchecks.redir IS 'the redirect codes in order, e.g
 
 COMMENT ON COLUMN fp_admin.linkchecks.location IS 'endpoint of (a chain of) permanent redirects if the redirect(s) start with a permanent redirect.
 if the permanent redirect(s) is/are followed by temporary redirect(s) these redirects are only shown in field redir and status is not the status of the location, it is in this case the status of the last redirect in the chain.
-e.g. a chain of redirects: permanent, permanent, permanent -> this is the location, temporary, temprary, permanent, temporary, permanent -> status ist the status of the link provided by this last redirection';
+e.g. a chain of redirects: permanent, permanent, permanent -> this is the location, temporary, temprary, permanent, temporary, permanent -> status ist the status of the link provided by this last redirection
+or the same address with the other protocol (http or https), or where it leads, when only that one works; for an http link that works, its https address when that works too';
 
 
 --
