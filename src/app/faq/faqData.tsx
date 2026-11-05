@@ -817,8 +817,8 @@ const faqData = [
               members compared to page visitors who are not logged in.
               additionally, once you are logged in, you will see heart icons on
               member profiles and in search results lists. clicking on these
-              hearts means you "bookmark" or "save" a member's profile for quick
-              access from your member area dropdown menu and as a sort option in{" "}
+              hearts means you bookmark a member's profile for quick access from
+              your member area dropdown menu and as a sort option in{" "}
               <Link scroll={true} href="/search" className="clickLink">
                 member search
               </Link>{" "}

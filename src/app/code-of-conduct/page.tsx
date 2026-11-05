@@ -330,27 +330,20 @@ const CodeOfConduct = () => {
               message.
             </li>
             <li>
-              please do not try to post images, pdfs or any other attachments to
-              the list! image files are almost always too big for a 40 kb
-              message size. the list is configured in a way that it
-              automatically strips images from the message but such messages
-              still mean more work for the list moderators.
+              please don’t send images, pdfs or other attachments to the list.
+              they almost always exceed the 40 kb limit, and even though the
+              list strips images automatically, these messages still mean extra
+              work for the moderators.
             </li>
             <li>
-              please be aware of accumulated message footers in longer threads.
-              the mailing list is configured for a maximum message size of 40
-              kb. if your message is bigger than that, it has to be rejected.
-              often, the maximum message size is exceeded just because of a long
-              thread with a lot of footers at the bottom of your message. simply
-              delete all the mailing list footers and your message will become a
-              lot smaller.
+              please delete accumulated mailing list footers when replying in
+              long threads. the list rejects messages over 40 kb, and old
+              footers alone often push a message past that limit.
             </li>
             <li>
-              please do not use the reply-to-all function for single word
-              messages unless you think it's absolutely necessary. our mailing
-              list is extremely lively and produces a lot of traffic. we have
-              approx. 1300 subscribers. if you just hit reply instead of
-              reply-to-all, your message will go to the original sender only.
+              the list has about 1300 subscribers and a lot of traffic, so
+              please don’t reply to all with one-word messages unless it’s
+              really necessary. a plain reply goes to the original sender only.
             </li>
             <li>
               generally, the tone on the list should be friendly and to the
