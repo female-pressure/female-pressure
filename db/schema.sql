@@ -816,6 +816,13 @@ end $$;
 
 
 --
+-- Name: FUNCTION refresh_fieldsgenres_v(); Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON FUNCTION fp_admin.refresh_fieldsgenres_v() IS 'refreshs the materialized view fieldsgenres_v on any update (insert/update/delete/truncate) of table fieldsgenres';
+
+
+--
 -- Name: replace_embed_link(text, text, text); Type: FUNCTION; Schema: fp_admin; Owner: -
 --
 
@@ -2523,25 +2530,13 @@ end $$;
 
 
 --
--- Name: insert_links(); Type: PROCEDURE; Schema: geo; Owner: -
+-- Name: FUNCTION distance(lat1_deg double precision, lon1_deg double precision, lat2_deg double precision, lon2_deg double precision); Type: COMMENT; Schema: geo; Owner: -
 --
 
-CREATE PROCEDURE geo.insert_links()
-    LANGUAGE plpgsql
-    AS $$
-declare
-	cur1 cursor for
-		select "shortCategoryTitle" as category, "categoryTitle" as title, links
-		from jsonb_populate_recordset(null::json_link, (select doc from tmp_json));
-begin
-	-- the procedure does not care if the table is truncated or not. simple insert, no update!
-	for rec in cur1 loop
-		insert into categories values(rec.category, rec.title);
-		insert into links
-		select rec.category, title, url, language
-		from jsonb_populate_recordset((null, null, null, 'en')::json_link1, rec.links);
-	end loop;
-end $$;
+COMMENT ON FUNCTION geo.distance(lat1_deg double precision, lon1_deg double precision, lat2_deg double precision, lon2_deg double precision) IS 'Distance between 2 Latitude-Longitude points (WGS84), calculated with Haversine formula 
+https://www.w3tutorials.net/blog/calculate-distance-between-two-latitude-longitude-points-haversine-formula
+Haversine formula calculates the distance on a sphere, not considering that the earth is flattened on the poles
+returns distance in kilometers';
 
 
 --
@@ -2558,6 +2553,13 @@ CREATE FUNCTION geo.refresh_altnames_en() RETURNS trigger
 
 
 --
+-- Name: FUNCTION refresh_altnames_en(); Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON FUNCTION geo.refresh_altnames_en() IS 'refreshs the materialized view altnames_en on any update (insert/update/delete/truncate) of geo data';
+
+
+--
 -- Name: refresh_geo_v(); Type: FUNCTION; Schema: geo; Owner: -
 --
 
@@ -2568,6 +2570,13 @@ CREATE FUNCTION geo.refresh_geo_v() RETURNS trigger
 		/*	-> the trigger itself is per statement, therefore null can be returned */
 			return null;
 		end $$;
+
+
+--
+-- Name: FUNCTION refresh_geo_v(); Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON FUNCTION geo.refresh_geo_v() IS 'refreshs the materialized view geo_v on any update (insert/update/delete/truncate) of geo data';
 
 
 SET default_tablespace = '';
