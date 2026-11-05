@@ -159,7 +159,8 @@ Commands:
     rehearse  Run the scripts in db/change/ that production hasn't applied on a
               fresh copy of production (fp_rehearse), as the deploy will, and
               compare the result with the local database (the stage state after
-              ./dev seed stage); comments ignored
+              ./dev seed stage); comments ignored. If it passes, exports
+              db-source/ from fp_rehearse
     cleanup   After a deploy: delete what the rounds production has applied leave
               behind (db/stage/<dir>/, their scripts in db/change/, hand-over
               directories the deploy left on stage) and the rehearsal
@@ -448,6 +449,8 @@ rehearse() {
         exit "$ERROR"
     fi
     info "Rehearsal passed: production after the scripts matches the stage state"
+    info "Exporting db-source/ from fp_rehearse: the batch's structure, production's comments"
+    run_t sh -c 'PGDATABASE=fp_rehearse yarn db-export'
 }
 
 sha256() {
