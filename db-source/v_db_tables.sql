@@ -18,7 +18,7 @@ CREATE OR REPLACE VIEW fp_admin.db_tables AS
     c.oid,
     '-1'::integer AS sort
    FROM pg_class c
-  WHERE (c.relnamespace::regnamespace::oid = ANY (ARRAY['fp_admin'::regnamespace::oid, 'geo'::regnamespace::oid, 'mig'::regnamespace::oid])) AND (c.relkind = ANY (ARRAY['r'::"char", 'v'::"char", 'm'::"char"]))
+  WHERE c.relowner <> 'postgres'::text::regrole::oid AND (c.relkind = ANY ('{r,v,m}'::"char"[]))
 UNION ALL
  SELECT regexp_replace(regexp_replace(d.description, '<'::text, '&lt;'::text, 'g'::text), '>'::text, '&gt;'::text, 'g'::text) AS name,
     NULL::text AS not_null,
@@ -31,7 +31,7 @@ UNION ALL
     0 AS sort
    FROM pg_description d
      JOIN pg_class c ON c.oid = d.objoid AND d.objsubid = 0
-  WHERE (c.relnamespace::regnamespace::oid = ANY (ARRAY['fp_admin'::regnamespace::oid, 'geo'::regnamespace::oid, 'mig'::regnamespace::oid])) AND (c.relkind = ANY (ARRAY['r'::"char", 'v'::"char", 'm'::"char"]))
+  WHERE c.relowner <> 'postgres'::text::regrole::oid AND (c.relkind = ANY ('{r,v,m}'::"char"[]))
 UNION ALL
  SELECT a.attname AS name,
         CASE a.attnotnull
@@ -54,5 +54,5 @@ UNION ALL
      JOIN pg_attribute a ON a.attrelid = c.oid
      LEFT JOIN pg_attrdef f ON f.adrelid = a.attrelid AND f.adnum = a.attnum
      LEFT JOIN pg_description d ON d.objoid = c.oid AND d.objsubid = a.attnum
-  WHERE a.attnum > 0 AND a.attisdropped = false AND (c.relnamespace::regnamespace::oid = ANY (ARRAY['fp_admin'::regnamespace::oid, 'geo'::regnamespace::oid, 'mig'::regnamespace::oid])) AND (c.relkind = ANY (ARRAY['r'::"char", 'v'::"char", 'm'::"char"]))
+  WHERE a.attnum > 0 AND a.attisdropped = false AND c.relowner <> 'postgres'::text::regrole::oid AND (c.relkind = ANY ('{r,v,m}'::"char"[]))
   ORDER BY 6, 7, 8, 9;

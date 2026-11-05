@@ -8,7 +8,7 @@ CREATE OR REPLACE VIEW fp_admin.db_functions AS
     p.oid,
     1 AS sort
    FROM pg_proc p
-  WHERE (p.pronamespace::regnamespace::oid = ANY (ARRAY['fp_admin'::regnamespace::oid, 'geo'::regnamespace::oid, 'mig'::regnamespace::oid])) AND (EXISTS ( SELECT
+  WHERE p.proowner <> 'postgres'::text::regrole::oid AND (EXISTS ( SELECT
            FROM pg_description
           WHERE pg_description.objoid = p.oid))
 UNION ALL
@@ -19,5 +19,5 @@ UNION ALL
     2 AS sort
    FROM pg_description d
      JOIN pg_proc p ON p.oid = d.objoid
-  WHERE p.pronamespace::regnamespace::oid = ANY (ARRAY['fp_admin'::regnamespace::oid, 'geo'::regnamespace::oid, 'mig'::regnamespace::oid])
+  WHERE p.proowner <> 'postgres'::text::regrole::oid
   ORDER BY 2, 3, 4, 5;

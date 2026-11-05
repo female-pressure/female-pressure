@@ -20,7 +20,7 @@ CREATE OR REPLACE VIEW fp_admin.db_types AS
     '-2'::integer AS sort
    FROM pg_type p
      LEFT JOIN pg_type b ON p.typbasetype = b.oid
-  WHERE (p.typnamespace::regnamespace::oid = ANY (ARRAY['fp_admin'::regnamespace::oid, 'geo'::regnamespace::oid, 'mig'::regnamespace::oid])) AND (p.typtype = ANY (ARRAY['d'::"char", 'e'::"char"]))
+  WHERE p.typowner <> 'postgres'::text::regrole::oid AND (p.typtype = ANY ('{d,e}'::"char"[]))
 UNION ALL
  SELECT regexp_replace(regexp_replace(d.description, '<'::text, '&lt;'::text, 'g'::text), '>'::text, '&gt;'::text, 'g'::text) AS name,
     NULL::text AS enumlabel,
@@ -31,7 +31,7 @@ UNION ALL
     '-1'::integer AS sort
    FROM pg_type p
      JOIN pg_description d ON d.objoid = p.oid
-  WHERE (p.typnamespace::regnamespace::oid = ANY (ARRAY['fp_admin'::regnamespace::oid, 'geo'::regnamespace::oid, 'mig'::regnamespace::oid])) AND (p.typtype = ANY (ARRAY['d'::"char", 'e'::"char"]))
+  WHERE p.typowner <> 'postgres'::text::regrole::oid AND (p.typtype = ANY ('{d,e}'::"char"[]))
 UNION ALL
  SELECT NULL::text AS name,
     'enumlabel'::text AS enumlabel,
@@ -41,7 +41,7 @@ UNION ALL
     p.typname,
     0 AS sort
    FROM pg_type p
-  WHERE (p.typnamespace::regnamespace::oid = ANY (ARRAY['fp_admin'::regnamespace::oid, 'geo'::regnamespace::oid, 'mig'::regnamespace::oid])) AND p.typtype = 'e'::"char"
+  WHERE p.typowner <> 'postgres'::text::regrole::oid AND p.typtype = 'e'::"char"
 UNION ALL
  SELECT NULL::text AS name,
     e.enumlabel,
@@ -52,7 +52,7 @@ UNION ALL
     e.enumsortorder::integer AS sort
    FROM pg_type p
      JOIN pg_enum e ON e.enumtypid = p.oid
-  WHERE (p.typnamespace::regnamespace::oid = ANY (ARRAY['fp_admin'::regnamespace::oid, 'geo'::regnamespace::oid, 'mig'::regnamespace::oid])) AND p.typtype = 'e'::"char"
+  WHERE p.typowner <> 'postgres'::text::regrole::oid AND p.typtype = 'e'::"char"
 UNION ALL
  SELECT c.conname AS name,
     regexp_replace(regexp_replace(pg_get_constraintdef(c.oid, true), '<'::text, '&lt;'::text, 'g'::text), '>'::text, '&gt;'::text, 'g'::text) AS enumlabel,
@@ -63,5 +63,5 @@ UNION ALL
     500 AS sort
    FROM pg_type p
      JOIN pg_constraint c ON c.contypid = p.oid
-  WHERE (p.typnamespace::regnamespace::oid = ANY (ARRAY['fp_admin'::regnamespace::oid, 'geo'::regnamespace::oid, 'mig'::regnamespace::oid])) AND p.typtype = 'd'::"char"
+  WHERE p.typowner <> 'postgres'::text::regrole::oid AND p.typtype = 'd'::"char"
   ORDER BY 4, 5, 6, 7;
