@@ -55,7 +55,7 @@ const ANSWER_NOTES = [
   "the rule that decided ok or broken",
   "what the rule saw; if no rule decided, each rule's answer",
   "since when the check's result has stayed the same",
-  "the new address of a permanent redirect [301, 308], a temporary redirect is not shown",
+  "“goes to”: the new address of a permanent redirect [301, 308], a temporary redirect is not shown\n“alternative”: the same address with the other protocol [http or https], where only that one works or https works too",
 ]
 
 // a suggested new link, with or without the copy icon
@@ -96,7 +96,7 @@ const LEGENDS: Record<
           </div>
           {answerLine(3)}
           <div className={styles.locationLine}>
-            <Pill n={10} /> goes to{" "}
+            <Pill n={10} /> goes to / alternative:{" "}
             <FakeLink>https://soundcloud.com/example-label-new</FakeLink>
           </div>
           {suggestionLine(11)}
@@ -146,7 +146,7 @@ const LEGENDS: Record<
           </div>
           {answerLine(3)}
           <div className={styles.locationLine}>
-            <Pill n={10} /> goes to{" "}
+            <Pill n={10} /> goes to / alternative:{" "}
             <FakeLink>https://example-artist.net/</FakeLink>
             <span className={styles.medium}>
               <Pill n={11} /> [only https, www or a slash]
@@ -186,7 +186,7 @@ const LEGENDS: Record<
       "the link",
       "its medium, if it has one",
       ...ANSWER_NOTES,
-      "the redirect changes nothing else, so any admin may use the new link. other redirects are for superadmins",
+      "the address changes in nothing else, so any admin may use the new link. other new addresses are for superadmins",
       SUGGESTION_NOTE,
       "where else the link is used: press review, links, podcast, events, projects or the app's code. each opens the link check, the app's code opens static links",
       "the member and the field type [web links, affiliation, booking contact]. opens the profile",
@@ -234,7 +234,7 @@ const LEGENDS: Record<
             </div>
             {answerLine(9, false)}
             <div className={styles.locationLine}>
-              <Pill n={15} /> goes to …
+              <Pill n={15} /> goes to / alternative: …
             </div>
             {suggestionLine(16)}
           </div>
@@ -269,7 +269,8 @@ const LEGENDS: Record<
           </div>
           {answerLine(3)}
           <div className={styles.locationLine}>
-            <Pill n={10} /> goes to …
+            <Pill n={10} /> goes to / alternative:{" "}
+            <CopyIcon copied={false} className={styles.suggestionCopy} /> …
           </div>
           {suggestionLine(11, true)}
           <div className={styles.membersLine}>
@@ -295,7 +296,8 @@ const LEGENDS: Record<
     notes: [
       "the link",
       "its medium, if it has one",
-      ...ANSWER_NOTES,
+      ...ANSWER_NOTES.slice(0, -1),
+      `${ANSWER_NOTES[ANSWER_NOTES.length - 1]}. superadmins copy it for the fix in the code`,
       `${SUGGESTION_NOTE}. superadmins copy it for the fix in the code`,
       MEMBERS_NOTE,
       "where else in the database the link is used. each opens the link check",
@@ -369,7 +371,11 @@ const LinkCheckLegend = ({
             {notes.map((note, i) => (
               <li key={note}>
                 <span>{i + 1}:</span>
-                <span>{note}</span>
+                <span className={styles.noteLines}>
+                  {note.split("\n").map((line) => (
+                    <span key={line}>{line}</span>
+                  ))}
+                </span>
               </li>
             ))}
             <li className={styles.legendGreyed}>{greyed}</li>

@@ -434,6 +434,13 @@
     min-width: 3ch;
     font-variant-numeric: tabular-nums;
   }
+
+  // a note with a second line of its own, as far below as the next note
+  .noteLines {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
 }
 
 // the status codes: the panel starts with its own line
