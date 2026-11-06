@@ -196,12 +196,12 @@ db_maintenance() {
 	# vacuum analyze and generate html docs (table-, functions- and types-docu)
 	psql <<- HERE
 		\set ON_ERROR_STOP on
-		\echo '# VACUUM ANALYZE THE SCHEMAS fp_admin, geo, mig'
+		\echo '# VACUUM ANALYZE THE SCHEMAS fp_admin, geo'
 		\echo '# for relkind r and m (regular table, materialized view)'
 		select clock_timestamp() as st \gset
 		select 'vacuum analyze ' || string_agg(relnamespace::regnamespace || '.' || relname, ', ') as cmd
 		from pg_class
-		where relnamespace = any('{fp_admin, geo, mig}'::regnamespace[])
+		where relnamespace = any('{fp_admin, geo}'::regnamespace[])
 		  and relkind = any('{r, m}')
 		\gexec
 		select clock_timestamp() - :'st'::timestamp as et \gset \echo 'VACUUM step took ':et
