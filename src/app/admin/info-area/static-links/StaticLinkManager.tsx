@@ -11,6 +11,7 @@ import { useFlash } from "@/hooks/useFlash"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import type { StaticLinkRow, Verdict } from "@/db/models/linkChecksModel"
 import CopyIcon from "@/components/shared/CopyIcon"
+import { isAlternative } from "@/lib/linkAlternative"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 import {
   EvidenceText,
@@ -44,6 +45,10 @@ type Props = {
 type TabKey = "check" | "fix"
 
 const PAGE_SIZE = 25
+
+// both addresses work: what is left is the change in the code
+const bothWork = (row: StaticLinkRow) =>
+  row.state === "redirected" && isAlternative(row)
 
 // the url of the page a place is on: the folder below src/app, since a data
 // file is rendered by its folder's page. null elsewhere [components, lib, a
@@ -177,7 +182,7 @@ const StaticLinkManager = ({
       )
       showSuccess(
         verdict === "ok"
-          ? tab === "fix"
+          ? tab === "fix" || bothWork(row)
             ? "off the list, the next check judges it afresh"
             : "link marked ok"
           : verdict === "broken"
@@ -211,6 +216,7 @@ const StaticLinkManager = ({
                 display_names: null,
                 other_sources: [],
                 db_places: 0,
+                in_db: false,
               }),
             }
           : item
@@ -337,7 +343,19 @@ const StaticLinkManager = ({
 
                 {row.location && (
                   <div className={styles.locationLine}>
-                    goes to{" "}
+                    {isAlternative(row) ? "alternative:" : "goes to"}{" "}
+                    {isSuperadmin && (
+                      <CopyIcon
+                        copied={copiedLink === `${row.link} location`}
+                        alt="copy the new link"
+                        className={styles.suggestionCopy}
+                        onClick={() => {
+                          void navigator.clipboard.writeText(row.location ?? "")
+                          setCopiedLink(`${row.link} location`)
+                          setTimeout(() => setCopiedLink(null), 200)
+                        }}
+                      />
+                    )}
                     <a
                       className="clickLink"
                       href={row.location}
@@ -399,7 +417,7 @@ const StaticLinkManager = ({
                   </div>
                 )}
 
-                {row.other_sources.length > 0 && (
+                {row.in_db && row.other_sources.length > 0 && (
                   <div className={styles.membersLine}>
                     also in:{" "}
                     {otherPlaces(row.other_sources).map((place, i) => (
@@ -489,27 +507,45 @@ const StaticLinkManager = ({
                     </>
                   )
                 ) : row.verdict === null ? (
-                  <>
-                    <button
-                      type="button"
-                      disabled={busyLink === row.link}
-                      onClick={() => decide(row, "ok")}
-                    >
-                      mark ok
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.broken}
-                      disabled={busyLink === row.link}
-                      onClick={() => decide(row, "broken")}
-                    >
-                      mark broken
-                    </button>
-                  </>
+                  bothWork(row) ? (
+                    // the code is changed by hand: an ok verdict takes it off
+                    // the list, the next run after the deploy drops it
+                    isSuperadmin && (
+                      <button
+                        type="button"
+                        disabled={busyLink === row.link}
+                        onClick={() => decide(row, "ok")}
+                      >
+                        fixed in code
+                      </button>
+                    )
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        disabled={busyLink === row.link}
+                        onClick={() => decide(row, "ok")}
+                      >
+                        mark ok
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.broken}
+                        disabled={busyLink === row.link}
+                        onClick={() => decide(row, "broken")}
+                      >
+                        mark broken
+                      </button>
+                    </>
+                  )
                 ) : (
                   <>
                     <span className={styles.decided}>
-                      {row.verdict === "ok" ? "marked ok" : "marked broken"}
+                      {row.verdict === "ok"
+                        ? bothWork(row)
+                          ? "off the list"
+                          : "marked ok"
+                        : "marked broken"}
                     </span>
                     <button
                       type="button"
@@ -521,17 +557,15 @@ const StaticLinkManager = ({
                   </>
                 )}
                 {/* the database places; the code keeps the old link */}
-                {isSuperadmin &&
-                  row.verdict !== "ok" &&
-                  (row.db_places > 0 || row.display_names) && (
-                    <button
-                      type="button"
-                      disabled={busyLink === row.link}
-                      onClick={() => setReplaceRow(row)}
-                    >
-                      replace
-                    </button>
-                  )}
+                {isSuperadmin && row.verdict !== "ok" && row.in_db && (
+                  <button
+                    type="button"
+                    disabled={busyLink === row.link}
+                    onClick={() => setReplaceRow(row)}
+                  >
+                    replace
+                  </button>
+                )}
               </div>
             </div>
           ))

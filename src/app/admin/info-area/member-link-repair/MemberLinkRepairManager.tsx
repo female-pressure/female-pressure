@@ -18,6 +18,7 @@ import type {
 } from "@/db/models/memberLinkCheckModel"
 import { EvidenceText, noteMap, StatusCode } from "../link-check/StatusCode"
 import type { StatusNote } from "@/db/models/linkChecksModel"
+import { isAlternative } from "@/lib/linkAlternative"
 import LinkCheckLegend from "../link-check/LinkCheckLegend"
 import ReplaceLinkDialog, {
   SuggestionLine,
@@ -452,7 +453,7 @@ const MemberLinkRepairManager = ({
 
                         {link.location && (
                           <div className={styles.locationLine}>
-                            goes to{" "}
+                            {isAlternative(link) ? "alternative:" : "goes to"}{" "}
                             <a
                               className="clickLink"
                               href={link.location}

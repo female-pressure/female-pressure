@@ -26,6 +26,7 @@ import ReplaceLinkDialog, {
   type ReplaceDone,
 } from "./ReplaceLinkDialog"
 import styles from "./page.module.scss"
+import { isAlternative } from "@/lib/linkAlternative"
 
 type Props = {
   // for the service icon in the replace dialog
@@ -540,7 +541,7 @@ const LinkCheckManager = ({
 
                 {row.location && (
                   <div className={styles.locationLine}>
-                    goes to{" "}
+                    {isAlternative(row) ? "alternative:" : "goes to"}{" "}
                     <a
                       className="clickLink"
                       href={row.location}
@@ -604,8 +605,8 @@ const LinkCheckManager = ({
                   null ? (
                   <>
                     {/* an ok verdict is stored against the old url, which on a redirect
-                        would claim the old url is fine */}
-                    {row.state !== "redirected" && (
+                        would claim the old url is fine; on an alternative it is */}
+                    {(row.state !== "redirected" || isAlternative(row)) && (
                       <button
                         type="button"
                         disabled={busyLink === row.link}
@@ -627,14 +628,17 @@ const LinkCheckManager = ({
                           use new link
                         </button>
                       )}
-                    <button
-                      type="button"
-                      className={styles.broken}
-                      disabled={busyLink === row.link}
-                      onClick={() => decide(row, "broken")}
-                    >
-                      mark broken
-                    </button>
+                    {/* both addresses work */}
+                    {!(row.state === "redirected" && isAlternative(row)) && (
+                      <button
+                        type="button"
+                        className={styles.broken}
+                        disabled={busyLink === row.link}
+                        onClick={() => decide(row, "broken")}
+                      >
+                        mark broken
+                      </button>
+                    )}
                   </>
                 ) : (
                   <>

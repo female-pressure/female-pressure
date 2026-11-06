@@ -18,6 +18,7 @@ import type {
   MemberOnLink,
 } from "@/db/models/memberLinkCheckModel"
 import { isCosmeticRedirect } from "@/lib/cosmeticRedirect"
+import { isAlternative } from "@/lib/linkAlternative"
 import {
   EvidenceText,
   noteMap,
@@ -441,7 +442,7 @@ const MemberLinkCheckManager = ({
 
                   {row.location && (
                     <div className={styles.locationLine}>
-                      goes to{" "}
+                      {isAlternative(row) ? "alternative:" : "goes to"}{" "}
                       <a
                         className="clickLink"
                         href={row.location}
@@ -555,8 +556,9 @@ const MemberLinkCheckManager = ({
                   !row.in_source ? null : row.verdict === null ? (
                     <>
                       {/* an ok verdict is stored against the old url, so on a
-                          redirect it would claim the old url is fine */}
-                      {row.state !== "redirected" && (
+                          redirect it would claim the old url is fine; on an
+                          alternative it is */}
+                      {(row.state !== "redirected" || isAlternative(row)) && (
                         <button
                           type="button"
                           disabled={busyLink === row.link}
@@ -574,14 +576,17 @@ const MemberLinkCheckManager = ({
                           use new link
                         </button>
                       )}
-                      <button
-                        type="button"
-                        className={styles.broken}
-                        disabled={busyLink === row.link}
-                        onClick={() => decide(row, "broken")}
-                      >
-                        mark broken
-                      </button>
+                      {/* both addresses work */}
+                      {!(row.state === "redirected" && isAlternative(row)) && (
+                        <button
+                          type="button"
+                          className={styles.broken}
+                          disabled={busyLink === row.link}
+                          onClick={() => decide(row, "broken")}
+                        >
+                          mark broken
+                        </button>
+                      )}
                     </>
                   ) : (
                     <>

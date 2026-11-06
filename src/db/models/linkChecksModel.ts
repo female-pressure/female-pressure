@@ -569,6 +569,8 @@ interface StaticLinkRow {
   // how often the database carries it, as of the last run: "replace" or
   // "replace everywhere"
   db_places: number
+  // the database carries it now: false once a replacement was written
+  in_db: boolean
   replacement: string | null
   r_admin_name: string | null
   r_date: string | null
@@ -612,6 +614,8 @@ SELECT
     ) AS other_sources,
     (SELECT COALESCE(sum(s.cnt), 0)::int FROM sourcelinks s
       WHERE s.link = l.link AND s.table_name <> 'staticlinks') AS db_places,
+    (${OLD_IN_SOURCE_SQL}
+      OR EXISTS (SELECT FROM names n WHERE n.web_link = l.link)) AS in_db,
     ${REPLACEMENT_SQL}
   ${STATIC_LINK_FROM}
  ORDER BY CASE

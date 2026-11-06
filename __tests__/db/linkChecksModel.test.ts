@@ -331,6 +331,7 @@ dbTests("linkChecksModel", () => {
         places: ["src/app/test/page.tsx [2x]"],
         other_sources: [],
         db_places: 0,
+        in_db: false,
       })
       expect(await model.staticLinksLoaded()).not.toBeNull()
       expect((await model.staticLinkSummary()).toCheck).toBeGreaterThan(0)

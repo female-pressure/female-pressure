@@ -75,6 +75,7 @@ interface MemberProfileLink {
   status: number | null
   status_msg: string | null
   msg: string | null
+  redir: string | null
   location: string | null
   rule: string | null
   evidence: string | null
@@ -425,6 +426,7 @@ WITH member_link_rows AS (
          l.status,
          h.msg AS status_msg,
          l.error AS msg,
+         l.redir,
          l.location::text AS location,
          l.rule,
          l.evidence,
@@ -478,6 +480,7 @@ SELECT m.member_id,
          'status', r.status,
          'status_msg', r.status_msg,
          'msg', r.msg,
+         'redir', r.redir,
          'location', r.location,
          'rule', r.rule,
          'evidence', r.evidence,
