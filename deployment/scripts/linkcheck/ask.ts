@@ -1,4 +1,9 @@
+import tls from "node:tls"
 import type { Answer, Hop, Request } from "./rule.ts"
+
+// no DHE key exchange, as in browsers: a server that picks it with a short key
+// fails in node ("dh key too small") but works for visitors [2026-11-06]
+tls.DEFAULT_CIPHERS += ":!kDHE"
 
 const agent = "female-pressure-linkcheck/1.0 (+https://femalepressure.net)"
 
