@@ -35,11 +35,20 @@ a link the run could not decide stays undecided. many of them got a timeout [828
 
 the waiting times are a first estimate and are being checked against the history.
 
+## redirects and alternatives
+
+a row can show a new address for the link, in one of two ways:
+
+- **goes to**: the link is redirected permanently [its first answer is 301 or 308], and the new address is where that permanent redirect leads. a temporary redirect [302, 303, 307] means "for now", so its target is never offered: a front page that sends visitors on to the current edition has not moved.
+- **alternative**: no redirect, the same address with the other protocol. either the link does not work but works with http or https instead [broken], or an http link works and its https address works too [the secure one is offered].
+
+with either, the row is on the redirected tab, or on the broken tab when the link is broken, and use new link writes the new address wherever the link is used. where both addresses work, the old link is fine: mark ok takes the place of mark broken. on static links, superadmins get fixed in code instead, once the code uses the new address.
+
 ## link replacement
 
 a broken or moved link can be replaced in two ways:
 
-- **use new link**: the run found a permanent redirect [301 or 308 as the link's first answer] and stored its target. the button writes that target in place of the old link. it is offered on the redirected tab, not when the redirect only leads to a homepage.
+- **use new link**: the run found a new address for the link: a permanent redirect's target, or the same address with the other protocol [see redirects and alternatives]. the button writes it in place of the old link. it is offered on the redirected tab, and on the broken tab where the link has a new address; not when a link with a path only leads to a homepage.
 - **replace**: a person enters the new address, or takes one an admin suggested. for a link used in two or more places, or marked broken.
 
 either way, the new link is written wherever the old one was used, and stored with the old link as its replacement, with who set it and when. it is not a verdict and writes no history row. the app's code is not changed: there the new link shows as a suggestion until the code is fixed by hand. the next run drops the old link once it is no longer used anywhere; the new link is checked like any other. a suggestion is stored in the same place. when someone uses it, it stays there as the replacement, now with who used it and when.
@@ -47,7 +56,7 @@ either way, the new link is written wherever the old one was used, and stored wi
 ## who can do what
 
 - **every kind of admin**: can see the four pages, give a link a verdict [ok or broken] and suggest a new link.
-- **admins who may edit pages**: can also use the new link of a permanent redirect in press, links, podcasts, events and projects. on member profiles, every admin can use it when the redirect only changes http to https, adds or drops www or a trailing slash, or changes the letter case of the path; any other redirect there is for superadmins.
+- **admins who may edit pages**: can also use the new link of a permanent redirect in press, links, podcasts, events and projects. on member profiles, every admin can use it when only the protocol changes [http or https], www or a trailing slash is added or dropped, or the letter case of the path changes; any other new address there is for superadmins.
 - **superadmins**: can also replace a link everywhere it is used, profiles included, use the new link of any permanent redirect and mark a static link fixed in code.
 
 ## the runs
