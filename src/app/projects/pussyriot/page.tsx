@@ -762,10 +762,10 @@ export default () => {
             <br />
             <Link
               className="clickLink"
-              href="http://www.femmecult.com/sound/pussy-riot-freedom-compilation/"
+              href="https://www.femmecult.com/sound/pussy-riot-freedom-compilation/"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://www.femmecult.com/sound/pussy-riot-freedom-compilation/"
+              title="https://www.femmecult.com/sound/pussy-riot-freedom-compilation/"
             >
               <em>PUSSY RIOT FREEDOM COMPILATION</em>
             </Link>
@@ -793,10 +793,10 @@ export default () => {
             <br />
             <Link
               className="clickLink"
-              href="http://www.nowamuzyka.pl/2013/12/12/nowa-elektronika-wspiera-pussy-riot/"
+              href="https://www.nowamuzyka.pl/2013/12/12/nowa-elektronika-wspiera-pussy-riot/"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://www.nowamuzyka.pl/2013/12/12/nowa-elektronika-wspiera-pussy-riot/"
+              title="https://www.nowamuzyka.pl/2013/12/12/nowa-elektronika-wspiera-pussy-riot/"
             >
               <em>Nowa elektronika wspiera Pussy Riot</em>
             </Link>
@@ -966,10 +966,10 @@ export default () => {
             <br />
             <Link
               className="clickLink"
-              href="http://www.poemproducer.com/"
+              href="https://www.poemproducer.com/"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://www.poemproducer.com/"
+              title="https://www.poemproducer.com/"
             >
               AGF
             </Link>

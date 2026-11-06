@@ -46,7 +46,7 @@ export const cd1Tracks: Track[] = [
   {
     n: "07",
     artist: "Silly",
-    artistHref: "http://skylla.klingt.org/",
+    artistHref: "https://skylla.klingt.org/",
     title: "Xylish",
     audio: "opensounds/cd1/07-Silly-Xylish.mp3",
   },

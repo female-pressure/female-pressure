@@ -137,7 +137,7 @@ export const workshopSections: WorkshopSection[] = [
             links: [
               {
                 label: "freshfluke.de",
-                url: "http://www.freshfluke.de/",
+                url: "https://www.freshfluke.de/",
               },
             ],
           },

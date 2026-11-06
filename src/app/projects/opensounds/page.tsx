@@ -476,10 +476,10 @@ export default async () => {
           09. video:{" "}
           <Link
             className="clickLink"
-            href="http://www.clitoressa.net/"
+            href="https://www.clitoressa.net/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.clitoressa.net/"
+            title="https://www.clitoressa.net/"
           >
             c++
           </Link>
@@ -549,10 +549,10 @@ export default async () => {
           12. video:{" "}
           <Link
             className="clickLink"
-            href="http://www.elsaokazaki.com/"
+            href="https://www.elsaokazaki.com/"
             target="_blank"
             rel="noopener noreferrer"
-            title="http://www.elsaokazaki.com/"
+            title="https://www.elsaokazaki.com/"
           >
             Elsa Okazaki
           </Link>{" "}
