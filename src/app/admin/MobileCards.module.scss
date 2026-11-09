@@ -1,0 +1,117 @@
+@use "../../styles/variables.module" as v;
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  // undo the global ul li bullet style
+  margin: 0;
+  border: 1px solid v.$admin-accent;
+  background: white;
+  // as the open detail overlay of the desktop tables
+  box-shadow: 0 6px 18px rgb(0 0 0 / 15%);
+  overflow-wrap: anywhere;
+  font-weight: normal;
+
+  &::before {
+    content: none;
+  }
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid v.$admin-accent;
+}
+
+.title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.date {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: v.$admin-text;
+}
+
+.line {
+  margin: 0;
+}
+
+.existing {
+  margin: 0;
+  color: v.$error-text;
+}
+
+.genderNo {
+  color: v.$error-text;
+}
+
+.workfields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+
+  span span {
+    background-color: #00ffc588;
+  }
+}
+
+// as the admin help summary in the info area
+.summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 14px;
+  color: v.$admin-text;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.arrow {
+  transition: transform 0.3s ease;
+}
+
+.details[open] .arrow {
+  transform: rotate(90deg);
+}
+
+.label {
+  font-size: 14px;
+}
+
+.detailLabel {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.detailText {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.empty {
+  margin: 0;
+}

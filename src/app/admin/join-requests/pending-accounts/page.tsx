@@ -3,6 +3,8 @@ import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import React from "react"
 import PendingAccountsTable from "./PendingAccountsTable"
+import PendingAccountCards from "./PendingAccountCards"
+import headerStyles from "@/components/header/Header.module.scss"
 import { fetchPendingAccounts } from "@/db/models/memberApplicationModel"
 import { auth } from "@/lib/auth-server"
 import { canRevokeApproval } from "@/lib/auth-plugin"
@@ -23,13 +25,18 @@ export default async function PendingAccountsPage() {
     <>
       <ScrollToTopOnMount />
       <h1>pending accounts</h1>
-      <PendingAccountsTable
-        accounts={pendingAccounts}
-        canRevoke={canRevoke}
-        adminMemberId={
-          session?.user?.memberId ? String(session.user.memberId) : null
-        }
-      />
+      <div className={headerStyles.desktopOnly}>
+        <PendingAccountsTable
+          accounts={pendingAccounts}
+          canRevoke={canRevoke}
+          adminMemberId={
+            session?.user?.memberId ? String(session.user.memberId) : null
+          }
+        />
+      </div>
+      <div className={headerStyles.mobileOnly}>
+        <PendingAccountCards accounts={pendingAccounts} />
+      </div>
     </>
   )
 }

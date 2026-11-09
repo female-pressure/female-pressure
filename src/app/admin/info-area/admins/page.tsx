@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import AdminsTable from "./AdminsTable"
+import AdminCards from "./AdminCards"
+import headerStyles from "@/components/header/Header.module.scss"
 import { fetchAdmins } from "@/db/models/adminInfoModel"
 
 export const metadata: Metadata = GenerateMetaData({
@@ -22,7 +24,12 @@ export default async function AdminsPage({ searchParams }: Props) {
     <>
       <ScrollToTopOnMount />
       <h1>admins</h1>
-      <AdminsTable admins={admins} initialRole={initialRole} />
+      <div className={headerStyles.desktopOnly}>
+        <AdminsTable admins={admins} initialRole={initialRole} />
+      </div>
+      <div className={headerStyles.mobileOnly}>
+        <AdminCards admins={admins} />
+      </div>
     </>
   )
 }

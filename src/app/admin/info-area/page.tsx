@@ -132,6 +132,8 @@ export default async function AdminInfoAreaPage() {
     chartColorVar?: ChartColorVar
     link?: string
     desktopOnly?: boolean
+    // the linked page isn't made for phones
+    noLinkOnMobile?: boolean
   }[] = [
     {
       title: "pending join requests",
@@ -147,11 +149,13 @@ export default async function AdminInfoAreaPage() {
       title: "mailing list requests",
       value: `${infoMetrics.pendingMailingListRequests}`,
       link: "/admin/member-updates/subscription-requests",
+      noLinkOnMobile: true,
     },
     {
       title: "members",
       value: `${infoMetrics.totalMembers}`,
       link: canSeeAdminMembers ? "/admin/admin-members" : undefined,
+      noLinkOnMobile: true,
     },
     {
       title: "static links to check",
@@ -192,6 +196,7 @@ export default async function AdminInfoAreaPage() {
       title: "deceased members",
       value: `${infoMetrics.deceasedMembers}`,
       link: "/admin/info-area/deceased-members",
+      noLinkOnMobile: true,
     },
     { title: "number of countries", value: `${infoMetrics.countries}` },
     { title: "number of cities", value: `${infoMetrics.cities}` },
@@ -299,16 +304,26 @@ export default async function AdminInfoAreaPage() {
             </article>
           )
 
-          return metric.link ? (
+          if (!metric.link) {
+            return <React.Fragment key={metric.title}>{card}</React.Fragment>
+          }
+
+          const link = (
             <Link
               href={metric.link as Route}
-              key={metric.title}
-              className={styles.cardLink}
+              className={`${styles.cardLink} ${metric.noLinkOnMobile ? styles.desktopOnly : ""}`}
             >
               {card}
             </Link>
+          )
+
+          return metric.noLinkOnMobile ? (
+            <React.Fragment key={metric.title}>
+              {link}
+              <div className={styles.mobileOnly}>{card}</div>
+            </React.Fragment>
           ) : (
-            <React.Fragment key={metric.title}>{card}</React.Fragment>
+            <React.Fragment key={metric.title}>{link}</React.Fragment>
           )
         })}
       </section>

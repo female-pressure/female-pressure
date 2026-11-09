@@ -98,6 +98,10 @@
   font-weight: 400;
 }
 
+.mobileOnly {
+  display: none;
+}
+
 .trendChartSection {
   margin-top: 1rem;
   padding: 10px;
@@ -113,13 +117,12 @@
     display: none;
   }
 
+  .mobileOnly {
+    display: block;
+  }
+
   .card {
     min-height: 0;
     padding-bottom: 10px;
-  }
-
-  .title {
-    // two lines, so separators line up across a row
-    min-height: 2lh;
   }
 }
