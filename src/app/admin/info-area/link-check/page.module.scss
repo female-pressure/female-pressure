@@ -1,5 +1,6 @@
 @use "../../../../styles/variables.module" as v;
 @use "../../../../styles/mixins.module" as m;
+@use "../../../../styles/breakpoints.module" as b;
 
 .dates {
   font-size: 13px;
@@ -466,4 +467,11 @@
 .legendGreyed {
   margin-top: 4px;
   font-style: italic;
+}
+
+// the legend explains the desktop layout; status codes stay
+.desktopOnly {
+  @media #{b.$tablet} {
+    display: none;
+  }
 }

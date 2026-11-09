@@ -125,4 +125,9 @@
     min-height: 0;
     padding-bottom: 10px;
   }
+
+  // so all tiles are the same height
+  .note {
+    display: none;
+  }
 }

@@ -315,14 +315,16 @@ const Toggle = ({
   open,
   label,
   onClick,
+  className = "",
 }: {
   open: boolean
   label: string
   onClick: () => void
+  className?: string
 }) => (
   <button
     type="button"
-    className={`${styles.legendSummary} ${open ? styles.legendOpen : ""}`}
+    className={`${styles.legendSummary} ${open ? styles.legendOpen : ""} ${className}`}
     aria-expanded={open}
     onClick={onClick}
   >
@@ -355,6 +357,7 @@ const LinkCheckLegend = ({
           open={open === "legend"}
           label="legend"
           onClick={() => toggle("legend")}
+          className={styles.desktopOnly}
         />
         <Toggle
           open={open === "codes"}
@@ -364,10 +367,13 @@ const LinkCheckLegend = ({
       </div>
       {open === "legend" && (
         <>
-          <div className={styles.legendFrame} aria-hidden="true">
+          <div
+            className={`${styles.legendFrame} ${styles.desktopOnly}`}
+            aria-hidden="true"
+          >
             {frame}
           </div>
-          <ol className={styles.legendNotes}>
+          <ol className={`${styles.legendNotes} ${styles.desktopOnly}`}>
             {notes.map((note, i) => (
               <li key={note}>
                 <span>{i + 1}:</span>

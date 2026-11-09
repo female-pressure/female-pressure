@@ -1,9 +1,15 @@
 @use "../../styles/variables.module" as v;
+@use "../../styles/breakpoints.module" as b;
 
 .flow {
   width: 100%;
   height: auto;
   margin: 8px 0 24px;
+
+  // too small to read on a phone
+  @media #{b.$tablet} {
+    display: none;
+  }
 
   rect {
     fill: rgb(0 131 165 / 10%);
