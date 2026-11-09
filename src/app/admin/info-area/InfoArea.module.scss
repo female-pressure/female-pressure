@@ -1,3 +1,4 @@
+@use "../../../styles/breakpoints.module" as b;
 @use "../../../styles/variables.module" as v;
 
 .grid {
@@ -101,4 +102,24 @@
   margin-top: 1rem;
   padding: 10px;
   background: rgb(0 131 165 / 10%);
+}
+
+@media #{b.$tablet} {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .desktopOnly {
+    display: none;
+  }
+
+  .card {
+    min-height: 0;
+    padding-bottom: 10px;
+  }
+
+  .title {
+    // two lines, so separators line up across a row
+    min-height: 2lh;
+  }
 }

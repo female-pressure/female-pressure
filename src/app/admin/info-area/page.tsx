@@ -131,6 +131,7 @@ export default async function AdminInfoAreaPage() {
     chartVariant?: "bar" | "line"
     chartColorVar?: ChartColorVar
     link?: string
+    desktopOnly?: boolean
   }[] = [
     {
       title: "pending join requests",
@@ -138,17 +139,17 @@ export default async function AdminInfoAreaPage() {
       link: "/admin/join-requests/pending-join-requests",
     },
     {
-      title: "pending mailing list requests",
-      value: `${infoMetrics.pendingMailingListRequests}`,
-      link: "/admin/member-updates/subscription-requests",
-    },
-    {
-      title: "approved members without account",
+      title: "pending accounts",
       value: `${infoMetrics.approvedMembersWithoutAccount}`,
       link: "/admin/join-requests/pending-accounts",
     },
     {
-      title: "total number of members",
+      title: "mailing list requests",
+      value: `${infoMetrics.pendingMailingListRequests}`,
+      link: "/admin/member-updates/subscription-requests",
+    },
+    {
+      title: "members",
       value: `${infoMetrics.totalMembers}`,
       link: canSeeAdminMembers ? "/admin/admin-members" : undefined,
     },
@@ -188,7 +189,7 @@ export default async function AdminInfoAreaPage() {
       link: "/admin/info-area/admins",
     },
     {
-      title: "number of deceased members",
+      title: "deceased members",
       value: `${infoMetrics.deceasedMembers}`,
       link: "/admin/info-area/deceased-members",
     },
@@ -196,24 +197,29 @@ export default async function AdminInfoAreaPage() {
     { title: "number of cities", value: `${infoMetrics.cities}` },
     {
       title: "top 3 work fields",
+      desktopOnly: true,
       value: infoMetrics.topWorkFields,
     },
     {
       title: "top 3 music genres",
+      desktopOnly: true,
       value: infoMetrics.topMusicGenres,
     },
     {
       title: "countries with the most members",
+      desktopOnly: true,
       value: infoMetrics.countriesWithMostMembers,
     },
     {
       title: "cities with the most members",
+      desktopOnly: true,
       value: infoMetrics.citiesWithMostMembers,
     },
     {
       title: "number of join requests in the past 12 months",
       value: `${joinRequestsMonthlyChartData.reduce((sum, item) => sum + item.count, 0)}`,
       halfWidth: true,
+      desktopOnly: true,
       chartData: joinRequestsMonthlyChartData,
       chartVariant: "bar",
       chartColorVar: "--admin-chart-join-requests",
@@ -222,6 +228,7 @@ export default async function AdminInfoAreaPage() {
       title: "number of join requests in the past week",
       value: `${joinRequestsWeeklyChartData.reduce((sum, item) => sum + item.count, 0)}`,
       halfWidth: true,
+      desktopOnly: true,
       chartData: joinRequestsWeeklyChartData,
       chartVariant: "line",
       chartColorVar: "--admin-chart-join-requests",
@@ -230,6 +237,7 @@ export default async function AdminInfoAreaPage() {
       title: "number of deleted profiles in the past 12 months",
       value: `${deletedMonthlyChartData.reduce((sum, item) => sum + item.count, 0)}`,
       halfWidth: true,
+      desktopOnly: true,
       chartData: deletedMonthlyChartData,
       chartVariant: "bar",
       chartColorVar: "--admin-chart-deleted-profiles",
@@ -238,6 +246,7 @@ export default async function AdminInfoAreaPage() {
       title: "number of deleted profiles in the past week",
       value: `${deletedWeeklyChartData.reduce((sum, item) => sum + item.count, 0)}`,
       halfWidth: true,
+      desktopOnly: true,
       chartData: deletedWeeklyChartData,
       chartVariant: "line",
       chartColorVar: "--admin-chart-deleted-profiles",
@@ -253,7 +262,7 @@ export default async function AdminInfoAreaPage() {
         {metrics.map((metric) => {
           const card = (
             <article
-              className={`${styles.card} ${metric.halfWidth ? styles.halfWidth : ""} ${metric.chartData ? styles.noHoverCard : ""}`}
+              className={`${styles.card} ${metric.halfWidth ? styles.halfWidth : ""} ${metric.chartData ? styles.noHoverCard : ""} ${metric.desktopOnly ? styles.desktopOnly : ""}`}
             >
               <h2 className={styles.title}>{metric.title}</h2>
               <div className={styles.separator} />
@@ -304,7 +313,7 @@ export default async function AdminInfoAreaPage() {
         })}
       </section>
 
-      <section className={styles.trendChartSection}>
+      <section className={`${styles.trendChartSection} ${styles.desktopOnly}`}>
         <h2 className={styles.title}>
           new profiles vs deleted profiles over time
         </h2>

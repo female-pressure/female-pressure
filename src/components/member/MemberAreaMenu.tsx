@@ -49,7 +49,6 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
         name: "admin area",
         hoverColor: "#B8E2E8",
         adminOnly: true,
-        hideOnMobile: true,
       },
       {
         action: handleLogout,
@@ -69,9 +68,7 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
           typeof item.action === "function" ? (
             <div
               key={`item-${idx}`}
-              className={`${styles.dropdownButtonWrapper} ${
-                item.hideOnMobile ? styles.hideOnMobile : ""
-              }`}
+              className={styles.dropdownButtonWrapper}
               style={
                 {
                   backgroundColor: "#D8F2F6",
@@ -96,9 +93,7 @@ const UserMenu = ({ isAdmin, setOpen }: Props) => {
           ) : (
             <div
               key={`item-${idx}`}
-              className={`${styles.dropdownButtonWrapper} ${
-                item.hideOnMobile ? styles.hideOnMobile : ""
-              }`}
+              className={styles.dropdownButtonWrapper}
               style={
                 {
                   backgroundColor: "#D8F2F6",
