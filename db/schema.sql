@@ -3466,14 +3466,14 @@ CREATE TABLE fp_admin.linkcheck_rules (
 -- Name: TABLE linkcheck_rules; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON TABLE fp_admin.linkcheck_rules IS 'one row per link-check rule. the rule itself is the file ~/prod/deployment/linkcheck/rules/<rule>.ts; the runner adds a row for every rule it finds without one';
+COMMENT ON TABLE fp_admin.linkcheck_rules IS 'one row per link-check rule. the rule itself is the file ~/prod/deployment/scripts/linkcheck/rules/<rule>.ts; the runner adds a row for every rule it finds without one';
 
 
 --
 -- Name: COLUMN linkcheck_rules.rule; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.linkcheck_rules.rule IS 'the rule''s name, which is also its file name without the extension -> see ~/prod/deployment/linkcheck/rules/<rule>.ts';
+COMMENT ON COLUMN fp_admin.linkcheck_rules.rule IS 'the rule''s name, which is also its file name without the extension -> see ~/prod/deployment/scripts/linkcheck/rules/<rule>.ts';
 
 
 --
@@ -3591,10 +3591,7 @@ COMMENT ON COLUMN fp_admin.linkchecks.redir IS 'the redirect codes in order, e.g
 -- Name: COLUMN linkchecks.location; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.linkchecks.location IS 'endpoint of (a chain of) permanent redirects if the redirect(s) start with a permanent redirect.
-if the permanent redirect(s) is/are followed by temporary redirect(s) these redirects are only shown in field redir and status is not the status of the location, it is in this case the status of the last redirect in the chain.
-e.g. a chain of redirects: permanent, permanent, permanent -> this is the location, temporary, temprary, permanent, temporary, permanent -> status ist the status of the link provided by this last redirection
-or the same address with the other protocol (http or https), or where it leads, when only that one works; for an http link that works, its https address when that works too';
+COMMENT ON COLUMN fp_admin.linkchecks.location IS 'where the link should lead instead. after a redirect (redir filled): the target of the last permanent redirect (301, 308) in the run the chain starts with; a temporary redirect (302, 303, 307) ends that run, a chain that starts with one has no location. without a redirect (redir empty): the same address with the other protocol (http or https), where only that one works or an http link also works with https. status is the status at the end of the whole chain, not the status of location';
 
 
 --

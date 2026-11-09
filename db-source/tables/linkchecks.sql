@@ -51,10 +51,7 @@ COMMENT ON COLUMN fp_admin.linkchecks.evidence IS 'what the rule saw, or why no 
 COMMENT ON COLUMN fp_admin.linkchecks.status IS 'the final answer''s http status. 800 + curl''s exit code for a request that failed. null when an api rule decided';
 COMMENT ON COLUMN fp_admin.linkchecks.error IS 'why the request failed, only with a status of 800 or more';
 COMMENT ON COLUMN fp_admin.linkchecks.redir IS 'the redirect codes in order, e.g. 302 301 - more than 10 redirects lead to an error';
-COMMENT ON COLUMN fp_admin.linkchecks.location IS 'endpoint of (a chain of) permanent redirects if the redirect(s) start with a permanent redirect.
-if the permanent redirect(s) is/are followed by temporary redirect(s) these redirects are only shown in field redir and status is not the status of the location, it is in this case the status of the last redirect in the chain.
-e.g. a chain of redirects: permanent, permanent, permanent -> this is the location, temporary, temprary, permanent, temporary, permanent -> status ist the status of the link provided by this last redirection
-or the same address with the other protocol (http or https), or where it leads, when only that one works; for an http link that works, its https address when that works too';
+COMMENT ON COLUMN fp_admin.linkchecks.location IS 'where the link should lead instead. after a redirect (redir filled): the target of the last permanent redirect (301, 308) in the run the chain starts with; a temporary redirect (302, 303, 307) ends that run, a chain that starts with one has no location. without a redirect (redir empty): the same address with the other protocol (http or https), where only that one works or an http link also works with https. status is the status at the end of the whole chain, not the status of location';
 COMMENT ON COLUMN fp_admin.linkchecks.check_ts IS 'when the link was last checked';
 COMMENT ON COLUMN fp_admin.linkchecks.check_from IS 'where it was checked from: local or server';
 COMMENT ON COLUMN fp_admin.linkchecks.since IS 'since when the result has been the same: the first check of the current series';
