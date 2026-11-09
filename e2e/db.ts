@@ -56,6 +56,35 @@ export async function prepareApplicant(memberId: string) {
   )
 }
 
+// a verified join request of its own, for a spec that mustn't share the seed's
+// applicant with others running at the same time
+export async function createApplicant(email: string, lastName: string) {
+  const { rows } = await db().query<{ member_id: number }>(
+    `INSERT INTO fp_admin.members
+            (email_tobe, first_name, last_name, special_gender, gdpr_consent,
+             email_verify_hash, member_status)
+     VALUES ($1, 'E2e', $2, true, true, 'x', 'applicant')
+     RETURNING member_id`,
+    [email, lastName]
+  )
+  const memberId = String(rows[0].member_id)
+  await db().query(
+    `UPDATE fp_admin.members SET email_verified = current_timestamp
+      WHERE member_id = $1`,
+    [memberId]
+  )
+  await db().query(
+    `INSERT INTO fp_admin.names (member_id, name_type, rank, web_link)
+     VALUES ($1, 'link', 1, 'https://example.test/e2e')`,
+    [memberId]
+  )
+  return memberId
+}
+
+// with triggers, so the foreign keys cascade
+export const deleteMember = (memberId: string) =>
+  db().query(`DELETE FROM fp_admin.members WHERE member_id = $1`, [memberId])
+
 export async function addAliases(memberId: string, aliases: string[]) {
   for (const alias of aliases) {
     await db().query(

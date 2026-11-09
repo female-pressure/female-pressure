@@ -27,12 +27,13 @@ export default defineConfig({
       name: "desktop",
       use: { ...devices["Desktop Chrome"] },
       dependencies: ["setup"],
+      testIgnore: /mobile-admin\.spec\.ts/,
     },
     {
       name: "phone",
       use: { ...devices["Pixel 7"] },
       dependencies: ["setup"],
-      testMatch: /pages\.spec\.ts/,
+      testMatch: /(pages|mobile-admin)\.spec\.ts/,
     },
   ],
 })

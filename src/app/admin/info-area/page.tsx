@@ -308,9 +308,17 @@ export default async function AdminInfoAreaPage() {
             return <React.Fragment key={metric.title}>{card}</React.Fragment>
           }
 
+          // the article inside gives the link no name of its own
+          const label = [
+            `${metric.title}: ${Array.isArray(metric.value) ? "" : metric.value}`,
+            metric.note,
+          ]
+            .filter(Boolean)
+            .join(", ")
           const link = (
             <Link
               href={metric.link as Route}
+              aria-label={label}
               className={`${styles.cardLink} ${metric.noLinkOnMobile ? styles.desktopOnly : ""}`}
             >
               {card}
