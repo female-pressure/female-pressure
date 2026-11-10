@@ -10,7 +10,7 @@ export default function Heading({ children }: Props) {
       <h1>female:pressure</h1>
       <div>
         <h2 className={style.subheadline}>
-          database of people operating in electronic music
+          database for electronic music and sound practice
         </h2>
         {children}
       </div>

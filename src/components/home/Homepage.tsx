@@ -48,6 +48,12 @@ export default async function Home() {
             />
           </HomeBox>
 
+          <p className={styles.about}>
+            a transnational, feminist, anti-racist network and database of women
+            and gender non-conforming people in electronic music, sound
+            practice, and related visual arts. raising visibility since 1998.
+          </p>
+
           <div className={styles.memberCountRow}>
             <MemberCount
               memberCount={memberCount}

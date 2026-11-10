@@ -32,6 +32,14 @@
   }
 }
 
+.about {
+  grid-column: 1 / -1;
+  max-width: 700px;
+  font-size: 18px;
+  line-height: 1.4;
+  margin-bottom: 0;
+}
+
 .memberCountRow {
   // span both columns, or the row sits under the left card only
   grid-column: 1 / -1;
