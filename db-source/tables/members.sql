@@ -1,7 +1,7 @@
 -- Table: fp_admin.members
 -- the main table. besides members it holds applicants and admins. personal info, but no names (see table names)
--- there is a weird timestamp constraint which contains created <= member_since: the case = concerns legacy members (imported from mysql db) only.
--- legacy members have a member_status >= member, but the approved timestamp is always null. the fields created and member_since were calculated for them as date and the case created = membeer_since was allowed. for all other members the rule is created < approved < member_since
+-- there is a weird timestamp constraint which contains created <= member_since: the case = concerns legacy members (members from before the relaunch of femalepressure.net on 2026-11-03) only.
+-- legacy members have a member_status >= member, but the approved timestamp is always null. the fields created and member_since were calculated for them as date and the case created = member_since was allowed. for all other members the rule is created < approved < member_since
 
 CREATE TABLE fp_admin.members (
   member_id integer DEFAULT nextval('members_member_id_seq'::regclass) NOT NULL,
@@ -83,55 +83,52 @@ ALTER TABLE fp_admin.members
 CREATE INDEX members_member_status_member_id_idx ON fp_admin.members USING btree (member_status, member_id);
 
 COMMENT ON COLUMN fp_admin.members.member_id IS 'do NOT provide a value at insert (don''t mention in field list or set DEFAULT), let the sequence handle the value!';
-COMMENT ON COLUMN fp_admin.members.email IS 'unique. not migrated, only for verified addresses. without no login possible. only updated by trigger when email_tobe is verified.';
-COMMENT ON COLUMN fp_admin.members.disclose_email IS 'default: members. migration logic: if mailinglist <> old value (from contacts table) then private, else members.';
-COMMENT ON COLUMN fp_admin.members.email_tobe IS 'size 40 necessary. unique. only for unverified addresses. migr. source: mailinglist.email -> old value is stored as booking-contact if <> mailinglist';
-COMMENT ON COLUMN fp_admin.members.email_verify_hash IS 'verify_token: md5(random()::text) - parameter of verification link sent to the user.
-2nd parameter is member_id. stored as crypt(verify_token, gen_salt(''bf''))';
+COMMENT ON COLUMN fp_admin.members.email IS 'unique. only for verified addresses. mandatory for login. only updated by trigger when email_tobe is verified.';
+COMMENT ON COLUMN fp_admin.members.disclose_email IS 'default: members. logic for legacy members: if the address is in the mailinglist then ''members'' else ''private''.';
+COMMENT ON COLUMN fp_admin.members.email_tobe IS 'unique. only for unverified addresses.';
+COMMENT ON COLUMN fp_admin.members.email_verify_hash IS 'verify_token: parameter of verification link sent to the user.';
 COMMENT ON COLUMN fp_admin.members.email_verify_until IS 'until verify_token is valid -> see table max_catalog type email_verify for the deadline';
-COMMENT ON COLUMN fp_admin.members.email_verified IS 'updated by frontend with current timestamp when link with verify_token is clicked.
-trigger then updates: email -> email_tobe; email_tobe, email_verify_hash, email_verify_until -> null';
+COMMENT ON COLUMN fp_admin.members.email_verified IS 'updated by frontend with current timestamp when link with verify_token is clicked. trigger then updates: email -> email_tobe; email_tobe, email_verify_hash, email_verify_until -> null';
 COMMENT ON COLUMN fp_admin.members.old_login IS 'for switch to email as login: when entered instead of email, the email verification process is started. set to null by trigger after email verified.';
-COMMENT ON COLUMN fp_admin.members.pw_hash IS 'extension pgcrypto, algorithm bf -> password length up to 72 char. SET: update members set pw_hash = crypt(''new password'', gen_salt(''bf'')) where ...;
+COMMENT ON COLUMN fp_admin.members.pw_hash IS 'extension pgcrypto, algorithm bf -> password length up to 72 char.
+SET: update members set pw_hash = crypt(''new password'', gen_salt(''bf'')) where ...;
 CHECK: select pw_hash = crypt(''entered password'') from members where ...;';
-COMMENT ON COLUMN fp_admin.members.pw_reset_hash IS 'pw_reset_token: md5(random()::text) - parameter of password reset link sent to the user (unencrypted). 2nd parameter is members.id.
-SET: update members set pw_reset_hash = crypt(pw_reset_token, gen_salt(''bf'')) where ...; -> must be updated together with pw_reset_until';
+COMMENT ON COLUMN fp_admin.members.pw_reset_hash IS 'pw_reset_token: parameter of password reset link sent to the user. -> must be updated together with pw_reset_until';
 COMMENT ON COLUMN fp_admin.members.pw_reset_until IS 'time until pw_reset_token expires -> see table max_catalog type pw_reset for the deadline.
-pw_reset_hash + pw_reset_until NEED to be set to null by frontend: at normal login (user remembered password).
-ARE set to null by trigger on update of pw_hash, and ARE set to null as part of maintenance job when expired.';
+pw_reset_hash + pw_reset_until need to be set to null by frontend: at normal login (when user remembered password).
+pw_reset_hash + pw_reset_until are set to null by trigger on update of pw_hash.
+pw_reset_hash + pw_reset_until are set to null as part of maintenance job when expired.';
 COMMENT ON COLUMN fp_admin.members.account_hash IS 'must be set when an applicant gets member_status "approved" - to verify the create-account link (/create-account?token=account_hash) sent per email. same logic as for pw_reset and email_verify';
 COMMENT ON COLUMN fp_admin.members.account_until IS 'must be set when an applicant gets member_status "approved" - to verify the create-account link sent per email. same logic as for pw_reset and email_verify
 -> see table max_catalog type create_account for the deadline. when expired, maintenance.sh deletes the member and sends an email';
-COMMENT ON COLUMN fp_admin.members.first_name IS 'migr. source: fp_general.first_name (name split from civil_name by indigo)';
-COMMENT ON COLUMN fp_admin.members.disclose_first_name IS 'migration: if first_name is null then members (default), else private (decided by indigo)';
-COMMENT ON COLUMN fp_admin.members.last_name IS 'migr. source: fp_general.last_name (name split from civil_name by indigo)';
-COMMENT ON COLUMN fp_admin.members.disclose_last_name IS 'migration: always set to private (decided by indigo)';
-COMMENT ON COLUMN fp_admin.members.nickname IS 'serious nickname, how the artist is usually called or calls herself. migr. source: fp_general.nickname (name split from civil_name by indigo)';
-COMMENT ON COLUMN fp_admin.members.disclose_nickname IS 'migration: if nickname is null then members (default), else private (decided by indigo)';
-COMMENT ON COLUMN fp_admin.members.phone IS 'field is not migrated, just to be filled by the members';
-COMMENT ON COLUMN fp_admin.members.disclose_phone IS 'default: members. field not migrated, so this is just a suggestion for the user.';
+COMMENT ON COLUMN fp_admin.members.first_name IS 'mandatory first name';
+COMMENT ON COLUMN fp_admin.members.disclose_first_name IS 'who may see the first name? logic for legacy members: if first_name was null then ''members'' (default), else ''private''';
+COMMENT ON COLUMN fp_admin.members.last_name IS 'last name, in the app mandatory, here in the db optional (there are some legacy members with unknown last name)';
+COMMENT ON COLUMN fp_admin.members.disclose_last_name IS 'who may see the last name? ''private'' per default';
+COMMENT ON COLUMN fp_admin.members.nickname IS 'serious nickname, how the artist is usually called or calls herself';
+COMMENT ON COLUMN fp_admin.members.disclose_nickname IS 'who may see the nickname? logic for legacy members: if nickname is null then ''members'' (default), else ''private''';
+COMMENT ON COLUMN fp_admin.members.phone IS 'optional phone number, null for legacy members';
+COMMENT ON COLUMN fp_admin.members.disclose_phone IS 'who may see the phone number? default: ''members''';
 COMMENT ON COLUMN fp_admin.members.pronouns IS 'a value from the pronouns_catalog';
-COMMENT ON COLUMN fp_admin.members.disclose_pronouns IS 'default: members';
-COMMENT ON COLUMN fp_admin.members.blurb IS 'some text or message members want to share with other members. can be used for a note to self or public message, too, if disclosure is private or public respectively. new, no migration';
-COMMENT ON COLUMN fp_admin.members.disclose_blurb IS 'default: members';
+COMMENT ON COLUMN fp_admin.members.disclose_pronouns IS 'who may see the pronouns? default: ''members''';
+COMMENT ON COLUMN fp_admin.members.blurb IS 'some text or message members want to share with other members. can be used for a note to self or public message, too, if disclosure is private or public respectively.';
+COMMENT ON COLUMN fp_admin.members.disclose_blurb IS 'who may see the blurb? default: ''members''';
 COMMENT ON COLUMN fp_admin.members.display_name_tobe IS 'provisional display_name for applicants. on create account this name will be suggested for the real display_name which then is blocked against further changes (interval see max_catalog), if those changes would also change the slug';
-COMMENT ON COLUMN fp_admin.members.year_deceased IS 'migr. source: mailinglist.deceased';
+COMMENT ON COLUMN fp_admin.members.year_deceased IS 'for deceased members the year of death';
 COMMENT ON COLUMN fp_admin.members.member_status IS 'ENUM Type - details see docs/db_types.html';
-COMMENT ON COLUMN fp_admin.members.admin_status IS 'ENUM Type - details see docs/db_types.html; connection to member_status: only member stati ''admin_only'' and ''member'' are allowed to have an admin_status';
+COMMENT ON COLUMN fp_admin.members.admin_status IS 'ENUM Type - details see docs/db_types.html; connection to member_status: only members with a member_status ''admin_only'' or ''member'' can have an admin_status';
 COMMENT ON COLUMN fp_admin.members.invited IS 'this field carries from the beginning the admin_status of the future admin_only - used to update members.admin_status when the members.member_status becomes ''admin_only''';
 COMMENT ON COLUMN fp_admin.members.inviter_id IS 'this field carries from the beginning the member_id of the inviting (super)admin. Is logged to table log on approval and on delete. Must not be updated, except by trigger (on delete set null)';
 COMMENT ON COLUMN fp_admin.members.last_updated IS 'timestamp of this records last update. value is automatically set by trigger update_members';
-COMMENT ON COLUMN fp_admin.members.created IS 'timestamp of this records insert - usually as applicant. automatically set via default current_timestamp.
-for migrated (legacy) members migrated from mig.fp_general.date_added. if this is null then 4 days befor members.member_since (this is the average from records in fp_general, outliers adjusted)';
+COMMENT ON COLUMN fp_admin.members.created IS 'timestamp of this records insert - usually as applicant. automatically set via default current_timestamp. different logic for legacy members: if unknown then a sophisticated estimate, based on the member_id amongst others';
 COMMENT ON COLUMN fp_admin.members.approved IS 'timestamp when member_status is updated to approved. set automatically by trigger';
-COMMENT ON COLUMN fp_admin.members.member_since IS 'timestamp when member_status is updated to member. set automatically by trigger.
-for migrated (legacy) members migrated from mig.fp_general.member_since. if this is null then from fp_general.member_since_estimate. if you are interested in the logic how unknown date values were estimated see comments on table mig.legacy_del_estimate and it''s fields';
+COMMENT ON COLUMN fp_admin.members.member_since IS 'timestamp when member_status is updated to member. set automatically by trigger. different logic for legacy members: if unknown then a sophisticated estimate, based on the member_id amongst others';
 COMMENT ON COLUMN fp_admin.members.locked_until IS 'timestamp when an admin chooses to work on a specific applicant (or other future tasks involving a specific member). set by trigger to current_timestamp + locked interval from max_catalog when admin_id is set and to null when admin_id is unset. must not be set by app (app sets the admin_id). observed by maintenance.sh';
 COMMENT ON COLUMN fp_admin.members.admin_id IS 'member_id of the admin who has set the last lock (usually to approve or dismiss an applicant) on this record. set by app to lock the record for other admins, unset by app to release the record for other admins, unset by maintenance.sh if lock_until is expired.
 checked by trigger: when set - admin_status of the admin_id must not be null; on update of admin_status to null: all admin_ids of this member are set to null as well;
 checked by constraint: on delete of the member with the admin_id all admin_ids of this member_id are set to null (on delete set null)';
 COMMENT ON COLUMN fp_admin.members.gdpr_consent IS 'general data protection regulation: if not checked by user, no insert/update - see trigger update_members.';
-COMMENT ON COLUMN fp_admin.members.special_gender IS 'for applicants only, mandatory answer (yes or no) to the elaborate gender question in the join form. yes - applicant has a special gender. no - an explanation in gender_explain is mandatory. migrated members have yes';
+COMMENT ON COLUMN fp_admin.members.special_gender IS 'for applicants only, mandatory answer (yes or no) to the elaborate gender question in the join form. yes - applicant has a special gender. no - an explanation in gender_explain is mandatory. legacy members have yes';
 COMMENT ON COLUMN fp_admin.members.gender_explain IS 'for applicants only. explanation of gender, mandatory if special_gender = no (the answer to the gender question)';
 COMMENT ON COLUMN fp_admin.members.join_motive IS 'for applicants only. A short description why the applicant wants to join';
 COMMENT ON COLUMN fp_admin.members.leave_motive IS 'A short description why the member wants to leave (delete account). not mandatory';
@@ -139,8 +136,8 @@ COMMENT ON COLUMN fp_admin.members.subscribe_ml IS 'true: applicant wants to sub
 COMMENT ON COLUMN fp_admin.members.slug_raw IS 'the non unique last part of a member''s profile link femalepressure.net/p/<slug> - generated by trigger on insert/update names.display_name according to function slug_raw(display_name). db checks: nullable';
 COMMENT ON COLUMN fp_admin.members.slug_cnt IS 'to make the slug (the concatenation of slug_raw and slug_cnt) unique. ident slug_raw are sorted by member_id. then the values are null, 1, 2 ...';
 COMMENT ON COLUMN fp_admin.members.slug IS 'generated field by concat(slug_raw, slug_cnt). the unique last part of a member''s canonical profile link';
-COMMENT ON COLUMN fp_admin.members.comment IS 'for internal (admin) use only - migr. source: fp_general.comment';
+COMMENT ON COLUMN fp_admin.members.comment IS 'for internal (admin) use only';
 
 COMMENT ON TABLE fp_admin.members IS 'the main table. besides members it holds applicants and admins. personal info, but no names (see table names)
-there is a weird timestamp constraint which contains created <= member_since: the case = concerns legacy members (imported from mysql db) only.
-legacy members have a member_status >= member, but the approved timestamp is always null. the fields created and member_since were calculated for them as date and the case created = membeer_since was allowed. for all other members the rule is created < approved < member_since';
+there is a weird timestamp constraint which contains created <= member_since: the case = concerns legacy members (members from before the relaunch of femalepressure.net on 2026-11-03) only.
+legacy members have a member_status >= member, but the approved timestamp is always null. the fields created and member_since were calculated for them as date and the case created = member_since was allowed. for all other members the rule is created < approved < member_since';

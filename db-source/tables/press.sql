@@ -1,6 +1,5 @@
 -- Table: fp_admin.press
--- press review, initial load from https://femalepressure.wordpress.com/press-review/, using scrape_load.js press
--- -> primary key needs to include article, but not iso2 which is optional (date, journal, article)
+-- data for femalepressure.net/press-review. primary key needs to include article but not iso2 which is optional (date, journal, article)
 
 CREATE TABLE fp_admin.press (
   date date NOT NULL,
@@ -22,5 +21,4 @@ COMMENT ON COLUMN fp_admin.press.date IS 'date when the journal published the ar
 COMMENT ON COLUMN fp_admin.press.art_link IS 'link to the article can be null if medium is relevant but article does not exist anymore';
 COMMENT ON COLUMN fp_admin.press.iso2 IS 'iso 3166-2 2 letter country code, references geo.countries';
 
-COMMENT ON TABLE fp_admin.press IS 'press review, initial load from https://femalepressure.wordpress.com/press-review/, using scrape_load.js press
--> primary key needs to include article, but not iso2 which is optional (date, journal, article)';
+COMMENT ON TABLE fp_admin.press IS 'data for femalepressure.net/press-review. primary key needs to include article but not iso2 which is optional (date, journal, article)';

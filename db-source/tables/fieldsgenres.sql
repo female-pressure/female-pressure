@@ -12,7 +12,7 @@ CREATE TABLE fp_admin.fieldsgenres (
 ALTER TABLE fp_admin.fieldsgenres
   ADD CONSTRAINT fieldsgenres_parent_fkey FOREIGN KEY (parent) REFERENCES fieldsgenres(name) ON UPDATE CASCADE;
 
-COMMENT ON COLUMN fp_admin.fieldsgenres.name IS 'the name in the hierarchy of work fields and music genres - referenced by mig.professionstyle.new_name';
+COMMENT ON COLUMN fp_admin.fieldsgenres.name IS 'the name in the hierarchy of work fields and music genres';
 COMMENT ON COLUMN fp_admin.fieldsgenres.parent IS 'parent name - name of the next higher level in the hierarchy. null for root entries, e.g. work field';
 COMMENT ON COLUMN fp_admin.fieldsgenres.connectable IS 'can a member be connected to this entry (work field or music genre)?';
 

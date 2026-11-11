@@ -1,5 +1,5 @@
 -- Table: fp_admin.podcasts
--- female:pressure podcasts -> initial load from https://femalepressure.wordpress.com/podcast/, using scrape_load.js
+-- data for femalepressure.net/projects/podcast
 
 CREATE TABLE fp_admin.podcasts (
   number integer NOT NULL,
@@ -37,4 +37,4 @@ COMMENT ON COLUMN fp_admin.podcasts.tracklist IS 'tracklist items including link
 COMMENT ON COLUMN fp_admin.podcasts.comment IS 'comment after tracklist - text including html of optional embedded links';
 COMMENT ON COLUMN fp_admin.podcasts.cover IS 'name of the cover image file in the filesystem. must not contain blanks, can contain a path';
 
-COMMENT ON TABLE fp_admin.podcasts IS 'female:pressure podcasts -> initial load from https://femalepressure.wordpress.com/podcast/, using scrape_load.js';
+COMMENT ON TABLE fp_admin.podcasts IS 'data for femalepressure.net/projects/podcast';

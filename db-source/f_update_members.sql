@@ -1,7 +1,7 @@
 -- Function: fp_admin.update_members()
 -- trigger function to check constraints involving the members table and other tables. makes automatic updates on fields in members table and inserts to other tables.
--- - watches gdpr_consent: no updates without gdpr_consent. 1 exception: a superadmin chooses to change data of a migrated legacy member.
--- 	Then the app starts a transaction of 2 updates: 1) all the superadmins updates of that legacy member + (autmatically by the app) gdpr_consent = true; 2) update the legacy member gdpr_consent = false; 
+-- - watches gdpr_consent: no updates without gdpr_consent. 1 exception: a superadmin chooses to change data of a legacy member.
+-- 	Then the app starts a transaction of 2 updates: 1) all the superadmins updates of that legacy member + (automatically by the app) gdpr_consent = true; 2) update the legacy member gdpr_consent = false; 
 -- - automatic updates
 -- 	if anything changed, except admin_id and locked_until: last_updated is set to current_timestamp;
 -- 	on update of member_status: approved, member_since, account_hash, account_until;

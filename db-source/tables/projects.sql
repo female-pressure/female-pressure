@@ -1,5 +1,5 @@
 -- Table: fp_admin.projects
--- table maintained by indigo, not migrated any more. (initially loaded using a js object include written by indigo - see migrate.sh)
+-- data for femalepressure.net/projects. maintained by (super)admin
 
 CREATE TABLE fp_admin.projects (
   year_from smallint NOT NULL,
@@ -32,4 +32,4 @@ COMMENT ON COLUMN fp_admin.projects.link IS 'internal or external link to projec
 COMMENT ON COLUMN fp_admin.projects.description IS 'a short description of the project';
 COMMENT ON COLUMN fp_admin.projects.current IS 'to mark selected projects as current to randomly select from that subset. Value should be true or null.';
 
-COMMENT ON TABLE fp_admin.projects IS 'table maintained by indigo, not migrated any more. (initially loaded using a js object include written by indigo - see migrate.sh)';
+COMMENT ON TABLE fp_admin.projects IS 'data for femalepressure.net/projects. maintained by (super)admin';

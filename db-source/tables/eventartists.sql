@@ -1,5 +1,5 @@
 -- Table: fp_admin.eventartists
--- artists of an event. initial load from fempress.html, using get_events.js, not migrated
+-- artists of an event
 
 CREATE TABLE fp_admin.eventartists (
   date date NOT NULL,
@@ -27,4 +27,4 @@ COMMENT ON COLUMN fp_admin.eventartists.artist IS 'the artists name at this even
 COMMENT ON COLUMN fp_admin.eventartists.delimiter IS 'for the lineup list, after the artists name. blanks must be included. maybe null for artists last in list';
 COMMENT ON COLUMN fp_admin.eventartists.member_id IS 'if the artist is a member, her name can be shown as link to her profile';
 
-COMMENT ON TABLE fp_admin.eventartists IS 'artists of an event. initial load from fempress.html, using get_events.js, not migrated';
+COMMENT ON TABLE fp_admin.eventartists IS 'artists of an event';

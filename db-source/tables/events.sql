@@ -1,5 +1,5 @@
 -- Table: fp_admin.events
--- maintained by indigo, not migrated (initial load via get_events.js). lineup is built with: start_word + artist1 + artist1.delimiter + artist2 + artist2.delimiter ...
+-- data for femalepressure.net/events. maintained by (super)admin. lineup is built with: start_word + artist1 + artist1.delimiter + artist2 + artist2.delimiter ...
 
 CREATE TABLE fp_admin.events (
   date date NOT NULL,
@@ -26,4 +26,4 @@ COMMENT ON COLUMN fp_admin.events.info IS 'further info about the event';
 COMMENT ON COLUMN fp_admin.events.info_link IS 'an url giving further information';
 COMMENT ON COLUMN fp_admin.events.start_word IS 'phrase at the beginning of the lineup, without trailing blanks - this blank is inserted in the query';
 
-COMMENT ON TABLE fp_admin.events IS 'maintained by indigo, not migrated (initial load via get_events.js). lineup is built with: start_word + artist1 + artist1.delimiter + artist2 + artist2.delimiter ...';
+COMMENT ON TABLE fp_admin.events IS 'data for femalepressure.net/events. maintained by (super)admin. lineup is built with: start_word + artist1 + artist1.delimiter + artist2 + artist2.delimiter ...';

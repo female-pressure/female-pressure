@@ -1633,8 +1633,8 @@ end $$;
 --
 
 COMMENT ON FUNCTION fp_admin.update_members() IS 'trigger function to check constraints involving the members table and other tables. makes automatic updates on fields in members table and inserts to other tables.
-- watches gdpr_consent: no updates without gdpr_consent. 1 exception: a superadmin chooses to change data of a migrated legacy member.
-	Then the app starts a transaction of 2 updates: 1) all the superadmins updates of that legacy member + (autmatically by the app) gdpr_consent = true; 2) update the legacy member gdpr_consent = false; 
+- watches gdpr_consent: no updates without gdpr_consent. 1 exception: a superadmin chooses to change data of a legacy member.
+	Then the app starts a transaction of 2 updates: 1) all the superadmins updates of that legacy member + (automatically by the app) gdpr_consent = true; 2) update the legacy member gdpr_consent = false; 
 - automatic updates
 	if anything changed, except admin_id and locked_until: last_updated is set to current_timestamp;
 	on update of member_status: approved, member_since, account_hash, account_until;
@@ -2630,7 +2630,14 @@ CREATE TABLE fp_admin.categories (
 -- Name: TABLE categories; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON TABLE fp_admin.categories IS 'categories of links - initial load from mig.categories_help, see fp_admin_ext.sql';
+COMMENT ON TABLE fp_admin.categories IS 'categories of links -> https://femalepressure.net/links';
+
+
+--
+-- Name: COLUMN categories.category; Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON COLUMN fp_admin.categories.category IS 'the category''s name';
 
 
 --
@@ -2709,7 +2716,7 @@ CREATE TABLE fp_admin.eventartists (
 -- Name: TABLE eventartists; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON TABLE fp_admin.eventartists IS 'artists of an event. initial load from fempress.html, using get_events.js, not migrated';
+COMMENT ON TABLE fp_admin.eventartists IS 'artists of an event';
 
 
 --
@@ -2785,7 +2792,7 @@ CREATE TABLE fp_admin.events (
 -- Name: TABLE events; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON TABLE fp_admin.events IS 'maintained by indigo, not migrated (initial load via get_events.js). lineup is built with: start_word + artist1 + artist1.delimiter + artist2 + artist2.delimiter ...';
+COMMENT ON TABLE fp_admin.events IS 'data for femalepressure.net/events. maintained by (super)admin. lineup is built with: start_word + artist1 + artist1.delimiter + artist2 + artist2.delimiter ...';
 
 
 --
@@ -2867,7 +2874,7 @@ COMMENT ON TABLE fp_admin.fieldsgenres IS 'base table for work fields and music 
 -- Name: COLUMN fieldsgenres.name; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.fieldsgenres.name IS 'the name in the hierarchy of work fields and music genres - referenced by mig.professionstyle.new_name';
+COMMENT ON COLUMN fp_admin.fieldsgenres.name IS 'the name in the hierarchy of work fields and music genres';
 
 
 --
@@ -3065,7 +3072,7 @@ COMMENT ON COLUMN fp_admin.hist_attributes.attribute IS 'refers to hist_catalog.
 -- Name: COLUMN hist_attributes.created; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.hist_attributes.created IS 'timestamp when the insert of the record took place - default is the current timestamp, but migration acts differently';
+COMMENT ON COLUMN fp_admin.hist_attributes.created IS 'timestamp when the insert of the record took place - default is the current timestamp, but differently for legacy members (members from before the relaunch of femalepressure.net on 2026-11-03)';
 
 
 --
@@ -3232,36 +3239,35 @@ CREATE TABLE fp_admin.legacy_del (
 -- Name: TABLE legacy_del; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON TABLE fp_admin.legacy_del IS 'table of the deleted legacy members (legacy members are those imported from mysql), used for statistics. inserted by migration script /usr/home/femaly/test/postgres/mig/migration/fp_admin_load.sql
-logic how unknown date values were estimated see comments on table mig.legacy_del_estimate and it''s fields';
+COMMENT ON TABLE fp_admin.legacy_del IS 'table of the deleted legacy members, used for statistics (legacy members: members from before the relaunch of femalepressure.net on 2026-11-03)';
 
 
 --
 -- Name: COLUMN legacy_del.member_id; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.legacy_del.member_id IS 'member_ids of the gaps in mig.contact.rec_id - mig.contact is the direct import from the members table in the mysql db';
+COMMENT ON COLUMN fp_admin.legacy_del.member_id IS 'member_ids of the gaps in member_id''s of legacy members';
 
 
 --
 -- Name: COLUMN legacy_del.created; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.legacy_del.created IS 'when the deleted member probably applied to join the fp network. migrated from mig.fp_general.date_added. if date_added is unknown then 4 days before member_since';
+COMMENT ON COLUMN fp_admin.legacy_del.created IS 'when the deleted member probably applied to join the fp network. if the application date was unknown then 4 days before member_since';
 
 
 --
 -- Name: COLUMN legacy_del.member_since; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.legacy_del.member_since IS 'when the deleted member probably became a member in the first place. migrated from mig.fp_general.member_since. if unknown fp_general.member_since_estimate. if not in fp_general, then migrated from mig.legacy_del_estimate.member_since';
+COMMENT ON COLUMN fp_admin.legacy_del.member_since IS 'when the deleted member probably became a member in the first place';
 
 
 --
 -- Name: COLUMN legacy_del.deleted; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.legacy_del.deleted IS 'when the member probably was deleted. migrated from mig.fp_general.date_deleted. if null, from mig.fp_general.deleted_estimate. if not present in mig.fp_general, from mig.legacy_del_estimate.deleted';
+COMMENT ON COLUMN fp_admin.legacy_del.deleted IS 'when the member probably was deleted. if unknown an estimate based on legacy_del.member_since';
 
 
 --
@@ -3688,7 +3694,7 @@ CREATE TABLE fp_admin.links (
 -- Name: TABLE links; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON TABLE fp_admin.links IS 'links structured by category - initial load using mig.links and mig.categories_help, see fp_admin_ext.sql';
+COMMENT ON TABLE fp_admin.links IS 'links structured by category -> https://femalepressure.net/links';
 
 
 --
@@ -3709,14 +3715,14 @@ COMMENT ON COLUMN fp_admin.links.link_name IS 'name / title / short description 
 -- Name: COLUMN links.link; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.links.link IS 'data type link, checked according to the link constraints - probably urldecoded';
+COMMENT ON COLUMN fp_admin.links.link IS 'checked according to the link constraints -> urldecoded';
 
 
 --
 -- Name: COLUMN links.language; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.links.language IS 'not null, default "en". multiple languages allowed, e.g. en/de';
+COMMENT ON COLUMN fp_admin.links.language IS 'multiple languages allowed, e.g. en/de';
 
 
 --
@@ -4158,8 +4164,8 @@ CREATE TABLE fp_admin.members (
 --
 
 COMMENT ON TABLE fp_admin.members IS 'the main table. besides members it holds applicants and admins. personal info, but no names (see table names)
-there is a weird timestamp constraint which contains created <= member_since: the case = concerns legacy members (imported from mysql db) only.
-legacy members have a member_status >= member, but the approved timestamp is always null. the fields created and member_since were calculated for them as date and the case created = membeer_since was allowed. for all other members the rule is created < approved < member_since';
+there is a weird timestamp constraint which contains created <= member_since: the case = concerns legacy members (members from before the relaunch of femalepressure.net on 2026-11-03) only.
+legacy members have a member_status >= member, but the approved timestamp is always null. the fields created and member_since were calculated for them as date and the case created = member_since was allowed. for all other members the rule is created < approved < member_since';
 
 
 --
@@ -4173,29 +4179,28 @@ COMMENT ON COLUMN fp_admin.members.member_id IS 'do NOT provide a value at inser
 -- Name: COLUMN members.email; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.email IS 'unique. not migrated, only for verified addresses. without no login possible. only updated by trigger when email_tobe is verified.';
+COMMENT ON COLUMN fp_admin.members.email IS 'unique. only for verified addresses. mandatory for login. only updated by trigger when email_tobe is verified.';
 
 
 --
 -- Name: COLUMN members.disclose_email; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.disclose_email IS 'default: members. migration logic: if mailinglist <> old value (from contacts table) then private, else members.';
+COMMENT ON COLUMN fp_admin.members.disclose_email IS 'default: members. logic for legacy members: if the address is in the mailinglist then ''members'' else ''private''.';
 
 
 --
 -- Name: COLUMN members.email_tobe; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.email_tobe IS 'size 40 necessary. unique. only for unverified addresses. migr. source: mailinglist.email -> old value is stored as booking-contact if <> mailinglist';
+COMMENT ON COLUMN fp_admin.members.email_tobe IS 'unique. only for unverified addresses.';
 
 
 --
 -- Name: COLUMN members.email_verify_hash; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.email_verify_hash IS 'verify_token: md5(random()::text) - parameter of verification link sent to the user.
-2nd parameter is member_id. stored as crypt(verify_token, gen_salt(''bf''))';
+COMMENT ON COLUMN fp_admin.members.email_verify_hash IS 'verify_token: parameter of verification link sent to the user.';
 
 
 --
@@ -4209,8 +4214,7 @@ COMMENT ON COLUMN fp_admin.members.email_verify_until IS 'until verify_token is 
 -- Name: COLUMN members.email_verified; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.email_verified IS 'updated by frontend with current timestamp when link with verify_token is clicked.
-trigger then updates: email -> email_tobe; email_tobe, email_verify_hash, email_verify_until -> null';
+COMMENT ON COLUMN fp_admin.members.email_verified IS 'updated by frontend with current timestamp when link with verify_token is clicked. trigger then updates: email -> email_tobe; email_tobe, email_verify_hash, email_verify_until -> null';
 
 
 --
@@ -4224,7 +4228,8 @@ COMMENT ON COLUMN fp_admin.members.old_login IS 'for switch to email as login: w
 -- Name: COLUMN members.pw_hash; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.pw_hash IS 'extension pgcrypto, algorithm bf -> password length up to 72 char. SET: update members set pw_hash = crypt(''new password'', gen_salt(''bf'')) where ...;
+COMMENT ON COLUMN fp_admin.members.pw_hash IS 'extension pgcrypto, algorithm bf -> password length up to 72 char.
+SET: update members set pw_hash = crypt(''new password'', gen_salt(''bf'')) where ...;
 CHECK: select pw_hash = crypt(''entered password'') from members where ...;';
 
 
@@ -4232,8 +4237,7 @@ CHECK: select pw_hash = crypt(''entered password'') from members where ...;';
 -- Name: COLUMN members.pw_reset_hash; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.pw_reset_hash IS 'pw_reset_token: md5(random()::text) - parameter of password reset link sent to the user (unencrypted). 2nd parameter is members.id.
-SET: update members set pw_reset_hash = crypt(pw_reset_token, gen_salt(''bf'')) where ...; -> must be updated together with pw_reset_until';
+COMMENT ON COLUMN fp_admin.members.pw_reset_hash IS 'pw_reset_token: parameter of password reset link sent to the user. -> must be updated together with pw_reset_until';
 
 
 --
@@ -4241,8 +4245,9 @@ SET: update members set pw_reset_hash = crypt(pw_reset_token, gen_salt(''bf'')) 
 --
 
 COMMENT ON COLUMN fp_admin.members.pw_reset_until IS 'time until pw_reset_token expires -> see table max_catalog type pw_reset for the deadline.
-pw_reset_hash + pw_reset_until NEED to be set to null by frontend: at normal login (user remembered password).
-ARE set to null by trigger on update of pw_hash, and ARE set to null as part of maintenance job when expired.';
+pw_reset_hash + pw_reset_until need to be set to null by frontend: at normal login (when user remembered password).
+pw_reset_hash + pw_reset_until are set to null by trigger on update of pw_hash.
+pw_reset_hash + pw_reset_until are set to null as part of maintenance job when expired.';
 
 
 --
@@ -4264,56 +4269,56 @@ COMMENT ON COLUMN fp_admin.members.account_until IS 'must be set when an applica
 -- Name: COLUMN members.first_name; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.first_name IS 'migr. source: fp_general.first_name (name split from civil_name by indigo)';
+COMMENT ON COLUMN fp_admin.members.first_name IS 'mandatory first name';
 
 
 --
 -- Name: COLUMN members.disclose_first_name; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.disclose_first_name IS 'migration: if first_name is null then members (default), else private (decided by indigo)';
+COMMENT ON COLUMN fp_admin.members.disclose_first_name IS 'who may see the first name? logic for legacy members: if first_name was null then ''members'' (default), else ''private''';
 
 
 --
 -- Name: COLUMN members.last_name; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.last_name IS 'migr. source: fp_general.last_name (name split from civil_name by indigo)';
+COMMENT ON COLUMN fp_admin.members.last_name IS 'last name, in the app mandatory, here in the db optional (there are some legacy members with unknown last name)';
 
 
 --
 -- Name: COLUMN members.disclose_last_name; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.disclose_last_name IS 'migration: always set to private (decided by indigo)';
+COMMENT ON COLUMN fp_admin.members.disclose_last_name IS 'who may see the last name? ''private'' per default';
 
 
 --
 -- Name: COLUMN members.nickname; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.nickname IS 'serious nickname, how the artist is usually called or calls herself. migr. source: fp_general.nickname (name split from civil_name by indigo)';
+COMMENT ON COLUMN fp_admin.members.nickname IS 'serious nickname, how the artist is usually called or calls herself';
 
 
 --
 -- Name: COLUMN members.disclose_nickname; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.disclose_nickname IS 'migration: if nickname is null then members (default), else private (decided by indigo)';
+COMMENT ON COLUMN fp_admin.members.disclose_nickname IS 'who may see the nickname? logic for legacy members: if nickname is null then ''members'' (default), else ''private''';
 
 
 --
 -- Name: COLUMN members.phone; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.phone IS 'field is not migrated, just to be filled by the members';
+COMMENT ON COLUMN fp_admin.members.phone IS 'optional phone number, null for legacy members';
 
 
 --
 -- Name: COLUMN members.disclose_phone; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.disclose_phone IS 'default: members. field not migrated, so this is just a suggestion for the user.';
+COMMENT ON COLUMN fp_admin.members.disclose_phone IS 'who may see the phone number? default: ''members''';
 
 
 --
@@ -4327,21 +4332,21 @@ COMMENT ON COLUMN fp_admin.members.pronouns IS 'a value from the pronouns_catalo
 -- Name: COLUMN members.disclose_pronouns; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.disclose_pronouns IS 'default: members';
+COMMENT ON COLUMN fp_admin.members.disclose_pronouns IS 'who may see the pronouns? default: ''members''';
 
 
 --
 -- Name: COLUMN members.blurb; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.blurb IS 'some text or message members want to share with other members. can be used for a note to self or public message, too, if disclosure is private or public respectively. new, no migration';
+COMMENT ON COLUMN fp_admin.members.blurb IS 'some text or message members want to share with other members. can be used for a note to self or public message, too, if disclosure is private or public respectively.';
 
 
 --
 -- Name: COLUMN members.disclose_blurb; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.disclose_blurb IS 'default: members';
+COMMENT ON COLUMN fp_admin.members.disclose_blurb IS 'who may see the blurb? default: ''members''';
 
 
 --
@@ -4355,7 +4360,7 @@ COMMENT ON COLUMN fp_admin.members.display_name_tobe IS 'provisional display_nam
 -- Name: COLUMN members.year_deceased; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.year_deceased IS 'migr. source: mailinglist.deceased';
+COMMENT ON COLUMN fp_admin.members.year_deceased IS 'for deceased members the year of death';
 
 
 --
@@ -4369,7 +4374,7 @@ COMMENT ON COLUMN fp_admin.members.member_status IS 'ENUM Type - details see doc
 -- Name: COLUMN members.admin_status; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.admin_status IS 'ENUM Type - details see docs/db_types.html; connection to member_status: only member stati ''admin_only'' and ''member'' are allowed to have an admin_status';
+COMMENT ON COLUMN fp_admin.members.admin_status IS 'ENUM Type - details see docs/db_types.html; connection to member_status: only members with a member_status ''admin_only'' or ''member'' can have an admin_status';
 
 
 --
@@ -4397,8 +4402,7 @@ COMMENT ON COLUMN fp_admin.members.last_updated IS 'timestamp of this records la
 -- Name: COLUMN members.created; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.created IS 'timestamp of this records insert - usually as applicant. automatically set via default current_timestamp.
-for migrated (legacy) members migrated from mig.fp_general.date_added. if this is null then 4 days befor members.member_since (this is the average from records in fp_general, outliers adjusted)';
+COMMENT ON COLUMN fp_admin.members.created IS 'timestamp of this records insert - usually as applicant. automatically set via default current_timestamp. different logic for legacy members: if unknown then a sophisticated estimate, based on the member_id amongst others';
 
 
 --
@@ -4412,8 +4416,7 @@ COMMENT ON COLUMN fp_admin.members.approved IS 'timestamp when member_status is 
 -- Name: COLUMN members.member_since; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.member_since IS 'timestamp when member_status is updated to member. set automatically by trigger.
-for migrated (legacy) members migrated from mig.fp_general.member_since. if this is null then from fp_general.member_since_estimate. if you are interested in the logic how unknown date values were estimated see comments on table mig.legacy_del_estimate and it''s fields';
+COMMENT ON COLUMN fp_admin.members.member_since IS 'timestamp when member_status is updated to member. set automatically by trigger. different logic for legacy members: if unknown then a sophisticated estimate, based on the member_id amongst others';
 
 
 --
@@ -4443,7 +4446,7 @@ COMMENT ON COLUMN fp_admin.members.gdpr_consent IS 'general data protection regu
 -- Name: COLUMN members.special_gender; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.special_gender IS 'for applicants only, mandatory answer (yes or no) to the elaborate gender question in the join form. yes - applicant has a special gender. no - an explanation in gender_explain is mandatory. migrated members have yes';
+COMMENT ON COLUMN fp_admin.members.special_gender IS 'for applicants only, mandatory answer (yes or no) to the elaborate gender question in the join form. yes - applicant has a special gender. no - an explanation in gender_explain is mandatory. legacy members have yes';
 
 
 --
@@ -4499,7 +4502,7 @@ COMMENT ON COLUMN fp_admin.members.slug IS 'generated field by concat(slug_raw, 
 -- Name: COLUMN members.comment; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.comment IS 'for internal (admin) use only - migr. source: fp_general.comment';
+COMMENT ON COLUMN fp_admin.members.comment IS 'for internal (admin) use only';
 
 
 --
@@ -5794,7 +5797,7 @@ CREATE TABLE fp_admin.podcasts (
 -- Name: TABLE podcasts; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON TABLE fp_admin.podcasts IS 'female:pressure podcasts -> initial load from https://femalepressure.wordpress.com/podcast/, using scrape_load.js';
+COMMENT ON TABLE fp_admin.podcasts IS 'data for femalepressure.net/projects/podcast';
 
 
 --
@@ -5888,8 +5891,7 @@ CREATE TABLE fp_admin.press (
 -- Name: TABLE press; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON TABLE fp_admin.press IS 'press review, initial load from https://femalepressure.wordpress.com/press-review/, using scrape_load.js press
--> primary key needs to include article, but not iso2 which is optional (date, journal, article)';
+COMMENT ON TABLE fp_admin.press IS 'data for femalepressure.net/press-review. primary key needs to include article but not iso2 which is optional (date, journal, article)';
 
 
 --
@@ -5944,7 +5946,7 @@ END) STORED,
 -- Name: TABLE projects; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON TABLE fp_admin.projects IS 'table maintained by indigo, not migrated any more. (initially loaded using a js object include written by indigo - see migrate.sh)';
+COMMENT ON TABLE fp_admin.projects IS 'data for femalepressure.net/projects. maintained by (super)admin';
 
 
 --

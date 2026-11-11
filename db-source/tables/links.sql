@@ -1,5 +1,5 @@
 -- Table: fp_admin.links
--- links structured by category - initial load using mig.links and mig.categories_help, see fp_admin_ext.sql
+-- links structured by category -> https://femalepressure.net/links
 
 CREATE TABLE fp_admin.links (
   category text NOT NULL,
@@ -15,7 +15,7 @@ ALTER TABLE fp_admin.links
 
 COMMENT ON COLUMN fp_admin.links.category IS 'foreign key on table categories';
 COMMENT ON COLUMN fp_admin.links.link_name IS 'name / title / short description of the link';
-COMMENT ON COLUMN fp_admin.links.link IS 'data type link, checked according to the link constraints - probably urldecoded';
-COMMENT ON COLUMN fp_admin.links.language IS 'not null, default "en". multiple languages allowed, e.g. en/de';
+COMMENT ON COLUMN fp_admin.links.link IS 'checked according to the link constraints -> urldecoded';
+COMMENT ON COLUMN fp_admin.links.language IS 'multiple languages allowed, e.g. en/de';
 
-COMMENT ON TABLE fp_admin.links IS 'links structured by category - initial load using mig.links and mig.categories_help, see fp_admin_ext.sql';
+COMMENT ON TABLE fp_admin.links IS 'links structured by category -> https://femalepressure.net/links';
