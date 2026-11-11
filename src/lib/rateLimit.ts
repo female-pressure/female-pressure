@@ -61,6 +61,42 @@ function clientIp(headers: Headers) {
   return ip || null
 }
 
+// one connection usually gets a whole ipv6 /64, so that's what is counted;
+// ipv4 and anything unparsable stay as they are
+function ipKey(ip: string) {
+  const address = ip.toLowerCase().split("%")[0]
+  if (!address.includes(":")) {
+    return address
+  }
+  const mapped = address.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
+  if (mapped) {
+    return mapped[1]
+  }
+  const halves = address.split("::")
+  if (halves.length > 2) {
+    return address
+  }
+  const left = halves[0] ? halves[0].split(":") : []
+  const right = halves[1] ? halves[1].split(":") : []
+  const shortened = halves.length === 2
+  const missing = 8 - left.length - right.length
+  if (shortened ? missing < 1 : missing !== 0) {
+    return address
+  }
+  const groups = [
+    ...left,
+    ...Array(shortened ? missing : 0).fill("0"),
+    ...right,
+  ]
+  if (!groups.every((group) => /^[0-9a-f]{1,4}$/.test(group))) {
+    return address
+  }
+  return `${groups
+    .slice(0, 4)
+    .map((group) => group.padStart(4, "0"))
+    .join(":")}::/64`
+}
+
 // RATE_LIMIT_OFF: the e2e build, which logs in more often from one address than
 // the limits allow. next.js fills in x-forwarded-for when no proxy did, so the
 // header alone doesn't tell
@@ -77,8 +113,9 @@ function isRateLimited(
   if (!ip) {
     return false
   }
+  const key = ipKey(ip)
   const rules: { perIp: Rule; perEmail?: Rule } = limits[name]
-  if (!allowRequest(`${name}:ip:${ip}`, rules.perIp, now)) {
+  if (!allowRequest(`${name}:ip:${key}`, rules.perIp, now)) {
     return true
   }
   if (rules.perEmail && email) {
@@ -92,4 +129,4 @@ function resetRateLimits() {
   requests.clear()
 }
 
-export { clientIp, isRateLimited, limits, resetRateLimits }
+export { clientIp, ipKey, isRateLimited, limits, resetRateLimits }

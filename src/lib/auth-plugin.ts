@@ -37,6 +37,8 @@ export const fpAuthPlugin = () => ({
         method: "POST",
         body: loginSchema,
         metadata: {
+          // only via auth.api: the routes in front of it apply the rate limit
+          SERVER_ONLY: true,
           openapi: {
             summary: "sign in with female:pressure credentials",
             description:
@@ -121,6 +123,7 @@ export const fpAuthPlugin = () => ({
       {
         method: "POST",
         metadata: {
+          SERVER_ONLY: true,
           openapi: {
             summary: "Sign out from female:pressure",
             description: "Deletes current session from database",

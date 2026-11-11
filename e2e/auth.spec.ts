@@ -33,6 +33,15 @@ test("a wrong password shows the error and logs nobody in", async ({
   await expect(page.getByRole("button", { name: "member menu" })).toHaveCount(0)
 })
 
+test("better-auth's sign-in endpoint is not reachable directly", async ({
+  request,
+}) => {
+  const response = await request.post("/api/auth/sign-in/fp", {
+    data: { email: personas.member.email, password: TEST_PASSWORD },
+  })
+  expect(response.status()).toBe(404)
+})
+
 test("the header login stays on the page", async ({ page }) => {
   await page.goto("/faq", { waitUntil: "networkidle" })
   await page.getByRole("button", { name: "login" }).click()

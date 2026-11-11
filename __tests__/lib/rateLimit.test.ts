@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@jest/globals"
 import {
   clientIp,
+  ipKey,
   isRateLimited,
   limits,
   resetRateLimits,
@@ -15,6 +16,30 @@ describe("clientIp", () => {
 
   it("returns null without the header", () => {
     expect(clientIp(new Headers())).toBeNull()
+  })
+})
+
+describe("ipKey", () => {
+  it("keeps ipv4 as it is", () => {
+    expect(ipKey("1.2.3.4")).toBe("1.2.3.4")
+  })
+
+  it("reduces ipv6 to its /64", () => {
+    expect(ipKey("2001:db8:a:b:1:2:3:4")).toBe("2001:0db8:000a:000b::/64")
+    expect(ipKey("2001:DB8::1")).toBe("2001:0db8:0000:0000::/64")
+    expect(ipKey("::1")).toBe("0000:0000:0000:0000::/64")
+    expect(ipKey("fe80::1%eth0")).toBe("fe80:0000:0000:0000::/64")
+  })
+
+  it("takes ipv4 written as ipv6 as ipv4", () => {
+    expect(ipKey("::ffff:1.2.3.4")).toBe("1.2.3.4")
+  })
+
+  it("leaves unparsable addresses as they are", () => {
+    expect(ipKey("1::2::3")).toBe("1::2::3")
+    expect(ipKey("1:2:3")).toBe("1:2:3")
+    expect(ipKey("1:2:3:4:5:6:7:8::")).toBe("1:2:3:4:5:6:7:8::")
+    expect(ipKey("2001:db8::xyz")).toBe("2001:db8::xyz")
   })
 })
 
@@ -55,6 +80,15 @@ describe("isRateLimited", () => {
     }
     expect(isRateLimited(fromIp("2.2.2.2"), "feedback")).toBe(false)
     expect(isRateLimited(fromIp("1.1.1.1"), "join")).toBe(false)
+  })
+
+  it("counts an ipv6 /64 as one visitor", () => {
+    const { limit } = limits.feedback.perIp
+    for (let i = 0; i < limit; i++) {
+      isRateLimited(fromIp(`2001:db8:1:2::${i + 1}`), "feedback")
+    }
+    expect(isRateLimited(fromIp("2001:db8:1:2:ffff::9"), "feedback")).toBe(true)
+    expect(isRateLimited(fromIp("2001:db8:1:3::1"), "feedback")).toBe(false)
   })
 
   it("ignores faked earlier entries", () => {
