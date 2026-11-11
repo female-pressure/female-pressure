@@ -401,7 +401,7 @@ run() {
 run-remote() {
     local command="$*"
 
-    ssh -o StrictHostKeyChecking=off "$host" -l "$user" -p "$port" "$command"
+    ssh -o StrictHostKeyChecking=yes "$host" -l "$user" -p "$port" "$command"
 }
 
 
@@ -411,7 +411,7 @@ transfer-file() {
 
     log "transfer $file"
 
-    scp -o StrictHostKeyChecking=off -P "$port" -q "$file" "$user@$host:$target"
+    scp -o StrictHostKeyChecking=yes -P "$port" -q "$file" "$user@$host:$target"
 }
 
 
@@ -424,7 +424,7 @@ transfer-dir() {
     run-remote "mkdir -p $target"
     tar -C "$dir" -cz --no-xattrs --exclude "._*" --exclude ".DS_Store" . \
         | progress \
-        | ssh -o StrictHostKeyChecking=off -p "$port" -l "$user" "$host" tar -C "$target" -xz
+        | ssh -o StrictHostKeyChecking=yes -p "$port" -l "$user" "$host" tar -C "$target" -xz
 }
 
 
