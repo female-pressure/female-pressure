@@ -53,7 +53,8 @@ export async function POST(req: NextRequest) {
   const workfield = (workfieldFilters || []).filter((f) => !!f)
   const genre = (genreFilters || []).filter((f) => !!f)
   const genreCategory = (genreCategoryFilters || []).filter((f) => !!f)
-  const [continent, country, city] = locationFilters || [[], [], []]
+  const [continent, country, cities] = locationFilters || [[], [], []]
+  const city = (cities || []).filter((id) => /^\d+$/.test(id))
   const filters = { continent, country, city, workfield, genre, genreCategory }
   const sortOrder = order === "bookmarked" ? "bookmarked" : undefined
 

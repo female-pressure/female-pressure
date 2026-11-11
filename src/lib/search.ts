@@ -301,7 +301,11 @@ export function parseSearchParameters(params: URLSearchParams): SearchState {
     selectedWorkFields: params.get("workfields")?.split(",") || [],
     selectedContinents: params.get("continents")?.split(",") || [],
     selectedCountries: params.get("countries")?.split(",") || [],
-    selectedCities: params.get("cities")?.split(",") || [],
+    selectedCities:
+      params
+        .get("cities")
+        ?.split(",")
+        .filter((id) => /^\d+$/.test(id)) || [],
     pageSize,
     page,
     order,
