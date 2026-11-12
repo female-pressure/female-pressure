@@ -7,6 +7,7 @@ import MaskedIcon from "@/components/shared/MaskedIcon"
 import ErrorMark from "@/components/form/ErrorMark"
 import IconButton from "@/components/shared/IconButton"
 import SearchInput from "./SearchInput"
+import { filterTreeKeyDown } from "./filterTreeKeys"
 import DropdownField from "./DropdownField"
 import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
 import closeIcon from "../../../public/symbols/xSymbol.svg"
@@ -238,6 +239,7 @@ const FilterTree = (props: Props) => {
       </button>
       <div
         inert={!props.isOpen}
+        onKeyDown={filterTreeKeyDown}
         className={classnames(
           styles.filterBlock,
           props.isOpen && styles.open,

@@ -7,6 +7,7 @@ import MaskedIcon from "@/components/shared/MaskedIcon"
 import { filterLocations } from "@/lib/search"
 import IconButton from "@/components/shared/IconButton"
 import SearchInput from "./SearchInput"
+import { filterTreeKeyDown } from "./filterTreeKeys"
 import DropdownField from "./DropdownField"
 import RecursiveDropdownField from "./RecursiveDropdownField"
 import closeIcon from "../../../public/symbols/xSymbol.svg"
@@ -216,6 +217,7 @@ const LocationFilterTree = (props: Props) => {
       </button>
       <div
         inert={!props.isOpen}
+        onKeyDown={filterTreeKeyDown}
         className={classnames(
           styles.filterBlock,
           props.isOpen && styles.open,

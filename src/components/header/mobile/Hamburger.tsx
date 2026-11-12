@@ -1,11 +1,12 @@
 import classnames from "classnames"
-import React, { useRef } from "react"
+import React, { useEffect, useRef } from "react"
 import styles from "./Hamburger.module.scss"
 import headerStyles from "./HeaderMobile.module.scss"
 import Link from "next/link"
 import JoinButton from "../JoinButton"
 import type { Route } from "next"
 import { getMenuItems, type MenuItem } from "../menuItems"
+import { moveFocus, visibleItems } from "@/lib/arrowKeys"
 
 interface HamburgerProps {
   isMenuOpen: boolean
@@ -27,10 +28,42 @@ const Hamburger: React.FC<HamburgerProps> = ({
   onCloseMenu,
 }) => {
   const buttonRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  // set by arrow down on the closed hamburger: focus the first item once open
+  const focusFirstItem = useRef(false)
+
+  useEffect(() => {
+    if (isMenuOpen && focusFirstItem.current) {
+      focusFirstItem.current = false
+      visibleItems(menuRef.current, "a")[0]?.focus()
+    }
+  }, [isMenuOpen])
 
   const handleKeyDown = (ev: React.KeyboardEvent) => {
     if (ev.key === "Escape" && isMenuOpen) {
       onCloseMenu()
+      buttonRef.current?.focus()
+      return
+    }
+    if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") {
+      return
+    }
+    ev.preventDefault()
+    const items = visibleItems(menuRef.current, "a")
+    if (ev.target === buttonRef.current) {
+      if (ev.key !== "ArrowDown") {
+        return
+      }
+      if (isMenuOpen) {
+        items[0]?.focus()
+      } else {
+        focusFirstItem.current = true
+        onToggle()
+      }
+      return
+    }
+    const step = ev.key === "ArrowDown" ? 1 : -1
+    if (!moveFocus(items, ev.target as Element, step) && step === -1) {
       buttonRef.current?.focus()
     }
   }
@@ -58,6 +91,7 @@ const Hamburger: React.FC<HamburgerProps> = ({
       </button>
 
       <div
+        ref={menuRef}
         inert={!isMenuOpen}
         onKeyDown={handleKeyDown}
         className={classnames(

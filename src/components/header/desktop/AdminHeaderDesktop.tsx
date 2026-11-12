@@ -8,6 +8,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useClickOutside } from "@/hooks/useClickOutside"
+import { moveFocus, visibleItems } from "@/lib/arrowKeys"
 import type { Route } from "next"
 import classnames from "classnames"
 
@@ -178,6 +179,15 @@ export default function AdminHeaderDesktop({
 
   const [openDropdownId, setOpenDropdownId] = useState<string | null>(null)
   const openItemRef = useRef<HTMLDivElement>(null)
+  // set by arrow down on a closed tab: focus its first item once open
+  const focusFirstItem = useRef(false)
+
+  useEffect(() => {
+    if (openDropdownId && focusFirstItem.current) {
+      focusFirstItem.current = false
+      visibleItems(openItemRef.current, "a")[0]?.focus()
+    }
+  }, [openDropdownId])
 
   useEffect(() => {
     setOpenDropdownId(null)
@@ -241,9 +251,39 @@ export default function AdminHeaderDesktop({
                 }
               }}
               onKeyDown={(ev) => {
+                const tab = ev.currentTarget.querySelector("button")
                 if (ev.key === "Escape" && isDropdownOpen) {
                   setOpenDropdownId(null)
-                  ev.currentTarget.querySelector("button")?.focus()
+                  tab?.focus()
+                  return
+                }
+                if (
+                  (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") ||
+                  !item.dropdownItems ||
+                  !accessible
+                ) {
+                  return
+                }
+                ev.preventDefault()
+                const links = visibleItems(ev.currentTarget, "a")
+                if (ev.target === tab) {
+                  if (ev.key !== "ArrowDown") {
+                    return
+                  }
+                  if (isDropdownOpen) {
+                    links[0]?.focus()
+                  } else {
+                    focusFirstItem.current = true
+                    setOpenDropdownId(item.id)
+                  }
+                  return
+                }
+                const step = ev.key === "ArrowDown" ? 1 : -1
+                if (
+                  !moveFocus(links, ev.target as Element, step) &&
+                  step === -1
+                ) {
+                  tab?.focus()
                 }
               }}
               style={{ backgroundColor: item.color }}
