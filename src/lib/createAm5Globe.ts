@@ -6,6 +6,8 @@ import { fillColor } from "@/lib/chart"
 import type { FeatureCollection } from "geojson"
 
 const ROTATION_PERIOD_MS = 90000
+// 0: dots keep their size, 1: they grow with the zoom
+const DOT_ZOOM_GROWTH = 0.3
 
 function getMidnightLongitude(): number {
   const now = new Date()
@@ -104,6 +106,14 @@ export interface CountryData {
   value?: number
 }
 
+export interface CityData {
+  geo_id: string
+  name: string
+  latitude: number
+  longitude: number
+  value: number
+}
+
 interface GlobeOptions {
   rootElement: HTMLElement
   data: CountryData[]
@@ -120,6 +130,9 @@ interface GlobeOptions {
   /** defaults to true */
   autoRotate?: boolean
   onCountryClick?: (id: string) => void
+  /** member dots, interactive globe only */
+  cities?: CityData[]
+  onCityClick?: (geoId: string) => void
 }
 
 export function createAm5Globe(opts: GlobeOptions) {
@@ -270,6 +283,80 @@ export function createAm5Globe(opts: GlobeOptions) {
   }
 
   polygonSeries.data.setAll(opts.data)
+
+  if (opts.interactive && opts.cities?.length) {
+    const pointSeries = chart.series.push(
+      am5map.MapPointSeries.new(root, {
+        latitudeField: "latitude",
+        longitudeField: "longitude",
+        valueField: "value",
+        calculateAggregates: true,
+      })
+    )
+
+    const tooltip = pointSeries.set("tooltip", am5.Tooltip.new(root, {}))
+    const tooltipBg = tooltip.get("background") as am5.PointedRectangle
+    tooltipBg.setAll({ cornerRadius: 0 })
+
+    // the heat rule sizes the dots through this shared template
+    const circleTemplate = am5.Template.new<am5.Circle>({})
+
+    pointSeries.bullets.push((root, _series, dataItem) => {
+      const circle = am5.Circle.new(
+        root,
+        {
+          fill: am5.color(0x3bc0a3), // scss $teal
+          fillOpacity: 0.7,
+          stroke: am5.color(0xffffff),
+          strokeWidth: 1,
+          interactive: true,
+          cursorOverStyle: "pointer",
+          tooltipHTML:
+            '<span style="text-transform: lowercase">{name}</span> {value}',
+        },
+        circleTemplate
+      )
+      circle.states.create("hover", { fill: am5.color(0xadff29) })
+      circle.events.on("click", () => {
+        const city = dataItem.dataContext as CityData
+        stopRotation()
+        opts.onCityClick?.(city.geo_id)
+      })
+      return am5.Bullet.new(root, { sprite: circle })
+    })
+
+    // logarithmic, so a few big cities don't dwarf the rest
+    pointSeries.set("heatRules", [
+      {
+        target: circleTemplate,
+        dataField: "value",
+        key: "radius",
+        min: 3,
+        max: 12,
+        logarithmic: true,
+      },
+    ])
+
+    pointSeries.data.setAll(opts.cities)
+
+    // dots grow slower than the zoom: easier to hit when zoomed in, but
+    // neighbours still separate. stroke stays 1px
+    const homeZoom = chart.get("homeZoomLevel", 1)
+    chart.on("zoomLevel", (zoomLevel) => {
+      const scale = Math.pow(
+        (zoomLevel ?? homeZoom) / homeZoom,
+        DOT_ZOOM_GROWTH
+      )
+      pointSeries.dataItems.forEach((dataItem) => {
+        dataItem.bullets?.forEach((bullet) => {
+          ;(bullet.get("sprite") as am5.Circle | undefined)?.setAll({
+            scale,
+            strokeWidth: 1 / scale,
+          })
+        })
+      })
+    })
+  }
 
   // hide far-side countries, else they show through a transparent globe
   let cullRaf: number | undefined

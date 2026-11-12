@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
-import { createAm5Globe, CountryData } from "@/lib/createAm5Globe"
+import { createAm5Globe, CityData, CountryData } from "@/lib/createAm5Globe"
 import { prefersReducedMotion } from "@/lib/motion"
 import styles from "./Globe.module.scss"
 
@@ -10,6 +10,8 @@ type GlobeVariant = "home" | "interactive"
 
 interface GlobeProps {
   data: CountryData[]
+  /** member dots, only drawn on the "interactive" variant */
+  cities?: CityData[]
   /** "home" = transparent background globe, "interactive" = clickable/zoomable */
   variant?: GlobeVariant
   zoomLevel?: number
@@ -23,6 +25,7 @@ interface GlobeProps {
 
 export default function Globe({
   data,
+  cities,
   variant = "interactive",
   zoomLevel = variant === "interactive" ? 1 : 2,
   graticuleOpacity = variant === "interactive" ? 0.07 : 0.05,
@@ -49,6 +52,13 @@ export default function Globe({
   })
   onCountryClick.current = (id: string) => {
     router.push(`/search?countries=${id}`)
+  }
+
+  const onCityClick = useRef((geoId: string) => {
+    router.push(`/search?cities=${geoId}`)
+  })
+  onCityClick.current = (geoId: string) => {
+    router.push(`/search?cities=${geoId}`)
   }
 
   const interactive = variant === "interactive"
@@ -79,6 +89,10 @@ export default function Globe({
       onCountryClick: interactive
         ? (id) => onCountryClick.current(id)
         : undefined,
+      cities,
+      onCityClick: interactive
+        ? (geoId) => onCityClick.current(geoId)
+        : undefined,
     })
 
     controlsRef.current = { startRotation, pauseRotation }
@@ -88,7 +102,15 @@ export default function Globe({
       dispose()
     }
     // primitives and data only, never a freshly built options object
-  }, [data, variant, interactive, zoomLevel, graticuleOpacity, delayAnimation])
+  }, [
+    data,
+    cities,
+    variant,
+    interactive,
+    zoomLevel,
+    graticuleOpacity,
+    delayAnimation,
+  ])
 
   useEffect(() => {
     if (rotating === undefined) {

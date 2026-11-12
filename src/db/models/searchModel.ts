@@ -7,6 +7,8 @@ import type {
   AdminMemberSearchOption,
 } from "@/interfaces/models/search"
 
+import type { CityData } from "@/lib/createAm5Globe"
+
 import { runQuery } from "../db"
 
 async function getMemberCount(): Promise<number> {
@@ -73,6 +75,24 @@ async function getMembersPerCountry(): Promise<
  GROUP BY g.iso2
   `
   return await runQuery(queryString)
+}
+
+async function getMembersPerCity(): Promise<CityData[]> {
+  const queryString = `
+   SELECT g.geo_id::text AS geo_id
+        , g.name
+        , g.latitude
+        , g.longitude
+        , COUNT(DISTINCT m.member_id)::int AS value
+     FROM members m
+     JOIN geo_conn gc
+          ON gc.member_id = m.member_id
+     JOIN geo.geo_v g
+          ON g.geo_id = gc.geo_id
+    WHERE m.member_status >= 'member'
+ GROUP BY g.geo_id, g.name, g.latitude, g.longitude
+  `
+  return await runQuery<CityData>(queryString)
 }
 
 async function getGenres(opts?: { connected: boolean }): Promise<Genres> {
@@ -459,6 +479,7 @@ export {
   findMembersByTerm,
   getMemberCount,
   getMembersPerCountry,
+  getMembersPerCity,
   getGenres,
   getWorkFields,
   findAdminMembersByName,
