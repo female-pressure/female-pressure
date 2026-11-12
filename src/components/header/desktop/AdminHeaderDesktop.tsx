@@ -240,6 +240,12 @@ export default function AdminHeaderDesktop({
                   setOpenDropdownId(null)
                 }
               }}
+              onKeyDown={(ev) => {
+                if (ev.key === "Escape" && isDropdownOpen) {
+                  setOpenDropdownId(null)
+                  ev.currentTarget.querySelector("button")?.focus()
+                }
+              }}
               style={{ backgroundColor: item.color }}
             >
               {item.dropdownItems ? (

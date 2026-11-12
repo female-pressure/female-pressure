@@ -1,5 +1,5 @@
 import classnames from "classnames"
-import React from "react"
+import React, { useRef } from "react"
 import styles from "./Hamburger.module.scss"
 import headerStyles from "./HeaderMobile.module.scss"
 import Link from "next/link"
@@ -25,73 +25,87 @@ const Hamburger: React.FC<HamburgerProps> = ({
   isLoggedIn,
   onToggle,
   onCloseMenu,
-}) => (
-  <>
-    <button
-      type="button"
-      aria-expanded={isMenuOpen}
-      aria-label="menu"
-      // hidden while the member area is open
-      inert={isLoginOpen}
-      onClick={onToggle}
-      className={classnames(
-        styles.hamburger,
-        isMenuOpen && styles.open,
-        isLoginOpen && styles.hide
-      )}
-    >
-      <span className={styles.line}></span>
-      <span className={styles.line}></span>
-      <span className={styles.line}></span>
-    </button>
+}) => {
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
-    <div
-      inert={!isMenuOpen}
-      className={classnames(
-        headerStyles.dropdownWrapper,
-        isMenuOpen && headerStyles.open
-      )}
-    >
-      {menuItems.map((item) => (
-        <div
-          key={item.id}
-          className={classnames(
-            headerStyles.menuItemWrapper,
-            headerStyles.addHover
-          )}
-          style={
-            {
-              backgroundColor: item.color,
-              ...(item.id !== "home-mobile" && {
-                "--fp-focus": "black",
-              }),
-            } as React.CSSProperties
-          }
-        >
-          <Link
+  const handleKeyDown = (ev: React.KeyboardEvent) => {
+    if (ev.key === "Escape" && isMenuOpen) {
+      onCloseMenu()
+      buttonRef.current?.focus()
+    }
+  }
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={isMenuOpen}
+        aria-label="menu"
+        // hidden while the member area is open
+        inert={isLoginOpen}
+        onClick={onToggle}
+        onKeyDown={handleKeyDown}
+        className={classnames(
+          styles.hamburger,
+          isMenuOpen && styles.open,
+          isLoginOpen && styles.hide
+        )}
+      >
+        <span className={styles.line}></span>
+        <span className={styles.line}></span>
+        <span className={styles.line}></span>
+      </button>
+
+      <div
+        inert={!isMenuOpen}
+        onKeyDown={handleKeyDown}
+        className={classnames(
+          headerStyles.dropdownWrapper,
+          isMenuOpen && headerStyles.open
+        )}
+      >
+        {menuItems.map((item) => (
+          <div
             key={item.id}
-            className={headerStyles.menuButton}
-            href={("/" + item.path) as Route}
-            onClick={(ev) => {
-              ev.stopPropagation()
-              onCloseMenu()
-            }}
+            className={classnames(
+              headerStyles.menuItemWrapper,
+              headerStyles.addHover
+            )}
+            style={
+              {
+                backgroundColor: item.color,
+                ...(item.id !== "home-mobile" && {
+                  "--fp-focus": "black",
+                }),
+              } as React.CSSProperties
+            }
           >
-            <span
-              id={item.id}
-              className={headerStyles.menuContent}
-              style={{ color: item.id === "home-mobile" ? "white" : "black" }}
+            <Link
+              key={item.id}
+              className={headerStyles.menuButton}
+              href={("/" + item.path) as Route}
+              onClick={(ev) => {
+                ev.stopPropagation()
+                onCloseMenu()
+              }}
             >
-              {item.label}
-            </span>
-          </Link>
+              <span
+                id={item.id}
+                className={headerStyles.menuContent}
+                style={{ color: item.id === "home-mobile" ? "white" : "black" }}
+              >
+                {item.label}
+              </span>
+            </Link>
+          </div>
+        ))}
+        <div className={styles.joinButtonWrapperMobile}>
+          <JoinButton isLoggedIn={isLoggedIn} />
         </div>
-      ))}
-      <div className={styles.joinButtonWrapperMobile}>
-        <JoinButton isLoggedIn={isLoggedIn} />
       </div>
-    </div>
-  </>
-)
+    </>
+  )
+}
 
 export default Hamburger

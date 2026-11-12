@@ -66,6 +66,12 @@ const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
           setOpen(false)
         }
       }}
+      onKeyDown={(ev) => {
+        if (ev.key === "Escape" && isOpen) {
+          setOpen(false)
+          ev.currentTarget.querySelector("button")?.focus()
+        }
+      }}
     >
       <div className={styles.buttonWrapper}>
         <button
