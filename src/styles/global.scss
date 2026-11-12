@@ -319,6 +319,35 @@ select:-webkit-autofill {
   caret-color: rgb(var(--foreground-rgb)) !important;
 }
 
+// off-screen until focused by keyboard
+.skipLink {
+  position: absolute;
+  left: -9999px;
+
+  &:focus {
+    left: 8px;
+    top: 8px;
+    z-index: 1000;
+    padding: 4px 8px;
+    font-size: 14px;
+    font-weight: 400;
+    border: 1px solid black;
+    outline: none;
+    background: white;
+    color: black;
+
+    // below the mobile header, clear of the hamburger
+    @media #{b.$tablet} {
+      top: calc(#{v.$header-mobile-height} + 8px);
+    }
+  }
+}
+
+// focused by the skip link
+.main:focus {
+  outline: none;
+}
+
 // read by screen readers, not shown
 .visuallyHidden {
   position: absolute;

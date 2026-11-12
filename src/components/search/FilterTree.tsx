@@ -1,6 +1,6 @@
 import type { Genres, WorkFields } from "@/interfaces/models/search"
 
-import { useMemo, useState, useEffect } from "react"
+import { useMemo, useState, useEffect, useRef } from "react"
 import classnames from "classnames"
 import Image from "next/image"
 import MaskedIcon from "@/components/shared/MaskedIcon"
@@ -43,6 +43,7 @@ const FilterTree = (props: Props) => {
   const [initialParents, setInitialParents] = useState<string[]>([])
   const [initialChildren, setInitialChildren] = useState<string[]>([])
   const [isFocused, setIsFocused] = useState(false)
+  const headerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     if (!props.isOpen) {
@@ -74,15 +75,29 @@ const FilterTree = (props: Props) => {
     }
   }, [isSheet, props.isOpen])
 
-  const handleCancel = () => {
-    props.setSelectedParents(initialParents)
-    props.setSelectedChildren(initialChildren)
+  const returnFocus = useRef(false)
+
+  // the closed panel is inert, so focus would drop to the page
+  const closeAndFocus = () => {
+    returnFocus.current = true
     props.toggleOpen()
   }
 
-  const handleSave = () => {
-    props.toggleOpen()
+  // after the close renders: the button is hidden while the mobile sheet is open
+  useEffect(() => {
+    if (!props.isOpen && returnFocus.current) {
+      returnFocus.current = false
+      headerRef.current?.focus()
+    }
+  }, [props.isOpen])
+
+  const handleCancel = () => {
+    props.setSelectedParents(initialParents)
+    props.setSelectedChildren(initialChildren)
+    closeAndFocus()
   }
+
+  const handleSave = closeAndFocus
 
   useEffect(() => {
     if (!props.isOpen) {
@@ -180,6 +195,7 @@ const FilterTree = (props: Props) => {
       onBlur={() => setIsFocused(false)}
     >
       <button
+        ref={headerRef}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={props.isOpen}
@@ -237,7 +253,7 @@ const FilterTree = (props: Props) => {
             alt="Close"
             width={24}
             height={24}
-            onClick={isPicker ? handleCancel : props.toggleOpen}
+            onClick={isPicker ? handleCancel : closeAndFocus}
           />
           <div className={styles.filterTitle}>
             {isPicker ? `edit ${props.title}s` : `filter by ${props.title}`}
@@ -300,7 +316,7 @@ const FilterTree = (props: Props) => {
               ? undefined
               : isPicker
                 ? handleSave
-                : props.toggleOpen
+                : closeAndFocus
           }
         >
           {isPicker

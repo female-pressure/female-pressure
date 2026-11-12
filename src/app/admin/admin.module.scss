@@ -22,8 +22,9 @@
     color: $admin-accent-text;
   }
 
-  main {
+  .adminContent {
     padding-bottom: $mid-gap;
+    outline: none;
   }
 }
 

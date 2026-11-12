@@ -5,6 +5,7 @@ import { Suspense } from "react"
 
 import GlobalFlashMessage from "@/components/GlobalFlashMessage"
 import Header from "@/components/header/Header"
+import SkipLink from "@/components/header/SkipLink"
 import Footer from "@/components/footer/Footer"
 import { getBaseUrl } from "@/lib/app"
 
@@ -67,10 +68,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={gravity.className}>
+        <SkipLink />
         <Suspense fallback={null}>
           <Header />
           <GlobalFlashMessage />
-          <main className="main">{children}</main>
+          <main id="main" tabIndex={-1} className="main">
+            {children}
+          </main>
           <Footer />
         </Suspense>
       </body>

@@ -1,6 +1,6 @@
 import type { Continent } from "@/interfaces/models/search"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import classnames from "classnames"
 import Image from "next/image"
 import MaskedIcon from "@/components/shared/MaskedIcon"
@@ -35,6 +35,7 @@ const LocationFilterTree = (props: Props) => {
   const [openContinents, setOpenContinents] = useState<string[]>([])
   const [openCountries, setOpenCountries] = useState<string[]>([])
   const [isFocused, setIsFocused] = useState(false)
+  const headerRef = useRef<HTMLButtonElement>(null)
   const [initialContinents, setInitialContinents] = useState<string[]>([])
   const [initialCountries, setInitialCountries] = useState<string[]>([])
   const [initialCities, setInitialCities] = useState<string[]>([])
@@ -134,13 +135,29 @@ const LocationFilterTree = (props: Props) => {
         )
     )
 
-  const handleSave = () => props.toggleOpen()
+  const returnFocus = useRef(false)
+
+  // the closed panel is inert, so focus would drop to the page
+  const closeAndFocus = () => {
+    returnFocus.current = true
+    props.toggleOpen()
+  }
+
+  // after the close renders: the button is hidden while the mobile sheet is open
+  useEffect(() => {
+    if (!props.isOpen && returnFocus.current) {
+      returnFocus.current = false
+      headerRef.current?.focus()
+    }
+  }, [props.isOpen])
+
+  const handleSave = closeAndFocus
 
   const handleCancel = () => {
     props.setSelectedContinents(initialContinents)
     props.setSelectedCountries(initialCountries)
     props.setSelectedCities(initialCities)
-    props.toggleOpen()
+    closeAndFocus()
   }
 
   useEffect(() => {
@@ -173,6 +190,7 @@ const LocationFilterTree = (props: Props) => {
       onBlur={() => setIsFocused(false)}
     >
       <button
+        ref={headerRef}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={props.isOpen}
@@ -210,7 +228,7 @@ const LocationFilterTree = (props: Props) => {
             alt="Close"
             width={24}
             height={24}
-            onClick={props.toggleOpen}
+            onClick={closeAndFocus}
           />
           <div className={styles.filterTitle}>filter by {props.title}</div>
         </div>
@@ -274,10 +292,7 @@ const LocationFilterTree = (props: Props) => {
             </RecursiveDropdownField>
           ))}
         </div>
-        <div
-          className={`${styles.showResultsButton}`}
-          onClick={props.toggleOpen}
-        >
+        <div className={`${styles.showResultsButton}`} onClick={closeAndFocus}>
           show {props.resultCount}{" "}
           {Number(props.resultCount) === 1 ? "result" : "results"}
         </div>

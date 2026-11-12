@@ -50,7 +50,9 @@ async function AdminGate({ children }: { children: React.ReactNode }) {
           role={role}
         />
       </div>
-      <main>{children}</main>
+      <div id="admin-content" tabIndex={-1} className={styles.adminContent}>
+        {children}
+      </div>
     </>
   )
 }
