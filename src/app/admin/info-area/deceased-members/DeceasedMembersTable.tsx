@@ -9,6 +9,7 @@ import Link from "next/link"
 import React, { useEffect, useMemo, useState } from "react"
 import PageSizeControl from "@/components/admin/PageSizeControl"
 import SearchInput from "@/components/search/SearchInput"
+import IconButton from "@/components/shared/IconButton"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import { useSortedPager } from "@/hooks/useSortedPager"
@@ -140,12 +141,13 @@ const DeceasedMembersTable = ({ members }: Props) => {
                 )}
               >
                 <span>{term} </span>
-                <Image
-                  src={clearSymbol}
-                  alt="clear symbol"
-                  className={selectorStyles.removeTagButton}
-                  onClick={() => setTerm("")}
-                />
+                <IconButton label="clear search" onClick={() => setTerm("")}>
+                  <Image
+                    src={clearSymbol}
+                    alt=""
+                    className={selectorStyles.removeTagButton}
+                  />
+                </IconButton>
               </div>
             </div>
           )}

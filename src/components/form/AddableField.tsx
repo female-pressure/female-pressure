@@ -5,6 +5,7 @@ import classnames from "classnames"
 
 import InputError, { invalidAria } from "@/components/form/InputError"
 import MaskedIcon from "@/components/shared/MaskedIcon"
+import IconButton from "@/components/shared/IconButton"
 import SortableFieldList from "@/components/shared/SortableFieldList"
 import DragHandle from "@/components/shared/DragHandle"
 import { duplicateEntryError } from "@/lib/validation/errorMessages"
@@ -227,19 +228,22 @@ const AddableField = ({
                         displayErrors[index] ? `${messageId}-${index}` : errorId
                       )}
                     />
-                    <MaskedIcon
-                      src={clearSymbol}
-                      alt="clear"
-                      width={18}
-                      height={18}
+                    <IconButton
+                      label="remove row"
                       onClick={() => handleRemove(index)}
-                      color={
-                        rowHasError(index) || displayErrors[index]
-                          ? "var(--fp-error)"
-                          : "var(--fp-accent-text, var(--fp-teal))"
-                      }
                       className={styles.inputIcon}
-                    />
+                    >
+                      <MaskedIcon
+                        src={clearSymbol}
+                        width={18}
+                        height={18}
+                        color={
+                          rowHasError(index) || displayErrors[index]
+                            ? "var(--fp-error)"
+                            : "var(--fp-accent-text, var(--fp-teal))"
+                        }
+                      />
+                    </IconButton>
                   </div>
                   {displayErrors[index] && (
                     <InputError

@@ -15,6 +15,8 @@
   touch-action: none;
   cursor: grab;
   user-select: none;
+  // the default ring is hard to see on coloured pills
+  --fp-focus: black;
 }
 
 .item.wrap:active {
@@ -35,6 +37,17 @@
 
 .item.dragging {
   opacity: 0.4;
+}
+
+// the empty slot left behind
+.item.wrap.dragging {
+  opacity: 0.15;
+}
+
+// the lifted copy
+.item.wrap.overlay {
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.18);
+  outline: 1px solid black;
 }
 
 .overlay {

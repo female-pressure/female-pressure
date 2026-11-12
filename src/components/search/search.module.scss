@@ -487,6 +487,8 @@
   white-space: nowrap;
   width: auto;
   height: 26px;
+  // the default ring is hard to see on coloured pills
+  --fp-focus: black;
   span {
     margin-top: -2px;
   }

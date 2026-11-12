@@ -319,6 +319,16 @@ select:-webkit-autofill {
   caret-color: rgb(var(--foreground-rgb)) !important;
 }
 
+// a button around an icon, looking like the bare icon
+.iconButton {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
 // off-screen until focused by keyboard
 .skipLink {
   position: absolute;

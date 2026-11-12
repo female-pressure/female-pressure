@@ -3,6 +3,7 @@ import type { Continent, PageSize } from "@/interfaces/models/search"
 import classnames from "classnames"
 import { getCityName, getCountryName, getContinentName } from "@/lib/search"
 import PageSizeSelector from "./PageSizeSelector"
+import IconButton from "@/components/shared/IconButton"
 
 import clearSymbol from "../../../public/symbols/clearSymbol.svg"
 import sortHeart from "../../../public/symbols/heart.svg"
@@ -63,12 +64,13 @@ const SearchStatus = ({
         {term && (
           <div className={`${styles.tag} ${styles.textTag}`}>
             <span>{term} </span>
-            <Image
-              src={clearSymbol}
-              alt="clear symbol"
-              className={styles.removeTagButton}
-              onClick={() => setTerm("")}
-            />
+            <IconButton label="clear search" onClick={() => setTerm("")}>
+              <Image
+                src={clearSymbol}
+                alt=""
+                className={styles.removeTagButton}
+              />
+            </IconButton>
           </div>
         )}
         {filters.map((tag) => {
@@ -97,14 +99,18 @@ const SearchStatus = ({
               )}
             >
               <span>{label}</span>
-              <Image
-                src={clearSymbol}
-                alt="clear symbol"
-                className={styles.removeTagButton}
-                width={15}
-                height={15}
+              <IconButton
+                label={`remove ${label}`}
                 onClick={() => removeFilter(tag)}
-              />
+              >
+                <Image
+                  src={clearSymbol}
+                  alt=""
+                  className={styles.removeTagButton}
+                  width={15}
+                  height={15}
+                />
+              </IconButton>
             </div>
           )
         })}

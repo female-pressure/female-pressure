@@ -17,6 +17,7 @@ import TableTooltip from "@/components/admin/TableTooltip"
 import SearchInput from "@/components/search/SearchInput"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import MaskedIcon from "@/components/shared/MaskedIcon"
+import IconButton from "@/components/shared/IconButton"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
@@ -901,14 +902,17 @@ const AdminMembersTable = ({
                           )}
                         >
                           <span>{term} </span>
-                          <MaskedIcon
-                            src={clearSymbol}
-                            alt="clear symbol"
-                            className={selectorStyles.removeTagButton}
-                            size={15}
-                            color="black"
+                          <IconButton
+                            label="clear search"
                             onClick={() => setTerm("")}
-                          />
+                          >
+                            <MaskedIcon
+                              src={clearSymbol}
+                              className={selectorStyles.removeTagButton}
+                              size={15}
+                              color="black"
+                            />
+                          </IconButton>
                         </div>
                       )}
                       {filters.map((tag) => {
@@ -942,14 +946,17 @@ const AdminMembersTable = ({
                             )}
                           >
                             <span>{label}</span>
-                            <MaskedIcon
-                              src={clearSymbol}
-                              alt="clear symbol"
-                              className={selectorStyles.removeTagButton}
-                              size={15}
-                              color="black"
+                            <IconButton
+                              label={`remove ${label}`}
                               onClick={() => removeFilter(tag)}
-                            />
+                            >
+                              <MaskedIcon
+                                src={clearSymbol}
+                                className={selectorStyles.removeTagButton}
+                                size={15}
+                                color="black"
+                              />
+                            </IconButton>
                           </div>
                         )
                       })}
@@ -961,14 +968,17 @@ const AdminMembersTable = ({
                             className={selectorStyles.tag}
                           >
                             <span>{formatStatusLabel(statusValue)}</span>
-                            <MaskedIcon
-                              src={checkboxXThin}
-                              alt="clear symbol"
-                              className={selectorStyles.removeTagButton}
-                              size={16}
-                              color="black"
+                            <IconButton
+                              label={`remove ${formatStatusLabel(statusValue)}`}
                               onClick={() => toggleStatusFilter(statusFilter)}
-                            />
+                            >
+                              <MaskedIcon
+                                src={checkboxXThin}
+                                className={selectorStyles.removeTagButton}
+                                size={16}
+                                color="black"
+                              />
+                            </IconButton>
                           </div>
                         )
                       })}
@@ -977,27 +987,33 @@ const AdminMembersTable = ({
                           <span>
                             over the {overLabelText(overLabel)} maximum
                           </span>
-                          <MaskedIcon
-                            src={checkboxXThin}
-                            alt="clear symbol"
-                            className={selectorStyles.removeTagButton}
-                            size={16}
-                            color="black"
+                          <IconButton
+                            label={`remove over the ${overLabelText(overLabel)} maximum`}
                             onClick={clearOverFilter}
-                          />
+                          >
+                            <MaskedIcon
+                              src={checkboxXThin}
+                              className={selectorStyles.removeTagButton}
+                              size={16}
+                              color="black"
+                            />
+                          </IconButton>
                         </div>
                       )}
                       {selectedPronouns.map((pronouns) => (
                         <div key={pronouns} className={selectorStyles.tag}>
                           <span>{pronouns}</span>
-                          <MaskedIcon
-                            src={checkboxXThin}
-                            alt="clear symbol"
-                            className={selectorStyles.removeTagButton}
-                            size={16}
-                            color="black"
+                          <IconButton
+                            label={`remove ${pronouns}`}
                             onClick={() => togglePronounsFilter(pronouns)}
-                          />
+                          >
+                            <MaskedIcon
+                              src={checkboxXThin}
+                              className={selectorStyles.removeTagButton}
+                              size={16}
+                              color="black"
+                            />
+                          </IconButton>
                         </div>
                       ))}
                     </div>

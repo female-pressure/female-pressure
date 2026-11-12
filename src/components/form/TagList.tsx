@@ -4,6 +4,7 @@ import SortableFieldList from "@/components/shared/SortableFieldList"
 import ErrorMark from "@/components/form/ErrorMark"
 import clearSymbol from "../../../public/symbols/clearSymbol.svg"
 import MaskedIcon from "@/components/shared/MaskedIcon"
+import IconButton from "@/components/shared/IconButton"
 import searchStyles from "../search/search.module.scss"
 import profileStyles from "@/app/member/profile-settings/ProfileSettingsForm.module.scss"
 
@@ -53,15 +54,18 @@ export default function TagList({
               </>
             )}
             <span>{label}</span>
-            <MaskedIcon
-              src={clearSymbol}
-              alt="clear symbol"
-              className={searchStyles.removeTagButton}
-              width={15}
-              height={15}
-              color={removeColor(index)}
+            <IconButton
+              label={`remove ${label}`}
               onClick={() => onRemove(index)}
-            />
+            >
+              <MaskedIcon
+                src={clearSymbol}
+                className={searchStyles.removeTagButton}
+                width={15}
+                height={15}
+                color={removeColor(index)}
+              />
+            </IconButton>
           </div>
         ))}
       </div>
@@ -104,16 +108,20 @@ export default function TagList({
                 </svg>
               )}
               <span>{item.label}</span>
-              <MaskedIcon
-                src={clearSymbol}
-                alt="clear symbol"
-                className={searchStyles.removeTagButton}
-                width={15}
-                height={15}
-                color={removeColor(index)}
-                onPointerDown={(e) => e.stopPropagation()}
+              <IconButton
+                label={`remove ${item.label}`}
                 onClick={() => onRemove(index)}
-              />
+                onPointerDown={(e) => e.stopPropagation()}
+                onKeyDown={(e) => e.stopPropagation()}
+              >
+                <MaskedIcon
+                  src={clearSymbol}
+                  className={searchStyles.removeTagButton}
+                  width={15}
+                  height={15}
+                  color={removeColor(index)}
+                />
+              </IconButton>
             </div>
           )
         }}
