@@ -119,7 +119,9 @@
   max-width: 100vw;
   min-height: 0;
   max-height: 0;
-  transition: max-height 0.2s ease-in-out;
+  transition:
+    max-height 0.2s ease-in-out,
+    min-height 0.2s ease-in-out;
   box-shadow: 0 7px 5px -2px rgba(0, 0, 0, 0.1);
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -131,6 +133,36 @@
   &.loginDropdown {
     @media #{b.$desktop} {
       width: 380px;
+    }
+
+    // no fixed height (error messages change it): grid rows follow the form
+    @media screen and (min-width: #{v.$tablet + 1}) {
+      display: grid;
+      grid-template-rows: 0fr;
+      max-height: none;
+      transition: grid-template-rows 0.2s ease-in-out;
+
+      &.open {
+        grid-template-rows: 1fr;
+        // ends at the window's bottom edge
+        max-height: calc(100vh - #{v.$header-desktop-height});
+
+        .loginRow {
+          overflow-y: auto;
+        }
+      }
+
+      // the grid row; without padding, so it can shrink to 0
+      .loginRow {
+        min-height: 0;
+        overflow: hidden;
+        // hidden like the dropdown's own; it would show during the slide
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+      }
     }
   }
 
@@ -160,11 +192,14 @@
   overflow-y: auto;
   transition:
     max-height 0.2s ease-in-out,
+    min-height 0.2s ease-in-out,
     overflow-y 0s 0.2s; // overflow switches only once the animation is done
 
   @media #{b.$tablet} {
     transform: translateX(0%);
     max-height: none;
+    // the list above would replace the slide-in
+    transition: transform 0.3s ease-out;
   }
 }
 

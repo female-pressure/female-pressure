@@ -164,7 +164,9 @@ const MemberArea: React.FC<MemberAreaProps> = memo(function MemberArea({
         {isLoggedIn ? (
           <MemberAreaMenu isAdmin={isAdmin} setOpen={setOpen} />
         ) : (
-          <LoginWrapper setOpen={setOpen} onLoggedIn={handleLoggedIn} />
+          <div className={styles.loginRow}>
+            <LoginWrapper setOpen={setOpen} onLoggedIn={handleLoggedIn} />
+          </div>
         )}
       </div>
     </div>
