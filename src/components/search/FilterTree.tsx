@@ -5,6 +5,7 @@ import classnames from "classnames"
 import Image from "next/image"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import ErrorMark from "@/components/form/ErrorMark"
+import IconButton from "@/components/shared/IconButton"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
 import arrowDownIcon from "../../../public/symbols/arrow-down.svg"
@@ -247,14 +248,13 @@ const FilterTree = (props: Props) => {
         )}
       >
         <div className={styles.mobileHeader}>
-          <Image
+          <IconButton
+            label="close"
             className={styles.closeButton}
-            src={closeIcon}
-            alt="Close"
-            width={24}
-            height={24}
             onClick={isPicker ? handleCancel : closeAndFocus}
-          />
+          >
+            <Image src={closeIcon} alt="" width={24} height={24} />
+          </IconButton>
           <div className={styles.filterTitle}>
             {isPicker ? `edit ${props.title}s` : `filter by ${props.title}`}
           </div>
@@ -306,23 +306,19 @@ const FilterTree = (props: Props) => {
             />
           ))}
         </div>
-        <div
+        <button
+          type="button"
           className={classnames(
             styles.showResultsButton,
             isPicker && props.selectedCount === 0 && styles.disabled
           )}
-          onClick={
-            isPicker && props.selectedCount === 0
-              ? undefined
-              : isPicker
-                ? handleSave
-                : closeAndFocus
-          }
+          disabled={isPicker && props.selectedCount === 0}
+          onClick={isPicker ? handleSave : closeAndFocus}
         >
           {isPicker
             ? `save ${props.title}s`
             : `show ${props.resultCount} ${Number(props.resultCount) === 1 ? "result" : "results"}`}
-        </div>
+        </button>
       </div>
     </div>
   )

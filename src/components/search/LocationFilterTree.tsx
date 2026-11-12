@@ -5,6 +5,7 @@ import classnames from "classnames"
 import Image from "next/image"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import { filterLocations } from "@/lib/search"
+import IconButton from "@/components/shared/IconButton"
 import SearchInput from "./SearchInput"
 import DropdownField from "./DropdownField"
 import RecursiveDropdownField from "./RecursiveDropdownField"
@@ -222,14 +223,13 @@ const LocationFilterTree = (props: Props) => {
         )}
       >
         <div className={`${styles.mobileHeader} mobileShow`}>
-          <Image
+          <IconButton
+            label="close"
             className={styles.closeButton}
-            src={closeIcon}
-            alt="Close"
-            width={24}
-            height={24}
             onClick={closeAndFocus}
-          />
+          >
+            <Image src={closeIcon} alt="" width={24} height={24} />
+          </IconButton>
           <div className={styles.filterTitle}>filter by {props.title}</div>
         </div>
         <div
@@ -292,10 +292,14 @@ const LocationFilterTree = (props: Props) => {
             </RecursiveDropdownField>
           ))}
         </div>
-        <div className={`${styles.showResultsButton}`} onClick={closeAndFocus}>
+        <button
+          type="button"
+          className={styles.showResultsButton}
+          onClick={closeAndFocus}
+        >
           show {props.resultCount}{" "}
           {Number(props.resultCount) === 1 ? "result" : "results"}
-        </div>
+        </button>
       </div>
     </div>
   )
