@@ -187,7 +187,8 @@ clean-stage() {
 }
 
 # all pending scripts in one transaction, each followed by its db_deployments
-# row; scripts and output (deploy_<date>_<hhmm>.log) stay in changes_dir
+# row; scripts and output (deploy_<date>_<hhmm>.log) go to changes_dir,
+# ~/cron/prune-logs.sh deletes the logs after 90 days
 apply-changes() {
     local f name args=''
     log_file="deploy_$(date +%F_%H%M).log"
