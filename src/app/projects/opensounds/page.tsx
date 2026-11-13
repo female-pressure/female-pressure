@@ -287,10 +287,10 @@ export default async () => {
           02. video:{" "}
           <Link
             className="clickLink"
-            href="https://evatronica.photoshelter.com/index"
+            href="https://evaschimmer.wordpress.com/about/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://evatronica.photoshelter.com/index"
+            title="https://evaschimmer.wordpress.com/about/"
           >
             Evatronica
           </Link>
@@ -656,10 +656,10 @@ export default async () => {
           16. video:{" "}
           <Link
             className="clickLink"
-            href="https://evatronica.photoshelter.com/"
+            href="https://evaschimmer.wordpress.com/about/"
             target="_blank"
             rel="noopener noreferrer"
-            title="https://evatronica.photoshelter.com/"
+            title="https://evaschimmer.wordpress.com/about/"
           >
             Evatronica
           </Link>

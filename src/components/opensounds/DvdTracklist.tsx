@@ -81,7 +81,7 @@ export const dvd1Tracks: DvdTrack[] = [
       "https://www.youtube.com/watch?v=nvKpSHwKp-s&list=PLB46C048B2CC675EE&index=3",
     video: {
       name: "Evatronica",
-      href: "https://evatronica.photoshelter.com/index",
+      href: "https://evaschimmer.wordpress.com/about/",
     },
     audio: { name: "Xyramat", href: "https://www.xyramat.de/" },
     audioTitle: "- Fragen",
@@ -276,7 +276,10 @@ export const dvd1Tracks: DvdTrack[] = [
     n: "16",
     youtubeHref:
       "https://www.youtube.com/watch?v=lC49Vjhee2Q&list=PLB46C048B2CC675EE&index=17",
-    video: { name: "Evatronica", href: "https://evatronica.photoshelter.com/" },
+    video: {
+      name: "Evatronica",
+      href: "https://evaschimmer.wordpress.com/about/",
+    },
     audio: { name: "Water Lilly", href: "https://ra.co/dj/waterlilly" },
     audioTitle: "- Turbulent Tune",
     audioCredits: "[w&p by Monica Montesinos & Christophe Polese]",
