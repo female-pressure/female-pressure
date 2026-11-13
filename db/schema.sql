@@ -43,7 +43,8 @@ CREATE SCHEMA geo;
 -- Name: SCHEMA geo; Type: COMMENT; Schema: -; Owner: -
 --
 
-COMMENT ON SCHEMA geo IS 'geo data for use in fp app, retrieved from https://www.geonames.org';
+COMMENT ON SCHEMA geo IS 'geo data for the femalepressure app, from https://www.geonames.org
+all app data are in view geo.geo_v - populated places and islands with their countries and regions';
 
 
 --
@@ -4695,992 +4696,6 @@ COMMENT ON COLUMN fp_admin.names.flat_name IS 'generated field to search for nam
 
 
 --
--- Name: altnames; Type: TABLE; Schema: geo; Owner: -
---
-
-CREATE TABLE geo.altnames (
-    altname_id integer NOT NULL,
-    geo_id integer NOT NULL,
-    lang_code character varying(7),
-    lang_script text,
-    altname text NOT NULL,
-    ispreferred boolean,
-    isshort boolean,
-    iscolloquial boolean,
-    ishistoric boolean,
-    from_period text,
-    to_period text
-);
-
-
---
--- Name: COLUMN altnames.lang_code; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.altnames.lang_code IS 'iso 639 language code, 2 or 3 characters, or 4 to 7 character pseudo code (see table languages).
-supported language codes (for search terms in the femalepressure website) are
-- the six official languages of the UN + German: ar, zh, en, fr, ru, es, de (Arabic, Chinese, English, French, Russian, Spanish, German)
-- five useful pseudo codes: post - postal code, iata - 3 letter airport, abbr - abbreviation, link - to mostly wikipedia, wkdt - wikidata id';
-
-
---
--- Name: COLUMN altnames.lang_script; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.altnames.lang_script IS 'script part of lang_code, splitted off using hyphen, mostly an iso2 country code';
-
-
---
--- Name: COLUMN altnames.altname; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.altnames.altname IS 'alternate name or name variant';
-
-
---
--- Name: COLUMN altnames.ispreferred; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.altnames.ispreferred IS 'true if this alternate name is an official/preferred name';
-
-
---
--- Name: COLUMN altnames.isshort; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.altnames.isshort IS 'true if this is a short name like ''California'' for ''State of California''';
-
-
---
--- Name: COLUMN altnames.iscolloquial; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.altnames.iscolloquial IS 'true f this alternate name is a colloquial or slang term. Example: ''Big Apple'' for ''New York''';
-
-
---
--- Name: COLUMN altnames.ishistoric; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.altnames.ishistoric IS 'true if this alternate name is historic and was used in the past. Example ''Bombay'' for ''Mumbai''';
-
-
---
--- Name: COLUMN altnames.from_period; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.altnames.from_period IS 'from period when the name was used';
-
-
---
--- Name: COLUMN altnames.to_period; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.altnames.to_period IS 'to period when the name was used';
-
-
---
--- Name: altnames_en; Type: MATERIALIZED VIEW; Schema: geo; Owner: -
---
-
-CREATE MATERIALIZED VIEW geo.altnames_en AS
- SELECT DISTINCT ON (altnames.geo_id) altnames.geo_id,
-    altnames.altname,
-    altnames.altname_id,
-    altnames.lang_code,
-    altnames.ispreferred,
-    altnames.isshort
-   FROM geo.altnames
-  WHERE ((altnames.altname ~ '^[[:ascii:]ÄÖÜäöü]+$'::text) AND (((altnames.lang_code)::text = 'en'::text) OR (altnames.lang_code IS NULL)) AND (altnames.iscolloquial IS NULL) AND (altnames.ishistoric IS NULL))
-  ORDER BY altnames.geo_id, altnames.lang_code, altnames.ispreferred, altnames.isshort DESC, altnames.altname_id DESC
-  WITH NO DATA;
-
-
---
--- Name: MATERIALIZED VIEW altnames_en; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON MATERIALIZED VIEW geo.altnames_en IS 'The preferred name for geo items: The first item (ascii + ÄÖÜäöü only) from a list sorted by lang_code (en or null) asc, ispreferred asc, isshort desc, altname_id desc';
-
-
---
--- Name: continents; Type: TABLE; Schema: geo; Owner: -
---
-
-CREATE TABLE geo.continents (
-    cont_code character(2) NOT NULL,
-    continent text NOT NULL,
-    geo_id integer NOT NULL
-);
-
-
---
--- Name: TABLE continents; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON TABLE geo.continents IS 'the continents - referenced in table countries. in geonames.org there is an additional listing of countries for each continent which is different from the reference in countries. E.g. Cyprus is in this listing part of Asia.';
-
-
---
--- Name: COLUMN continents.cont_code; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.continents.cont_code IS 'code for the continent. referenced in table countries';
-
-
---
--- Name: COLUMN continents.continent; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.continents.continent IS 'name of the continent';
-
-
---
--- Name: COLUMN continents.geo_id; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.continents.geo_id IS 'geo_id from geonames.org, does not reference table geo (no countries and continents in geo)';
-
-
---
--- Name: countries; Type: TABLE; Schema: geo; Owner: -
---
-
-CREATE TABLE geo.countries (
-    iso2 character(2) NOT NULL,
-    iso3 character(3) NOT NULL,
-    isonum character varying(3) NOT NULL,
-    fips character(2),
-    country text NOT NULL,
-    capital text,
-    area_km2 real NOT NULL,
-    population bigint NOT NULL,
-    cont_code character(2) NOT NULL,
-    tld text,
-    curr_code text,
-    curr_name text,
-    phone text,
-    post_code_format text,
-    post_code_regex text,
-    languages text[] NOT NULL,
-    geo_id integer NOT NULL,
-    neighbours character(2)[],
-    equivalentfipscode character(2),
-    dependent_on character(2)[],
-    flag character(2) GENERATED ALWAYS AS ((chr((ascii("left"((iso2)::text, 1)) + 127397)) || chr((ascii("right"((iso2)::text, 1)) + 127397)))) STORED
-);
-
-
---
--- Name: COLUMN countries.iso2; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.countries.iso2 IS 'The countrycode XK temporarily stands for Kosvo:
-http://geonames.wordpress.com/2010/03/08/xk-country-code-for-kosovo/
-CS (Serbia and Montenegro) with geonameId = 8505033 no longer exists, but is needed for historic geonameIds.
-AN (the Netherlands Antilles) was dissolved on 10 October 2010, but is needed for historic geonameIds.';
-
-
---
--- Name: COLUMN countries.curr_code; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.countries.curr_code IS 'A number of territories are not included in ISO 4217, because their currencies
-are not per se an independent currency, but a variant of another currency. These currencies are:
-1. FO : Faroese krona (1:1 pegged to the Danish krone)
-2. GG : Guernsey pound (1:1 pegged to the pound sterling)
-3. JE : Jersey pound (1:1 pegged to the pound sterling)
-4. IM : Isle of Man pound (1:1 pegged to the pound sterling)
-5. TV : Tuvaluan dollar (1:1 pegged to the Australian dollar).
-6. CK : Cook Islands dollar (1:1 pegged to the New Zealand dollar).
-The following non-ISO codes are, however, sometimes used: GGP for the Guernsey pound,
-JEP for the Jersey pound and IMP for the Isle of Man pound (http://en.wikipedia.org/wiki/ISO_4217)
-A list of currency symbols is available here: http://forum.geonames.org/gforum/posts/list/437.page
-another list with fractional units is here: http://forum.geonames.org/gforum/posts/list/1961.page';
-
-
---
--- Name: COLUMN countries.languages; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.countries.languages IS 'Lists the languages spoken in a country ordered by the number of speakers.
-The language code is a ''locale'' where any two-letter primary-tag is an ISO-639 language abbreviation and any
-two-letter initial subtag is an ISO-3166 country code. Example: es-AR is the Spanish variant spoken in Argentina.';
-
-
---
--- Name: COLUMN countries.geo_id; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.countries.geo_id IS 'geo_id from geonames.org, does not reference table geo (no countries and continents in geo)';
-
-
---
--- Name: COLUMN countries.dependent_on; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.countries.dependent_on IS 'The controlling state if the country is a dependent area or territory.
-As array (for Antarctica), data derived from hierarchy.txt, type dependency';
-
-
---
--- Name: COLUMN countries.flag; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.countries.flag IS 'For every capital letter A-Z there is an equivalent regional indicator symbol 🇦-🇿.
-Unicode codepoint of A is 65 and of 🇦 127462. The difference of 127397 is consistent for all regional indicators.
-An emoji flag is constructed by the text rendering of your operating system using the concationation of
-the 2 regional indicators corresponding to the 2 capital characters of the iso2 country code.';
-
-
---
--- Name: feature_codes; Type: TABLE; Schema: geo; Owner: -
---
-
-CREATE TABLE geo.feature_codes (
-    f_class character(1) NOT NULL,
-    f_code character varying(5) NOT NULL,
-    feature text NOT NULL,
-    description text
-);
-
-
---
--- Name: geo; Type: TABLE; Schema: geo; Owner: -
---
-
-CREATE TABLE geo.geo (
-    geo_id integer NOT NULL,
-    name text NOT NULL,
-    asciiname text,
-    latitude real NOT NULL,
-    longitude real NOT NULL,
-    f_class character(1) NOT NULL,
-    f_code character varying(5) NOT NULL,
-    iso2 character(2) NOT NULL,
-    iso2_alt character(2)[],
-    admin1 text,
-    admin2 text,
-    admin3 text,
-    admin4 text,
-    admin5 text,
-    population bigint NOT NULL,
-    elevation integer,
-    elevmodel integer,
-    timezone text,
-    moddate date NOT NULL,
-    adm1key text GENERATED ALWAYS AS (
-CASE
-    WHEN (admin1 ~ '[^0]'::text) THEN (((iso2)::text || '.'::text) || admin1)
-    ELSE NULL::text
-END) STORED,
-    adm2key text GENERATED ALWAYS AS (
-CASE
-    WHEN (admin2 ~ '[^0]'::text) THEN (((((iso2)::text || '.'::text) || regexp_replace(COALESCE(admin1, ''::text), '^0+$'::text, ''::text)) || '.'::text) || admin2)
-    ELSE NULL::text
-END) STORED,
-    adm3key text GENERATED ALWAYS AS (
-CASE
-    WHEN (admin3 ~ '[^0]'::text) THEN (((((((iso2)::text || '.'::text) || regexp_replace(COALESCE(admin1, ''::text), '^0+$'::text, ''::text)) || '.'::text) || regexp_replace(COALESCE(admin2, ''::text), '^0+$'::text, ''::text)) || '.'::text) || admin3)
-    ELSE NULL::text
-END) STORED,
-    adm4key text GENERATED ALWAYS AS (
-CASE
-    WHEN (admin4 ~ '[^0]'::text) THEN (((((((((iso2)::text || '.'::text) || regexp_replace(COALESCE(admin1, ''::text), '^0+$'::text, ''::text)) || '.'::text) || regexp_replace(COALESCE(admin2, ''::text), '^0+$'::text, ''::text)) || '.'::text) || regexp_replace(COALESCE(admin3, ''::text), '^0+$'::text, ''::text)) || '.'::text) || admin4)
-    ELSE NULL::text
-END) STORED,
-    adm5key text GENERATED ALWAYS AS (
-CASE
-    WHEN (admin5 ~ '[^0]'::text) THEN (((((((((((iso2)::text || '.'::text) || regexp_replace(COALESCE(admin1, ''::text), '^0+$'::text, ''::text)) || '.'::text) || regexp_replace(COALESCE(admin2, ''::text), '^0+$'::text, ''::text)) || '.'::text) || regexp_replace(COALESCE(admin3, ''::text), '^0+$'::text, ''::text)) || '.'::text) || regexp_replace(COALESCE(admin4, ''::text), '^0+$'::text, ''::text)) || '.'::text) || admin5)
-    ELSE NULL::text
-END) STORED,
-    adm_f_code text GENERATED ALWAYS AS (
-CASE
-    WHEN (admin5 ~ '[^0]'::text) THEN 'ADM5'::text
-    WHEN (admin4 ~ '[^0]'::text) THEN 'ADM4'::text
-    WHEN (admin3 ~ '[^0]'::text) THEN 'ADM3'::text
-    WHEN (admin2 ~ '[^0]'::text) THEN 'ADM2'::text
-    WHEN (admin1 ~ '[^0]'::text) THEN 'ADM1'::text
-    ELSE NULL::text
-END) STORED,
-    CONSTRAINT geo_admin1_check CHECK ((admin1 !~ '^ |\.| $'::text)),
-    CONSTRAINT geo_admin2_check CHECK ((admin2 !~ '^ |\.| $'::text)),
-    CONSTRAINT geo_admin3_check CHECK ((admin3 !~ '^ |\.| $'::text)),
-    CONSTRAINT geo_admin4_check CHECK ((admin4 !~ '^ |\.| $'::text)),
-    CONSTRAINT geo_admin5_check CHECK ((admin5 !~ '^ |\.| $'::text))
-);
-
-
---
--- Name: TABLE geo; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON TABLE geo.geo IS 'amended data from geonames.org - for detail which data are retrieved see geo.lastupdate.sed_explain where tablename = ''geo.geo''';
-
-
---
--- Name: COLUMN geo.geo_id; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.geo_id IS 'id of record in geonames database';
-
-
---
--- Name: COLUMN geo.name; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.name IS 'name of geographical point';
-
-
---
--- Name: COLUMN geo.asciiname; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.asciiname IS 'name in ascii characters';
-
-
---
--- Name: COLUMN geo.latitude; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.latitude IS 'latitude in decimal degrees (wgs84 - World Geodetic System 1984)';
-
-
---
--- Name: COLUMN geo.longitude; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.longitude IS 'longitude in decimal degrees (wgs84 - World Geodetic System 1984)';
-
-
---
--- Name: COLUMN geo.f_class; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.f_class IS 'feature class - see feature_classes (for non hierarchy records only A and P imported)';
-
-
---
--- Name: COLUMN geo.f_code; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.f_code IS 'feature code, maybe null - see table feature_codes';
-
-
---
--- Name: COLUMN geo.iso2; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.iso2 IS 'ISO-3166 2-letter country code, see table countries, not null for f_class P';
-
-
---
--- Name: COLUMN geo.iso2_alt; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.iso2_alt IS 'array of alternate ISO-3166 2-letter country codes (in load file comma separated)';
-
-
---
--- Name: COLUMN geo.admin1; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.admin1 IS 'together with iso2 code for 1st level admin division (states in the US)';
-
-
---
--- Name: COLUMN geo.admin2; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.admin2 IS 'code for the 2nd administrative division, a county in the US';
-
-
---
--- Name: COLUMN geo.admin3; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.admin3 IS 'code for the 3rd level administrative division';
-
-
---
--- Name: COLUMN geo.admin4; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.admin4 IS 'code for the 4th level administrative division';
-
-
---
--- Name: COLUMN geo.admin5; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.admin5 IS 'code for the 5th level administrative division, imported from adminCodes5.txt';
-
-
---
--- Name: COLUMN geo.population; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.population IS 'population of this location. 0 if not set or unknown or, maybe actually 0';
-
-
---
--- Name: COLUMN geo.elevation; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.elevation IS 'elevation in meters';
-
-
---
--- Name: COLUMN geo.elevmodel; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.elevmodel IS 'digital elevation model, srtm3 or gtopo30, average elevation of 3''''x3'''' (ca 90mx90m)
-or 30''''x30'''' (ca 900mx900m) area in meters. srtm processed by cgiar/ciat.';
-
-
---
--- Name: COLUMN geo.timezone; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.timezone IS 'the iana timezone id, see table timezones, not null for f_class P';
-
-
---
--- Name: COLUMN geo.moddate; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.moddate IS 'date of last modification';
-
-
---
--- Name: COLUMN geo.adm1key; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.adm1key IS 'calculated field to find names for admin divisions: iso2 + modified admin1 code (null if only zeros), concatenated with a dot, no dots on start or end';
-
-
---
--- Name: COLUMN geo.adm2key; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.adm2key IS 'calculated field to find names for admin divisions: iso2 + modified admin1-2 code (null if only zeros), concatenated with a dot, no dots on start or end';
-
-
---
--- Name: COLUMN geo.adm3key; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.adm3key IS 'calculated field to find names for admin divisions: iso2 + modified admin1-3 code (null if only zeros), concatenated with a dot, no dots on start or end';
-
-
---
--- Name: COLUMN geo.adm4key; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.adm4key IS 'calculated field to find names for admin divisions: iso2 + modified admin1-4 code (null if only zeros), concatenated with a dot, no dots on start or end';
-
-
---
--- Name: COLUMN geo.adm5key; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.adm5key IS 'calculated field to find names for admin divisions: iso2 + modified admin1-5 code (null if only zeros), concatenated with a dot, no dots on start or end';
-
-
---
--- Name: COLUMN geo.adm_f_code; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo.adm_f_code IS 'calculated field to find names for admin divisions: the f_code (ADM1-5) in f_class A (administrative divisions) - derived from the highest modified admin1-5 code';
-
-
---
--- Name: geo_v; Type: MATERIALIZED VIEW; Schema: geo; Owner: -
---
-
-CREATE MATERIALIZED VIEW geo.geo_v AS
- WITH a1 AS (
-         SELECT g.adm1key,
-            lower(COALESCE(a.altname, g.name)) AS a1_name,
-                CASE
-                    WHEN ((g.iso2 = 'US'::bpchar) AND ((g.f_code)::text <> 'PPLC'::text)) THEN substr(g.adm1key, 4)
-                    WHEN (g.iso2 = 'CA'::bpchar) THEN ac.altname
-                    ELSE NULL::text
-                END AS iso2admin1,
-            1 AS a1_ind
-           FROM ((geo.geo g
-             LEFT JOIN geo.altnames_en a USING (geo_id))
-             LEFT JOIN geo.altnames ac ON (((ac.geo_id = g.geo_id) AND ((ac.lang_code)::text = 'abbr'::text) AND (length(ac.altname) = 2) AND (g.adm1key ~~ 'CA%'::text))))
-          WHERE ((g.f_class = 'A'::bpchar) AND (g.adm_f_code = 'ADM1'::text) AND ((g.f_code)::text = 'ADM1'::text))
-        ), a2 AS (
-         SELECT g.adm2key,
-            lower(COALESCE(a.altname, g.name)) AS a2_name,
-            2 AS a2_ind
-           FROM (geo.geo g
-             LEFT JOIN geo.altnames_en a USING (geo_id))
-          WHERE ((g.f_class = 'A'::bpchar) AND (g.adm_f_code = 'ADM2'::text) AND ((g.f_code)::text = 'ADM2'::text))
-        ), a3 AS (
-         SELECT g.adm3key,
-            lower(COALESCE(a.altname, g.name)) AS a3_name,
-            3 AS a3_ind
-           FROM (geo.geo g
-             LEFT JOIN geo.altnames_en a USING (geo_id))
-          WHERE ((g.f_class = 'A'::bpchar) AND (g.adm_f_code = 'ADM3'::text) AND ((g.f_code)::text = 'ADM3'::text))
-        ), a4 AS (
-         SELECT g.adm4key,
-            lower(COALESCE(a.altname, g.name)) AS a4_name,
-            4 AS a4_ind
-           FROM (geo.geo g
-             LEFT JOIN geo.altnames_en a USING (geo_id))
-          WHERE ((g.f_class = 'A'::bpchar) AND (g.adm_f_code = 'ADM4'::text) AND ((g.f_code)::text = 'ADM4'::text))
-        ), a5 AS (
-         SELECT g.adm5key,
-            lower(COALESCE(a.altname, g.name)) AS a5_name,
-            5 AS a5_ind
-           FROM (geo.geo g
-             LEFT JOIN geo.altnames_en a USING (geo_id))
-          WHERE ((g.f_class = 'A'::bpchar) AND (g.adm_f_code = 'ADM5'::text) AND ((g.f_code)::text = 'ADM5'::text))
-        ), c AS (
-         SELECT g.geo_id,
-            lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1))) AS name,
-            fp_admin.lt_unaccent(COALESCE(a.altname, g.name)) AS search_name,
-            g.population,
-            g.f_class,
-            g.f_code,
-            g.latitude,
-            g.longitude,
-            g.iso2,
-            ARRAY[g.admin1, g.admin2, g.admin3, g.admin4, g.admin5] AS admin1_5,
-            ARRAY[a1.adm1key, a2.adm2key, a3.adm3key, a4.adm4key, a5.adm5key] AS adm1_5key,
-            GREATEST(a1.a1_ind, a2.a2_ind, a3.a3_ind, a4.a4_ind, a5.a5_ind) AS adm_maxind,
-            g.adm_f_code,
-            ARRAY[a1.a1_name, a2.a2_name, a3.a3_name, a4.a4_name, a5.a5_name] AS a1_5name,
-            count(g.iso2) OVER (PARTITION BY g.iso2, (lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1))))) AS iso2_cnt,
-            ARRAY[count(a1.adm1key) OVER (PARTITION BY g.iso2, a1.adm1key, (lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1))))), count(a2.adm2key) OVER (PARTITION BY g.iso2, a1.adm1key, a2.adm2key, (lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1))))), count(a3.adm3key) OVER (PARTITION BY g.iso2, a1.adm1key, a2.adm2key, a3.adm3key, (lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1))))), count(a4.adm4key) OVER (PARTITION BY g.iso2, a1.adm1key, a2.adm2key, a3.adm3key, a4.adm4key, (lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1))))), count(a5.adm5key) OVER (PARTITION BY g.iso2, a1.adm1key, a2.adm2key, a3.adm3key, a4.adm4key, a5.adm5key, (lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1)))))] AS a1_5cnt
-           FROM ((((((geo.geo g
-             LEFT JOIN geo.altnames_en a ON ((a.geo_id = g.geo_id)))
-             LEFT JOIN a1 ON ((a1.adm1key = g.adm1key)))
-             LEFT JOIN a2 ON ((a2.adm2key = g.adm2key)))
-             LEFT JOIN a3 ON ((a3.adm3key = g.adm3key)))
-             LEFT JOIN a4 ON ((a4.adm4key = g.adm4key)))
-             LEFT JOIN a5 ON ((a5.adm5key = g.adm5key)))
-          WHERE (g.f_class > 'A'::bpchar)
-        ), s AS (
-         SELECT c_1.geo_id,
-                CASE
-                    WHEN (c_1.iso2 = ANY ('{US,CA}'::bpchar[])) THEN
-                    CASE
-                        WHEN (1 < ANY (c_1.a1_5cnt)) THEN
-                        CASE
-                            WHEN (fp_admin.lt_unaccent(c_1.a1_5name[c_1.adm_maxind]) ~~ ('%'::text || c_1.search_name)) THEN
-                            CASE
-                                WHEN ((c_1.adm_maxind = 1) OR (array_length(array_remove(c_1.a1_5name[2:5], NULL::text), 1) = 1)) THEN NULL::text
-                                ELSE array_to_string(trim_array(array_remove(c_1.a1_5name[2:5], NULL::text), 1), ', '::text)
-                            END
-                            WHEN (array_length(array_remove(c_1.a1_5name[2:5], NULL::text), 1) <= 3) THEN array_to_string(c_1.a1_5name[2:5], ', '::text)
-                            ELSE array_to_string((c_1.a1_5name[2:3] || c_1.a1_5name[5]), ', '::text)
-                        END
-                        ELSE NULL::text
-                    END
-                    ELSE
-                    CASE
-                        WHEN (((1 < c_1.iso2_cnt) OR (1 < ANY (c_1.a1_5cnt))) AND (c_1.adm_maxind IS NOT NULL)) THEN
-                        CASE
-                            WHEN (fp_admin.lt_unaccent(c_1.a1_5name[c_1.adm_maxind]) ~~ ('%'::text || c_1.search_name)) THEN
-                            CASE
-                                WHEN ((c_1.adm_maxind = 1) OR (array_length(array_remove(c_1.a1_5name, NULL::text), 1) = 1)) THEN NULL::text
-                                WHEN (array_length(trim_array(array_remove(c_1.a1_5name, NULL::text), 1), 1) <= 3) THEN array_to_string(trim_array(array_remove(c_1.a1_5name, NULL::text), 1), ', '::text)
-                                ELSE array_to_string(((trim_array(array_remove(c_1.a1_5name, NULL::text), 1))[1:2] || (trim_array(array_remove(c_1.a1_5name, NULL::text), 1))[4]), ', '::text)
-                            END
-                            WHEN (array_length(array_remove(c_1.a1_5name, NULL::text), 1) <= 3) THEN array_to_string(c_1.a1_5name, ', '::text)
-                            ELSE array_to_string((c_1.a1_5name[1:2] || c_1.a1_5name[c_1.adm_maxind]), ', '::text)
-                        END
-                        ELSE NULL::text
-                    END
-                END AS state_admin
-           FROM c c_1
-        )
- SELECT c.geo_id,
-    c.name,
-    c.search_name,
-    lower(cn.country) AS country,
-    s.state_admin,
-    row_number() OVER (PARTITION BY c.name, (lower(cn.country)), s.state_admin ORDER BY c.population DESC, c.f_class, c.geo_id DESC) AS duplicate_rank,
-    t.cont_code,
-    lower(t.continent) AS continent,
-    c.population,
-    c.f_class,
-    c.f_code,
-    f.feature,
-    cn.flag,
-    c.latitude,
-    c.longitude,
-    ((((((('https://www.openstreetmap.org/?mlat='::text || c.latitude) || '&mlon='::text) || c.longitude) || '#map=10/'::text) || c.latitude) || '/'::text) || c.longitude) AS osm_link,
-    c.iso2,
-    c.adm1_5key,
-    c.adm_maxind,
-    c.iso2_cnt,
-    c.a1_5cnt,
-    c.adm_f_code,
-    c.admin1_5,
-    c.a1_5name
-   FROM ((((c
-     JOIN s ON ((s.geo_id = c.geo_id)))
-     JOIN geo.countries cn ON ((cn.iso2 = c.iso2)))
-     JOIN geo.continents t ON ((t.cont_code = cn.cont_code)))
-     JOIN geo.feature_codes f ON (((f.f_code)::text = (c.f_code)::text)))
-  WITH NO DATA;
-
-
---
--- Name: MATERIALIZED VIEW geo_v; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON MATERIALIZED VIEW geo.geo_v IS 'geonames geo data for easy display of the geo items. does not contain administrative divisions! - the most necessary divisions are in the field state_admin. uses view altnames_en to provide names in english';
-
-
---
--- Name: COLUMN geo_v.geo_id; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.geo_id IS 'id of record in geonames database';
-
-
---
--- Name: COLUMN geo_v.name; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.name IS 'name of geographical point in lower case, including iso2 state code for US and Canada';
-
-
---
--- Name: COLUMN geo_v.search_name; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.search_name IS 'unaccented lower case name without iso2 state code, has it''s own index';
-
-
---
--- Name: COLUMN geo_v.country; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.country IS 'name of the country in lower case. items without a country, e.g. no man''s land, are not part of the fp data subset';
-
-
---
--- Name: COLUMN geo_v.state_admin; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.state_admin IS 'field to reduce the ambiguity of city names. Only set if name + country is ambigous, 3 names are set at most, if the ambiguity persists:
-	US and Canada - 1) lower case name of the 2nd order subdivision within the country (county), due to the city''s state code
-	US and Canada - 2) lower case name of the 3rd order subdivision within the country
-	US and Canada - 3) the finest granularity available, i.e. the 5th or, if 5th not available, the 4th order subdivision within the country
-	other countries - 1) lower case name of the 1st order subdivision within the country (state in the US)
-	other countries - 2) lower case name of the 2nd order subdivision within the country (county in the US)
-	other countries - 3) the finest granularity available, i.e. the 5th down to the 3rd order subdivision within the country, depending on availability.
-	general rule for all state_admin: if the last item (highest granularity) contains the search_name, it''s omitted and eventually replaced by the next lower item.
-	-> still ambigous cities should be made unique in the respective queries by sort (population desc, f_class asc) and using DISTINCT ON (name, country, state_admin)';
-
-
---
--- Name: COLUMN geo_v.duplicate_rank; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.duplicate_rank IS 'rank of duplicates by priority. the geo_id with the highest priority gets rank 1. duplicates are cities with the same name, country and state_admin. priority sort is population desc, f_class, geo_id desc';
-
-
---
--- Name: COLUMN geo_v.cont_code; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.cont_code IS 'for easy use in queries, from table continents';
-
-
---
--- Name: COLUMN geo_v.continent; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.continent IS 'the country''s lower case continent (not the other way round - from the continent perspective cyprus would be in asia, not europe 🧐';
-
-
---
--- Name: COLUMN geo_v.population; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.population IS 'provided by geonames community. 0 is either correct or equivalent for null';
-
-
---
--- Name: COLUMN geo_v.f_class; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.f_class IS 'feature class - see geo.feature_classes (only A and P imported)';
-
-
---
--- Name: COLUMN geo_v.f_code; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.f_code IS 'feature code, maybe null - see table geo.feature_codes';
-
-
---
--- Name: COLUMN geo_v.feature; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.feature IS 'name of the feature code';
-
-
---
--- Name: COLUMN geo_v.flag; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.flag IS 'the country''s flag, generated from iso2 - see ddl of geo.countries';
-
-
---
--- Name: COLUMN geo_v.latitude; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.latitude IS 'latitude in decimal degrees (wgs84 - World Geodetic System 1984)';
-
-
---
--- Name: COLUMN geo_v.longitude; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.longitude IS 'longitude in decimal degrees (wgs84 - World Geodetic System 1984)';
-
-
---
--- Name: COLUMN geo_v.osm_link; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.osm_link IS 'link to the location of the geographical point in openstreetmap, with marker and zoom factor 10 - between city and state.
-	the following google maps link is a hack to get the zoom level working - see https://stackoverflow.com/questions/32806084/google-map-zoom-parameter-in-url-not-working
-	zoom level  1: World, 5: Landmass/continent, 10: City, 15: Streets, 20: Buildings
-	google maps format for a location link with marker and zoom level 10: https://maps.google.com/?q=48.20849%2C16.37208&ll=48.20849%2C16.37208&z=10
-	in fact I prefer osm (openstreetmap) to google maps. openstreetmap format for a location link with marker and zoom level 10: see any osm_link';
-
-
---
--- Name: COLUMN geo_v.iso2; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.iso2 IS 'ISO-3166 2-letter country code, see table countries, not null for all records retrieved from geonames';
-
-
---
--- Name: COLUMN geo_v.adm1_5key; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.adm1_5key IS 'array of keys to the country''s subdivisions, from 1st order (state in the US) to 5th order - derived from iso2 + admin1_5';
-
-
---
--- Name: COLUMN geo_v.adm_maxind; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.adm_maxind IS 'index of the last not null item in the adm1_5key array';
-
-
---
--- Name: COLUMN geo_v.iso2_cnt; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.iso2_cnt IS 'count of cities with the same name within the country';
-
-
---
--- Name: COLUMN geo_v.a1_5cnt; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.a1_5cnt IS 'array of counts of cities with the same name within the country''s 1st (state in the US) to 5th order subdivision, all values not null';
-
-
---
--- Name: COLUMN geo_v.adm_f_code; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.adm_f_code IS 'ident with the f_code for admin entries (ADM1-5), but based on adm1key-adm5key';
-
-
---
--- Name: COLUMN geo_v.admin1_5; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.admin1_5 IS 'array of the geonames codes for the country''s subdivisions, from 1st order (state in the US) to 5th order';
-
-
---
--- Name: COLUMN geo_v.a1_5name; Type: COMMENT; Schema: geo; Owner: -
---
-
-COMMENT ON COLUMN geo.geo_v.a1_5name IS 'array of the admin names in english for the country''s subdivisions, from 1st order (state in the US) to 5th order';
-
-
---
--- Name: over_maximum; Type: VIEW; Schema: fp_admin; Owner: -
---
-
-CREATE VIEW fp_admin.over_maximum AS
- WITH a AS (
-         SELECT n_1.member_id,
-            (n_1.name_type)::text AS type,
-            count(*) AS count,
-            m.maximum,
-            (count(*) - m.maximum) AS over_maximum
-           FROM (fp_admin.names n_1
-             JOIN fp_admin.max_catalog m ON (((m.table_name = 'names'::text) AND (m.type = (n_1.name_type)::text))))
-          GROUP BY n_1.member_id, n_1.name_type, m.maximum
-         HAVING (count(*) > m.maximum)
-        UNION ALL
-         SELECT n_1.member_id,
-            v.path[1] AS type,
-            count(*) AS count,
-            m.maximum,
-            (count(*) - m.maximum) AS over_maximum
-           FROM ((fp_admin.fieldsgenres_conn n_1
-             JOIN fp_admin.fieldsgenres_v v USING (name))
-             JOIN fp_admin.max_catalog m ON (((m.table_name = 'fieldsgenres_conn'::text) AND (m.type = v.path[1]))))
-          GROUP BY n_1.member_id, v.path[1], m.maximum
-         HAVING (count(*) > m.maximum)
-        UNION ALL
-         SELECT n_1.member_id,
-            'cities'::text AS type,
-            count(*) AS count,
-            m.maximum,
-            (count(*) - m.maximum) AS over_maximum
-           FROM (fp_admin.geo_conn n_1
-             JOIN fp_admin.max_catalog m ON (((m.table_name = 'geo_conn'::text) AND (m.type = 'all'::text))))
-          GROUP BY n_1.member_id, m.maximum
-         HAVING (count(*) > m.maximum)
-        ), b AS (
-         SELECT a_1.member_id,
-            sum(a_1.over_maximum) AS total_over_maximum
-           FROM a a_1
-          GROUP BY a_1.member_id
-        ), c AS (
-         SELECT names.member_id,
-            (names.name_type)::text AS type,
-            (names.name_type)::text AS sub_type,
-            names.rank,
-            COALESCE((names.name)::text, names.web_link_sm) AS name
-           FROM fp_admin.names
-        UNION ALL
-         SELECT n_1.member_id,
-            v.path[1] AS type,
-            COALESCE(s.sel_type, v.path[2]) AS sub_type,
-            n_1.rank,
-            n_1.name
-           FROM ((fp_admin.fieldsgenres_conn n_1
-             JOIN fp_admin.fieldsgenres_v v USING (name))
-             LEFT JOIN ( SELECT n_2.member_id,
-                    n_2.name,
-                    ('◎ '::text || n_2.name) AS sel_type
-                   FROM (fp_admin.fieldsgenres_conn n_2
-                     JOIN fp_admin.fieldsgenres_v USING (name))
-                  WHERE (n_2.name = fieldsgenres_v.path[2])) s ON (((s.member_id = n_1.member_id) AND (s.name = v.path[2]))))
-        UNION ALL
-         SELECT n_1.member_id,
-            'cities'::text AS type,
-            'cities'::text AS sub_type,
-            n_1.rank,
-            ((g.name || ' '::text) || g.country)
-           FROM (fp_admin.geo_conn n_1
-             JOIN geo.geo_v g ON ((g.geo_id = n_1.geo_id)))
-        )
- SELECT n.member_id,
-    n.display_name,
-    c.type,
-    c.sub_type,
-    string_agg(c.name, ', '::text ORDER BY c.rank) AS names,
-    a.count,
-    a.maximum,
-    a.over_maximum,
-    b.total_over_maximum
-   FROM (((c
-     JOIN a USING (member_id, type))
-     JOIN b USING (member_id))
-     JOIN ( SELECT names.member_id,
-            names.name AS display_name
-           FROM fp_admin.names
-          WHERE (names.name_type = 'display_name'::fp_admin.name_type)) n USING (member_id))
-  GROUP BY n.member_id, n.display_name, c.type, c.sub_type, a.count, a.maximum, a.over_maximum, b.total_over_maximum
-  ORDER BY b.total_over_maximum DESC, n.member_id, a.over_maximum DESC, c.type, c.sub_type;
-
-
---
--- Name: VIEW over_maximum; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON VIEW fp_admin.over_maximum IS 'report of members exceeding the maximum count of records defined in table fp_admin.max_catalog';
-
-
---
--- Name: COLUMN over_maximum.member_id; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.over_maximum.member_id IS 'the member''s id, primary key in table fp_admin.members';
-
-
---
--- Name: COLUMN over_maximum.display_name; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.over_maximum.display_name IS 'the member''s display_name - each member with a member_status has exactly 1 display_name';
-
-
---
--- Name: COLUMN over_maximum.type; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.over_maximum.type IS 'type of data where a maximum is defined: aliases, bands, booking contacts, affiliations, links, work fields, music genres, cities';
-
-
---
--- Name: COLUMN over_maximum.sub_type; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.over_maximum.sub_type IS 'ident with type, except work fields and music genres - if such a sub_type is selectable by members it''s preceded with a ''◎''';
-
-
---
--- Name: COLUMN over_maximum.names; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.over_maximum.names IS 'entries within the type/subtype being selected (music genres, work fields) or entered by the member';
-
-
---
--- Name: COLUMN over_maximum.count; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.over_maximum.count IS 'count of entries this member has within the type for which a maximum is defined';
-
-
---
--- Name: COLUMN over_maximum.maximum; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.over_maximum.maximum IS 'the maximum of allowed entries for this type, defined in fp_admin.max_catalog';
-
-
---
--- Name: COLUMN over_maximum.over_maximum; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.over_maximum.over_maximum IS 'count of entries exceeding the maximum of allowed entries for this type';
-
-
---
--- Name: COLUMN over_maximum.total_over_maximum; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.over_maximum.total_over_maximum IS 'sum of entries exceeding the maximum of allowed entries over all types - the primary descending sort';
-
-
---
 -- Name: podcast_embed; Type: TABLE; Schema: fp_admin; Owner: -
 --
 
@@ -6281,7 +5296,28 @@ CREATE TABLE geo.admin1_help (
 -- Name: TABLE admin1_help; Type: COMMENT; Schema: geo; Owner: -
 --
 
-COMMENT ON TABLE geo.admin1_help IS 'help table to find the 2 character iso 3166-2 admin1 codes + display info';
+COMMENT ON TABLE geo.admin1_help IS 'help table to translate the current geo.admin1 values to the 2 or 3 character iso 3166-2 admin1 codes + display info';
+
+
+--
+-- Name: COLUMN admin1_help.iso2; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.admin1_help.iso2 IS 'The ISO 3166-1 alpha-2 – two-letter country code';
+
+
+--
+-- Name: COLUMN admin1_help.country; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.admin1_help.country IS 'The country for the iso2 code';
+
+
+--
+-- Name: COLUMN admin1_help.admin1_len; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.admin1_help.admin1_len IS 'The length of the iso 3166-2 admin1 code per country';
 
 
 --
@@ -6289,6 +5325,383 @@ COMMENT ON TABLE geo.admin1_help IS 'help table to find the 2 character iso 3166
 --
 
 COMMENT ON COLUMN geo.admin1_help.comment IS 'comment starts with OK -> cities names can be displayed with iso 3166-2 admin1 codes as suffix';
+
+
+--
+-- Name: altnames; Type: TABLE; Schema: geo; Owner: -
+--
+
+CREATE TABLE geo.altnames (
+    altname_id integer NOT NULL,
+    geo_id integer NOT NULL,
+    lang_code character varying(7),
+    lang_script text,
+    altname text NOT NULL,
+    ispreferred boolean,
+    isshort boolean,
+    iscolloquial boolean,
+    ishistoric boolean,
+    from_period text,
+    to_period text
+);
+
+
+--
+-- Name: TABLE altnames; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON TABLE geo.altnames IS 'Alternate names with language codes and geo_id - from geonames.org';
+
+
+--
+-- Name: COLUMN altnames.altname_id; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.altnames.altname_id IS 'Primary key for the alternate name';
+
+
+--
+-- Name: COLUMN altnames.geo_id; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.altnames.geo_id IS 'Id of the city, village, ilsland, ... in table geo';
+
+
+--
+-- Name: COLUMN altnames.lang_code; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.altnames.lang_code IS 'iso 639 language code, 2 or 3 characters, or 4 to 7 character pseudo code (see table languages).
+supported language codes (for search terms in the femalepressure website) are
+- the six official languages of the UN + German: ar, zh, en, fr, ru, es, de (Arabic, Chinese, English, French, Russian, Spanish, German)
+- five useful pseudo codes: post - postal code, iata - 3 letter airport, abbr - abbreviation, link - to mostly wikipedia, wkdt - wikidata id';
+
+
+--
+-- Name: COLUMN altnames.lang_script; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.altnames.lang_script IS 'script part of lang_code, splitted off using hyphen, mostly an iso2 country code';
+
+
+--
+-- Name: COLUMN altnames.altname; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.altnames.altname IS 'alternate name or name variant';
+
+
+--
+-- Name: COLUMN altnames.ispreferred; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.altnames.ispreferred IS 'true if this alternate name is an official/preferred name';
+
+
+--
+-- Name: COLUMN altnames.isshort; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.altnames.isshort IS 'true if this is a short name like ''California'' for ''State of California''';
+
+
+--
+-- Name: COLUMN altnames.iscolloquial; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.altnames.iscolloquial IS 'true f this alternate name is a colloquial or slang term. Example: ''Big Apple'' for ''New York''';
+
+
+--
+-- Name: COLUMN altnames.ishistoric; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.altnames.ishistoric IS 'true if this alternate name is historic and was used in the past. Example ''Bombay'' for ''Mumbai''';
+
+
+--
+-- Name: COLUMN altnames.from_period; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.altnames.from_period IS 'from period when the name was used';
+
+
+--
+-- Name: COLUMN altnames.to_period; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.altnames.to_period IS 'to period when the name was used';
+
+
+--
+-- Name: altnames_en; Type: MATERIALIZED VIEW; Schema: geo; Owner: -
+--
+
+CREATE MATERIALIZED VIEW geo.altnames_en AS
+ SELECT DISTINCT ON (altnames.geo_id) altnames.geo_id,
+    altnames.altname,
+    altnames.altname_id,
+    altnames.lang_code,
+    altnames.ispreferred,
+    altnames.isshort
+   FROM geo.altnames
+  WHERE ((altnames.altname ~ '^[[:ascii:]ÄÖÜäöü]+$'::text) AND (((altnames.lang_code)::text = 'en'::text) OR (altnames.lang_code IS NULL)) AND (altnames.iscolloquial IS NULL) AND (altnames.ishistoric IS NULL))
+  ORDER BY altnames.geo_id, altnames.lang_code, altnames.ispreferred, altnames.isshort DESC, altnames.altname_id DESC
+  WITH NO DATA;
+
+
+--
+-- Name: MATERIALIZED VIEW altnames_en; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON MATERIALIZED VIEW geo.altnames_en IS 'The preferred name for geo items: The first item (ascii + ÄÖÜäöü only) from a list sorted by lang_code (en or null) asc, ispreferred asc, isshort desc, altname_id desc';
+
+
+--
+-- Name: continents; Type: TABLE; Schema: geo; Owner: -
+--
+
+CREATE TABLE geo.continents (
+    cont_code character(2) NOT NULL,
+    continent text NOT NULL,
+    geo_id integer NOT NULL
+);
+
+
+--
+-- Name: TABLE continents; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON TABLE geo.continents IS 'the continents - referenced in table countries. in geonames.org there is an additional listing of countries for each continent which is different from the reference in countries. E.g. Cyprus is in this listing part of Asia.';
+
+
+--
+-- Name: COLUMN continents.cont_code; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.continents.cont_code IS 'code for the continent. referenced in table countries';
+
+
+--
+-- Name: COLUMN continents.continent; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.continents.continent IS 'name of the continent';
+
+
+--
+-- Name: COLUMN continents.geo_id; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.continents.geo_id IS 'geo_id from geonames.org, does not reference table geo (no countries and continents in table geo)';
+
+
+--
+-- Name: countries; Type: TABLE; Schema: geo; Owner: -
+--
+
+CREATE TABLE geo.countries (
+    iso2 character(2) NOT NULL,
+    iso3 character(3) NOT NULL,
+    isonum character varying(3) NOT NULL,
+    fips character(2),
+    country text NOT NULL,
+    capital text,
+    area_km2 real NOT NULL,
+    population bigint NOT NULL,
+    cont_code character(2) NOT NULL,
+    tld text,
+    curr_code text,
+    curr_name text,
+    phone text,
+    post_code_format text,
+    post_code_regex text,
+    languages text[] NOT NULL,
+    geo_id integer NOT NULL,
+    neighbours character(2)[],
+    equivalentfipscode character(2),
+    dependent_on character(2)[],
+    flag character(2) GENERATED ALWAYS AS ((chr((ascii("left"((iso2)::text, 1)) + 127397)) || chr((ascii("right"((iso2)::text, 1)) + 127397)))) STORED
+);
+
+
+--
+-- Name: TABLE countries; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON TABLE geo.countries IS 'country information : iso codes, fips codes, languages, capital ,...
+beneath materialized view geo_v table countries is the only other table used  by the app';
+
+
+--
+-- Name: COLUMN countries.iso2; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.iso2 IS 'The countrycode XK temporarily stands for Kosvo:
+http://geonames.wordpress.com/2010/03/08/xk-country-code-for-kosovo/
+CS (Serbia and Montenegro) with geonameId = 8505033 no longer exists, but is needed for historic geonameIds.
+AN (the Netherlands Antilles) was dissolved on 10 October 2010, but is needed for historic geonameIds.';
+
+
+--
+-- Name: COLUMN countries.iso3; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.iso3 IS 'The ISO 3166-1 alpha-3 Three-letter country codes defined in ISO 3166-1
+to represent countries, dependent territories, and special areas of geographical interest.
+They allow a better visual association between the codes and the country names than the two-letter alpha-2 codes ';
+
+
+--
+-- Name: COLUMN countries.isonum; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.isonum IS 'The ISO 3166-1 Three-digit numeric code to identify countries.
+An advantage of numeric codes over alphabetic codes is script (writing system) independence.
+Another advantage is that when countries merge or split, they will get a new numeric code, while the alphabetic code stays in use for (a part of) that country. A persistent number is needed in datasets with historical country information.';
+
+
+--
+-- Name: COLUMN countries.fips; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.fips IS 'FIPS (Federal Information Processing Standards of the United States, withdrawn since 2008) country codes for Countries, Dependencies, Areas of Special Sovereignty';
+
+
+--
+-- Name: COLUMN countries.country; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.country IS 'Country (or territorry) name as specified in ISO 3166-1 alpha-2 codes in english';
+
+
+--
+-- Name: COLUMN countries.capital; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.capital IS 'The country''s capital';
+
+
+--
+-- Name: COLUMN countries.area_km2; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.area_km2 IS 'The country''s area in km²';
+
+
+--
+-- Name: COLUMN countries.population; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.population IS 'The country''s population';
+
+
+--
+-- Name: COLUMN countries.cont_code; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.cont_code IS 'The country''s continent, references table continents';
+
+
+--
+-- Name: COLUMN countries.tld; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.tld IS 'The country''s top level domain (including the leading dot)';
+
+
+--
+-- Name: COLUMN countries.curr_code; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.curr_code IS 'A number of territories are not included in ISO 4217, because their currencies
+are not per se an independent currency, but a variant of another currency. These currencies are:
+1. FO : Faroese krona (1:1 pegged to the Danish krone)
+2. GG : Guernsey pound (1:1 pegged to the pound sterling)
+3. JE : Jersey pound (1:1 pegged to the pound sterling)
+4. IM : Isle of Man pound (1:1 pegged to the pound sterling)
+5. TV : Tuvaluan dollar (1:1 pegged to the Australian dollar).
+6. CK : Cook Islands dollar (1:1 pegged to the New Zealand dollar).
+The following non-ISO codes are, however, sometimes used: GGP for the Guernsey pound,
+JEP for the Jersey pound and IMP for the Isle of Man pound (http://en.wikipedia.org/wiki/ISO_4217)
+A list of currency symbols is available here: http://forum.geonames.org/gforum/posts/list/437.page
+another list with fractional units is here: http://forum.geonames.org/gforum/posts/list/1961.page';
+
+
+--
+-- Name: COLUMN countries.curr_name; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.curr_name IS 'Name of the country''s currency';
+
+
+--
+-- Name: COLUMN countries.phone; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.phone IS 'The country''s international dialing code';
+
+
+--
+-- Name: COLUMN countries.post_code_format; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.post_code_format IS 'The country''s post code format - # for a digit, @ for a (capital) character';
+
+
+--
+-- Name: COLUMN countries.post_code_regex; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.post_code_regex IS 'A regular expression for the country''s post code';
+
+
+--
+-- Name: COLUMN countries.languages; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.languages IS 'Lists the languages spoken in a country ordered by the number of speakers.
+The language code is a ''locale'' where any two-letter primary-tag is an ISO-639 language abbreviation and any
+two-letter initial subtag is an ISO-3166 country code. Example: es-AR is the Spanish variant spoken in Argentina.';
+
+
+--
+-- Name: COLUMN countries.geo_id; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.geo_id IS 'geo_id from geonames.org, does not reference table geo (no countries and continents in geo)';
+
+
+--
+-- Name: COLUMN countries.neighbours; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.neighbours IS 'Array of iso2 country codes of the country''s neighbours';
+
+
+--
+-- Name: COLUMN countries.equivalentfipscode; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.equivalentfipscode IS 'Equivalents for the withdrawn fips code';
+
+
+--
+-- Name: COLUMN countries.dependent_on; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.dependent_on IS 'The controlling state if the country is a dependent area or territory.
+As array (for Antarctica), data derived from hierarchy.txt, type dependency';
+
+
+--
+-- Name: COLUMN countries.flag; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.countries.flag IS 'For every capital letter A-Z there is an equivalent regional indicator symbol 🇦-🇿.
+Unicode codepoint of A is 65 and of 🇦 127462. The difference of 127397 is consistent for all regional indicators.
+An emoji flag is constructed by the text rendering of your operating system using the concationation of
+the 2 regional indicators corresponding to the 2 capital characters of the iso2 country code.';
 
 
 --
@@ -6302,30 +5715,639 @@ CREATE TABLE geo.feature_classes (
 
 
 --
--- Name: hierarchy; Type: TABLE; Schema: geo; Owner: -
+-- Name: TABLE feature_classes; Type: COMMENT; Schema: geo; Owner: -
 --
 
-CREATE TABLE geo.hierarchy (
-    parent_id integer NOT NULL,
-    child_id integer NOT NULL,
-    type text NOT NULL
+COMMENT ON TABLE geo.feature_classes IS 'The main structure of the non hirachical geonames entries';
+
+
+--
+-- Name: COLUMN feature_classes.f_class; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.feature_classes.f_class IS 'capital letter, abbriviation of the feature class, referenced in table geo.
+View geo_v (all data for the app) contains only class P (populated places) and the islands from class T';
+
+
+--
+-- Name: COLUMN feature_classes.description; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.feature_classes.description IS 'a short description of the feature class';
+
+
+--
+-- Name: feature_codes; Type: TABLE; Schema: geo; Owner: -
+--
+
+CREATE TABLE geo.feature_codes (
+    f_class character(1) NOT NULL,
+    f_code character varying(5) NOT NULL,
+    feature text NOT NULL,
+    description text
 );
 
 
 --
--- Name: TABLE hierarchy; Type: COMMENT; Schema: geo; Owner: -
+-- Name: TABLE feature_codes; Type: COMMENT; Schema: geo; Owner: -
 --
 
-COMMENT ON TABLE geo.hierarchy IS 'Actually not included to schema geo. Download possible. Shows various types of hierarchies';
+COMMENT ON TABLE geo.feature_codes IS 'name and description for feature classes and their feature codes';
 
 
 --
--- Name: COLUMN hierarchy.type; Type: COMMENT; Schema: geo; Owner: -
+-- Name: COLUMN feature_codes.f_code; Type: COMMENT; Schema: geo; Owner: -
 --
 
-COMMENT ON COLUMN geo.hierarchy.type IS 'The type ''ADM'' stands for the admin hierarchy modeled by the admin1-5 codes. The other entries are entered with the user interface.
-The relation toponym-adm hierarchy is not included in the file, it can instead be built from the admincodes of the toponym.
--> Not useful, see analysis hierarchy_issues.txt by andreas. Probably ADM entries are possible over the userinterface as well.';
+COMMENT ON COLUMN geo.feature_codes.f_code IS 'abbriviation of the feature code with 2-5 capital letters, referenced in table geo';
+
+
+--
+-- Name: COLUMN feature_codes.feature; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.feature_codes.feature IS 'a short description of the feature code';
+
+
+--
+-- Name: COLUMN feature_codes.description; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.feature_codes.description IS 'long description of the feature code';
+
+
+--
+-- Name: geo; Type: TABLE; Schema: geo; Owner: -
+--
+
+CREATE TABLE geo.geo (
+    geo_id integer NOT NULL,
+    name text NOT NULL,
+    asciiname text,
+    latitude real NOT NULL,
+    longitude real NOT NULL,
+    f_class character(1) NOT NULL,
+    f_code character varying(5) NOT NULL,
+    iso2 character(2) NOT NULL,
+    iso2_alt character(2)[],
+    admin1 text,
+    admin2 text,
+    admin3 text,
+    admin4 text,
+    admin5 text,
+    population bigint NOT NULL,
+    elevation integer,
+    elevmodel integer,
+    timezone text,
+    moddate date NOT NULL,
+    adm1key text GENERATED ALWAYS AS (
+CASE
+    WHEN (admin1 ~ '[^0]'::text) THEN (((iso2)::text || '.'::text) || admin1)
+    ELSE NULL::text
+END) STORED,
+    adm2key text GENERATED ALWAYS AS (
+CASE
+    WHEN (admin2 ~ '[^0]'::text) THEN (((((iso2)::text || '.'::text) || regexp_replace(COALESCE(admin1, ''::text), '^0+$'::text, ''::text)) || '.'::text) || admin2)
+    ELSE NULL::text
+END) STORED,
+    adm3key text GENERATED ALWAYS AS (
+CASE
+    WHEN (admin3 ~ '[^0]'::text) THEN (((((((iso2)::text || '.'::text) || regexp_replace(COALESCE(admin1, ''::text), '^0+$'::text, ''::text)) || '.'::text) || regexp_replace(COALESCE(admin2, ''::text), '^0+$'::text, ''::text)) || '.'::text) || admin3)
+    ELSE NULL::text
+END) STORED,
+    adm4key text GENERATED ALWAYS AS (
+CASE
+    WHEN (admin4 ~ '[^0]'::text) THEN (((((((((iso2)::text || '.'::text) || regexp_replace(COALESCE(admin1, ''::text), '^0+$'::text, ''::text)) || '.'::text) || regexp_replace(COALESCE(admin2, ''::text), '^0+$'::text, ''::text)) || '.'::text) || regexp_replace(COALESCE(admin3, ''::text), '^0+$'::text, ''::text)) || '.'::text) || admin4)
+    ELSE NULL::text
+END) STORED,
+    adm5key text GENERATED ALWAYS AS (
+CASE
+    WHEN (admin5 ~ '[^0]'::text) THEN (((((((((((iso2)::text || '.'::text) || regexp_replace(COALESCE(admin1, ''::text), '^0+$'::text, ''::text)) || '.'::text) || regexp_replace(COALESCE(admin2, ''::text), '^0+$'::text, ''::text)) || '.'::text) || regexp_replace(COALESCE(admin3, ''::text), '^0+$'::text, ''::text)) || '.'::text) || regexp_replace(COALESCE(admin4, ''::text), '^0+$'::text, ''::text)) || '.'::text) || admin5)
+    ELSE NULL::text
+END) STORED,
+    adm_f_code text GENERATED ALWAYS AS (
+CASE
+    WHEN (admin5 ~ '[^0]'::text) THEN 'ADM5'::text
+    WHEN (admin4 ~ '[^0]'::text) THEN 'ADM4'::text
+    WHEN (admin3 ~ '[^0]'::text) THEN 'ADM3'::text
+    WHEN (admin2 ~ '[^0]'::text) THEN 'ADM2'::text
+    WHEN (admin1 ~ '[^0]'::text) THEN 'ADM1'::text
+    ELSE NULL::text
+END) STORED,
+    CONSTRAINT geo_admin1_check CHECK ((admin1 !~ '^ |\.| $'::text)),
+    CONSTRAINT geo_admin2_check CHECK ((admin2 !~ '^ |\.| $'::text)),
+    CONSTRAINT geo_admin3_check CHECK ((admin3 !~ '^ |\.| $'::text)),
+    CONSTRAINT geo_admin4_check CHECK ((admin4 !~ '^ |\.| $'::text)),
+    CONSTRAINT geo_admin5_check CHECK ((admin5 !~ '^ |\.| $'::text))
+);
+
+
+--
+-- Name: TABLE geo; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON TABLE geo.geo IS 'amended data from geonames.org - for detail which data are retrieved see geo.lastupdate.sed_explain where tablename = ''geo.geo''';
+
+
+--
+-- Name: COLUMN geo.geo_id; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.geo_id IS 'id of record in geonames database';
+
+
+--
+-- Name: COLUMN geo.name; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.name IS 'name of geographical point';
+
+
+--
+-- Name: COLUMN geo.asciiname; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.asciiname IS 'name in ascii characters';
+
+
+--
+-- Name: COLUMN geo.latitude; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.latitude IS 'latitude in decimal degrees (wgs84 - World Geodetic System 1984)';
+
+
+--
+-- Name: COLUMN geo.longitude; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.longitude IS 'longitude in decimal degrees (wgs84 - World Geodetic System 1984)';
+
+
+--
+-- Name: COLUMN geo.f_class; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.f_class IS 'feature class - see feature_classes (for non hierarchy records only A and P imported)';
+
+
+--
+-- Name: COLUMN geo.f_code; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.f_code IS 'feature code, maybe null - see table feature_codes';
+
+
+--
+-- Name: COLUMN geo.iso2; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.iso2 IS 'ISO-3166 2-letter country code, see table countries, not null for f_class P';
+
+
+--
+-- Name: COLUMN geo.iso2_alt; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.iso2_alt IS 'array of alternate ISO-3166 2-letter country codes (in load file comma separated)';
+
+
+--
+-- Name: COLUMN geo.admin1; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.admin1 IS 'together with iso2 code for 1st level admin division (states in the US)';
+
+
+--
+-- Name: COLUMN geo.admin2; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.admin2 IS 'code for the 2nd administrative division, a county in the US';
+
+
+--
+-- Name: COLUMN geo.admin3; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.admin3 IS 'code for the 3rd level administrative division';
+
+
+--
+-- Name: COLUMN geo.admin4; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.admin4 IS 'code for the 4th level administrative division';
+
+
+--
+-- Name: COLUMN geo.admin5; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.admin5 IS 'code for the 5th level administrative division, imported from adminCodes5.txt';
+
+
+--
+-- Name: COLUMN geo.population; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.population IS 'population of this location. 0 if not set or unknown or, maybe actually 0';
+
+
+--
+-- Name: COLUMN geo.elevation; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.elevation IS 'elevation in meters';
+
+
+--
+-- Name: COLUMN geo.elevmodel; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.elevmodel IS 'digital elevation model, srtm3 or gtopo30, average elevation of 3''''x3'''' (ca 90mx90m)
+or 30''''x30'''' (ca 900mx900m) area in meters. srtm processed by cgiar/ciat.';
+
+
+--
+-- Name: COLUMN geo.timezone; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.timezone IS 'the IANA timezone id, see table timezones, not null for f_class P';
+
+
+--
+-- Name: COLUMN geo.moddate; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.moddate IS 'date of last modification';
+
+
+--
+-- Name: COLUMN geo.adm1key; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.adm1key IS 'calculated field to find names for admin divisions: iso2 + modified admin1 code (null if only zeros), concatenated with a dot, no dots on start or end';
+
+
+--
+-- Name: COLUMN geo.adm2key; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.adm2key IS 'calculated field to find names for admin divisions: iso2 + modified admin1-2 code (null if only zeros), concatenated with a dot, no dots on start or end';
+
+
+--
+-- Name: COLUMN geo.adm3key; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.adm3key IS 'calculated field to find names for admin divisions: iso2 + modified admin1-3 code (null if only zeros), concatenated with a dot, no dots on start or end';
+
+
+--
+-- Name: COLUMN geo.adm4key; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.adm4key IS 'calculated field to find names for admin divisions: iso2 + modified admin1-4 code (null if only zeros), concatenated with a dot, no dots on start or end';
+
+
+--
+-- Name: COLUMN geo.adm5key; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.adm5key IS 'calculated field to find names for admin divisions: iso2 + modified admin1-5 code (null if only zeros), concatenated with a dot, no dots on start or end';
+
+
+--
+-- Name: COLUMN geo.adm_f_code; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo.adm_f_code IS 'calculated field to find names for admin divisions: the f_code (ADM1-5) in f_class A (administrative divisions) - derived from the highest modified admin1-5 code';
+
+
+--
+-- Name: geo_v; Type: MATERIALIZED VIEW; Schema: geo; Owner: -
+--
+
+CREATE MATERIALIZED VIEW geo.geo_v AS
+ WITH a1 AS (
+         SELECT g.adm1key,
+            lower(COALESCE(a.altname, g.name)) AS a1_name,
+                CASE
+                    WHEN ((g.iso2 = 'US'::bpchar) AND ((g.f_code)::text <> 'PPLC'::text)) THEN substr(g.adm1key, 4)
+                    WHEN (g.iso2 = 'CA'::bpchar) THEN ac.altname
+                    ELSE NULL::text
+                END AS iso2admin1,
+            1 AS a1_ind
+           FROM ((geo.geo g
+             LEFT JOIN geo.altnames_en a USING (geo_id))
+             LEFT JOIN geo.altnames ac ON (((ac.geo_id = g.geo_id) AND ((ac.lang_code)::text = 'abbr'::text) AND (length(ac.altname) = 2) AND (g.adm1key ~~ 'CA%'::text))))
+          WHERE ((g.f_class = 'A'::bpchar) AND (g.adm_f_code = 'ADM1'::text) AND ((g.f_code)::text = 'ADM1'::text))
+        ), a2 AS (
+         SELECT g.adm2key,
+            lower(COALESCE(a.altname, g.name)) AS a2_name,
+            2 AS a2_ind
+           FROM (geo.geo g
+             LEFT JOIN geo.altnames_en a USING (geo_id))
+          WHERE ((g.f_class = 'A'::bpchar) AND (g.adm_f_code = 'ADM2'::text) AND ((g.f_code)::text = 'ADM2'::text))
+        ), a3 AS (
+         SELECT g.adm3key,
+            lower(COALESCE(a.altname, g.name)) AS a3_name,
+            3 AS a3_ind
+           FROM (geo.geo g
+             LEFT JOIN geo.altnames_en a USING (geo_id))
+          WHERE ((g.f_class = 'A'::bpchar) AND (g.adm_f_code = 'ADM3'::text) AND ((g.f_code)::text = 'ADM3'::text))
+        ), a4 AS (
+         SELECT g.adm4key,
+            lower(COALESCE(a.altname, g.name)) AS a4_name,
+            4 AS a4_ind
+           FROM (geo.geo g
+             LEFT JOIN geo.altnames_en a USING (geo_id))
+          WHERE ((g.f_class = 'A'::bpchar) AND (g.adm_f_code = 'ADM4'::text) AND ((g.f_code)::text = 'ADM4'::text))
+        ), a5 AS (
+         SELECT g.adm5key,
+            lower(COALESCE(a.altname, g.name)) AS a5_name,
+            5 AS a5_ind
+           FROM (geo.geo g
+             LEFT JOIN geo.altnames_en a USING (geo_id))
+          WHERE ((g.f_class = 'A'::bpchar) AND (g.adm_f_code = 'ADM5'::text) AND ((g.f_code)::text = 'ADM5'::text))
+        ), c AS (
+         SELECT g.geo_id,
+            lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1))) AS name,
+            fp_admin.lt_unaccent(COALESCE(a.altname, g.name)) AS search_name,
+            g.population,
+            g.f_class,
+            g.f_code,
+            g.latitude,
+            g.longitude,
+            g.iso2,
+            ARRAY[g.admin1, g.admin2, g.admin3, g.admin4, g.admin5] AS admin1_5,
+            ARRAY[a1.adm1key, a2.adm2key, a3.adm3key, a4.adm4key, a5.adm5key] AS adm1_5key,
+            GREATEST(a1.a1_ind, a2.a2_ind, a3.a3_ind, a4.a4_ind, a5.a5_ind) AS adm_maxind,
+            g.adm_f_code,
+            ARRAY[a1.a1_name, a2.a2_name, a3.a3_name, a4.a4_name, a5.a5_name] AS a1_5name,
+            count(g.iso2) OVER (PARTITION BY g.iso2, (lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1))))) AS iso2_cnt,
+            ARRAY[count(a1.adm1key) OVER (PARTITION BY g.iso2, a1.adm1key, (lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1))))), count(a2.adm2key) OVER (PARTITION BY g.iso2, a1.adm1key, a2.adm2key, (lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1))))), count(a3.adm3key) OVER (PARTITION BY g.iso2, a1.adm1key, a2.adm2key, a3.adm3key, (lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1))))), count(a4.adm4key) OVER (PARTITION BY g.iso2, a1.adm1key, a2.adm2key, a3.adm3key, a4.adm4key, (lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1))))), count(a5.adm5key) OVER (PARTITION BY g.iso2, a1.adm1key, a2.adm2key, a3.adm3key, a4.adm4key, a5.adm5key, (lower(concat(COALESCE(a.altname, g.name), (', '::text || a1.iso2admin1)))))] AS a1_5cnt
+           FROM ((((((geo.geo g
+             LEFT JOIN geo.altnames_en a ON ((a.geo_id = g.geo_id)))
+             LEFT JOIN a1 ON ((a1.adm1key = g.adm1key)))
+             LEFT JOIN a2 ON ((a2.adm2key = g.adm2key)))
+             LEFT JOIN a3 ON ((a3.adm3key = g.adm3key)))
+             LEFT JOIN a4 ON ((a4.adm4key = g.adm4key)))
+             LEFT JOIN a5 ON ((a5.adm5key = g.adm5key)))
+          WHERE (g.f_class > 'A'::bpchar)
+        ), s AS (
+         SELECT c_1.geo_id,
+                CASE
+                    WHEN (c_1.iso2 = ANY ('{US,CA}'::bpchar[])) THEN
+                    CASE
+                        WHEN (1 < ANY (c_1.a1_5cnt)) THEN
+                        CASE
+                            WHEN (fp_admin.lt_unaccent(c_1.a1_5name[c_1.adm_maxind]) ~~ ('%'::text || c_1.search_name)) THEN
+                            CASE
+                                WHEN ((c_1.adm_maxind = 1) OR (array_length(array_remove(c_1.a1_5name[2:5], NULL::text), 1) = 1)) THEN NULL::text
+                                ELSE array_to_string(trim_array(array_remove(c_1.a1_5name[2:5], NULL::text), 1), ', '::text)
+                            END
+                            WHEN (array_length(array_remove(c_1.a1_5name[2:5], NULL::text), 1) <= 3) THEN array_to_string(c_1.a1_5name[2:5], ', '::text)
+                            ELSE array_to_string((c_1.a1_5name[2:3] || c_1.a1_5name[5]), ', '::text)
+                        END
+                        ELSE NULL::text
+                    END
+                    ELSE
+                    CASE
+                        WHEN (((1 < c_1.iso2_cnt) OR (1 < ANY (c_1.a1_5cnt))) AND (c_1.adm_maxind IS NOT NULL)) THEN
+                        CASE
+                            WHEN (fp_admin.lt_unaccent(c_1.a1_5name[c_1.adm_maxind]) ~~ ('%'::text || c_1.search_name)) THEN
+                            CASE
+                                WHEN ((c_1.adm_maxind = 1) OR (array_length(array_remove(c_1.a1_5name, NULL::text), 1) = 1)) THEN NULL::text
+                                WHEN (array_length(trim_array(array_remove(c_1.a1_5name, NULL::text), 1), 1) <= 3) THEN array_to_string(trim_array(array_remove(c_1.a1_5name, NULL::text), 1), ', '::text)
+                                ELSE array_to_string(((trim_array(array_remove(c_1.a1_5name, NULL::text), 1))[1:2] || (trim_array(array_remove(c_1.a1_5name, NULL::text), 1))[4]), ', '::text)
+                            END
+                            WHEN (array_length(array_remove(c_1.a1_5name, NULL::text), 1) <= 3) THEN array_to_string(c_1.a1_5name, ', '::text)
+                            ELSE array_to_string((c_1.a1_5name[1:2] || c_1.a1_5name[c_1.adm_maxind]), ', '::text)
+                        END
+                        ELSE NULL::text
+                    END
+                END AS state_admin
+           FROM c c_1
+        )
+ SELECT c.geo_id,
+    c.name,
+    c.search_name,
+    lower(cn.country) AS country,
+    s.state_admin,
+    row_number() OVER (PARTITION BY c.name, (lower(cn.country)), s.state_admin ORDER BY c.population DESC, c.f_class, c.geo_id DESC) AS duplicate_rank,
+    t.cont_code,
+    lower(t.continent) AS continent,
+    c.population,
+    c.f_class,
+    c.f_code,
+    f.feature,
+    cn.flag,
+    c.latitude,
+    c.longitude,
+    ((((((('https://www.openstreetmap.org/?mlat='::text || c.latitude) || '&mlon='::text) || c.longitude) || '#map=10/'::text) || c.latitude) || '/'::text) || c.longitude) AS osm_link,
+    c.iso2,
+    c.adm1_5key,
+    c.adm_maxind,
+    c.iso2_cnt,
+    c.a1_5cnt,
+    c.adm_f_code,
+    c.admin1_5,
+    c.a1_5name
+   FROM ((((c
+     JOIN s ON ((s.geo_id = c.geo_id)))
+     JOIN geo.countries cn ON ((cn.iso2 = c.iso2)))
+     JOIN geo.continents t ON ((t.cont_code = cn.cont_code)))
+     JOIN geo.feature_codes f ON (((f.f_code)::text = (c.f_code)::text)))
+  WITH NO DATA;
+
+
+--
+-- Name: MATERIALIZED VIEW geo_v; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON MATERIALIZED VIEW geo.geo_v IS 'geonames geo data for easy display of the geo items. does not contain administrative divisions! - the most necessary divisions are in the field state_admin. uses view altnames_en to provide names in english';
+
+
+--
+-- Name: COLUMN geo_v.geo_id; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.geo_id IS 'id of record in geonames database';
+
+
+--
+-- Name: COLUMN geo_v.name; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.name IS 'name of geographical point in lower case, including iso2 state code for US and Canada';
+
+
+--
+-- Name: COLUMN geo_v.search_name; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.search_name IS 'unaccented lower case name without iso2 state code, has it''s own index';
+
+
+--
+-- Name: COLUMN geo_v.country; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.country IS 'name of the country in lower case. items without a country, e.g. no man''s land, are not part of the fp data subset';
+
+
+--
+-- Name: COLUMN geo_v.state_admin; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.state_admin IS 'field to reduce the ambiguity of city names. Only set if name + country is ambigous, 3 names are set at most, if the ambiguity persists:
+	US and Canada - 1) lower case name of the 2nd order subdivision within the country (county), due to the city''s state code
+	US and Canada - 2) lower case name of the 3rd order subdivision within the country
+	US and Canada - 3) the finest granularity available, i.e. the 5th or, if 5th not available, the 4th order subdivision within the country
+	other countries - 1) lower case name of the 1st order subdivision within the country (state in the US)
+	other countries - 2) lower case name of the 2nd order subdivision within the country (county in the US)
+	other countries - 3) the finest granularity available, i.e. the 5th down to the 3rd order subdivision within the country, depending on availability.
+	general rule for all state_admin: if the last item (highest granularity) contains the search_name, it''s omitted and eventually replaced by the next lower item.
+	-> still ambigous cities should be made unique in the respective queries by sort (population desc, f_class asc) and using DISTINCT ON (name, country, state_admin)';
+
+
+--
+-- Name: COLUMN geo_v.duplicate_rank; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.duplicate_rank IS 'rank of duplicates by priority. the geo_id with the highest priority gets rank 1. duplicates are cities with the same name, country and state_admin. priority sort is population desc, f_class, geo_id desc';
+
+
+--
+-- Name: COLUMN geo_v.cont_code; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.cont_code IS 'for easy use in queries, from table continents';
+
+
+--
+-- Name: COLUMN geo_v.continent; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.continent IS 'the country''s lower case continent (not the other way round - from the continent perspective cyprus would be in asia, not europe 🧐';
+
+
+--
+-- Name: COLUMN geo_v.population; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.population IS 'provided by geonames community. 0 is either correct or equivalent for null';
+
+
+--
+-- Name: COLUMN geo_v.f_class; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.f_class IS 'feature class - see geo.feature_classes (only A and P imported)';
+
+
+--
+-- Name: COLUMN geo_v.f_code; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.f_code IS 'feature code, maybe null - see table geo.feature_codes';
+
+
+--
+-- Name: COLUMN geo_v.feature; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.feature IS 'name of the feature code';
+
+
+--
+-- Name: COLUMN geo_v.flag; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.flag IS 'the country''s flag, generated from iso2 - see ddl of geo.countries';
+
+
+--
+-- Name: COLUMN geo_v.latitude; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.latitude IS 'latitude in decimal degrees (wgs84 - World Geodetic System 1984)';
+
+
+--
+-- Name: COLUMN geo_v.longitude; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.longitude IS 'longitude in decimal degrees (wgs84 - World Geodetic System 1984)';
+
+
+--
+-- Name: COLUMN geo_v.osm_link; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.osm_link IS 'link to the location of the geographical point in openstreetmap, with marker and zoom factor 10 - between city and state.
+	the following google maps link is a hack to get the zoom level working - see https://stackoverflow.com/questions/32806084/google-map-zoom-parameter-in-url-not-working
+	zoom level  1: World, 5: Landmass/continent, 10: City, 15: Streets, 20: Buildings
+	google maps format for a location link with marker and zoom level 10: https://maps.google.com/?q=48.20849%2C16.37208&ll=48.20849%2C16.37208&z=10
+	in fact I prefer osm (openstreetmap) to google maps. openstreetmap format for a location link with marker and zoom level 10: see any osm_link';
+
+
+--
+-- Name: COLUMN geo_v.iso2; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.iso2 IS 'ISO-3166 2-letter country code, see table countries, not null for all records retrieved from geonames';
+
+
+--
+-- Name: COLUMN geo_v.adm1_5key; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.adm1_5key IS 'array of keys to the country''s subdivisions, from 1st order (state in the US) to 5th order - derived from iso2 + admin1_5';
+
+
+--
+-- Name: COLUMN geo_v.adm_maxind; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.adm_maxind IS 'index of the last not null item in the adm1_5key array';
+
+
+--
+-- Name: COLUMN geo_v.iso2_cnt; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.iso2_cnt IS 'count of cities with the same name within the country';
+
+
+--
+-- Name: COLUMN geo_v.a1_5cnt; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.a1_5cnt IS 'array of counts of cities with the same name within the country''s 1st (state in the US) to 5th order subdivision, all values not null';
+
+
+--
+-- Name: COLUMN geo_v.adm_f_code; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.adm_f_code IS 'ident with the f_code for admin entries (ADM1-5), but based on adm1key-adm5key';
+
+
+--
+-- Name: COLUMN geo_v.admin1_5; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.admin1_5 IS 'array of the geonames codes for the country''s subdivisions, from 1st order (state in the US) to 5th order';
+
+
+--
+-- Name: COLUMN geo_v.a1_5name; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.geo_v.a1_5name IS 'array of the admin names in english for the country''s subdivisions, from 1st order (state in the US) to 5th order';
 
 
 --
@@ -6342,18 +6364,24 @@ CREATE TABLE geo.languages (
 
 
 --
+-- Name: TABLE languages; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON TABLE geo.languages IS 'languages and pseudo codes (e.g. post for postal codes or iata for airport codes), referenced in table altnames';
+
+
+--
 -- Name: COLUMN languages.lang3; Type: COMMENT; Schema: geo; Owner: -
 --
 
-COMMENT ON COLUMN geo.languages.lang3 IS 'ISO 639-3 3-letter lang. codes + 4-7 letter pseudo codes for altnames, e.g. post, link';
+COMMENT ON COLUMN geo.languages.lang3 IS 'ISO 639-3 3-letter lang. codes + 4-7 letter pseudo codes for altnames, e.g. post, iata, link';
 
 
 --
 -- Name: COLUMN languages.lang2; Type: COMMENT; Schema: geo; Owner: -
 --
 
-COMMENT ON COLUMN geo.languages.lang2 IS 'ISO 639-2 3-letter lang. codes. when 2 639-2 codes, the bibliographic (derived from the English name)
-has an * and the terminological is ident with ISO 639-3 and resembles the ISO 639-1 code';
+COMMENT ON COLUMN geo.languages.lang2 IS 'ISO 639-2 3-letter lang. codes. when 2 639-2 codes, the bibliographic (derived from the English name) has an * and the terminological is ident with ISO 639-3 and resembles the ISO 639-1 code';
 
 
 --
@@ -6384,6 +6412,20 @@ CREATE TABLE geo.lastupdate (
 --
 
 COMMENT ON TABLE geo.lastupdate IS 'catalog showing the last run of update for each imported table';
+
+
+--
+-- Name: COLUMN lastupdate.schemaname; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.lastupdate.schemaname IS 'The table''s schema';
+
+
+--
+-- Name: COLUMN lastupdate.tablename; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.lastupdate.tablename IS 'The table''s name';
 
 
 --
@@ -6443,6 +6485,29 @@ CREATE TABLE geo.timezones (
     dst_offset real NOT NULL,
     raw_offset real NOT NULL
 );
+
+
+--
+-- Name: TABLE timezones; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON TABLE geo.timezones IS 'Table for the IANA timezones, with iso2 country codes';
+
+
+--
+-- Name: COLUMN timezones.iso2; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.timezones.iso2 IS 'The ISO 3166-1 alpha-2 – two-letter country code';
+
+
+--
+-- Name: COLUMN timezones.timezone; Type: COMMENT; Schema: geo; Owner: -
+--
+
+COMMENT ON COLUMN geo.timezones.timezone IS 'The IANA timezone id (also known as a TZ identifier or tzdata name): a standardized, region-based format maintained by the Internet Assigned Numbers Authority (IANA) to uniquely identify a time zone.
+Pattern: Continent/City or Area/Location (e.g., Europe/Vienna, America/New_York, Asia/Tokyo).
+Naming Convention: They are usually named after the largest city or a representative region within that time zone.';
 
 
 --
@@ -6846,14 +6911,6 @@ ALTER TABLE ONLY geo.feature_codes
 
 ALTER TABLE ONLY geo.geo
     ADD CONSTRAINT geo_pkey PRIMARY KEY (geo_id);
-
-
---
--- Name: hierarchy hierarchy_pkey; Type: CONSTRAINT; Schema: geo; Owner: -
---
-
-ALTER TABLE ONLY geo.hierarchy
-    ADD CONSTRAINT hierarchy_pkey PRIMARY KEY (parent_id, child_id, type);
 
 
 --
