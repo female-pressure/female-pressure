@@ -185,6 +185,31 @@ dbTests("member link check", () => {
       ).toEqual(both)
     })
 
+    it("leaves out a link only an approved member carries", async () => {
+      const [approved] = await db.runQuery<{ member_id: number }>(
+        `SELECT member_id FROM members WHERE member_status = 'approved' LIMIT 1`
+      )
+      expect(approved).toBeDefined()
+      const link = `${base}/approved`
+      await db.runQuery(
+        `INSERT INTO names (member_id, name_type, rank, web_link)
+         SELECT $1, 'link', COALESCE(max(rank), 0) + 1, $2 FROM names
+          WHERE member_id = $1 AND name_type = 'link'`,
+        [approved.member_id, link]
+      )
+      await db.runQuery(
+        `INSERT INTO sourcelinks (link, table_name, fld_name, cnt)
+         VALUES ($1, 'names', 'web_link', 1)`,
+        [link]
+      )
+      await db.runQuery(
+        `INSERT INTO linkchecks (link, result, status, check_ts, check_from, since)
+         VALUES ($1, 'broken', 404, now() - interval '1 hour', 'server', current_date)`,
+        [link]
+      )
+      expect(await row(link)).toBeUndefined()
+    })
+
     it("lists a member whose links are all broken as unreachable", async () => {
       const link = await place("unreachable", {
         members: [regular.member_id],

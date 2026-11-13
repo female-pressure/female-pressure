@@ -243,7 +243,7 @@ const LEGENDS: Record<
     ),
     notes: [
       "the member. opens the profile",
-      "her status, when it is deceased, admin only or applicant",
+      "her status, when it is deceased or admin only",
       "for superadmins",
       "none of her web links works. a link counts as working when it is ok or not checked yet",
       "her broken links, of any field type",

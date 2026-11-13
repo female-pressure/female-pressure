@@ -58,7 +58,6 @@ const NAME_TYPE_LABELS: Record<string, string> = {
 const STATUS_LABELS: Record<string, string> = {
   deceased_member: "deceased",
   admin_only: "admin only",
-  applicant: "applicant",
 }
 
 // the admin view: /p/ 404s for admin_only members on purpose

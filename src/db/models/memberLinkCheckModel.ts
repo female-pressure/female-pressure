@@ -115,6 +115,13 @@ interface MemberLinkCheckSummary {
   unreachable: number
 }
 
+// applicants and approved members have no account and no public profile yet:
+// their links are checked, but left out of these pages
+const LISTED_MEMBER_SQL = (memberId: string) => `
+    EXISTS (SELECT FROM members m
+             WHERE m.member_id = ${memberId}
+               AND m.member_status > 'approved')`
+
 // aggregated once, not per row: names has no index starting with web_link, and
 // per-row lookups took ~2 s against ~60 ms (measured on a full-size sample)
 const MEMBER_CTES = `
@@ -129,6 +136,7 @@ WITH member_links AS (
     LEFT JOIN linkchecks l
       ON l.link = n.web_link
    WHERE n.name_type = 'link'
+     AND ${LISTED_MEMBER_SQL("n.member_id")}
 ),
 member_working AS (
   SELECT member_id,
@@ -161,6 +169,7 @@ holders AS (
      AND ml.web_link = n.web_link
      AND n.name_type = 'link'
    WHERE n.web_link IS NOT NULL
+     AND m.member_status > 'approved'
    GROUP BY n.web_link
 )`
 
@@ -178,7 +187,12 @@ const MEMBER_LINK_CHECK_FROM = `
          SELECT FROM sourcelinks s
           WHERE s.link = l.link
             AND s.table_name = 'names'
-            AND s.fld_name = 'web_link')`
+            AND s.fld_name = 'web_link')
+   AND (cur.items IS NOT NULL
+        OR NOT EXISTS (
+             SELECT FROM names n
+              WHERE n.web_link = l.link
+                AND NOT ${LISTED_MEMBER_SQL("n.member_id")}))`
 
 const IN_SOURCE_SQL = `(cur.items IS NOT NULL)`
 
@@ -445,6 +459,7 @@ WITH member_link_rows AS (
     LEFT JOIN httpcodes h
       ON h.status = l.status
    WHERE n.web_link IS NOT NULL
+     AND ${LISTED_MEMBER_SQL("n.member_id")}
 ),
 member_flags AS (
   SELECT member_id,
