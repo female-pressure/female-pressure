@@ -104,6 +104,7 @@ deploy() {
     then
         [ -z "$app_changed" ] || maintenance-on
         apply-changes
+        run-files
         check-schema
     fi
 
@@ -188,7 +189,7 @@ clean-stage() {
 # all pending scripts in one transaction, each followed by its db_deployments
 # row; scripts and output (deploy_<date>_<hhmm>.log) stay in changes_dir
 apply-changes() {
-    local f name args='' log_file
+    local f name args=''
     log_file="deploy_$(date +%F_%H%M).log"
     log "apply the change scripts"
 
@@ -202,6 +203,24 @@ apply-changes() {
     done <<< "$pending"
     run-remote "cd $changes_dir && . $remote_config_dir/env && psql -v ON_ERROR_STOP=1 --single-transaction$args > $log_file 2>&1; status=\$?; cat $log_file; exit \$status"
     scripts_applied=1
+}
+
+# rounds with server files: db/change/<dir>/ (files.sh, files/) goes to
+# changes_dir/<dir>/ and files.sh runs there, after the scripts are committed;
+# its output is added to the deploy log
+run-files() {
+    local f round
+    while read -r f
+    do
+        [ -n "$f" ] || continue
+        round=${f##*/}
+        round=${round:0:15}
+        [ -f "db/change/$round/files.sh" ] || continue
+        transfer-dir "db/change/$round" "$changes_dir/$round"
+        log "run files.sh of $round"
+        run-remote "cd $changes_dir/$round && bash -e files.sh > files.log 2>&1; status=\$?; cat files.log; cat files.log >> $changes_dir/$log_file; exit \$status" \
+            || error "files.sh of $round failed: the change scripts are applied, finish the file changes by hand (output in $changes_dir/$round/files.log)"
+    done <<< "$pending"
 }
 
 

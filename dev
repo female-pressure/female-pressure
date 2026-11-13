@@ -129,7 +129,8 @@ Commands:
               the newest local dump, else the newest on the server
               With "stage" [<hand-over directory>]: a round of a database change,
               the newest by default; dumps it and its schema on stage if needed
-              (freezes the round), loads it, puts its script into db/change/
+              (freezes the round), loads it, puts its script into db/change/,
+              and its files.sh and files/ (server files) into db/change/<dir>/
               Requires ssh access to the production server
     start     Start containers
     stop      Stop containers
@@ -162,7 +163,7 @@ Commands:
               ./dev seed stage); comments ignored. If it passes, exports
               db-source/ from fp_rehearse
     cleanup   After a deploy: delete what the rounds production has applied leave
-              behind (db/stage/<dir>/, their scripts in db/change/, hand-over
+              behind (db/stage/<dir>/, their scripts and folders in db/change/, hand-over
               directories the deploy left on stage) and the rehearsal
               (db/rehearse/, fp_rehearse); lists it and asks first
     test-db   Recreate fp_test from db/schema.sql + db/seed/, refresh the
@@ -242,7 +243,7 @@ seed() {
 # puts the round's script into db/change/
 seed_stage() {
     require_production_env
-    local handover=$1 remote local_dir scripts script dump answer target
+    local handover=$1 remote local_dir scripts script dump answer target files_sh='' files_dir=''
     if [ -z "$handover" ]
     then
         handover=$(run_remote "find $stage_handover_dir -mindepth 1 -maxdepth 1 -type d -name '$round_glob'" | sort | tail -n 1)
@@ -261,6 +262,15 @@ seed_stage() {
     fi
     script=$scripts
     target="db/change/${handover}_${script%.*}.sql"
+
+    # optional server files that go with the round: files.sh, and files/ for it
+    run_remote "test -f $remote/files.sh" && files_sh=1
+    run_remote "test -d $remote/files" && files_dir=1
+    if [ -n "$files_dir" ] && [ -z "$files_sh" ]
+    then
+        error "$remote on the server has files/ but no files.sh"
+        exit "$ERROR"
+    fi
 
     dump=$(run_remote "cd $remote && ls -1 $handover.fp_db_s.sql* 2>/dev/null" | head -n 1 || true)
     if [ -z "$dump" ]
@@ -288,6 +298,18 @@ seed_stage() {
         error "$target differs from the frozen script ~/$remote/$script"
         exit "$ERROR"
     fi
+    rm -rf "$local_dir/round"
+    if [ -n "$files_sh" ]
+    then
+        mkdir -p "$local_dir/round"
+        scp -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":"$remote/files.sh" "$local_dir/round/"
+        [ -z "$files_dir" ] || scp -r -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":"$remote/files" "$local_dir/round/"
+    fi
+    if [ -d "db/change/$handover" ] && ! diff -rq "$local_dir/round" "db/change/$handover" > /dev/null 2>&1
+    then
+        error "db/change/$handover/ differs from files.sh and files/ in ~/$remote"
+        exit "$ERROR"
+    fi
     check_not_applied
 
     if [ ! -f "$local_dir/${dump%.gz}" ]
@@ -300,6 +322,12 @@ seed_stage() {
     load_dump "$local_dir/${dump%.gz}"
     cp "$local_dir/$script" "$target"
     info "Round $handover loaded, script in $target"
+    if [ -n "$files_sh" ]
+    then
+        rm -rf "db/change/$handover"
+        cp -R "$local_dir/round" "db/change/$handover"
+        info "Server files in db/change/$handover/"
+    fi
 }
 
 # stops if a script in db/change/ has already run on production
@@ -364,6 +392,11 @@ cleanup() {
         [ -f "$f" ] || continue
         ! grep -qx "$(sha256 "$f")" <<< "$applied" || scripts="$scripts $f"
     done
+    for d in db/change/$round_glob
+    do
+        [ -d "$d" ] || continue
+        ! grep -qx "${d##*/}" <<< "$versions" || scripts="$scripts $d"
+    done
     [ ! -d db/rehearse ] || rehearsal="db/rehearse/"
     [ -z "$(run_t psql -tAc "SELECT 1 FROM pg_database WHERE datname = 'fp_rehearse'")" ] || rehearsal="$rehearsal fp_rehearse"
 
@@ -405,6 +438,11 @@ rehearse() {
         args="$args -f $f -c \"INSERT INTO fp_admin.db_deployments (version, checksum, file) VALUES ('${name:0:15}', '$(sha256 "$f")', '$name')\""
     done <<< "$pending"
     info "Pending: $(tr '\n' ' ' <<< "$pending")"
+    while read -r f
+    do
+        name=${f##*/}
+        [ ! -f "db/change/${name:0:15}/files.sh" ] || info "Not rehearsed: db/change/${name:0:15}/files.sh, review it"
+    done <<< "$pending"
 
     mkdir -p db/rehearse
     rm -f db/rehearse/*.sql
