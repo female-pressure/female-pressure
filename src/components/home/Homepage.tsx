@@ -24,7 +24,7 @@ export default async function Home() {
 
   return (
     <>
-      <section>
+      <section className={styles.homeSection}>
         <Heading>
           <MemberCount
             memberCount={memberCount}
