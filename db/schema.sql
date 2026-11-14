@@ -4,8 +4,8 @@
 
 \restrict fp
 
--- Dumped from database version 15.19 (Debian 15.19-0+deb12u1)
--- Dumped by pg_dump version 15.19 (Debian 15.19-0+deb12u1)
+-- Dumped from database version 15.20 (Debian 15.20-0+deb12u1)
+-- Dumped by pg_dump version 15.20 (Debian 15.20-0+deb12u1)
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
