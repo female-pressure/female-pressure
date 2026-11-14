@@ -63,6 +63,43 @@ dbTests("searchModel", () => {
     })
   })
 
+  describe("getMembersPerCity", () => {
+    it("gives each place valid coordinates and a member count", async () => {
+      const results = await searchModel.getMembersPerCity()
+      expect(results.length).toBeGreaterThan(0)
+      for (const r of results) {
+        expect(typeof r.latitude).toBe("number")
+        expect(typeof r.longitude).toBe("number")
+        expect(Math.abs(r.latitude)).toBeLessThanOrEqual(90)
+        expect(Math.abs(r.longitude)).toBeLessThanOrEqual(180)
+        expect(r.value).toBeGreaterThan(0)
+      }
+    })
+
+    it("leaves out people below 'member' status", async () => {
+      // the seed's approved applicant, at the place of its member 3682
+      const geoId = "53654"
+      const count = async () =>
+        (await searchModel.getMembersPerCity()).find((c) => c.geo_id === geoId)
+          ?.value
+      const before = await count()
+      expect(before).toBeGreaterThan(0)
+      await db.runQuery(
+        `INSERT INTO fp_admin.geo_conn (member_id, geo_id, rank)
+         VALUES (3681, $1, 1)`,
+        [geoId]
+      )
+      try {
+        expect(await count()).toBe(before)
+      } finally {
+        await db.runQuery(
+          `DELETE FROM fp_admin.geo_conn WHERE member_id = 3681 AND geo_id = $1`,
+          [geoId]
+        )
+      }
+    })
+  })
+
   describe("getGenres", () => {
     it("returns the full genre catalog grouped by category", async () => {
       const genres = await searchModel.getGenres()

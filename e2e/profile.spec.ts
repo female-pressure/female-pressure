@@ -87,6 +87,40 @@ test("a profile over a lowered maximum says so at the field", async ({
   }
 })
 
+test("at the work field maximum the picker refuses more", async ({ page }) => {
+  // the seeded member has one work field, 3d modeling
+  const maximum = await getMaximum("work field", "fieldsgenres_conn")
+  await setMaximum("work field", 1, "fieldsgenres_conn")
+  try {
+    await open(page)
+    await page
+      .getByRole("button", { name: "maximum number of work fields reached" })
+      .click()
+
+    const hint = page.getByText("remove a work field to add another one")
+    const search = page.getByPlaceholder("search for a work field")
+    await expect(hint).toBeVisible()
+    await expect(search).toHaveCount(0)
+
+    // its group opens by itself, and the other boxes in it are unavailable
+    const selected = page.getByRole("checkbox", { name: "3d modeling" })
+    const other = selected
+      .locator("xpath=../..")
+      .getByRole("checkbox", { checked: false })
+      .first()
+    await expect(other).toHaveAttribute("aria-disabled", "true")
+    await other.click({ force: true })
+    await expect(other).toHaveAttribute("aria-checked", "false")
+
+    await selected.click()
+    await expect(search).toBeVisible()
+    await expect(hint).toHaveCount(0)
+    await expect(other).not.toHaveAttribute("aria-disabled", "true")
+  } finally {
+    await setMaximum("work field", maximum, "fieldsgenres_conn")
+  }
+})
+
 test("an admin editing the profile locks the form", async ({
   page,
   browser,

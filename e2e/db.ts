@@ -103,20 +103,20 @@ export const removeAliases = (memberId: string, aliases: string[]) =>
     [memberId, aliases]
   )
 
-export async function getMaximum(nameType: string) {
+export async function getMaximum(type: string, table = "names") {
   const { rows } = await db().query<{ maximum: number }>(
     `SELECT maximum FROM fp_admin.max_catalog
-      WHERE table_name = 'names' AND type = $1`,
-    [nameType]
+      WHERE table_name = $2 AND type = $1`,
+    [type, table]
   )
   return rows[0].maximum
 }
 
-export const setMaximum = (nameType: string, maximum: number) =>
+export const setMaximum = (type: string, maximum: number, table = "names") =>
   db().query(
     `UPDATE fp_admin.max_catalog SET maximum = $2
-      WHERE table_name = 'names' AND type = $1`,
-    [nameType, maximum]
+      WHERE table_name = $3 AND type = $1`,
+    [type, maximum, table]
   )
 
 export async function closeDb() {
