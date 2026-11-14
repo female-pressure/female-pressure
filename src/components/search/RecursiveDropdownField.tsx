@@ -70,7 +70,7 @@ const RecursiveDropdownField = (props: Props) => {
               className={styles.selectedMark}
             />
           ) : hasSelectedChildren ? (
-            <span style={{ marginTop: "-3px" }}>-</span>
+            <span style={{ marginTop: "-3px", color: "black" }}>-</span>
           ) : null}
         </button>
         <div

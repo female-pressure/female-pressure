@@ -15,6 +15,8 @@ type DropdownFieldProps = {
   onChildSelect: (child: string, parent: string) => void
   onParentToggle: (parent: string) => void
   hasSelectedChildren: boolean
+  // at the selection limit: unticked boxes can't be ticked
+  disableUnselected?: boolean
 }
 
 const DropdownField: React.FC<DropdownFieldProps> = (
@@ -30,6 +32,7 @@ const DropdownField: React.FC<DropdownFieldProps> = (
     onChildSelect,
     onParentToggle,
     hasSelectedChildren,
+    disableUnselected,
   } = props
   const labelId = useId()
   const children = props.children.map((c) =>
@@ -37,6 +40,7 @@ const DropdownField: React.FC<DropdownFieldProps> = (
   )
   const parentId = typeof parent === "string" ? parent : parent[0]
   const parentLabel = typeof parent === "string" ? parent : parent[1]
+  const isParentDisabled = disableUnselected && !isSelectedParent
   return (
     <div>
       <div className={styles.parentContainer}>
@@ -71,8 +75,9 @@ const DropdownField: React.FC<DropdownFieldProps> = (
               isSelectedParent ? true : hasSelectedChildren ? "mixed" : false
             }
             aria-labelledby={labelId}
-            onClick={() => onParentSelect(parentId)}
-            className={styles.selectionBox}
+            aria-disabled={isParentDisabled || undefined}
+            onClick={() => !isParentDisabled && onParentSelect(parentId)}
+            className={`${styles.selectionBox} ${isParentDisabled ? styles.disabledItem : ""}`}
           >
             {isSelectedParent ? (
               <Image
@@ -83,7 +88,11 @@ const DropdownField: React.FC<DropdownFieldProps> = (
                 className={styles.selectedMark}
               />
             ) : hasSelectedChildren ? (
-              <span style={{ marginTop: "-4px", fontSize: "21px" }}>-</span>
+              <span
+                style={{ marginTop: "-4px", fontSize: "21px", color: "black" }}
+              >
+                -
+              </span>
             ) : null}
           </button>
         )}
@@ -100,39 +109,44 @@ const DropdownField: React.FC<DropdownFieldProps> = (
         inert={!isOpen}
         className={`${styles.dropdown} ${isOpen ? styles.open : ""}`}
       >
-        {children.map(([id, label], index) => (
-          <div
-            key={id}
-            className={`${styles.childContainer} ${isParentSelectable ? styles.genreChildContainer : undefined}`}
-          >
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={selectedChildren.includes(id)}
-              aria-labelledby={`${labelId}-${index}`}
-              onClick={() => onChildSelect(id, parentId)}
-              className={styles.selectionBox}
-            >
-              {selectedChildren.includes(id) && (
-                <Image
-                  src={selectedMark}
-                  alt=""
-                  width={12}
-                  height={12}
-                  className={styles.selectedMark}
-                />
-              )}
-            </button>
-
+        {children.map(([id, label], index) => {
+          const isDisabled = disableUnselected && !selectedChildren.includes(id)
+          const select = () => !isDisabled && onChildSelect(id, parentId)
+          return (
             <div
-              id={`${labelId}-${index}`}
-              onClick={() => onChildSelect(id, parentId)}
-              className={styles.genreItem}
+              key={id}
+              className={`${styles.childContainer} ${isParentSelectable ? styles.genreChildContainer : undefined} ${isDisabled ? styles.disabledItem : ""}`}
             >
-              {label}
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={selectedChildren.includes(id)}
+                aria-disabled={isDisabled || undefined}
+                aria-labelledby={`${labelId}-${index}`}
+                onClick={select}
+                className={styles.selectionBox}
+              >
+                {selectedChildren.includes(id) && (
+                  <Image
+                    src={selectedMark}
+                    alt=""
+                    width={12}
+                    height={12}
+                    className={styles.selectedMark}
+                  />
+                )}
+              </button>
+
+              <div
+                id={`${labelId}-${index}`}
+                onClick={select}
+                className={styles.genreItem}
+              >
+                {label}
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )

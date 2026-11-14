@@ -50,6 +50,7 @@ const FilterTree = (props: Props) => {
   useEffect(() => {
     if (!props.isOpen) {
       setTerm("")
+      setOpenParents([])
     }
   }, [props.isOpen])
 
@@ -181,6 +182,28 @@ const FilterTree = (props: Props) => {
       ),
     [displayedParents, displayedFilters]
   )
+  const isAtLimit =
+    isPicker &&
+    props.maxLimit !== undefined &&
+    (props.selectedCount ?? 0) >= props.maxLimit
+
+  // at the limit the search is replaced, and the groups holding a selection
+  // open, so the boxes to untick are in view
+  useEffect(() => {
+    if (!props.isOpen || !isAtLimit) {
+      return
+    }
+    setTerm("")
+    const withSelection = Object.entries(props.availableFilters)
+      .filter(
+        ([parent, children]) =>
+          props.selectedParents.includes(parent) ||
+          children.some((c: string) => props.selectedChildren.includes(c))
+      )
+      .map(([parent]) => parent)
+    setOpenParents((prev) => [...new Set([...prev, ...withSelection])])
+  }, [props.isOpen, isAtLimit])
+
   const getChildren = (parentGenre: keyof Genres) =>
     props.injectParentAsChildren
       ? ([...displayedFilters[parentGenre], parentGenre].sort() as string[])
@@ -274,18 +297,26 @@ const FilterTree = (props: Props) => {
         </div>
 
         <div
-          style={{
-            borderBottom: "2px solid var(--fp-accent, #3BC0A3)",
-          }}
+          style={
+            isAtLimit
+              ? undefined
+              : { borderBottom: "2px solid var(--fp-accent, #3BC0A3)" }
+          }
         >
-          <SearchInput
-            // on a touch device the keyboard would cover the list you came to browse
-            autoFocus={props.isOpen && !isCoarsePointer}
-            placeholder={`search for a ${props.title}`}
-            value={term}
-            onChange={setTerm}
-            type="embedded"
-          />
+          {isAtLimit ? (
+            <p className={styles.limitNote}>
+              remove a {props.title} to add another one
+            </p>
+          ) : (
+            <SearchInput
+              // on a touch device the keyboard would cover the list you came to browse
+              autoFocus={props.isOpen && !isCoarsePointer}
+              placeholder={`search for a ${props.title}`}
+              value={term}
+              onChange={setTerm}
+              type="embedded"
+            />
+          )}
         </div>
         <div className={styles.dropdownContainer} tabIndex={-1}>
           {displayedParents.map((parentGenre) => (
@@ -305,6 +336,7 @@ const FilterTree = (props: Props) => {
               onParentSelect={handleParentSelectBoxClick}
               onChildSelect={handleChildSelectBoxClick}
               onParentToggle={handleParentToggle}
+              disableUnselected={isAtLimit}
             />
           ))}
         </div>

@@ -971,3 +971,29 @@
 .musicGenresLow {
   z-index: 18;
 }
+
+// unticked rows at the selection limit
+.disabledItem {
+  opacity: 0.4;
+
+  .selectionBox,
+  .genreItem {
+    cursor: not-allowed;
+  }
+}
+
+.selectionBox.disabledItem {
+  cursor: not-allowed;
+}
+
+// stands in for the search field at the selection limit
+.limitNote {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  margin: 0;
+  padding-bottom: 4px;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--fp-placeholder-text, #{v.$old-logo});
+}
