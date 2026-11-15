@@ -115,6 +115,13 @@ $pending-accounts-grid: minmax(135px, 0.85fr) minmax(140px, 0.9fr)
   cursor: default;
 }
 
+.actionRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
 .resendButtonColumn {
   display: flex;
   flex-direction: column;

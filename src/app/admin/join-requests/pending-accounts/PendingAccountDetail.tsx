@@ -16,6 +16,7 @@ import {
   REVOKE_EMAIL_CLOSING,
 } from "@/email/RevokeApprovalEmail"
 import { greeting } from "@/email/signature"
+import { formatDate } from "@/lib/timeFormat"
 
 import formStyles from "@/components/form/Form.module.scss"
 import adminStyles from "../../admin.module.scss"
@@ -290,36 +291,42 @@ export default function PendingAccountDetail({
           </div>
         </div>
 
-        <div className={pendingAccountStyles.resendButtonColumn}>
-          {email && (
-            <button
-              onClick={() => setConfirmingResend(true)}
-              type="button"
-              className={classnames(
-                formStyles.submitButton,
-                adminStyles.resendButton,
-                lockLost && styles.lockLost
-              )}
-              disabled={pending || sent || lockLost}
-              title={`valid until ${account.account_until}`}
-            >
-              {sent ? "create account link sent" : "resend create account link"}
-            </button>
-          )}
-          {canRevoke && (
-            <button
-              onClick={() => setShowRevokeModal(true)}
-              type="button"
-              className={classnames(
-                formStyles.submitButton,
-                adminStyles.revokeButton,
-                lockLost && styles.lockLost
-              )}
-              disabled={lockLost}
-            >
-              revoke approval
-            </button>
-          )}
+        <div className={pendingAccountStyles.actionRow}>
+          <span>
+            account link valid until {formatDate(account.account_until)}
+          </span>
+          <div className={pendingAccountStyles.resendButtonColumn}>
+            {email && (
+              <button
+                onClick={() => setConfirmingResend(true)}
+                type="button"
+                className={classnames(
+                  formStyles.submitButton,
+                  adminStyles.resendButton,
+                  lockLost && styles.lockLost
+                )}
+                disabled={pending || sent || lockLost}
+              >
+                {sent
+                  ? "create account link sent"
+                  : "resend create account link"}
+              </button>
+            )}
+            {canRevoke && (
+              <button
+                onClick={() => setShowRevokeModal(true)}
+                type="button"
+                className={classnames(
+                  formStyles.submitButton,
+                  adminStyles.revokeButton,
+                  lockLost && styles.lockLost
+                )}
+                disabled={lockLost}
+              >
+                revoke approval
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
