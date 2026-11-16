@@ -77,14 +77,15 @@ deploy() {
     SECONDS=0
     app_changed=1
     pending=''
+    pending_files=''
     [ "$target" != production ] || find-changes
 
-    if [ -z "$pending" ]
+    if [ -z "$pending$pending_files" ]
     then
         [ "$target" != production ] || check-schema
         if [ -z "$app_changed" ]
         then
-            log "no app change and no pending change script: nothing to deploy"
+            log "no app change, no pending change script or files.sh: nothing to deploy"
             return
         fi
     fi
@@ -100,11 +101,11 @@ deploy() {
         copy-deployment
     fi
 
-    if [ -n "$pending" ]
+    if [ -n "$pending$pending_files" ]
     then
         [ -z "$app_changed" ] || maintenance-on
-        apply-changes
-        run-files
+        [ -z "$pending" ] || apply-changes
+        [ -z "$pending_files" ] || run-files
         check-schema
     fi
 
@@ -117,7 +118,7 @@ deploy() {
         maintenance-off
     fi
 
-    [ -z "$pending" ] || clean-stage
+    [ -z "$pending$pending_files" ] || clean-stage
 
     duration=$SECONDS
     notify ":beer: Finished $target to [$host]\nDuration *$((duration / 60))m and $((duration % 60))s*."
@@ -144,13 +145,20 @@ find-changes() {
         log "live version unknown, deploying the app"
     fi
 
-    ls db/change/*.sql > /dev/null 2>&1 || return 0
+    compgen -G 'db/change/*.sql' > /dev/null || compgen -G 'db/change/*/files.sh' > /dev/null || return 0
     applied=$(run-remote ". $remote_config_dir/env && psql -tA -v ON_ERROR_STOP=1 -c 'SELECT checksum FROM fp_admin.db_deployments'")
     for f in db/change/*.sql
     do
+        [ -f "$f" ] || continue
         grep -qx "$(sha256 "$f")" <<< "$applied" || pending="$pending$f"$'\n'
     done
+    for f in db/change/*/files.sh
+    do
+        [ -f "$f" ] || continue
+        grep -qx "$(sha256 "$f")" <<< "$applied" || pending_files="$pending_files${f%/files.sh}"$'\n'
+    done
     [ -z "$pending" ] || log "pending change scripts:"$'\n'"$pending"
+    [ -z "$pending_files" ] || log "pending files.sh:"$'\n'"$pending_files"
 }
 
 
@@ -206,22 +214,26 @@ apply-changes() {
     scripts_applied=1
 }
 
-# rounds with server files: db/change/<dir>/ (files.sh, files/) goes to
-# changes_dir/<dir>/ and files.sh runs there, after the scripts are committed;
-# its output is added to the deploy log
+# each pending files.sh, after the change scripts are committed:
+# db/change/<dir>/ goes to changes_dir/<dir>/ and files.sh runs there, its
+# output added to the deploy log. on success: kept as changes_dir/<dir>_files.sh
+# with its db_deployments row, the folder removed. on failure the folder stays
+# and the deploy stops; a fixed files.sh runs with the next deploy
 run-files() {
-    local f round
-    while read -r f
+    local d round checksum
+    : "${log_file:=deploy_$(date +%F_%H%M).log}"
+    files_started=1
+    while read -r d
     do
-        [ -n "$f" ] || continue
-        round=${f##*/}
-        round=${round:0:15}
-        [ -f "db/change/$round/files.sh" ] || continue
-        transfer-dir "db/change/$round" "$changes_dir/$round"
+        [ -n "$d" ] || continue
+        round=${d##*/}
+        checksum=$(sha256 "$d/files.sh")
+        transfer-dir "$d" "$changes_dir/$round"
         log "run files.sh of $round"
         run-remote "cd $changes_dir/$round && bash -e files.sh > files.log 2>&1; status=\$?; cat files.log; cat files.log >> $changes_dir/$log_file; exit \$status" \
-            || error "files.sh of $round failed: the change scripts are applied, finish the file changes by hand (output in $changes_dir/$round/files.log)"
-    done <<< "$pending"
+            || error "files.sh of $round failed: output in $changes_dir/$round/files.log; fix files.sh in db/change/$round/ and deploy again"
+        run-remote "cd $changes_dir && . $remote_config_dir/env && psql -v ON_ERROR_STOP=1 -c \"INSERT INTO fp_admin.db_deployments (version, checksum, file) VALUES ('$round', '$checksum', '${round}_files.sh')\" && cp $round/files.sh ${round}_files.sh && rm -rf $round"
+    done <<< "$pending_files"
 }
 
 
@@ -240,12 +252,12 @@ maintenance-off() {
 }
 
 # a failed deploy takes its maintenance page down again unless the change
-# scripts were applied: then database and app may not fit together
+# scripts were applied or a files.sh ran: then the app may not fit
 on-exit() {
     local status=$?
     [ "$status" -ne 0 ] && [ -n "$maintenance_on" ] || return 0
-    if [ -n "$scripts_applied" ]
-    then >&2 echo -e "${red}the change scripts were applied, the deploy failed afterwards: the maintenance page stays on until it's fixed${neutral}"
+    if [ -n "$scripts_applied$files_started" ]
+    then >&2 echo -e "${red}change scripts or files.sh ran, the deploy failed afterwards: the maintenance page stays on until it's fixed${neutral}"
     else maintenance-off
          log "production unchanged"
     fi
@@ -483,8 +495,11 @@ notify() {
 
 app_changed=1
 pending=''
+pending_files=''
 maintenance_on=''
 scripts_applied=''
+files_started=''
+log_file=''
 trap on-exit EXIT
 
 main "$@"
