@@ -142,16 +142,22 @@ const MemberSearch = (props: Props) => {
     const limit = pageSize === "all" ? 0 : pageSize
     const page = currentPage > 0 ? currentPage : undefined
     const order = sortOrder
-    search(
-      term,
-      selectedGenreCategories,
-      [...selectedGenreCategories, ...selectedGenres],
-      selectedWorkFields,
-      [selectedContinents, selectedCountries, selectedCities],
-      offset,
-      limit,
-      order
-    )
+    if (activeSearch) {
+      search(
+        term,
+        selectedGenreCategories,
+        [...selectedGenreCategories, ...selectedGenres],
+        selectedWorkFields,
+        [selectedContinents, selectedCountries, selectedCities],
+        offset,
+        limit,
+        order
+      )
+    } else {
+      previousController.current?.abort()
+      setSearchResults(new Map())
+      setTotal(0)
+    }
     const params = encodeSearchParameters(
       {
         selectedContinents,
@@ -408,7 +414,7 @@ const MemberSearch = (props: Props) => {
         />
       ) : null}
       <div>
-        {searchResults.size > 0 && (
+        {activeSearch && searchResults.size > 0 && (
           <SearchResultList
             results={searchResults}
             isLoggedIn={isLoggedIn}
@@ -416,7 +422,7 @@ const MemberSearch = (props: Props) => {
           />
         )}
       </div>
-      {pages > 1 && (
+      {activeSearch && pages > 1 && (
         <>
           <Pager
             pages={pages}
