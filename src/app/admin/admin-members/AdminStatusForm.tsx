@@ -1,6 +1,6 @@
 "use client"
 
-import type { Member } from "@/interfaces/Member"
+import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 
 import { startTransition, useEffect, useState } from "react"
 import classnames from "classnames"
@@ -22,7 +22,7 @@ interface Props {
   memberId: string
   adminStatus: string | null
   adminStatuses: string[]
-  onSaved: (member: Member) => void
+  onSaved: (member: AdminMemberDetail) => void
   // the edit lock ran out: the select is not reached by the disabled fieldset
   disabled?: boolean
 }

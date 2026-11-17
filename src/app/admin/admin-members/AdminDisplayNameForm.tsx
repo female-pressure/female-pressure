@@ -1,6 +1,6 @@
 "use client"
 
-import type { Member } from "@/interfaces/Member"
+import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 import type FormError from "@/interfaces/FormError"
 
 import { startTransition, useEffect, useState } from "react"
@@ -30,9 +30,9 @@ const aria = fieldAria("admin-display-name")
 
 interface Props {
   memberId: string
-  member: Member
+  member: AdminMemberDetail
   slugChangeInterval: string
-  onSaved: (member: Member) => void
+  onSaved: (member: AdminMemberDetail) => void
 }
 
 const AdminDisplayNameForm = ({
@@ -170,9 +170,11 @@ const AdminDisplayNameForm = ({
 
   return (
     <form action={action} noValidate className={layout.stack}>
-      <div className={layout.control}>
-        <ProfileUrlCopy slug={member.slug} isAdminOnly={isAdminOnly} />
-      </div>
+      {member.slug && (
+        <div className={layout.control}>
+          <ProfileUrlCopy slug={member.slug} isAdminOnly={isAdminOnly} />
+        </div>
+      )}
 
       <div className={layout.field}>
         <div className={layout.control}>

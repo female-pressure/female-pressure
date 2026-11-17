@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { connection } from "next/server"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import AdminHeaderDesktop from "@/components/header/desktop/AdminHeaderDesktop"
+import HeaderDesktop from "@/components/header/desktop/HeaderDesktop"
 import headerStyles from "@/components/header/Header.module.scss"
 import Footer from "@/components/footer/Footer"
 import { redirect } from "next/navigation"
@@ -31,7 +32,8 @@ export default async function ForbiddenPage() {
 
   // the route decides the admin look and the role confirms it: by role alone an
   // admin would get it on member pages
-  const adminFace = !!path?.startsWith("/admin") && session.user.isAdmin
+  const onAdminRoute = !!path?.startsWith("/admin")
+  const adminFace = onAdminRoute && session.user.isAdmin
 
   const message = (
     <>
@@ -43,8 +45,8 @@ export default async function ForbiddenPage() {
     </>
   )
 
-  // an admin refused inside the admin area keeps that look; this page replaces
-  // the admin layout, so it brings the admin header itself
+  // this page replaces the admin layout, and Header leaves admin routes out, so
+  // it brings its own desktop header there: the admin one for an admin
   return (
     <>
       <ScrollToTopOnMount />
@@ -57,6 +59,12 @@ export default async function ForbiddenPage() {
             isAdmin
             role={session?.user?.role ?? null}
           />
+        </div>
+      )}
+
+      {onAdminRoute && !adminFace && (
+        <div className={headerStyles.desktopOnly}>
+          <HeaderDesktop isLoggedIn isLoading={false} isAdmin={false} />
         </div>
       )}
 

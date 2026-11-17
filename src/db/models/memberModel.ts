@@ -1,6 +1,8 @@
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
 import { unsavedChangesError } from "@/lib/validation/databaseErrors"
 import type { Member } from "@/interfaces/Member"
+import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
+import type { AdminMemberDetailRow } from "@/interfaces/AdminMemberDetailRow"
 import type { MemberProfileData, MemberRow } from "@/interfaces/models/members"
 import type { Role } from "@/interfaces/Role"
 import type MemberStatus from "@/interfaces/MemberStatus"
@@ -85,43 +87,47 @@ const updateableColumns: Record<keyof UpdateableMemberFields, string> = {
 }
 
 // nested objects need no mapping: the queries build them with app keys
-const toMember = (row: MemberRow): Member => ({
-  memberId: row.member_id,
-  memberStatus: row.member_status,
-  adminStatus: row.admin_status,
-  invited: row.invited,
-  email: row.email,
-  emailTobe: row.email_tobe,
-  slug: row.slug,
-  slugRaw: row.slug_raw,
-  slugCnt: row.slug_cnt,
-  comment: row.comment,
-  displayName: row.display_name,
-  firstName: row.first_name,
-  lastName: row.last_name,
-  nickname: row.nickname,
-  greetingName: row.greeting_name,
-  phone: row.phone,
-  pronouns: row.pronouns,
-  blurb: row.blurb,
-  yearDeceased: row.year_deceased,
-  specialGender: row.special_gender,
-  genderExplain: row.gender_explain,
-  joinMotive: row.join_motive,
-  created: row.created,
-  approved: row.approved,
-  memberSince: row.member_since,
-  lastUpdated: row.last_updated,
-  locations: row.locations,
-  aliases: row.aliases,
-  bands: row.bands,
-  affiliations: row.affiliations,
-  links: row.links,
-  booking: row.booking,
-  genres: row.genres,
-  workfields: row.workfields,
-  disclose: row.disclose,
-})
+function toMember(row: MemberRow): Member
+function toMember(row: AdminMemberDetailRow): AdminMemberDetail
+function toMember(row: AdminMemberDetailRow): AdminMemberDetail {
+  return {
+    memberId: row.member_id,
+    memberStatus: row.member_status,
+    adminStatus: row.admin_status,
+    invited: row.invited,
+    email: row.email,
+    emailTobe: row.email_tobe,
+    slug: row.slug,
+    slugRaw: row.slug_raw,
+    slugCnt: row.slug_cnt,
+    comment: row.comment,
+    displayName: row.display_name,
+    firstName: row.first_name,
+    lastName: row.last_name,
+    nickname: row.nickname,
+    greetingName: row.greeting_name,
+    phone: row.phone,
+    pronouns: row.pronouns,
+    blurb: row.blurb,
+    yearDeceased: row.year_deceased,
+    specialGender: row.special_gender,
+    genderExplain: row.gender_explain,
+    joinMotive: row.join_motive,
+    created: row.created,
+    approved: row.approved,
+    memberSince: row.member_since,
+    lastUpdated: row.last_updated,
+    locations: row.locations,
+    aliases: row.aliases,
+    bands: row.bands,
+    affiliations: row.affiliations,
+    links: row.links,
+    booking: row.booking,
+    genres: row.genres,
+    workfields: row.workfields,
+    disclose: row.disclose,
+  }
+}
 
 async function consentToGdpr(member_id: string) {
   const query = `
@@ -271,7 +277,7 @@ const fetchMemberById = async function (
 const fetchAdminMemberById = async function (
   memberId: string,
   executor?: Executor
-): Promise<Member> {
+): Promise<AdminMemberDetail> {
   const queryString = `
     SELECT m.email
          , m.email_tobe
@@ -366,7 +372,11 @@ const fetchAdminMemberById = async function (
            ) wg ON wg.member_id = m.member_id
      WHERE m.member_id = $1
   `
-  const result = await runQuery<MemberRow>(queryString, [memberId], executor)
+  const result = await runQuery<AdminMemberDetailRow>(
+    queryString,
+    [memberId],
+    executor
+  )
   if (result.length < 1 || result.length > 1) {
     // its own class, so the member route can tell a deleted member from a failure
     throw new MemberNotFoundError()
@@ -954,7 +964,9 @@ async function getMemberProfileData(
          , n.links
          , m.year_deceased
       FROM members m
-      JOIN (
+      -- LEFT: locations are mandatory, but that is the forms' job; an inner
+      -- join reported a member without one as not found
+ LEFT JOIN (
           SELECT c.member_id
                , JSON_AGG(g.name || ' – ' || g.country
                           ORDER BY c.rank) AS location

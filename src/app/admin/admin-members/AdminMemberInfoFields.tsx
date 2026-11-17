@@ -1,11 +1,11 @@
-import type { Member } from "@/interfaces/Member"
+import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 import classnames from "classnames"
 
 import formStyles from "@/components/form/Form.module.scss"
 import styles from "./AdminMemberInfoFields.module.scss"
 
 interface Props {
-  member: Member
+  member: AdminMemberDetail
 }
 
 const AdminMemberInfoFields = ({ member }: Props) => {

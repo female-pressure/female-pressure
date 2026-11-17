@@ -1,6 +1,6 @@
 "use client"
 
-import type { Member } from "@/interfaces/Member"
+import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 
 import { startTransition, useEffect, useState } from "react"
 import classnames from "classnames"
@@ -29,7 +29,7 @@ interface Props {
   slugRaw?: string | null
   slugCount?: number | null
   slugChangeInterval: string
-  onSaved: (member: Member) => void
+  onSaved: (member: AdminMemberDetail) => void
 }
 
 const sanitizeSlugRaw = (value: string) => value.replace(/[^a-z0-9-]/g, "")

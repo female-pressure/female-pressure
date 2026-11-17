@@ -25,10 +25,18 @@ test.describe("superadmin", () => {
 test.describe("member", () => {
   test.use({ storageState: personas.member.state })
 
-  test("an unknown admin url is forbidden", async ({ page }) => {
+  test("an unknown admin url is forbidden, with the public header", async ({
+    page,
+  }) => {
     await page.goto("/admin/xyz")
     await expect(
       page.getByRole("heading", { name: "access restricted" })
     ).toBeVisible()
+    await expect(
+      page.getByRole("link", { name: "globe", exact: true })
+    ).toBeVisible()
+    await expect(
+      page.getByRole("button", { name: "join requests" })
+    ).toHaveCount(0)
   })
 })

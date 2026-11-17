@@ -61,22 +61,24 @@ const ProfileData: React.FC<Props> = memo(({ member, compact, admin }) => (
         </div>
       </div>
     )}
-    <div className={`${styles.keyValueWrapper} ${styles.location}`}>
-      <div className={styles.key}>location</div>
-      <div className={styles.value}>
-        {member.location.map((location, index) => (
-          <div key={index}>{location}</div>
-        ))}
+    {member.location && member.location.length > 0 && (
+      <div className={`${styles.keyValueWrapper} ${styles.location}`}>
+        <div className={styles.key}>location</div>
+        <div className={styles.value}>
+          {member.location.map((location, index) => (
+            <div key={index}>{location}</div>
+          ))}
+        </div>
       </div>
-    </div>
+    )}
     {member.workfields && member.workfields.length > 0 && (
       <div className={`${styles.keyValueWrapper} ${styles.work_fields}`}>
         <div className={styles.key}>work fields</div>
         <div className={styles.value}>
-          {member.workfields.map((field, index) => (
+          {member.workfields.map((field, index, all) => (
             <React.Fragment key={index}>
               <span key={index}>{field}</span>
-              {index < member.workfields.length - 1 ? ", " : ""}
+              {index < all.length - 1 ? ", " : ""}
             </React.Fragment>
           ))}
         </div>
@@ -86,10 +88,10 @@ const ProfileData: React.FC<Props> = memo(({ member, compact, admin }) => (
       <div className={`${styles.keyValueWrapper} ${styles.genres}`}>
         <div className={styles.key}>music genres</div>
         <div className={styles.value}>
-          {member.genres.map((genre, index) => (
+          {member.genres.map((genre, index, all) => (
             <React.Fragment key={index}>
               <span key={index}>{genre}</span>
-              {index < member.genres.length - 1 ? ", " : ""}
+              {index < all.length - 1 ? ", " : ""}
             </React.Fragment>
           ))}
         </div>

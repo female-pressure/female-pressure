@@ -2,7 +2,7 @@
 
 import type { Continent, Genres, WorkFields } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
-import type { Member } from "@/interfaces/Member"
+import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 import type { AdminMemberRow } from "@/interfaces/AdminMemberRow"
 import type { SettingsPanel } from "./AdminMemberEditPanel"
 
@@ -376,7 +376,8 @@ const AdminMembersTable = ({
     }
     setOverIds(initialOverIds)
   }, [overParam, initialOverIds])
-  const [selectedMember, setSelectedMember] = useState<Member | null>(null)
+  const [selectedMember, setSelectedMember] =
+    useState<AdminMemberDetail | null>(null)
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null)
   const [isLoadingMember, setIsLoadingMember] = useState(false)
   const [loadMemberError, setLoadMemberError] = useState<string | null>(null)

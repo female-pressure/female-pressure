@@ -34,7 +34,7 @@ export interface MemberRow {
   approved: string | null
   member_since: string | null
   last_updated: string | null
-  // null only on the admin path: fetchAdminMemberById also serves applicants
+  // null when there is none: the queries LEFT JOIN locations
   locations: Array<{ name: string; geoId: string }> | null
   aliases: string[] | null
   bands: string[] | null
@@ -64,15 +64,15 @@ export interface MemberProfileData {
   // null if deceased
   booking: Restricted<Array<BookingContact>>
 
-  aliases: string[]
-  bands: string[]
-  location: string[]
-  workfields: string[]
-  genres: string[]
-  affiliations: Array<{ name: string; url: string | null }>
+  aliases: string[] | null
+  bands: string[] | null
+  location: string[] | null
+  workfields: string[] | null
+  genres: string[] | null
+  affiliations: Array<{ name: string; url: string | null }> | null
   links: Array<{
     url: string
     service: string
-  }>
+  }> | null
   year_deceased: number | null
 }

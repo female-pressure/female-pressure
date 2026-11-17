@@ -28,12 +28,10 @@ const Header = () => {
         />
       </div>
 
-      {/* shown above $tablet, by css only. on admin routes the admin layout
-          renders its own header from the real session, so this one stays out,
-          also while loading, or it paints first and is replaced. the forbidden
-          page has no header of its own, so for a non-admin it still renders */}
+      {/* shown above $tablet, by css only. admin routes bring their own,
+          from the server session, so none waits for the client one */}
       <div className={styles.desktopOnly}>
-        {isAdminRoute && (isLoading || isAdmin || !isLoggedIn) ? null : (
+        {isAdminRoute ? null : (
           <HeaderDesktop
             isLoggedIn={isLoggedIn}
             isLoading={isLoading}

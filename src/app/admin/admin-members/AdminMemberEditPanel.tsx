@@ -1,6 +1,6 @@
 "use client"
 
-import type { Member } from "@/interfaces/Member"
+import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 import type { Genres, WorkFields } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
@@ -18,7 +18,7 @@ import styles from "./AdminMembers.module.scss"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 
 interface Props {
-  member: Member
+  member: AdminMemberDetail
   availableGenres: Genres
   availablePronouns: string[]
   availableWorkFields: WorkFields
@@ -68,7 +68,7 @@ const AdminMemberEditPanel = ({
 }: Props) => {
   // the actions key members by string id, like the session's adminMemberId
   const memberId = String(member.memberId)
-  const [formData, setFormData] = useState<Member>(member)
+  const [formData, setFormData] = useState<AdminMemberDetail>(member)
   const [activePanel, setActivePanel] = useState<SettingsPanel>(initialPanel)
   const isDeceased = member.memberStatus === "deceased_member"
 

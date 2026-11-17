@@ -1,5 +1,6 @@
 import type { Role } from "@/interfaces/Role"
 import type AdminLevel from "@/interfaces/AdminLevel"
+import { cache } from "react"
 import { headers } from "next/headers"
 import { NextResponse } from "next/server"
 import { forbidden, redirect } from "next/navigation"
@@ -51,7 +52,7 @@ function parseCookies(cookieHeader: string): Record<string, string> {
 const hasDigest = (error: unknown) =>
   typeof (error as { digest?: unknown } | null)?.digest === "string"
 
-export async function auth(): Promise<Session | null> {
+async function readSession(): Promise<Session | null> {
   try {
     const hdrs = await headers()
     const cookieHeader = hdrs.get("cookie")
@@ -109,6 +110,9 @@ export async function auth(): Promise<Session | null> {
     return null
   }
 }
+
+// once per request: the admin layout, a section layout and the page all ask
+export const auth = cache(readSession)
 
 /** also returns the session, for the acting admin's id; requireSuperadmin
  *  wraps it so the two cannot drift */

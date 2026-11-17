@@ -1,6 +1,6 @@
 "use server"
 
-import type { Member } from "@/interfaces/Member"
+import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 import type FormError from "@/interfaces/FormError"
 import type SlugPreview from "@/interfaces/SlugPreview"
 import { requireSuperadmin, requireSuperadminSession } from "@/lib/auth-server"
@@ -80,7 +80,7 @@ interface AdminAccountSaveResult {
   error?: string
   lockLost?: boolean
   errors?: FormError
-  member?: Member
+  member?: AdminMemberDetail
 }
 
 export async function updateDisplayNameAsAdmin(

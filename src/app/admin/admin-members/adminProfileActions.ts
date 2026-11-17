@@ -1,6 +1,6 @@
 "use server"
 
-import type { Member } from "@/interfaces/Member"
+import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 
 import {
   describeDatabaseError,
@@ -34,7 +34,7 @@ import { memberDeletedDuringEditError } from "@/lib/validation/errorMessages"
 
 export async function updateMemberProfileAsAdmin(
   memberId: string,
-  profileData: Member,
+  profileData: AdminMemberDetail,
   yearDeceased: string
 ) {
   const { problem, session } = await requireSuperadminSession()

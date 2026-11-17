@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import type { ZodType } from "zod"
 
 import type { BookingContact } from "@/interfaces/BookingContact"
-import type { Member } from "@/interfaces/Member"
+import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type FormError from "@/interfaces/FormError"
 import type { WebLink } from "@/interfaces/models/webLink"
@@ -17,8 +17,9 @@ import { normalizePhone } from "@/lib/validation/validators"
 
 import { useClickOutside } from "./useClickOutside"
 
-interface Options {
-  profile: Member
+// a Member fits too: an admin edits members whose fields may still be empty
+interface Options<T extends AdminMemberDetail> {
+  profile: T
   maxCatalogLimits: MaxCatalogLimits
   // the one rule the forms disagree on: a member always needs a last name, an
   // admin may leave a never-recorded one blank but not clear an existing one
@@ -29,12 +30,12 @@ interface Options {
  * The editing half of both profile forms. Submitting stays in each form: they
  * bind different actions and word their messages differently.
  */
-function useProfileFormFields({
+function useProfileFormFields<T extends AdminMemberDetail>({
   profile,
   maxCatalogLimits,
   lastNameValidator,
-}: Options) {
-  const [formData, setFormData] = useState<Member>(profile)
+}: Options<T>) {
+  const [formData, setFormData] = useState<T>(profile)
   const [errors, setErrors] = useState<FormError>({})
   const [locationsOpen, setLocationsOpen] = useState(false)
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)

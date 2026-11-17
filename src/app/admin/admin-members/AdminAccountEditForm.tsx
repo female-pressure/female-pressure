@@ -1,6 +1,6 @@
 "use client"
 
-import type { Member } from "@/interfaces/Member"
+import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 
 import classnames from "classnames"
 import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
@@ -24,11 +24,11 @@ import adminStyles from "./AdminMembers.module.scss"
 
 interface Props {
   memberId: string
-  member: Member
+  member: AdminMemberDetail
   adminStatuses: string[]
   slugChangeInterval: string
   inviteValidity: string
-  onSaved: (member: Member) => void
+  onSaved: (member: AdminMemberDetail) => void
   onCommentSaved: (comment: string) => void
   onDeleted: () => void
   onRevoked: () => void

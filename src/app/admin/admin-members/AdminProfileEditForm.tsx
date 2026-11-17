@@ -1,6 +1,6 @@
 "use client"
 
-import type { Member } from "@/interfaces/Member"
+import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 import type { WorkFields, Genres } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type DiscloseLevel from "@/interfaces/DiscloseLevel"
@@ -67,12 +67,12 @@ const profileUpdateFailed = "error updating the profile"
 
 interface AdminProfileEditFormProps {
   memberId: string
-  profile: Member
+  profile: AdminMemberDetail
   availableGenres: Genres
   availablePronouns: string[]
   availableWorkFields: WorkFields
   maxCatalogLimits: MaxCatalogLimits
-  onSaved?: (profile: Member) => void
+  onSaved?: (profile: AdminMemberDetail) => void
   // the edit lock ran out: nothing can be changed until "lock again" works
   lockLost?: boolean
   mediaDomains: MediaDomain[]
@@ -309,7 +309,7 @@ const AdminProfileEditForm = ({
   const isFormValid = invalidFields.length === 0
 
   const hasFormChanged = useMemo(() => {
-    const fieldsToCompare: (keyof Member)[] = [
+    const fieldsToCompare: (keyof AdminMemberDetail)[] = [
       "firstName",
       "lastName",
       "nickname",
