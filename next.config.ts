@@ -62,6 +62,11 @@ const nextConfig = async (
     async redirects() {
       return [
         {
+          source: "/admin",
+          destination: "/admin/info-area",
+          permanent: false,
+        },
+        {
           // password managers follow this to offer "change password"
           source: "/.well-known/change-password",
           destination: "/member/account-settings",
