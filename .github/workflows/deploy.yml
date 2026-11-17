@@ -12,11 +12,36 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 jobs:
+  # skips the checks when the PR's last commit has the same files and passed them
+  already-checked:
+    runs-on: ubuntu-latest
+    permissions:
+      checks: read
+      contents: read
+      pull-requests: read
+    outputs:
+      skip: ${{ steps.compare.outputs.skip }}
+    steps:
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          pr_head=$(gh api "$repo/commits/$GITHUB_SHA/pulls" --jq '.[0].head.sha // empty') || exit 0
+          [ -n "$pr_head" ] || exit 0
+          main_tree=$(gh api "$repo/commits/$GITHUB_SHA" --jq .commit.tree.sha) || exit 0
+          pr_tree=$(gh api "$repo/commits/$pr_head" --jq .commit.tree.sha) || exit 0
+          [ -n "$main_tree" ] && [ "$main_tree" = "$pr_tree" ] || exit 0
+          passed=$(gh api "$repo/commits/$pr_head/check-runs" --jq '[.check_runs[] | select((.name == "check" or .name == "e2e") and .conclusion == "success") | .name] | unique | length') || exit 0
+          if [ "$passed" = 2 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
   check:
+    needs: already-checked
+    if: ${{ !cancelled() && needs.already-checked.outputs.skip != 'true' }}
     uses: ./.github/workflows/check.yml
   deploy:
     name: deploy to production
-    needs: check
+    needs: [already-checked, check]
+    if: ${{ !cancelled() && (needs.check.result == 'success' || (needs.check.result == 'skipped' && needs.already-checked.outputs.skip == 'true')) }}
     runs-on: ubuntu-latest
     environment:
       name: production
