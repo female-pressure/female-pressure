@@ -1,6 +1,6 @@
 {
-  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["scripts/*.js", "src/**/*.d.ts", "src/content/**/*.mdx"],
-  "project": ["src/**/*.{ts,tsx,mdx}", "scripts/**/*.js"],
+  "project": ["src/**/*.{ts,tsx,mdx,scss,sass}", "scripts/**/*.js"],
   "ignoreDependencies": ["sharp", "react-server-dom-turbopack", "ts-node", "ts-jest", "eslint-config-next", "baseline-browser-mapping"]
 }

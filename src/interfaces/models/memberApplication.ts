@@ -1,4 +1,4 @@
-export type PossibleDuplicate = {
+type PossibleDuplicate = {
   member_id: number
   slug: string | null
   display_name: string | null
