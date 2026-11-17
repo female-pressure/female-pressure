@@ -22,7 +22,7 @@ export default function LinkCheckFlow() {
         </marker>
       </defs>
       <g className={styles.db}>
-        <rect x="0" y="20" width="230" height="150" rx="4" />
+        <rect x="0" y="20" width="230" height="150" />
         <text x="16" y="54">
           sources
         </text>
@@ -37,7 +37,7 @@ export default function LinkCheckFlow() {
         </text>
       </g>
       <g>
-        <rect x="270" y="20" width="230" height="150" rx="4" />
+        <rect x="270" y="20" width="230" height="150" />
         <text x="286" y="54">
           run
         </text>
@@ -52,7 +52,7 @@ export default function LinkCheckFlow() {
         </text>
       </g>
       <g className={styles.db}>
-        <rect x="540" y="20" width="230" height="150" rx="4" />
+        <rect x="540" y="20" width="230" height="150" />
         <text x="556" y="54">
           results
         </text>
@@ -67,7 +67,7 @@ export default function LinkCheckFlow() {
         </text>
       </g>
       <g>
-        <rect x="810" y="20" width="230" height="150" rx="4" />
+        <rect x="810" y="20" width="230" height="150" />
         <text x="826" y="54">
           admin pages
         </text>
@@ -85,7 +85,7 @@ export default function LinkCheckFlow() {
         </text>
       </g>
       <g>
-        <rect x="540" y="240" width="500" height="134" rx="4" />
+        <rect x="540" y="240" width="500" height="134" />
         <text x="556" y="274">
           admins
         </text>
