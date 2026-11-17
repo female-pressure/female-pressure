@@ -32,7 +32,7 @@
     "js-cookie": "^3.0.7",
     "neverthrow": "^8.2.0",
     "next": "16.4",
-    "nodemailer": "^10.1.4",
+    "nodemailer": "^10.4.1",
     "pg": "^8.22.0",
     "pgpass": "^1.0.6",
     "react": "~19.2.9",
