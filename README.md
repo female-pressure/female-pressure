@@ -1,7 +1,7 @@
 # female:pressure
 
-This iteration of the female:pressure website will allow users to sign up and manage
-their account and member-profile, and admins of the site to look at and process member
+This iteration of the female:pressure website lets users sign up and manage their
+account and member-profile, and lets admins of the site look at and process member
 applications and edit contents of the database through the admin section of the website.
 
 ## Stack
@@ -79,6 +79,18 @@ that differ.
 
 ```sh
 ./dev test
+```
+
+The database tests run against the test database fp_test:
+
+```sh
+./dev test-db run
+```
+
+The browser tests (Playwright) run against a production build:
+
+```sh
+./dev e2e
 ```
 
 ### Format files
@@ -222,7 +234,8 @@ database built from db/schema.sql and db/seed/. Pull requests are only checked.
 Every merge to main deploys to production after the checks. Change scripts in
 db/change/ that production hasn't applied run in one transaction, and the
 deploy stops if the server's schema then differs from db/schema.sql. If only
-database files changed, the app is left alone.
+files outside the app changed (database files, tests, dev tooling, documentation),
+the app is left alone.
 
 Staging is deployed by hand: Actions -> deploy to staging -> Run workflow, from
 any branch. It is served at https://stage.femalepressure.net from its own

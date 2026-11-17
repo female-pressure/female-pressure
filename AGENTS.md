@@ -47,7 +47,7 @@ Raw yarn scripts are in `package.json`. Prefer `./dev`, which wraps them with th
 - **Development**: Docker Compose with dev containers and direnv configuration
 - **Validation**: Zod v4 for schemas and form validation
 - **Icons**: Inline SVG icon components (`src/components/vectors/`) plus static SVGs in `/public/icons` and `/public/symbols`
-- **Charts**: AmCharts5 for the interactive world map in `/interactive-globe`
+- **Charts**: AmCharts5 for the interactive world map in `/interactive-globe` and the charts in the admin info area
 
 ### Project Structure
 
@@ -92,7 +92,7 @@ Four consequences of this Next version that older training data gets wrong:
 #### Styling
 
 - **SCSS Modules**: component-specific styles in `.module.scss` files
-- **Global Styles**: `src/app/global.scss`; shared styles, breakpoints and mixins in `src/styles/`
+- **Global Styles**: `src/styles/global.scss`, beside the shared styles, breakpoints and mixins in `src/styles/`
 - **Typography**: custom Gravity font (regular and bold) loaded via next/font/local from `/public/fonts/`
 - **Responsive**: mobile-first, using the SCSS breakpoints and mixins
 
@@ -134,7 +134,9 @@ Environment variables come from `.envrc` via direnv (PGHOST, PGPORT, PGUSER, PGD
 
 #### Testing
 
-Jest with `next/jest` (`jest.config.ts`), jsdom environment, V8 coverage. Tests live in `__tests__/` at the project root. The `@/` alias maps to `src/` in both app and tests.
+Jest with `next/jest` (`jest.config.ts`), jsdom environment, V8 coverage. Tests live in `__tests__/` at the project root. The `@/` alias maps to `src/` in both app and tests. The database suites run against `fp_test` (`./dev test-db run`).
+
+Browser tests: Playwright in `e2e/`, against a production build of the app on `fp_test` (`./dev e2e`).
 
 #### Code Quality
 
@@ -177,7 +179,7 @@ Two rules that are deliberate and easy to trip over:
 - **Turbopack**: used for both development and production builds
 - **Package Manager**: Yarn (version pinned in the `packageManager` field)
 - **Deployment**: the `./deploy` script, run by GitHub Actions. Production deploys on every merge to `main`; staging only when `deploy to staging` is dispatched by hand. Running `./deploy` by hand is for rollback (`./deploy production rollback`) or when Actions is unavailable, never for ordinary deploys
-- **`~/prod/deployment`**: `./deploy` uploads the repo's `deployment` folder and the static links list (`staticlinks.txt`) there, outside `public_html`, and replaces the folder as a whole, so nothing in it is edited on the server. `scripts/` holds what cron runs: the link check (`scripts/linkcheck/linkcheck.sh`) and `scripts/maintenance.sh`; staging gets no `scripts/`. `maintenance-pages/` holds the two pages shown while the app is down, linked from `public_html/<env>` by symlinks
+- **`~/prod/deployment`**: `./deploy` uploads the repo's `deployment` folder and the static links list (`staticlinks.txt`) there, outside `public_html`, and replaces the folder as a whole, so nothing in it is edited on the server. `scripts/` holds what cron runs: the link check (`scripts/linkcheck/linkcheck.sh`) and `scripts/maintenance.sh`; staging gets no `scripts/`. `maintenance-pages/` holds the two pages shown while the app is down, linked from `public_html/prod` by symlinks; stage has none, since `./deploy` shows the maintenance page on production only
 - **Database changes**: change scripts in `db/change/` (`<hand-over directory>_<topic>.sql`, from `./dev seed stage`) that production hasn't recorded in `fp_admin.db_deployments` are applied by `./deploy production`, all in one transaction, each with its `db_deployments` row; scripts and the run's output go to `~/prod/postgres/changes/`; right after the transaction, each pending round with server files (hand-over: `<topic>.sql`, `files.sh`, `files/<file>.sql`, `files/<file>.sh` …; repo: `db/change/<dir>/`) gets that folder copied to `~/prod/postgres/changes/<dir>/`, where `bash -e files.sh` runs (output appended to the deploy log); `files.sh` replaces or removes files outside the deploy, is not rehearsed, and if it fails the deploy stops and the rest is done by hand; at the end of a successful deploy, the applied rounds' hand-over directories on stage and the start dumps in `~/stage/postgres/start/` (`<date>_<hhmm>.*.sql`) older than the newest of them are deleted (a failure there only logs). The deploy compares HEAD with the live commit (`current/REVISION`, written by every app deploy; `deploy.yml` checks out the full history for this): only non-app files changed (`non_app_paths` in `deploy`: `db/`, `db-source/`, `dev`, `__tests__/`, `e2e/`, `scripts/test-db.sh`, `scripts/extract-seed.sql`, `scripts/validate-fks.sql`, top-level `*.md`) → scripts only, app untouched (nothing at all without pending scripts); app changed too → upload, maintenance page, scripts, switch. Never edit a script in `db/change/` once its round is frozen; after the deploy, `./dev cleanup` removes them
 - **Schema check**: `./deploy production` compares the server's schema with `db/schema.sql` (the dump in `scripts/dump-schema.sh`, shared with `./dev schema`), before the upload or, when change scripts are pending, after them, and stops on any difference; comments are ignored. While scripts are pending, `./dev schema check` compares `db/schema.sql` with the schema frozen with the newest round (live stage if that round has none) and production with `db/schema.sql` on `main`; so stage may change once a round is frozen. Fix: `./dev schema`, `git diff db/schema.sql`, `./dev seed` + `./dev seed-extract` if tables changed, `./dev test-db run`, commit
 - **Remote Access**: production server access is required for database dumps (production and stage), `./dev schema` and the schema check (PRODUCTION_HOST, PRODUCTION_PORT, PRODUCTION_USER)
