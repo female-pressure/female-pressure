@@ -601,6 +601,10 @@ const StaticLinkManager = ({
           mediaDomains={mediaDomains}
           onClose={() => setReplaceRow(null)}
           onDone={finishReplace}
+          onFailure={(message) => {
+            setReplaceRow(null)
+            showError(message)
+          }}
         />
       )}
     </>

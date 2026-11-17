@@ -559,6 +559,10 @@ const MemberLinkRepairManager = ({
           mediaDomains={mediaDomains}
           onClose={() => setReplaceLink(null)}
           onDone={(done) => finishReplace(replaceLink.web_link, done)}
+          onFailure={(message) => {
+            setReplaceLink(null)
+            showError(message)
+          }}
         />
       )}
     </>

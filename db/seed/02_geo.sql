@@ -38,12 +38,12 @@ COPY geo.geo (geo_id, name, asciiname, latitude, longitude, f_class, f_code, iso
 611717	Tbilisi	Tbilisi	41.69143	44.83412	P	PPLC	GE	\N	51	\N	\N	\N	\N	1049498	\N	433	Asia/Tbilisi	2026-06-11
 616052	Yerevan	Yerevan	40.17765	44.5126	P	PPLC	AM	\N	11	\N	\N	\N	\N	1144700	\N	1002	Asia/Yerevan	2026-08-31
 618426	Chisinau	Chisinau	47.00902	28.85938	P	PPLC	MD	\N	57	\N	\N	\N	\N	635994	\N	24	Europe/Chisinau	2025-06-12
-625144	Minsk	Minsk	53.90019	27.56653	P	PPLC	BY	\N	04	\N	\N	\N	\N	1742124	\N	222	Europe/Minsk	2025-11-01
+625144	Minsk	Minsk	53.90019	27.56653	P	PPLC	BY	\N	04	\N	\N	\N	\N	1742124	\N	222	Europe/Minsk	2026-11-08
 658225	Helsinki	Helsinki	60.16952	24.93545	P	PPLC	FI	\N	01	011	091	\N	\N	658864	\N	26	Europe/Helsinki	2023-02-13
 683506	Bucharest	Bucharest	44.43225	26.10626	P	PPLC	RO	\N	10	179132	11055044	\N	\N	1877155	\N	83	Europe/Bucharest	2026-01-09
 703448	Kyiv	Kyiv	50.45466	30.5238	P	PPLC	UA	\N	12	\N	\N	\N	\N	2952301	\N	187	Europe/Kyiv	2026-08-14
 727011	Sofia	Sofia	42.69751	23.32415	P	PPLC	BG	\N	42	SOF46	\N	\N	\N	1152556	\N	562	Europe/Sofia	2023-09-08
-756135	Warsaw	Warsaw	52.22977	21.01178	P	PPLC	PL	\N	78	1465	146501	\N	\N	1702139	\N	113	Europe/Warsaw	2026-06-30
+756135	Warsaw	Warsaw	52.22977	21.01178	P	PPLC	PL	\N	78	1465	146501	\N	\N	1702139	\N	113	Europe/Warsaw	2026-10-28
 785842	Skopje	Skopje	41.99646	21.43141	P	PPLC	MK	\N	F6	\N	\N	\N	\N	474889	\N	247	Europe/Skopje	2026-10-04
 786714	Pristina	Pristina	42.67272	21.16688	P	PPLC	XK	\N	10097360	20	\N	\N	\N	550000	\N	597	Europe/Belgrade	2022-09-14
 792680	Belgrade	Belgrade	44.80401	20.46513	P	PPLC	RS	\N	SE	0	\N	\N	\N	1273651	\N	120	Europe/Belgrade	2026-01-15
@@ -141,10 +141,10 @@ COPY geo.geo (geo_id, name, asciiname, latitude, longitude, f_class, f_code, iso
 2661552	Bern	Bern	46.94809	7.44744	P	PPLC	CH	\N	BE	246	351	\N	\N	121631	\N	549	Europe/Zurich	2019-09-18
 2673730	Stockholm	Stockholm	59.32938	18.06871	P	PPLC	SE	\N	26	0180	\N	\N	\N	1515017	\N	17	Europe/Stockholm	2024-06-20
 2729907	Longyearbyen	Longyearbyen	78.22334	15.64689	P	PPLC	SJ	{NO}	21	2111	\N	\N	\N	2368	\N	1	Arctic/Longyearbyen	2022-01-04
+2735943	Porto	Porto	41.1485	-8.61097	P	PPLA	PT	\N	17	1312	\N	\N	\N	252687	\N	91	Europe/Lisbon	2026-04-14
 2756253	Eindhoven	Eindhoven	51.44083	5.47778	P	PPL	NL	\N	06	0772	\N	\N	\N	235691	\N	22	Europe/Amsterdam	2025-10-26
 2759794	Amsterdam	Amsterdam	52.37403	4.88969	P	PPLC	NL	\N	07	0363	\N	\N	\N	741636	\N	13	Europe/Amsterdam	2026-02-23
 2761369	Vienna	Vienna	48.20849	16.37208	P	PPLC	AT	\N	09	900	\N	\N	\N	1691468	171	193	Europe/Vienna	2025-11-01
-2770123	Obergoggitsch	Obergoggitsch	47.05	15.65	P	PPL	AT	\N	06	606	60666	\N	\N	171	\N	457	Europe/Vienna	2018-07-28
 2800866	Brussels	Brussels	50.85045	4.34878	P	PPLC	BE	\N	BRU	BRU	21	\N	\N	1019022	\N	28	Europe/Brussels	2024-05-03
 2879139	Leipzig	Leipzig	51.33962	12.37129	P	PPLA3	DE	\N	13	00	14713	14713000	0	504971	\N	116	Europe/Berlin	2026-10-18
 2950159	Berlin	Berlin	52.52437	13.41053	P	PPLC	DE	\N	16	00	11000	11000000	\N	3426354	74	43	Europe/Berlin	2025-07-22
@@ -923,8 +923,8 @@ COPY geo.altnames FROM stdin;
 16454026	756135	wkdt	\N	Q270	\N	\N	\N	\N	\N	\N
 17312445	756135	zh	TW	華沙	\N	\N	\N	\N	\N	\N
 20699756	756135	\N	\N	Wawa	\N	\N	t	\N	\N	\N
-20699757	756135	\N	\N	Phoenix City	\N	\N	\N	\N	\N	\N
-20699758	756135	\N	\N	Paris of the North	\N	\N	\N	\N	\N	\N
+20699757	756135	\N	\N	Phoenix City	\N	\N	t	\N	\N	\N
+20699758	756135	\N	\N	Paris of the North	\N	\N	t	\N	\N	\N
 20739638	756135	\N	\N	W-wa	\N	\N	t	\N	\N	\N
 20739639	756135	\N	\N	Wwa	\N	\N	t	\N	\N	\N
 483911	785842	\N	\N	Skopie	\N	\N	\N	\N	\N	\N
@@ -2430,6 +2430,18 @@ COPY geo.altnames FROM stdin;
 8201465	2729907	ru	\N	Лонгйир	\N	\N	\N	\N	\N	\N
 8201466	2729907	zh	\N	朗伊爾城	\N	\N	\N	\N	\N	\N
 16489982	2729907	ar	\N	لونقييربين	t	\N	\N	\N	\N	\N
+1243694	2735943	\N	\N	Oporto	\N	\N	\N	\N	\N	\N
+1983499	2735943	es	\N	Oporto	\N	\N	\N	\N	\N	\N
+1983500	2735943	en	\N	Porto	\N	\N	\N	\N	\N	\N
+1983501	2735943	de	\N	Porto	\N	\N	\N	\N	\N	\N
+1983502	2735943	fr	\N	Porto	\N	\N	\N	\N	\N	\N
+1983503	2735943	ar	\N	بورتو	\N	\N	\N	\N	\N	\N
+1983529	2735943	ru	\N	Порту	\N	\N	\N	\N	\N	\N
+1983533	2735943	zh	TW	波圖	\N	\N	\N	\N	\N	\N
+3052206	2735943	link	\N	https://ru.wikipedia.org/wiki/%D0%9F%D0%BE%D1%80%D1%82%D1%83	\N	\N	\N	\N	\N	\N
+4122776	2735943	\N	\N	Porto	\N	\N	\N	\N	\N	\N
+6634059	2735943	iata	\N	OPO	\N	\N	\N	\N	\N	\N
+13633886	2735943	link	\N	https://en.wikipedia.org/wiki/Porto	\N	\N	\N	\N	\N	\N
 1607884	2756253	de	\N	Eindhoven	\N	\N	\N	\N	\N	\N
 1607885	2756253	en	\N	Eindhoven	\N	\N	\N	\N	\N	\N
 1607889	2756253	fr	\N	Eindhoven	\N	\N	\N	\N	\N	\N

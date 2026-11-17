@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@jest/globals"
-import { responseError } from "@/lib/http"
+import { isGeneralFailure, responseError } from "@/lib/http"
 import { sessionEndedError } from "@/lib/validation/errorMessages"
 
 const response = (status: number) => ({ status }) as Response
@@ -20,5 +20,14 @@ describe("responseError", () => {
 
   it("falls back when the route sent none", () => {
     expect(responseError(response(500), {}, "failed")).toBe("failed")
+  })
+})
+
+describe("isGeneralFailure", () => {
+  it("is an ended session or a server failure, not a refusal of the request", () => {
+    expect(isGeneralFailure(response(401))).toBe(true)
+    expect(isGeneralFailure(response(500))).toBe(true)
+    expect(isGeneralFailure(response(409))).toBe(false)
+    expect(isGeneralFailure(response(404))).toBe(false)
   })
 })

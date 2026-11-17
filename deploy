@@ -340,9 +340,7 @@ switch-alias() {
     log "switch alias"
 
     local current=$remote_root/current
-    run-remote "if [ -L $current ]; then " \
-                    "rm $current && ln -s $remote_install_dir $current; " \
-               "fi"
+    run-remote "ln -sfn $remote_install_dir $current"
     run-remote "sh -c \"cd $remote_root/_versions && ls -C1 -t| awk 'NR>5'|xargs rm -Rf\""
 }
 

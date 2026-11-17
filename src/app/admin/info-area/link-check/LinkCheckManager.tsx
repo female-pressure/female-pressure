@@ -10,6 +10,7 @@ import Flash from "@/components/shared/Flash"
 import Pager from "@/components/search/Pager"
 import SearchInput from "@/components/search/SearchInput"
 import { useFlash } from "@/hooks/useFlash"
+import { isGeneralFailure, responseError } from "@/lib/http"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import type {
@@ -352,7 +353,17 @@ const LinkCheckManager = ({
       })
       const body = await response.json().catch(() => null)
       if (!response.ok) {
-        setApplyError(body?.error ?? "failed to apply the redirect")
+        const message = responseError(
+          response,
+          body ?? {},
+          "failed to apply the redirect"
+        )
+        if (isGeneralFailure(response)) {
+          setRedirectToApply(null)
+          showError(message)
+        } else {
+          setApplyError(message)
+        }
         return
       }
       const places = Object.values(
@@ -377,7 +388,8 @@ const LinkCheckManager = ({
           : `new link written in ${places} places`
       )
     } catch {
-      setApplyError("failed to apply the redirect")
+      setRedirectToApply(null)
+      showError("failed to apply the redirect")
     } finally {
       setApplying(false)
     }
@@ -763,6 +775,10 @@ const LinkCheckManager = ({
           mediaDomains={mediaDomains}
           onClose={() => setReplaceRow(null)}
           onDone={(done) => finishReplace(replaceRow, done)}
+          onFailure={(message) => {
+            setReplaceRow(null)
+            showError(message)
+          }}
         />
       )}
     </>

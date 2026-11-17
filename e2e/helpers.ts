@@ -5,8 +5,7 @@ export const TEST_PASSWORD = "test-password"
 export const personas = {
   member: {
     email: "pronouns@example.test",
-    slug: "member-3682",
-    memberId: "3682",
+    slug: "pronouns-tester",
     state: "e2e/.auth/member.json",
   },
   superadmin: {
@@ -14,7 +13,7 @@ export const personas = {
     state: "e2e/.auth/superadmin.json",
   },
   secondAdmin: {
-    email: "member3677@example.test",
+    email: "admin-only@example.test",
     state: "e2e/.auth/second-admin.json",
   },
 } as const

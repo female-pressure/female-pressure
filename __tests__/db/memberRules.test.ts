@@ -378,20 +378,41 @@ dbTests("database rules on members and their names", () => {
       })
     })
 
-    it.each([["pw_hash"], ["old_login"]])(
-      "keeps %s from being set to null",
-      async (field) => {
-        await rolledBack(async (client) => {
-          await refused(
-            client,
-            `UPDATE members SET ${field} = NULL
-              WHERE member_id = $1 AND ${field} IS NOT NULL`,
-            [memberId],
-            /set null reserved for trigger/
-          )
-        })
-      }
-    )
+    it("keeps pw_hash from being set to null", async () => {
+      await rolledBack(async (client) => {
+        await refused(
+          client,
+          `UPDATE members SET pw_hash = NULL
+            WHERE member_id = $1 AND pw_hash IS NOT NULL`,
+          [memberId],
+          /set null reserved for trigger/
+        )
+      })
+    })
+
+    it("keeps old_login from being set to null", async () => {
+      await rolledBack(async (client) => {
+        // only legacy members have an old login, and without consent the
+        // consent check would refuse first
+        const { member_id: legacy } = await one<{ member_id: number }>(
+          client,
+          `SELECT member_id FROM members
+            WHERE old_login IS NOT NULL AND invited IS NULL
+            ORDER BY member_id LIMIT 1`,
+          []
+        )
+        await client.query(
+          `UPDATE members SET gdpr_consent = true WHERE member_id = $1`,
+          [legacy]
+        )
+        await refused(
+          client,
+          `UPDATE members SET old_login = NULL WHERE member_id = $1`,
+          [legacy],
+          /set null reserved for trigger/
+        )
+      })
+    })
 
     it("locks only with an admin's id", async () => {
       await rolledBack(async (client) => {

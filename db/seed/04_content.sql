@@ -76,6 +76,7 @@ help	footprint: legal advice and support [austria]	https://www.footprint.or.at/	
 help	frauenhaus koordinierung: support hotline [germany]	https://www.frauenhauskoordinierung.de/en/themenportal/hilfesystem/bundesweites-hilfetelefon	en/af/am/ar/az/be/eu/hy/sq
 help	mores: support and advice for the creative sector [netherlands]	https://www.mores.nl/en	en/nl
 help	musician's union: domestic abuse support [uk]	https://musiciansunion.org.uk/health-safety-wellbeing/mental-health-and-wellbeing/domestic-abuse-support	en
+help	quint [mainz]	https://quint-beratung.de/	en
 help	so done: help in case of online hate [germany]	https://www.sodone.de/	de
 help	vera* vertrauensstelle kunst und kultur [austria]	https://vertrauensstelle.at/	de
 help	zara: advice in case of online hate and racism [austria]	https://zara.or.at/	de/en
@@ -151,7 +152,7 @@ networks	mixfits	https://www.instagram.com/mixfits_djs/	en
 networks	mujeres de la industria de la musica	https://www.facebook.com/asociacionmim/	es
 networks	museruole - women in experimental music	https://soundcloud.com/museruole	en
 networks	musicdirectory.ch	https://musicdirectory.ch/	en/de/fr/it
-networks	nerdgirls	http://nerdgirls.poemproducer.com/	en
+networks	nerdgirls	https://nerdgirls.poemproducer.com/	en
 networks	no shade	https://linktr.ee/Noshadeeu	en
 networks	nótt	https://contactonott.wixsite.com/nott	es
 networks	old boys network	https://en.wikipedia.org/wiki/Old_Boys_Network	en/de/es/fr
@@ -235,7 +236,7 @@ production	women in sound	https://www.womeninsound.com/	en
 production	women's audio mission	https://womensaudiomission.org/	en
 production	wonomute young	https://wonomute-young.no/	no
 production	yorkshire sound women network	https://yorkshiresoundwomen.com/	en
-resources	awid	https://www.awid.org/	en/fr/es
+resources	awid	https://awid.org/	en/fr/es
 resources	be your own plattform	https://beyourownplatform.site/	en
 resources	british music collection	https://britishmusiccollection.org.uk/	en
 resources	cnmlab	https://cnmlab.fr/	fr
@@ -264,6 +265,7 @@ resources	mycelia	http://myceliaformusic.org/	en
 resources	new emergences	https://newemergences.com/	en
 resources	paf - performing arts forum	https://pa-f.net/basics	en
 resources	pink noises	https://cycling74.com/articles/book-review-pink-noises-women-on-electronic-music-and-sound	en
+resources	promoter good practice guide	https://associationforelectronicmusic.org/promoter-guide/	en
 resources	q-o2	https://q-o2.be/en/news/the-other-the-self/	en/fr/nl
 resources	ramp-up.me	https://ramp-up.me/en/about-us/	en/de
 resources	rec:on	https://rec-on.org/	en
@@ -293,10 +295,12 @@ spaces	community anti-harassment policy	https://geekfeminism.fandom.com/wiki/Com
 spaces	crew	https://www.crew.scot/	en
 spaces	mamba berlin	https://www.instagram.com/mamba.berlin/	en
 spaces	meeto #forthemusic	https://www.instagram.com/metoo.music/	en
+spaces	metoodjs	https://www.instagram.com/metoodjs/	en/fr
 spaces	safe(r) spaces: a break from the world	https://www.goethe.de/prj/zei/en/art/22554555.html	en/de
 spaces	safe the dance	https://safethedance.de/en/home_eng/	en/de
 spaces	sexism free night	https://allmylinks.com/sexismfreenight	en
 spaces	sexism free night report	https://www.drugsandalcohol.ie/35925/	en
+spaces	sirens collective archive	https://www.thesirenscollective.com/	de
 spaces	time's up survivor support	https://timesupuk.org/find-help/survivor-support/	en
 spaces	we have voice code of conduct	https://toomanyorg.wordpress.com/	en
 stem	25 of the most innovative female engineers in history	https://engineeringmanagement.org/women-in-engineering/	en
@@ -309,9 +313,10 @@ stem	the secret history of women in coding	https://www.nytimes.com/2019/02/13/ma
 stem	tips for getting girls involved in stem	https://6it.dev/blog/tips-for-getting-girls-involved-in-stem-80721	en
 streams	radio b-east	https://cba.media/382813	de
 streams	radiorakel	https://radiorakel.no/	no
-streams	reboot.fm	http://stream.reboot.fm/public/reboot.fm	en
+streams	reboot.fm	https://stream.reboot.fm/public/reboot.fm	en
 streams	refuge worldwide	https://refugeworldwide.com/	en
-streams	subvert female:pressure playlist by kritzkom	https://www.subvert.fm/@marine/femalepressure	en
+streams	rte 2fm: control	https://www.rte.ie/radio/2fm/control/	en
+streams	subvert f:p playlist	https://www.subvert.fm/@marine/femalepressure	en
 streams	vlan.radio	https://vlan.radio/	en
 streams	wonderful	https://www.instagram.com/wonderfuldjs/	en
 \.
@@ -608,7 +613,7 @@ COPY fp_admin.projects (year_from, year_to, project, img, link, description, cur
 2013	2013	FACTS	2013-FACTS-dots.gif	/projects/facts-2013	the first report evolved into a lasting project quantifying gender distribution in electronic music festival line-ups.	\N
 2013	2015	perspectives festival	2013-perspectives.svg	/projects/perspectives-festival	following the first FACTS report, our festival amplified the visibility of women in electronic music and digital arts.	\N
 2013	2013	pussy riot freedom	2013-pussyriot.svg	/projects/pussyriot	we released a compilation in support of pussy riot band members who were arrested as prisoners of conscience.	\N
-2015	\N	f:p visual pulse	2015-visualpulse.svg	https://vimeo.com/groups/fpvisualpulse	the f:p visual pulse group brings together artists to share their knowledge and experiences in video art.	\N
+2015	\N	f:p visual pulse	2015-visualpulse.svg	https://vimeo.com/groups/fpvisualpulse	the f:p visual pulse is a vimeo group where artists working with video can share their knowledge and experience.	\N
 2015	2015	revellers compilation	2015-revellers.svg	https://soundcloud.com/revellerrecords/sets/femalepressure-revellers-comp-1-25-jun-beatport-exclusive	following a mention of our visibility tumblr by björk, we released an exclusive compilation on beatport.	\N
 2015	2015	visibility tumblr	2015-visibility_tumblr.svg	https://femalepressure.tumblr.com/	photos of women, non-binary, and transgender musicians in their working environments, curated by agf.	\N
 2016	2016	#rojava	2016-rojava.svg	/projects/rojava	a compilation to support women in rojava advocating social and ethnic justice, religious freedom, ecology, and gender equality.	\N
@@ -631,4 +636,5 @@ COPY fp_admin.podcasts (number, is_special, special_title, member_id, recording_
 100	f	\N	\N	Podcast Artist 100	\N	Bio text for podcast #100. <a href="https://soft404.example.test/podcast/100">more</a>, <a href="https://redirect.example.test/podcast/100">old page</a>	{"Track 1 - Podcast Artist 100","Track 2 - Podcast Artist 100","Track 3 - Podcast Artist 100","Track 4 - Podcast Artist 100","Track 5 - Podcast Artist 100","Track 6 - Podcast Artist 100","Track 7 - Podcast Artist 100","Track 8 - Podcast Artist 100","Track 9 - Podcast Artist 100","Track 10 - Podcast Artist 100","Track 11 - Podcast Artist 100","Track 12 - Podcast Artist 100","Track 13 - Podcast Artist 100","Track 14 - Podcast Artist 100","Track 15 - Podcast Artist 100","Track 16 - Podcast Artist 100","Track 17 - Podcast Artist 100","Track 18 - Podcast Artist 100","Track 19 - Podcast Artist 100","Track 20 - Podcast Artist 100","Track 21 - Podcast Artist 100","Track 22 - Podcast Artist 100","Track 23 - Podcast Artist 100","Track 24 - Podcast Artist 100","Track 25 - Podcast Artist 100","Track 26 - Podcast Artist 100","Track 27 - Podcast Artist 100","Track 28 - Podcast Artist 100","Track 29 - Podcast Artist 100","Track 30 - Podcast Artist 100","Track 31 - Podcast Artist 100","Track 32 - Podcast Artist 100","Track 33 - Podcast Artist 100"}	\N	\N
 116	f	\N	1	Podcast Artist 116	https://example.test/podcast/116	Bio text for podcast #116. <a href="https://soft404.example.test/podcast/116">more</a>, <a href="https://redirect.example.test/podcast/116">old page</a>	{"Track 1 - Podcast Artist 116","Track 2 - Podcast Artist 116","Track 3 - Podcast Artist 116","Track 4 - Podcast Artist 116","Track 5 - Podcast Artist 116","Track 6 - Podcast Artist 116","Track 7 - Podcast Artist 116","Track 8 - Podcast Artist 116","Track 9 - Podcast Artist 116","Track 10 - Podcast Artist 116","Track 11 - Podcast Artist 116","Track 12 - Podcast Artist 116","Track 13 - Podcast Artist 116","Track 14 - Podcast Artist 116","Track 15 - Podcast Artist 116","Track 16 - Podcast Artist 116","Track 17 - Podcast Artist 116","Track 18 - Podcast Artist 116","Track 19 - Podcast Artist 116"}	—> if you like the tracks, please support the artists and labels and buy them on Bandcamp	images/podcast/116-cover.jpg
 145	f	\N	\N	Podcast Artist 145	https://example.test/podcast/145	Bio text for podcast #145. <a href="https://soft404.example.test/podcast/145">more</a>, <a href="https://redirect.example.test/podcast/145">old page</a>	{"Track 1 - Podcast Artist 145","Track 2 - Podcast Artist 145","Track 3 - Podcast Artist 145","Track 4 - Podcast Artist 145","Track 5 - Podcast Artist 145","Track 6 - Podcast Artist 145","Track 7 - Podcast Artist 145","Track 8 - Podcast Artist 145","Track 9 - Podcast Artist 145","Track 10 - Podcast Artist 145","Track 11 - Podcast Artist 145","Track 12 - Podcast Artist 145","Track 13 - Podcast Artist 145","Track 14 - Podcast Artist 145","Track 15 - Podcast Artist 145","Track 16 - Podcast Artist 145"}	\N	images/podcast/145-cover.jpg
+185	f	\N	961	Podcast Artist 185	https://example.test/podcast/185	Bio text for podcast #185. <a href="https://soft404.example.test/podcast/185">more</a>, <a href="https://redirect.example.test/podcast/185">old page</a>	{"Track 1 - Podcast Artist 185","Track 2 - Podcast Artist 185","Track 3 - Podcast Artist 185","Track 4 - Podcast Artist 185","Track 5 - Podcast Artist 185","Track 6 - Podcast Artist 185","Track 7 - Podcast Artist 185","Track 8 - Podcast Artist 185","Track 9 - Podcast Artist 185","Track 10 - Podcast Artist 185","Track 11 - Podcast Artist 185","Track 12 - Podcast Artist 185","Track 13 - Podcast Artist 185","Track 14 - Podcast Artist 185","Track 15 - Podcast Artist 185","Track 16 - Podcast Artist 185"}	\N	images/podcast/185-cover.jpg
 \.

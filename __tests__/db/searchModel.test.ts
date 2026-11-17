@@ -77,8 +77,18 @@ dbTests("searchModel", () => {
     })
 
     it("leaves out people below 'member' status", async () => {
-      // the seed's approved applicant, at the place of its member 3682
-      const geoId = "53654"
+      // the seed's approved applicant, at the place of its pronouns member
+      const [{ approved, geoId }] = await db.runQuery<{
+        approved: number
+        geoId: string
+      }>(
+        `SELECT a.member_id AS approved, g.geo_id::text AS "geoId"
+           FROM members a, geo_conn g
+           JOIN members p ON p.member_id = g.member_id
+          WHERE a.email = 'approved@example.test'
+            AND p.email = 'pronouns@example.test'`,
+        []
+      )
       const count = async () =>
         (await searchModel.getMembersPerCity()).find((c) => c.geo_id === geoId)
           ?.value
@@ -86,15 +96,15 @@ dbTests("searchModel", () => {
       expect(before).toBeGreaterThan(0)
       await db.runQuery(
         `INSERT INTO fp_admin.geo_conn (member_id, geo_id, rank)
-         VALUES (3681, $1, 1)`,
-        [geoId]
+         VALUES ($2, $1, 1)`,
+        [geoId, approved]
       )
       try {
         expect(await count()).toBe(before)
       } finally {
         await db.runQuery(
-          `DELETE FROM fp_admin.geo_conn WHERE member_id = 3681 AND geo_id = $1`,
-          [geoId]
+          `DELETE FROM fp_admin.geo_conn WHERE member_id = $2 AND geo_id = $1`,
+          [geoId, approved]
         )
       }
     })

@@ -9,6 +9,10 @@ export function deleteJson(url: string, body?: unknown) {
   })
 }
 
+// an ended session or a server failure says nothing about what was asked
+export const isGeneralFailure = (response: Response) =>
+  response.status === 401 || response.status >= 500
+
 export const responseError = (
   response: Response,
   data: { error?: string },

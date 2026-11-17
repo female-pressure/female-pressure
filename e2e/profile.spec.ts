@@ -8,16 +8,20 @@ import {
   clearLock,
   closeDb,
   getMaximum,
+  memberIdByEmail,
   removeAliases,
   setMaximum,
 } from "./db"
 import { logIn, personas } from "./helpers"
 
-const memberId = personas.member.memberId
+let memberId: string
 
 // one member, so one test at a time
 test.describe.configure({ mode: "serial" })
 test.use({ storageState: personas.member.state })
+test.beforeAll(async () => {
+  memberId = await memberIdByEmail(personas.member.email)
+})
 test.afterAll(() => closeDb())
 
 const open = (page: Page) =>

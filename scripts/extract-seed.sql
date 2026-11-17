@@ -21,10 +21,18 @@ WITH by_status AS (
            row_number() OVER (PARTITION BY admin_status ORDER BY member_id) AS rn
       FROM fp_admin.members
      WHERE admin_status IS NOT NULL
+), ordinary AS (
+    -- the oldest are all legacy members, so pick some without an old login too
+    SELECT member_id,
+           row_number() OVER (PARTITION BY member_status ORDER BY member_id) AS rn
+      FROM fp_admin.members
+     WHERE old_login IS NULL
 )
 SELECT member_id FROM by_status WHERE rn <= 10
  UNION
-SELECT member_id FROM admins WHERE rn <= 5;
+SELECT member_id FROM admins WHERE rn <= 5
+ UNION
+SELECT member_id FROM ordinary WHERE rn <= 5;
 
 -- pull in admin_id parents so the self-referencing FK stays intact
 INSERT INTO seed_members
@@ -162,7 +170,7 @@ COPY (
   SELECT m.member_id,
          'member' || m.member_id || '@example.test',
          m.disclose_email,
-         'member' || m.member_id,
+         CASE WHEN m.old_login IS NULL THEN NULL ELSE 'member' || m.member_id END,
          -- pw_hash must be NULL for member_status < admin_only (check constraint), set otherwise
          CASE WHEN m.member_status < 'admin_only'::fp_admin.member_status THEN NULL ELSE :'test_hash' END,
          CASE WHEN m.first_name IS NULL THEN NULL
@@ -198,18 +206,19 @@ COPY (
 SELECT '\.';
 \qecho
 -- ---------- synthetic members ----------
--- Production currently has no applicant or approved members, and none of the
--- selected members has pronouns set, so three fixtures are invented rather than
--- sampled. Their ids sit just above the real maximum: far-off ids stretch the
--- span random_id() guesses across and break getRandomMember. The two
--- pre-account members get no names, locations or genres; the full member gets
--- what a profile needs.
-\qecho COPY fp_admin.members (member_id, email, pw_hash, first_name, disclose_first_name, last_name, pronouns, disclose_pronouns, member_status, special_gender, slug_raw, gdpr_consent) FROM stdin;
+-- Production currently has no applicant, approved or admin_only members, and
+-- none of the selected members has pronouns set, so four fixtures are invented
+-- rather than sampled. Their ids sit just above the real maximum, so they move
+-- with every dump: far-off ids stretch the span random_id() guesses across and
+-- break getRandomMember. Tests find them by email, and the two with a profile
+-- get a fixed slug. The two pre-account members get no names, locations or
+-- genres; the other two get what a profile needs.
+\qecho COPY fp_admin.members (member_id, email, pw_hash, first_name, disclose_first_name, last_name, pronouns, disclose_pronouns, member_status, admin_status, special_gender, slug_raw, gdpr_consent) FROM stdin;
 COPY (
   SELECT top.max_id + t.n,
          t.email, t.pw_hash, t.first_name, t.disclose_first_name, t.last_name,
-         t.pronouns, t.disclose_pronouns, t.member_status, t.special_gender,
-         CASE WHEN t.member_status = 'member' THEN 'member-' || (top.max_id + t.n) END,
+         t.pronouns, t.disclose_pronouns, t.member_status, t.admin_status,
+         t.special_gender, t.slug_raw,
          -- the trigger refuses a member not invited without consent
          true
     FROM (SELECT max(member_id) AS max_id FROM fp_admin.members) top,
@@ -217,21 +226,25 @@ COPY (
            -- pw_hash must be NULL below admin_only and set at or above it
            -- (members_pw_hash_member_status_check); special_gender true
            -- satisfies members_gender_check without inventing a gender_explain
-           (1, 'applicant@example.test', NULL,         'Applicant', 'members', 'Tester', NULL,               'private', 'applicant', true),
-           (2, 'approved@example.test',  NULL,         'Approved',  'members', 'Tester', NULL,               'private', 'approved',  true),
-           (3, 'pronouns@example.test',  :'test_hash', 'Pronouns',  'members', 'Tester', 'they/them/theirs', 'public',  'member',    true)
+           (1, 'applicant@example.test',  NULL,         'Applicant', 'members', 'Tester', NULL,               'private', 'applicant',  NULL,         true, NULL),
+           (2, 'approved@example.test',   NULL,         'Approved',  'members', 'Tester', NULL,               'private', 'approved',   NULL,         true, NULL),
+           (3, 'pronouns@example.test',   :'test_hash', 'Pronouns',  'members', 'Tester', 'they/them/theirs', 'public',  'member',     NULL,         true, 'pronouns-tester'),
+           (4, 'admin-only@example.test', :'test_hash', 'Admin',     'members', 'Tester', NULL,               'private', 'admin_only', 'superadmin', true, 'admin-only-tester')
          ) AS t(n, email, pw_hash, first_name, disclose_first_name, last_name,
-                pronouns, disclose_pronouns, member_status, special_gender)
+                pronouns, disclose_pronouns, member_status, admin_status,
+                special_gender, slug_raw)
    ORDER BY t.n
 ) TO STDOUT;
 SELECT '\.';
 \qecho
 
--- the full synthetic member needs a display name, link, location and work field
+-- the two with a profile need a display name, location and work field, the
+-- member a link too; admin_only needs none, and a test adds its own
 \qecho COPY fp_admin.names (member_id, name_type, rank, name, web_link) FROM stdin;
 COPY (
-  SELECT max(member_id) + 3, 'display_name', 1, 'Pronouns Tester', NULL
-    FROM fp_admin.members
+  SELECT top.max_id + t.n, 'display_name', 1, t.name, NULL
+    FROM (SELECT max(member_id) AS max_id FROM fp_admin.members) top,
+         (VALUES (3, 'Pronouns Tester'), (4, 'Admin Only Tester')) AS t(n, name)
    UNION ALL
   SELECT max(member_id) + 3, 'link', 1, NULL, 'https://example.test/pronouns'
     FROM fp_admin.members
@@ -240,17 +253,19 @@ SELECT '\.';
 \qecho
 \qecho COPY fp_admin.geo_conn (member_id, geo_id, rank) FROM stdin;
 COPY (
-  SELECT (SELECT max(member_id) + 3 FROM fp_admin.members),
-         (SELECT min(geo_id) FROM seed_geo),
-         1
+  SELECT top.max_id + t.n, (SELECT min(geo_id) FROM seed_geo), 1
+    FROM (SELECT max(member_id) AS max_id FROM fp_admin.members) top,
+         (VALUES (3), (4)) AS t(n)
 ) TO STDOUT;
 SELECT '\.';
 \qecho
 \qecho COPY fp_admin.fieldsgenres_conn (member_id, name, rank) FROM stdin;
 COPY (
-  SELECT (SELECT max(member_id) + 3 FROM fp_admin.members),
+  SELECT top.max_id + t.n,
          (SELECT min(name) FROM fp_admin.fieldsgenres_v WHERE path[1] = 'work field'),
          1
+    FROM (SELECT max(member_id) AS max_id FROM fp_admin.members) top,
+         (VALUES (3), (4)) AS t(n)
 ) TO STDOUT;
 SELECT '\.';
 \qecho
@@ -327,7 +342,7 @@ COPY (
 SELECT '\.';
 \qecho
 -- the browser tests' personas (e2e/helpers.ts): logging in needs a verified address
-SELECT 'UPDATE fp_admin.members SET email_verified = ''2026-01-01 00:00:00+01'' WHERE email IN (''member1@example.test'', ''member3677@example.test'', ''pronouns@example.test'');';
+SELECT 'UPDATE fp_admin.members SET email_verified = ''2026-01-01 00:00:00+01'' WHERE email IN (''member1@example.test'', ''admin-only@example.test'', ''pronouns@example.test'');';
 SELECT 'SELECT setval(pg_get_serial_sequence(''fp_admin.members'', ''member_id''), (SELECT max(member_id) FROM fp_admin.members));';
 \o
 

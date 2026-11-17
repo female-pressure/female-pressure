@@ -6,6 +6,15 @@ import pg from "pg"
 let pool: pg.Pool | null = null
 const db = () => (pool ??= new pg.Pool())
 
+// the seed's synthetic members move with every dump, so tests find them by email
+export async function memberIdByEmail(email: string) {
+  const { rows } = await db().query<{ member_id: number }>(
+    `SELECT member_id FROM fp_admin.members WHERE email = $1`,
+    [email]
+  )
+  return String(rows[0].member_id)
+}
+
 // the update_members trigger owns the lock columns
 async function withoutTriggers(query: string, values: unknown[]) {
   const client = await db().connect()

@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import WebLinkField from "@/components/form/WebLinkField"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
+import { isGeneralFailure, responseError } from "@/lib/http"
 import { urlValidator } from "@/lib/validation/validators"
 import styles from "./page.module.scss"
 
@@ -33,6 +34,8 @@ interface Props {
   mediaDomains: MediaDomain[]
   onClose: () => void
   onDone: (done: ReplaceDone) => void
+  // not about this link: the page closes the dialog and shows it in the flash
+  onFailure: (message: string) => void
 }
 
 // a link in several places, replaced in all of them at once by a superadmin,
@@ -47,6 +50,7 @@ const ReplaceLinkDialog = ({
   mediaDomains,
   onClose,
   onDone,
+  onFailure,
 }: Props) => {
   const [value, setValue] = useState(prefill ?? "")
   // until the admin types, the prefill looks like a placeholder
@@ -75,7 +79,16 @@ const ReplaceLinkDialog = ({
       })
       const body = await response.json().catch(() => null)
       if (!response.ok) {
-        setError(body?.error ?? "failed to save the new link")
+        const message = responseError(
+          response,
+          body ?? {},
+          "failed to save the new link"
+        )
+        if (isGeneralFailure(response)) {
+          onFailure(message)
+        } else {
+          setError(message)
+        }
         return
       }
       const written = Object.values(
@@ -83,7 +96,7 @@ const ReplaceLinkDialog = ({
       ).reduce((sum, count) => sum + count, 0)
       onDone({ action, target: target || null, places: written })
     } catch {
-      setError("failed to save the new link")
+      onFailure("failed to save the new link")
     } finally {
       setBusy(false)
     }
