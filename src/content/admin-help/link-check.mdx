@@ -9,7 +9,7 @@ the link check asks every link female:pressure shows whether it still works: the
 - **result**: what the run found: ok, broken or undecided.
 - **verdict**: an admin's decision, ok or broken, given with mark ok and mark broken. while a verdict holds, the pages use it instead of the result. it holds for six weeks at present, and only as long as no later check changes the link's result or status.
 - **refusal**: the site declined to answer; it did not say the page is gone. that is 401, 403, 406, 429, 999, or no answer at all [8xx]. a refusal never replaces a result.
-- **outage**: 502, 503 or 504. the site is down for the moment, so the link is asked again at the end of the run. an outage never replaces a result either.
+- **outage**: 502, 503, 504, or cloudflare's 520 to 524. the site is down for the moment, so the link is asked again at the end of the run. an outage never replaces a result either.
 - **oembed**: a standard that lets a site describe one of its pages to other sites, for embedding a player or a preview. many platforms answer an oembed request with 200 for a page that exists and 404 for one that does not, which makes it a reliable check. the rules named …-oembed use it.
 - **host verdict**: strict, soft404 or redirect, from the probe [see how a link is decided].
 
@@ -26,7 +26,7 @@ what each part of a row shows is explained in the legend on each of these pages.
 
 ## an undecided link: what to do
 
-a link the run could not decide stays undecided. many of them got a timeout [828], a refused connection [807], or 502, 503 or 504, and many of those problems are temporary: in the first five days of the history [late october 2026], 14 of 19 links with a timeout answered again within those days.
+a link the run could not decide stays undecided. many of them got a timeout [828], a refused connection [807], or an outage status, and many of those problems are temporary: in the first five days of the history [late october 2026], 14 of 19 links with a timeout answered again within those days.
 
 - open it in a browser. if it works, mark it ok. the mark holds: a change between 200 and a timeout, refusal or outage does not count as a new status.
 - if it does not work, wait about two weeks. the row shows since when the link has been undecided.

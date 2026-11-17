@@ -12,8 +12,9 @@ export const byStatus = (status: number): Judgement => ({
 export const refusals = [401, 403, 406, 429, 999]
 
 // a site down for the moment: maintenance or overload, mostly at night
-// [2026-10-28: three sites 502/503 at 01:00, 200 the same day]
-export const outages = [502, 503, 504]
+// [2026-10-28: three sites 502/503 at 01:00, 200 the same day], and cloudflare's
+// 520-524: the site's server behind it down, slow, or unreachable
+export const outages = [502, 503, 504, 520, 521, 522, 523, 524]
 
 export const isOutage = (status: number | null) =>
   status !== null && outages.includes(status)

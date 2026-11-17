@@ -5,7 +5,7 @@
 // node linkcheck.ts run --from local|server [--parallel N]
 //   the whole run: refreshes the sources, probes hosts without a verdict (from
 //   server only those with new links), checks the links and writes the results
-//   to linkchecks and linkcheck_changes. a link that got 502, 503 or 504 is
+//   to linkchecks and linkcheck_changes. a link that got an outage status [502-504, 520-524] is
 //   asked once more at the end. from local only the links the server did not
 //   ask or was refused
 // node linkcheck.ts probe --from local|server [--overwrite] [--report F] [--parallel N] [host ...]
