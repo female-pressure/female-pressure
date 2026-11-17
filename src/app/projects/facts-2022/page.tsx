@@ -1736,11 +1736,11 @@ export default () => {
           <br />
           Chico Dub of{" "}
           <Link
-            href="https://novasfrequencias.com/"
+            href="https://www.instagram.com/novasfrequencias/"
             target="_blank"
             rel="noopener noreferrer"
             className={styles.clickLinkFacts}
-            title="https://novasfrequencias.com/"
+            title="https://www.instagram.com/novasfrequencias/"
           >
             Novas Frequências
           </Link>
