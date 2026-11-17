@@ -4431,7 +4431,7 @@ COMMENT ON COLUMN fp_admin.members.locked_until IS 'timestamp when an admin choo
 -- Name: COLUMN members.admin_id; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.admin_id IS 'member_id of the admin who has set the last lock (usually to approve or dismiss an applicant) on this record. set by app to lock the record for other admins, unset by app to release the record for other admins, unset by maintenance.sh if lock_until is expired.
+COMMENT ON COLUMN fp_admin.members.admin_id IS 'member_id of the admin who has set the last lock (usually to approve or dismiss an applicant) on this record. set by app to lock the record for other admins, unset by app to release the record for other admins, unset by maintenance.sh if locked_until is expired.
 checked by trigger: when set - admin_status of the admin_id must not be null; on update of admin_status to null: all admin_ids of this member are set to null as well;
 checked by constraint: on delete of the member with the admin_id all admin_ids of this member_id are set to null (on delete set null)';
 
