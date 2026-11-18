@@ -18,7 +18,7 @@ test("a search term finds a member and leads to the profile", async ({
 }) => {
   await open(page)
   await page
-    .getByPlaceholder("search for name, location, work field, or music genre")
+    .getByPlaceholder("search by name, location, work field, or music genre")
     .fill("Pronouns Tester")
   await page.getByRole("link", { name: persona }).click()
   await expect(page).toHaveURL(`/p/${personas.member.slug}`)

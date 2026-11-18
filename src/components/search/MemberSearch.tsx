@@ -328,7 +328,7 @@ const MemberSearch = (props: Props) => {
       <div className={styles.topSearch}>
         <SearchInput
           autoFocus
-          placeholder="search for name, location, work field, or music genre"
+          placeholder="search by name, location, work field, or music genre"
           value={term}
           onChange={handleTermChange}
           type="full-width"
