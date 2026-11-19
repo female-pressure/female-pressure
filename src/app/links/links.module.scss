@@ -4,6 +4,8 @@
 .category {
   max-width: v.$content-max-width;
   margin-bottom: v.$small-gap;
+  // clears the fixed header when opened from /links#category
+  scroll-margin-top: 120px;
   h3 {
     margin-bottom: 0;
   }
@@ -12,8 +14,10 @@
 .categoryTitle {
   width: 100%;
   font-size: 18px;
-  display: block;
-  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0;
   border: 2px solid v.$mint;
   margin-bottom: 0;
   &:hover {
@@ -22,14 +26,27 @@
   cursor: pointer;
 }
 
+// fills the bar, so the whole bar except the copy icon opens the category
+.categoryToggle {
+  flex: 1;
+  margin: 0;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: inherit;
+}
+
+// grid rows animate from 0 to the content's height, which max-height cannot
+// without a fixed value
 .linksWrapper {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.5s ease-in-out;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s ease-in-out;
   padding: 0;
 
   &.expanded {
-    max-height: 5200px;
+    grid-template-rows: 1fr;
   }
 
   div p {
@@ -47,6 +64,26 @@
         color: white;
       }
     }
+  }
+}
+
+.linksInner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+// fades with the category instead of vanishing before it has closed
+.copyLink {
+  display: flex;
+  margin: 0;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 0.5s ease-in-out;
+
+  &.copyLinkVisible {
+    opacity: 1;
   }
 }
 

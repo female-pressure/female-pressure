@@ -38,6 +38,7 @@ interface CategoryWithCount {
 const linkPageItems = async (): Promise<Category[]> => {
   const query = `
 SELECT
+    c.category AS category,
     c.cat_title AS cat_title,
     json_agg(
       json_build_object(
@@ -49,7 +50,7 @@ SELECT
     ) AS links
   FROM links l
   JOIN categories c ON l.category = c.category
-  GROUP BY c.cat_title
+  GROUP BY c.category, c.cat_title
   ORDER BY c.cat_title
     `
 

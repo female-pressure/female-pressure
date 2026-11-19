@@ -35,3 +35,11 @@ test.describe("admin header", () => {
     await expect(page).toHaveURL("/admin/join-requests/pending-join-requests")
   })
 })
+
+test("a links category opens with Enter", async ({ page }) => {
+  await page.goto("/links", { waitUntil: "networkidle" })
+  const category = page.locator("[aria-controls$='-links']").first()
+  await category.focus()
+  await page.keyboard.press("Enter")
+  await expect(category).toHaveAttribute("aria-expanded", "true")
+})

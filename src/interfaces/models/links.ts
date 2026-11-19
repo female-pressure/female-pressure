@@ -5,6 +5,7 @@ export interface Link {
 }
 
 export interface Category {
+  category: string
   cat_title: string
   links: Link[]
 }

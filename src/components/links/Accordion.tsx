@@ -4,9 +4,11 @@ import React, { useEffect, useRef, useState } from "react"
 import type { Link, Category } from "@/interfaces/models/links"
 import SearchInput from "@/components/search/SearchInput"
 import MaskedIcon from "@/components/shared/MaskedIcon"
+import CopyIcon from "@/components/shared/CopyIcon"
 import clearIcon from "../../../public/symbols/xSymbol.svg"
 import { isSearchTerm, linkMatcher, linkUrlOnlyMatch } from "@/lib/search"
 import { toggle } from "@/lib/lists"
+import { buildUrl } from "@/lib/app"
 
 import styles from "@/app/links/links.module.scss"
 
@@ -28,6 +30,7 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
   >(null)
   const debounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [shouldScrollTop, setShouldScrollTop] = useState(false)
+  const [copiedCategory, setCopiedCategory] = useState<string | null>(null)
 
   const toggleCategory = (category: string) => {
     setExpandedCategories((prev) => toggle(prev, category))
@@ -73,6 +76,31 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
   }
 
   useEffect(() => () => clearTimeout(debounce.current), [])
+
+  // a fragment (/links#networks) opens that category and scrolls to it
+  useEffect(() => {
+    const openFromHash = () => {
+      const key = window.location.hash.slice(1)
+      const target = categories.find((c) => c.category === key)
+      if (!target) {
+        return
+      }
+      setExpandedCategories((prev) =>
+        prev.includes(target.cat_title) ? prev : [...prev, target.cat_title]
+      )
+      document.getElementById(key)?.scrollIntoView()
+    }
+
+    openFromHash()
+    window.addEventListener("hashchange", openFromHash)
+    return () => window.removeEventListener("hashchange", openFromHash)
+  }, [categories])
+
+  const copyCategoryLink = (category: string) => {
+    void navigator.clipboard.writeText(`${buildUrl("links")}#${category}`)
+    setCopiedCategory(category)
+    setTimeout(() => setCopiedCategory(null), 200)
+  }
 
   const handleClearFromPill = () => {
     clearTimeout(debounce.current)
@@ -156,48 +184,74 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
           // the way out sits at the end of the matches, not at the very bottom
           // of the page below every dimmed category
           const isLastMatch = isSearching && index === matchedCategories - 1
+          const showCopyLink = isExpanded && !isSearching
+          const panelId = `${category.category}-links`
 
           return (
             <React.Fragment key={category.cat_title}>
               <div
+                id={category.category}
                 className={`${styles.category} ${isDimmed ? styles.categoryDimmed : ""}`}
               >
                 <h5
                   className={`${styles.categoryTitle} ${
                     isSearching ? styles.categoryTitleInert : ""
                   } ${isSearching && hasMatches ? styles.categoryTitleMatch : ""}`}
-                  // while searching, the search decides what is open, so no
-                  // category responds to a click — and none pretends to
-                  onClick={
-                    isSearching
-                      ? undefined
-                      : () => toggleCategory(category.cat_title)
-                  }
                 >
-                  {category.cat_title}
+                  <button
+                    type="button"
+                    className={styles.categoryToggle}
+                    aria-expanded={isExpanded}
+                    aria-controls={panelId}
+                    // while searching, the search decides what is open, so no
+                    // category responds to a click — and none pretends to
+                    disabled={isSearching}
+                    onClick={() => toggleCategory(category.cat_title)}
+                  >
+                    {category.cat_title}
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.copyLink} ${
+                      showCopyLink ? styles.copyLinkVisible : ""
+                    }`}
+                    aria-label="copy link to this category"
+                    title="copy link to this category"
+                    inert={!showCopyLink}
+                    onClick={() => copyCategoryLink(category.category)}
+                  >
+                    <CopyIcon
+                      copied={copiedCategory === category.category}
+                      alt=""
+                    />
+                  </button>
                 </h5>
                 <div
+                  id={panelId}
+                  inert={!isExpanded}
                   className={`${styles.linksWrapper} ${
                     isExpanded ? styles.expanded : ""
                   } ${isSearching ? styles.noTransition : ""}`}
                 >
-                  {links.map((link: Link, index: number) => (
-                    <div key={index}>
-                      <a
-                        href={link.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={link.link}
-                      >
-                        <p>
-                          {link.link_name}{" "}
-                          <span className={styles.linkLanguage}>
-                            {link.language}
-                          </span>
-                        </p>
-                      </a>
-                    </div>
-                  ))}
+                  <div className={styles.linksInner}>
+                    {links.map((link: Link, index: number) => (
+                      <div key={index}>
+                        <a
+                          href={link.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={link.link}
+                        >
+                          <p>
+                            {link.link_name}{" "}
+                            <span className={styles.linkLanguage}>
+                              {link.language}
+                            </span>
+                          </p>
+                        </a>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
               {isLastMatch && (

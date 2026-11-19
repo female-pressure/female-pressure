@@ -31,6 +31,8 @@ dbTests("linksModel", () => {
       expect(items.length).toBe(Number(rows[0].count))
       const titles = items.map((i) => i.cat_title)
       expect(titles).toEqual([...titles].sort())
+      // the category key is the links page's url fragment
+      expect(items[0]).toHaveProperty("category")
       expect(items[0].links.length).toBeGreaterThan(0)
       expect(items[0].links[0]).toHaveProperty("link_name")
       expect(items[0].links[0]).toHaveProperty("link")
