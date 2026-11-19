@@ -32,10 +32,10 @@ const CodeOfConduct = () => {
             cordial interaction was self-evident. however, having a code of
             conduct is often an indicator that a project has a sizeable quantity
             of contributors. not only did our number of members increase by over
-            1500 percent in 20 years, we now also comprise people from 86
-            countries with many different cultural backgrounds. and we want to
-            grow further. communication and collaboration within such a diverse
-            multitude of people requires empathy, attention, listening,
+            1500 percent in 20 years, we now also comprise people from more than
+            90 countries with many different cultural backgrounds. and we want
+            to grow further. communication and collaboration within such a
+            diverse multitude of people requires empathy, attention, listening,
             sometimes diplomacy, or tenderness, and always a clear and
             fair-spoken mode of expression.
           </p>
@@ -392,7 +392,7 @@ const CodeOfConduct = () => {
             .
           </p>
 
-          <p>april 2024</p>
+          <p>last updated november 2026</p>
 
           <p>
             <i>
