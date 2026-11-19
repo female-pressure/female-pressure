@@ -157,12 +157,13 @@ const Accordion: React.FC<AccordionProps> = ({ categories, answerIndex }) => {
       </form>
 
       <div className={styles.categoryWrapper}>
-        {ordered.map(({ category, items }) => {
+        {ordered.map(({ category, items }, categoryIndex) => {
           const hasMatches = items.length > 0
           const isDimmed = isSearching && !hasMatches
           const isExpanded = isSearching
             ? hasMatches
             : expandedCategories.includes(category.catTitle)
+          const panelId = `faq-${categoryIndex}`
 
           return (
             <div
@@ -173,53 +174,70 @@ const Accordion: React.FC<AccordionProps> = ({ categories, answerIndex }) => {
                 className={`${styles.categoryTitle} ${
                   isSearching ? styles.categoryTitleInert : ""
                 } ${isSearching && hasMatches ? styles.categoryTitleMatch : ""}`}
-                // while searching, the search decides what is open, so no
-                // category responds to a click - and none pretends to
-                onClick={
-                  isSearching
-                    ? undefined
-                    : () => toggleCategory(category.catTitle)
-                }
               >
-                {category.catTitle}
+                <button
+                  type="button"
+                  className={styles.categoryToggle}
+                  aria-expanded={isExpanded}
+                  aria-controls={panelId}
+                  // while searching, the search decides what is open, so no
+                  // category responds to a click - and none pretends to
+                  disabled={isSearching}
+                  onClick={() => toggleCategory(category.catTitle)}
+                >
+                  {category.catTitle}
+                </button>
               </h5>
               <div
+                id={panelId}
+                inert={!isExpanded}
                 className={`${styles.linksWrapper} ${
                   isExpanded ? styles.expanded : ""
                 } ${isSearching ? styles.noTransition : ""}`}
               >
-                {items.map((item: FAQItem) => {
-                  const key = answerKey(category.catTitle, item.question)
-                  return (
-                    <div key={item.question} className={styles.questionBlock}>
-                      <p
-                        className={styles.question}
-                        onClick={() =>
-                          toggleQuestion(category.catTitle, item.question)
-                        }
-                      >
-                        <span>{item.question}</span>
-                        <MaskedIcon
-                          src={unfoldIcon}
-                          width={16}
-                          height={8}
-                          color="var(--ocean)"
-                          alt="unfold arrow"
-                          className={`${styles.arrow} ${
-                            expandedQuestions[key] ? styles.rotated180 : ""
+                <div className={styles.collapseInner}>
+                  {items.map((item: FAQItem, itemIndex: number) => {
+                    const key = answerKey(category.catTitle, item.question)
+                    const answerId = `${panelId}-${itemIndex}`
+                    const isOpen = Boolean(expandedQuestions[key])
+                    return (
+                      <div key={item.question} className={styles.questionBlock}>
+                        <p className={styles.question}>
+                          <button
+                            type="button"
+                            aria-expanded={isOpen}
+                            aria-controls={answerId}
+                            onClick={() =>
+                              toggleQuestion(category.catTitle, item.question)
+                            }
+                          >
+                            <span>{item.question}</span>
+                            <MaskedIcon
+                              src={unfoldIcon}
+                              width={16}
+                              height={8}
+                              color="var(--ocean)"
+                              className={`${styles.arrow} ${
+                                isOpen ? styles.rotated180 : ""
+                              }`}
+                            />
+                          </button>
+                        </p>
+                        <div
+                          id={answerId}
+                          inert={!isOpen}
+                          className={`${styles.answer} ${
+                            isOpen ? styles.expanded : ""
                           }`}
-                        />
-                      </p>
-                      <div
-                        className={`${styles.answer} ${
-                          expandedQuestions[key] ? styles.expanded : ""
-                        }`}
-                      >
-                        {item.answer}
+                        >
+                          <div className={styles.collapseInner}>
+                            {item.answer}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  )
-                })}
+                    )
+                  })}
+                </div>
               </div>
             </div>
           )

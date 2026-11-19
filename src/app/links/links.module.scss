@@ -26,7 +26,8 @@
   cursor: pointer;
 }
 
-// fills the bar, so the whole bar except the copy icon opens the category
+// fills the bar, so a click anywhere on it except the copy button still
+// reaches the button
 .categoryToggle {
   flex: 1;
   margin: 0;
@@ -59,6 +60,18 @@
     padding-top: 8px;
     padding-bottom: 8px;
     &:hover {
+      background-color: v.$mint;
+      span {
+        color: white;
+      }
+    }
+  }
+
+  // keyboard focus looks like hover; an outline would be clipped at the sides
+  a:focus-visible {
+    outline: none;
+
+    p {
       background-color: v.$mint;
       span {
         color: white;

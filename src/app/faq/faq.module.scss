@@ -11,7 +11,7 @@
 
 .categoryTitle {
   width: 100%;
-  padding: 10px;
+  padding: 0;
   border: 2px solid v.$mint;
   margin-bottom: 0;
   display: flex;
@@ -23,15 +23,33 @@
   cursor: pointer;
 }
 
+// fills the bar, so a click anywhere on it still reaches the button
+.categoryToggle {
+  flex: 1;
+  margin: 0;
+  padding: 10px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: inherit;
+}
+
+// grid rows animate from 0 to the content's height, which max-height cannot
+// without a fixed value
 .linksWrapper {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.5s ease-in-out;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s ease-in-out;
   padding: 0;
 
   &.expanded {
-    max-height: 5200px;
+    grid-template-rows: 1fr;
   }
+}
+
+.collapseInner {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .questionBlock {
@@ -41,31 +59,49 @@
 .question {
   color: v.$ocean;
   margin-bottom: 10px;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 10px;
+
+  button {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  // the accordion clips the frame's sides, leaving a line above and below;
+  // the padding gives them room, the negative margin keeps the text in place
+  button:focus-visible {
+    margin: -4px 0;
+    padding: 4px 0;
+    outline: 1px solid v.$ocean;
+    outline-offset: 0;
+  }
 
   span {
     flex: 1;
     margin-right: 10px;
   }
 
-  img {
+  .arrow {
     flex-shrink: 0;
     margin-top: 8px;
   }
 }
 
 .answer {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.5s ease-in-out;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.5s ease-in-out;
   padding-right: 28px;
 
   &.expanded {
-    max-height: 1000px;
+    grid-template-rows: 1fr;
   }
 }
 

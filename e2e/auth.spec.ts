@@ -44,7 +44,7 @@ test("better-auth's sign-in endpoint is not reachable directly", async ({
 
 test("the header login stays on the page", async ({ page }) => {
   await page.goto("/faq", { waitUntil: "networkidle" })
-  await page.getByRole("button", { name: "login" }).click()
+  await page.getByRole("button", { name: "login", exact: true }).click()
   await page
     .getByLabel("email / username")
     .filter({ visible: true })
@@ -69,7 +69,9 @@ test("logging out on a one-time link page leads home", async ({ page }) => {
   await page.getByRole("button", { name: "log out" }).click()
 
   await expect(page).toHaveURL("/")
-  await expect(page.getByRole("button", { name: "login" })).toBeVisible()
+  await expect(
+    page.getByRole("button", { name: "login", exact: true })
+  ).toBeVisible()
 })
 
 test("forgot password: an unknown address gets the answer on the page", async ({
