@@ -84,6 +84,15 @@ dbTests("POST /api/feedback", () => {
     expect(logSpy).toHaveBeenCalled()
   })
 
+  it("drops a submission with the honeypot filled in", async () => {
+    const response = await POST(
+      feedbackRequest({ ...validFeedback, website: "https://spam.example" })
+    )
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toEqual({ success: true })
+    expect(logSpy).not.toHaveBeenCalled()
+  })
+
   it("returns a 500 for a request body that fails to parse as JSON", async () => {
     const response = await POST(feedbackRequest("not json"))
     expect(response.status).toBe(500)

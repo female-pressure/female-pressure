@@ -13,7 +13,14 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const parsed = feedbackFormSchema.safeParse(await req.json())
+    const body = await req.json()
+
+    // honeypot filled: report success, send nothing
+    if (typeof body?.website === "string" && body.website !== "") {
+      return NextResponse.json({ success: true })
+    }
+
+    const parsed = feedbackFormSchema.safeParse(body)
 
     if (!parsed.success) {
       return NextResponse.json(

@@ -31,6 +31,8 @@ const FeedbackForm = () => {
     subject: "",
     message: "",
   })
+  // honeypot: hidden from people, filled in by bots
+  const [website, setWebsite] = useState("")
 
   const [errors, setErrors] = useState<FormError>({})
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -104,7 +106,7 @@ const FeedbackForm = () => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, website }),
       })
 
       if (response.ok) {
@@ -115,6 +117,7 @@ const FeedbackForm = () => {
           subject: "",
           message: "",
         })
+        setWebsite("")
       } else if (response.status === 429) {
         setSubmitStatus("limited")
       } else {
@@ -269,6 +272,22 @@ const FeedbackForm = () => {
               {errors.message && (
                 <InputError id={aria.id("message")} error={errors.message} />
               )}
+            </div>
+
+            <div
+              aria-hidden="true"
+              style={{ position: "absolute", left: "-10000px" }}
+            >
+              <label htmlFor="website">website</label>
+              <input
+                type="text"
+                id="website"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
             </div>
 
             <SubmitButton
