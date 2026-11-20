@@ -2668,8 +2668,8 @@ CREATE TABLE fp_admin.db_deployments (
 
 COMMENT ON TABLE fp_admin.db_deployments IS 'technical table to hold meta data of db change scripts and files.sh shell scripts.
 A db-deploy run executes the db-script on the prod db (fp_db_p) and, if present in the same version, the files.sh shell script.
-If the change script is successfull, it''s record is inserted within the same transaction as the change script is executed.
-If a files.sh exists for a deploy, it''s executed after the successful execution of the change script. If successful it''s record is inserted';
+If the change script is successful, its record is inserted within the same transaction as the change script is executed.
+If a files.sh exists for a deploy, it''s executed after the successful execution of the change script. If successful its record is inserted';
 
 
 --
@@ -2683,7 +2683,7 @@ COMMENT ON COLUMN fp_admin.db_deployments.version IS 'date and time of the scrip
 -- Name: COLUMN db_deployments.file; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.db_deployments.file IS 'file name of the db-script/shellscript in the repo, e.g. 2026-11-07_0930_podcast-embed-2.sql';
+COMMENT ON COLUMN fp_admin.db_deployments.file IS 'file name of the db-script/shellscript in the repo. naming convention is <dir>_script-name, e.g. 2026-11-07_0930_podcast-embed-2.sql or 2026-11-13_1920_files.sh';
 
 
 --
