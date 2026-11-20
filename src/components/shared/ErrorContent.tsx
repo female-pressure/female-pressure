@@ -6,6 +6,7 @@ import { unstable_isUnrecognizedActionError } from "next/navigation"
 import classnames from "classnames"
 
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import { staleDeploymentError } from "@/lib/validation/errorMessages"
 import styles from "./ErrorContent.module.scss"
 
 export default function ErrorContent({
@@ -22,10 +23,7 @@ export default function ErrorContent({
     return (
       <section className={styles.errorPage}>
         <ScrollToTopOnMount />
-        <div className={styles.center}>
-          the site was just updated. please reload the page, your last changes
-          were not saved
-        </div>
+        <div className={styles.center}>{staleDeploymentError}</div>
         <div className={classnames(styles.center, styles.actions)}>
           <button
             type="button"

@@ -2,3 +2,7 @@
 export const goTo = (url: string) => {
   window.location.href = url
 }
+
+export const reload = () => {
+  window.location.reload()
+}

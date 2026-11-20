@@ -69,6 +69,9 @@ const internalServerError =
 // so a screenshot finds the failure without the message describing the schema
 const internalServerErrorWithReference = (reference: string) =>
   `an unexpected error occurred [code ${reference}]`
+// a page opened before a deploy calls an action the new build no longer has
+const staleDeploymentError =
+  "the site was just updated. please reload the page, your last changes were not saved"
 // our own wording with the code an admin route sent, and its database text below
 const withReference = (
   message: string,
@@ -151,6 +154,7 @@ export {
   // general errors
   internalServerError,
   internalServerErrorWithReference,
+  staleDeploymentError,
   unsavedChangesWithReference,
   withReference,
   emailNotVerifiedWithReference,

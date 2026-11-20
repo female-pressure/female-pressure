@@ -10,6 +10,8 @@ import LockAgainButton from "@/components/admin/LockAgainButton"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Modal from "@/components/shared/Modal"
 import { resendCreateAccountLink, revokeApproval } from "./actions"
+import { unstable_isUnrecognizedActionError } from "next/navigation"
+import { staleDeploymentError } from "@/lib/validation/errorMessages"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
 import {
   REVOKE_EMAIL_INTRO,
@@ -113,7 +115,11 @@ export default function PendingAccountDetail({
       // eslint-disable-next-line no-console
       console.error(e)
       setConfirmingResend(false)
-      onError("the link could not be sent")
+      onError(
+        unstable_isUnrecognizedActionError(e)
+          ? staleDeploymentError
+          : "the link could not be sent"
+      )
     }
     setPending(false)
   }

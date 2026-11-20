@@ -40,6 +40,7 @@ const aria = fieldAria("join")
 interface Props {
   availableWorkFields: WorkFields
   maxCatalogLimits: MaxCatalogLimits
+  initialData?: MemberApplication
   onSubmit: (data: MemberApplication) => void
   pending: boolean
   // a text is shown under its field, an empty list only outlines it
@@ -50,6 +51,7 @@ interface Props {
 export default function Step2({
   availableWorkFields,
   maxCatalogLimits,
+  initialData,
   onSubmit,
   pending,
   serverErrors = {},
@@ -67,6 +69,7 @@ export default function Step2({
     genderDetail: "",
     mailingList: false,
     gdprConsent: false,
+    ...initialData,
   })
   const [errors, setErrors] = useState<{ [key: string]: string | string[] }>({})
   const [showFlash, setShowFlash] = useState(false)
@@ -74,7 +77,9 @@ export default function Step2({
   const dismissedServerErrors = useRef<Set<string>>(new Set())
   const formRef = useRef<HTMLFormElement>(null)
   const { scrollToFirstField } = useScrollToField(formRef)
-  const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>([])
+  const [selectedWorkFields, setSelectedWorkFields] = useState<string[]>(
+    initialData?.workfields ?? []
+  )
   const [workFieldsOpen, setWorkFieldsOpen] = useState(false)
 
   const workFieldsRef = useRef<HTMLDivElement>(null)

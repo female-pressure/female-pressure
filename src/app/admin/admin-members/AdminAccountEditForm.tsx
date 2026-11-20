@@ -13,6 +13,8 @@ import CommentField, {
   type CommentSaveResult,
 } from "@/components/admin/CommentField"
 import { updateMemberCommentAsAdmin } from "./adminAccountActions"
+import { unstable_isUnrecognizedActionError } from "next/navigation"
+import { staleDeploymentError } from "@/lib/validation/errorMessages"
 import AdminForceLogoutForm from "./AdminForceLogoutForm"
 import AdminDeleteMemberForm from "./AdminDeleteMemberForm"
 import AdminRevokeInviteForm from "./AdminRevokeInviteForm"
@@ -58,8 +60,13 @@ const AdminAccountEditForm = ({
     let result
     try {
       result = await updateMemberCommentAsAdmin(memberId, comment)
-    } catch {
-      return { ok: false, error: "comment could not be saved" }
+    } catch (error) {
+      return {
+        ok: false,
+        error: unstable_isUnrecognizedActionError(error)
+          ? staleDeploymentError
+          : "comment could not be saved",
+      }
     }
     if (result.success) {
       return { ok: true }
