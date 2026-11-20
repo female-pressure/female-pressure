@@ -162,9 +162,9 @@ find-changes() {
 }
 
 
-# on stage, after the rounds just applied: their hand-over directories, and the
-# start dumps (start/<date>_<hhmm>.<anything>.sql, e.g. 2026-10-30_2242.fp_db_p.stage.sql)
-# older than the newest of them.
+# on stage, after the rounds just applied (scripts or files.sh): their
+# hand-over directories, and the start dumps (start/<date>_<hhmm>.<anything>.sql,
+# e.g. 2026-10-30_2242.fp_db_p.stage.sql) older than the newest of them.
 # a failure here doesn't fail the deploy: ./dev cleanup lists what is left
 clean-stage() {
     local f round newest='' dirs='' starts old=''
@@ -177,7 +177,7 @@ clean-stage() {
             dirs="$dirs $round"
             [[ $round < $newest ]] || newest=$round
         fi
-    done <<< "$pending"
+    done <<< "$pending$pending_files"
     [ -n "$dirs" ] || return 0
     log "remove the hand-over directories on stage:$dirs"
     run-remote "cd $handover_dir && rm -rf --$dirs" || log "could not remove them"
@@ -231,7 +231,7 @@ run-files() {
         transfer-dir "$d" "$changes_dir/$round"
         log "run files.sh of $round"
         run-remote "cd $changes_dir/$round && bash -e files.sh > files.log 2>&1; status=\$?; cat files.log; cat files.log >> $changes_dir/$log_file; exit \$status" \
-            || error "files.sh of $round failed: output in $changes_dir/$round/files.log; fix files.sh in db/change/$round/ and deploy again"
+            || error "files.sh of $round failed: output in $changes_dir/$round/files.log; fix it in $handover_dir/$round/, then ./dev seed stage $round --files and merge"
         run-remote "cd $changes_dir && . $remote_config_dir/env && psql -v ON_ERROR_STOP=1 -c \"INSERT INTO fp_admin.db_deployments (version, checksum, file) VALUES ('$round', '$checksum', '${round}_files.sh')\" && cp $round/files.sh ${round}_files.sh && rm -rf $round"
     done <<< "$pending_files"
 }

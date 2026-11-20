@@ -131,6 +131,8 @@ Commands:
               the newest by default; dumps it and its schema on stage if needed
               (freezes the round), loads it, puts its script into db/change/,
               and its files.sh and files/ (server files) into db/change/<dir>/
+              With "stage <hand-over directory> --files": after a failed
+              files.sh, only the fixed files.sh and files/ into db/change/<dir>/
               Requires ssh access to the production server
     start     Start containers
     stop      Stop containers
@@ -242,6 +244,12 @@ seed() {
 # without a dump gets one here, which freezes it for Andreas. Loads the dump and
 # puts the round's script into db/change/
 seed_stage() {
+    [ "$1" != --files ] || set -- '' --files
+    if [ "$2" = --files ]
+    then
+        seed_stage_files "$1"
+        return
+    fi
     require_production_env
     local handover=$1 remote local_dir scripts script dump answer target files_sh='' files_dir=''
     if [ -z "$handover" ]
@@ -328,6 +336,60 @@ seed_stage() {
         cp -R "$local_dir/round" "db/change/$handover"
         info "Server files in db/change/$handover/"
     fi
+}
+
+# ./dev seed stage <hand-over directory> --files: after a failed files.sh, the
+# fixed files.sh and files/ from the hand-over directory replace db/change/<dir>/;
+# the round's script must be applied, its files.sh not
+seed_stage_files() {
+    require_production_env
+    local handover=$1 remote fix versions applied
+    if ! [[ $handover =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}$ ]]
+    then
+        error "--files needs the hand-over directory, e.g. ./dev seed stage 2026-11-13_1920 --files"
+        exit "$ERROR"
+    fi
+    remote="$stage_handover_dir/$handover"
+    run_remote "test -f $remote/files.sh" || { error "no files.sh in ~/$remote"; exit "$ERROR"; }
+    versions=$(run_remote ". ~/prod/config/env && psql -tA -v ON_ERROR_STOP=1 -c 'SELECT version FROM fp_admin.db_deployments'")
+    if ! grep -qx "$handover" <<< "$versions"
+    then
+        error "round $handover hasn't been applied on production: use ./dev seed stage without --files"
+        exit "$ERROR"
+    fi
+    [ -f "db/change/$handover/files.sh" ] || { error "no db/change/$handover/files.sh to replace"; exit "$ERROR"; }
+    applied=$(applied_checksums)
+    if ! files_pending "$handover" "$applied"
+    then
+        error "db/change/$handover/files.sh has already run on production"
+        exit "$ERROR"
+    fi
+
+    fix="db/stage/$handover/files-fix"
+    rm -rf "$fix"
+    mkdir -p "$fix"
+    scp -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":"$remote/files.sh" "$fix/"
+    if run_remote "test -d $remote/files"
+    then
+        scp -r -P "$PRODUCTION_PORT" "$PRODUCTION_USER"@"$PRODUCTION_HOST":"$remote/files" "$fix/"
+    fi
+    if diff -rq "$fix" "db/change/$handover" > /dev/null 2>&1
+    then
+        rm -rf "$fix"
+        error "files.sh and files/ in ~/$remote are unchanged"
+        exit "$ERROR"
+    fi
+    if grep -qx "$(sha256 "$fix/files.sh")" <<< "$applied"
+    then
+        rm -rf "$fix"
+        error "this files.sh's checksum is already in db_deployments (checksum is unique): change files.sh, e.g. a comment"
+        exit "$ERROR"
+    fi
+
+    diff -ru "db/change/$handover" "$fix" || true
+    rm -rf "db/change/$handover"
+    mv "$fix" "db/change/$handover"
+    info "Fixed files.sh in db/change/$handover/: commit and merge, the next deploy runs it"
 }
 
 # stops if a script or files.sh in db/change/ has already run on production
