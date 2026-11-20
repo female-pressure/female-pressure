@@ -1,7 +1,7 @@
 SET session_replication_role = replica;
 
 COPY fp_admin.members (member_id, email, disclose_email, old_login, pw_hash, first_name, disclose_first_name, last_name, disclose_last_name, nickname, disclose_nickname, disclose_phone, pronouns, disclose_pronouns, disclose_blurb, year_deceased, member_status, admin_status, invited, last_updated, created, approved, member_since, admin_id, gdpr_consent, special_gender, subscribe_ml, slug_raw, slug_cnt) FROM stdin;
-1	member1@example.test	private	\N	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Billie	members	Adler	private	\N	members	private	she/her/hers	public	members	\N	member	superadmin	\N	2026-11-17 09:53:14.569358+01	1997-12-28 00:00:00+01	\N	1998-01-01 00:00:00+01	\N	t	t	\N	member-1	\N
+1	member1@example.test	private	\N	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Billie	members	Adler	private	\N	members	private	she/her/hers	public	members	\N	member	superadmin	\N	2026-11-18 00:00:01.882361+01	1997-12-28 00:00:00+01	\N	1998-01-01 00:00:00+01	\N	t	t	\N	member-1	\N
 2	member2@example.test	private	member2	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Charlie	private	Adler	private	\N	members	members	\N	members	members	\N	member	\N	\N	\N	1998-01-03 00:00:00+01	\N	1998-01-07 00:00:00+01	\N	f	t	\N	member-2	\N
 3	member3@example.test	private	member3	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Dana	private	Adler	private	\N	members	members	\N	members	members	\N	member	\N	\N	\N	1998-01-10 00:00:00+01	\N	1998-01-14 00:00:00+01	\N	f	t	\N	member-3	\N
 5	member5@example.test	members	member5	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Fenna	private	Adler	private	nick5	private	members	\N	members	members	\N	member	\N	\N	\N	1998-01-24 00:00:00+01	\N	1998-01-28 00:00:00+01	\N	f	t	\N	member-5	\N
@@ -29,26 +29,26 @@ COPY fp_admin.members (member_id, email, disclose_email, old_login, pw_hash, fir
 \.
 
 COPY fp_admin.members (member_id, email, pw_hash, first_name, disclose_first_name, last_name, pronouns, disclose_pronouns, member_status, admin_status, special_gender, slug_raw, gdpr_consent) FROM stdin;
-3690	applicant@example.test	\N	Applicant	members	Tester	\N	private	applicant	\N	t	\N	t
-3691	approved@example.test	\N	Approved	members	Tester	\N	private	approved	\N	t	\N	t
-3692	pronouns@example.test	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Pronouns	members	Tester	they/them/theirs	public	member	\N	t	pronouns-tester	t
-3693	admin-only@example.test	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Admin	members	Tester	\N	private	admin_only	superadmin	t	admin-only-tester	t
+3694	applicant@example.test	\N	Applicant	members	Tester	\N	private	applicant	\N	t	\N	t
+3695	approved@example.test	\N	Approved	members	Tester	\N	private	approved	\N	t	\N	t
+3696	pronouns@example.test	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Pronouns	members	Tester	they/them/theirs	public	member	\N	t	pronouns-tester	t
+3697	admin-only@example.test	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Admin	members	Tester	\N	private	admin_only	superadmin	t	admin-only-tester	t
 \.
 
 COPY fp_admin.names (member_id, name_type, rank, name, web_link) FROM stdin;
-3692	display_name	1	Pronouns Tester	\N
-3693	display_name	1	Admin Only Tester	\N
-3692	link	1	\N	https://example.test/pronouns
+3696	display_name	1	Pronouns Tester	\N
+3697	display_name	1	Admin Only Tester	\N
+3696	link	1	\N	https://example.test/pronouns
 \.
 
 COPY fp_admin.geo_conn (member_id, geo_id, rank) FROM stdin;
-3692	53654	1
-3693	53654	1
+3696	53654	1
+3697	53654	1
 \.
 
 COPY fp_admin.fieldsgenres_conn (member_id, name, rank) FROM stdin;
-3692	3d modeling	1
-3693	3d modeling	1
+3696	3d modeling	1
+3697	3d modeling	1
 \.
 
 COPY fp_admin.names (member_id, name_type, rank, name, web_link, email, phone, region_project) FROM stdin;

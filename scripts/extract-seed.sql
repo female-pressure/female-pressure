@@ -113,8 +113,8 @@ SELECT '\.';
 SELECT 'SELECT setval(pg_get_serial_sequence(''fp_admin.pronouns_catalog'', ''rank''), (SELECT max(rank) FROM fp_admin.pronouns_catalog));';
 \qecho
 -- fp_admin.httpcodes has a generated column (category); explicit column list excludes it
-\qecho COPY fp_admin.httpcodes (status, msg, description, triggers_retry, comment) FROM stdin;
-COPY (SELECT status, msg, description, triggers_retry, comment FROM fp_admin.httpcodes ORDER BY 1) TO STDOUT;
+\qecho COPY fp_admin.httpcodes (status, msg, description, triggers_retry, comment, admin_msg) FROM stdin;
+COPY (SELECT status, msg, description, triggers_retry, comment, admin_msg FROM fp_admin.httpcodes ORDER BY 1) TO STDOUT;
 SELECT '\.';
 \qecho
 \qecho COPY fp_admin.sources_cat FROM stdin;
