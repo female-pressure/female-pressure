@@ -440,15 +440,15 @@ export default async function AboutPage() {
               style={{
                 display: "flex",
                 flexWrap: "wrap",
-                gap: "60px",
+                gap: "40px",
                 alignItems: "center",
               }}
             >
               <Image
                 src={buildAssetUrl("images/about/BMWKMS_Logo_EN.svg")}
                 alt="Federal Ministry Housing, Arts, Culture, Media and Sport, Republic of Austria"
-                width={187}
-                height={77}
+                width={167}
+                height={62}
               />
               <Image
                 src={buildAssetUrl("images/about/tagderclubkultur.svg")}

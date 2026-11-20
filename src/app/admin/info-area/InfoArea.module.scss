@@ -18,9 +18,12 @@
     color 0.2s ease;
   color: black;
 
-  &:hover {
-    background: v.$admin-tab-info-area;
-    color: white;
+  // touch screens keep :hover after a tap
+  @media (hover: hover) {
+    &:hover {
+      background: v.$admin-tab-info-area;
+      color: white;
+    }
   }
 }
 
@@ -32,17 +35,19 @@
   transition: none;
   padding-bottom: 10px;
 
-  &:hover {
-    background: rgb(0 131 165 / 10%);
-    color: black;
-  }
-
   .value {
     color: black;
   }
 
-  &:hover .value {
-    color: black;
+  @media (hover: hover) {
+    &:hover {
+      background: rgb(0 131 165 / 10%);
+      color: black;
+    }
+
+    &:hover .value {
+      color: black;
+    }
   }
 }
 
@@ -64,13 +69,17 @@
   font-weight: 700;
   color: black;
 
-  .card:hover & {
-    color: white;
+  @media (hover: hover) {
+    .card:hover & {
+      color: white;
+    }
   }
 }
 
-.card.noHoverCard:hover .value {
-  color: black;
+@media (hover: hover) {
+  .card.noHoverCard:hover .value {
+    color: black;
+  }
 }
 
 .note {
@@ -78,8 +87,10 @@
   font-size: 12px;
   font-weight: 400;
 
-  .card:hover & {
-    color: white;
+  @media (hover: hover) {
+    .card:hover & {
+      color: white;
+    }
   }
 }
 
