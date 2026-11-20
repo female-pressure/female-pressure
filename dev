@@ -241,8 +241,8 @@ seed() {
 }
 
 # ./dev seed stage [<hand-over directory>]: the newest one by default. A round
-# without a dump gets one here, which freezes it for Andreas. Loads the dump and
-# puts the round's script into db/change/
+# without a dump gets one here, which freezes it for the database side. Loads
+# the dump and puts the round's script into db/change/
 seed_stage() {
     [ "$1" != --files ] || set -- '' --files
     if [ "$2" = --files ]
@@ -283,7 +283,7 @@ seed_stage() {
     dump=$(run_remote "cd $remote && ls -1 $handover.fp_db_s.sql* 2>/dev/null" | head -n 1 || true)
     if [ -z "$dump" ]
     then
-        read -r -p "This freezes $handover: Andreas can't change it anymore. Continue? [y/N] " answer
+        read -r -p "This freezes $handover: the database side can't change it anymore. Continue? [y/N] " answer
         [ "$answer" = y ] || exit "$ERROR"
         info "Dumping fp_db_s into ~/$remote"
         run_remote ". ~/stage/config/env && pg_dump --no-owner -f $remote/dump.tmp && gzip $remote/dump.tmp && mv $remote/dump.tmp.gz $remote/$handover.fp_db_s.sql.gz"
@@ -584,7 +584,7 @@ load_dump() {
 # the command that prints a dump ready to load: owner fp_admin_s becomes
 # fp_admin, and the freshly loaded tables are analyzed before the materialized
 # views are refreshed (a plain pg_dump doesn't, and geo.geo_v then takes ages;
-# Andreas's dump script does it itself)
+# make-dump.sh on the server does it itself)
 prepare_dump() {
     printf '%s' "sed 's/ OWNER TO fp_admin_s;\$/ OWNER TO fp_admin;/' $1 | awk '/^REFRESH MATERIALIZED VIEW/ && !done { print \"ANALYZE;\"; done = 1 } 1'"
 }

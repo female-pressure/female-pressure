@@ -23,7 +23,7 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev rebuild [container]` - Rebuild specific container or all containers
 - `./dev db-export` - Export source of database functions, procedures, types, and views to db-source/
 - `./dev schema` - Dump the production schema to `db/schema.sql`
-- `./dev schema check` - Compare the production schema with `db/schema.sql` without writing; lists the objects that differ. Comments (`COMMENT ON`) are ignored in every schema comparison, since Andreas may change them directly on production
+- `./dev schema check` - Compare the production schema with `db/schema.sql` without writing; lists the objects that differ. Comments (`COMMENT ON`) are ignored in every schema comparison, since they may be changed directly on production
 - `./dev schema stage` - Copy the schema frozen with the newest pending round (`db/stage/<dir>/<dir>.schema.sql`, written on the server by `./dev seed stage` at the freeze) to `db/schema.sql`; rounds frozen without one: the live stage database
 - `./dev schema check stage` - Compare the live stage database with `db/schema.sql`
 - `./dev seed-extract` - Regenerate the anonymized fixtures in `db/seed/` from the dev db
