@@ -2654,8 +2654,8 @@ COMMENT ON COLUMN fp_admin.categories.cat_title IS 'the category''s long name';
 
 CREATE TABLE fp_admin.db_deployments (
     version text NOT NULL,
-    checksum text NOT NULL,
     file text NOT NULL,
+    checksum text NOT NULL,
     applied_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
     CONSTRAINT db_deployments_checksum_check CHECK ((checksum ~ '^[0-9a-f]{64}$'::text)),
     CONSTRAINT db_deployments_version_check CHECK ((version ~ '^\d{4}-\d{2}-\d{2}_\d{4}$'::text))
@@ -2666,7 +2666,10 @@ CREATE TABLE fp_admin.db_deployments (
 -- Name: TABLE db_deployments; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON TABLE fp_admin.db_deployments IS 'change scripts the deploy has applied to this database, one row per script, written in the same transaction as the scripts';
+COMMENT ON TABLE fp_admin.db_deployments IS 'technical table to hold meta data of db change scripts and files.sh shell scripts.
+A db-deploy run executes the db-script on the prod db (fp_db_p) and, if present in the same version, the files.sh shell script.
+If the change script is successfull, it''s record is inserted within the same transaction as the change script is executed.
+If a files.sh exists for a deploy, it''s executed after the successful execution of the change script. If successful it''s record is inserted';
 
 
 --
@@ -2677,24 +2680,24 @@ COMMENT ON COLUMN fp_admin.db_deployments.version IS 'date and time of the scrip
 
 
 --
--- Name: COLUMN db_deployments.checksum; Type: COMMENT; Schema: fp_admin; Owner: -
---
-
-COMMENT ON COLUMN fp_admin.db_deployments.checksum IS 'sha256 of the script''s content, in hex; a script whose checksum is here is not run again';
-
-
---
 -- Name: COLUMN db_deployments.file; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.db_deployments.file IS 'file name of the script in the repo, e.g. 2026-11-07_0930_podcast-embed-2.sql';
+COMMENT ON COLUMN fp_admin.db_deployments.file IS 'file name of the db-script/shellscript in the repo, e.g. 2026-11-07_0930_podcast-embed-2.sql';
+
+
+--
+-- Name: COLUMN db_deployments.checksum; Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON COLUMN fp_admin.db_deployments.checksum IS 'sha256 of the db-script''s/shellscript''s content, in hex; a script whose checksum is here is not run again';
 
 
 --
 -- Name: COLUMN db_deployments.applied_at; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.db_deployments.applied_at IS 'when the deploy applied the script';
+COMMENT ON COLUMN fp_admin.db_deployments.applied_at IS 'when the deploy applied the db-script or shellscript respectively';
 
 
 --
@@ -6574,7 +6577,7 @@ ALTER TABLE ONLY fp_admin.db_deployments
 --
 
 ALTER TABLE ONLY fp_admin.db_deployments
-    ADD CONSTRAINT db_deployments_pkey PRIMARY KEY (version);
+    ADD CONSTRAINT db_deployments_pkey PRIMARY KEY (version, file);
 
 
 --
