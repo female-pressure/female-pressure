@@ -7,12 +7,15 @@ import styles from "./JoinButton.module.scss"
 
 interface Props {
   isLoggedIn: boolean
+  onClick?: () => void
+  // mobile menu: show on /join too, the menu covers the form
+  showInMenu?: boolean
 }
 
-const JoinButton = ({ isLoggedIn }: Props) => {
+const JoinButton = ({ isLoggedIn, onClick, showInMenu }: Props) => {
   const pathname = usePathname()
   const isJoinFlow =
-    pathname?.startsWith("/join") ||
+    (!showInMenu && pathname?.startsWith("/join")) ||
     pathname?.startsWith("/create-account") ||
     pathname?.startsWith("/member/verify-email")
 
@@ -21,7 +24,7 @@ const JoinButton = ({ isLoggedIn }: Props) => {
   }
 
   return (
-    <Link passHref href="/join" className={styles.circle}>
+    <Link passHref href="/join" className={styles.circle} onClick={onClick}>
       <span>join</span>
     </Link>
   )
