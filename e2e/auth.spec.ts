@@ -102,15 +102,18 @@ test("forgot password: a known address only says an email was sent", async ({
   ).toBeVisible()
 })
 
-test("forgot password: the legacy link asks for the old username", async ({
+test("forgot password: an invalid old-login link asks for nothing", async ({
   page,
 }) => {
-  await page.goto("/member/forgot-password?legacy=x", {
+  await page.goto("/member/forgot-password?old-login=x", {
     waitUntil: "networkidle",
   })
   const main = page.getByRole("main")
 
-  await expect(main.getByLabel("username")).toBeVisible()
+  await expect(
+    main.getByText("sorry, the link you have clicked is invalid")
+  ).toBeVisible()
+  await expect(main.getByLabel("username")).toHaveCount(0)
   await expect(main.getByLabel("email")).toHaveCount(0)
 })
 

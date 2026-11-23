@@ -80,12 +80,22 @@ const NewAddressExpiredEmail = (greetingName: string) =>
     "the link to verify your new email address has expired. please log in with your previous email address and change it again in your account settings."
   )
 
-const LegacyResetEmail = (greetingName: string, link: string) =>
+const LegacyResetEmail = (
+  greetingName: string,
+  link: string,
+  validity: string
+) =>
   mail(
     greetingName,
     "reset your password",
-    `to reset your password, please follow the link below and enter your username from the old female:pressure site:
-${link}`
+    `to reset your password, please follow the link below. it takes three steps:
+1. enter your username from the old female:pressure site
+2. verify your email address: we'll send you a link for this
+3. use "forgot password?" once more to set a new password
+
+${link}
+
+the link is valid for ${validity}.`
   )
 
 export {

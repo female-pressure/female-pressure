@@ -7,11 +7,11 @@ import type { PossibleMember } from "@/db/models/authModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { buildUrl } from "@/lib/app"
 import { createRandomString } from "@/lib/auth"
-import { encryptObject } from "@/lib/crypto"
 import { sendMail } from "@/lib/email"
 import { cleanUpExpired, expiredLink } from "@/lib/expiredLinks"
 import type { ExpiredLink } from "@/lib/expiredLinks"
 import { isRateLimited } from "@/lib/rateLimit"
+import { encodeMemberToken } from "@/lib/verifyToken"
 import { formatDuration, formatTimeLeft } from "@/lib/timeFormat"
 import ResetPasswordEmail from "@/email/ResetPassword"
 import { CreateAccountExpiredEmail } from "@/email/CreateAccountExpiredEmail"
@@ -115,12 +115,21 @@ async function reminderMail(
   }
 
   if (member.old_login) {
-    const token = Buffer.from(
-      encryptObject({ memberId: member.member_id })
-    ).toString("base64")
+    const validFor = await getMaxCatalogInterval(
+      "members",
+      "old_login_reset_password"
+    )
+    const oldLoginResetPasswordToken = encodeMemberToken(
+      member.member_id,
+      "old_login_reset_password",
+      validFor
+    )
     return LegacyResetEmail(
       name,
-      buildUrl("member/forgot-password", { legacy: token })
+      buildUrl("member/forgot-password", {
+        "old-login": oldLoginResetPasswordToken,
+      }),
+      formatDuration(validFor)
     )
   }
 

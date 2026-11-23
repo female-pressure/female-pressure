@@ -243,7 +243,8 @@ dbTests("POST /api/auth/reset-password-request", () => {
   it("mails a legacy member the link to the old-username step", async () => {
     const { email } = await legacyMember()
     const mail = await mailFor(email)
-    expect(mail.body).toContain("/member/forgot-password?legacy=")
+    expect(mail.body).toContain("/member/forgot-password?old-login=")
+    expect(mail.body).toContain("the link is valid for 3 days.")
   })
 
   it("reminds an unverified applicant, without a new link", async () => {

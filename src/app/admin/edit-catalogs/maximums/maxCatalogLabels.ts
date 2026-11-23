@@ -31,6 +31,7 @@ const INTERVAL_LABELS: Record<string, string> = {
   "linkchecks::verdict": "link check: verdict validity",
   "ml_requests::re_subscription":
     "mailing list re-subscription: waiting period",
+  "members::old_login_reset_password": "old username check: link validity",
   "members::pw_reset": "password reset link validity",
   "names::slug_update": "slug change: waiting period",
 }

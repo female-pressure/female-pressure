@@ -1,17 +1,15 @@
 import type { Metadata } from "next"
-import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import { connection } from "next/server"
 import { checkVerifyEmailHash } from "@/db/models/authModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
-import { decryptObject } from "@/lib/crypto"
 import { formatDuration } from "@/lib/timeFormat"
+import { decodeMemberToken } from "@/lib/verifyToken"
 import FlowResult from "@/components/member/FlowResult"
 import { accountLinkInvalidError } from "@/lib/validation/errorMessages"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import VerifyEmailProcess from "./VerifyEmailProcess"
-import { logError } from "@/lib/log"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "verify email",
@@ -25,20 +23,8 @@ const VerifyEmail = async ({ params }: Props) => {
   await connection()
   const { token } = await params
 
-  let decrypted
-  try {
-    const decoded = Buffer.from(token, "base64").toString("ascii")
-    decrypted = decryptObject<VerifyEmailMember>(decoded)
-  } catch (e) {
-    logError(e)
-    return (
-      <FlowResult status="error" title="link invalid">
-        {accountLinkInvalidError}
-      </FlowResult>
-    )
-  }
-
-  if (!decrypted) {
+  const memberId = decodeMemberToken(token, "verify_email_request")
+  if (!memberId) {
     return (
       <FlowResult status="error" title="link invalid">
         {accountLinkInvalidError}
@@ -47,7 +33,7 @@ const VerifyEmail = async ({ params }: Props) => {
   }
 
   const [result, validityMinutes] = await Promise.all([
-    checkVerifyEmailHash(decrypted),
+    checkVerifyEmailHash({ memberId, randomString: "" }),
     getMaxCatalogInterval("members", "email_verify"),
   ])
 

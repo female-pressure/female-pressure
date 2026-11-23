@@ -1,6 +1,7 @@
 import { NextResponse, NextRequest } from "next/server"
-import { decryptObject } from "@/lib/crypto"
-import { verifyOldLoginMember } from "@/db/models/authModel"
+import { hasOldLogin, verifyOldLoginMember } from "@/db/models/authModel"
+import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
+import { decodeMemberToken, encodeMemberToken } from "@/lib/verifyToken"
 import { logError } from "@/lib/log"
 import { isRateLimited } from "@/lib/rateLimit"
 
@@ -12,15 +13,14 @@ export async function POST(req: NextRequest) {
   try {
     const data: { oldLogin: string; token: string } = await req.json()
 
-    const decoded = Buffer.from(data.token, "base64").toString("ascii")
-    const decrypted = decryptObject<{ memberId: string }>(decoded)
+    const memberId = decodeMemberToken(data.token, "old_login_reset_password")
 
-    // invalid token or failed decryption
-    if (!decrypted) {
+    // invalid, expired, or her email is verified by now
+    if (!memberId || !(await hasOldLogin(memberId))) {
       return NextResponse.json({ errors: ["invalid-token"] }, { status: 400 })
     }
 
-    const result = await verifyOldLoginMember(decrypted.memberId, data.oldLogin)
+    const result = await verifyOldLoginMember(memberId, data.oldLogin)
 
     if (result.length === 0) {
       return NextResponse.json(
@@ -36,7 +36,12 @@ export async function POST(req: NextRequest) {
       )
     }
 
-    const redirectTo = `/member/verify-email/${data.token}`
+    const verifyEmailRequestToken = encodeMemberToken(
+      memberId,
+      "verify_email_request",
+      await getMaxCatalogInterval("members", "email_verify")
+    )
+    const redirectTo = `/member/verify-email/${verifyEmailRequestToken}`
     return NextResponse.json({ redirectTo })
   } catch (error) {
     logError(error)

@@ -8,7 +8,8 @@ import {
   deleteExpiredSessions,
   SESSION_DURATION_MS,
 } from "@/db/models/sessionModel"
-import { encryptObject } from "@/lib/crypto"
+import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
+import { encodeMemberToken } from "@/lib/verifyToken"
 import { hasAdminLevel } from "@/lib/adminAccess"
 
 export const SESSION_COOKIE_NAME = "fp-session"
@@ -80,12 +81,15 @@ export const fpAuthPlugin = () => ({
         }
 
         if (!emailVerified) {
-          const encrypted = encryptObject({ memberId })
-          const token = Buffer.from(encrypted).toString("base64")
+          const verifyEmailRequestToken = encodeMemberToken(
+            memberId,
+            "verify_email_request",
+            await getMaxCatalogInterval("members", "email_verify")
+          )
           return ctx.json({
             token: null,
             user: null,
-            redirectTo: `/member/verify-email/${token}`,
+            redirectTo: `/member/verify-email/${verifyEmailRequestToken}`,
           })
         }
 

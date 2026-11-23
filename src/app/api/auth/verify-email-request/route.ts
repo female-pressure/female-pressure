@@ -1,9 +1,13 @@
 import { NextRequest } from "next/server"
-import { consentToGdpr, getMember } from "@/db/models/memberModel"
-import { decryptObject } from "@/lib/crypto"
+import {
+  consentToGdpr,
+  getMember,
+  getMemberNotifyAddress,
+} from "@/db/models/memberModel"
 import { verifyEmailSchema } from "@/lib/validation/schemas"
 import { initiateEmailVerification } from "@/lib/emailVerification"
 import { logError } from "@/lib/log"
+import { decodeMemberToken } from "@/lib/verifyToken"
 import { genericDatabaseError } from "@/lib/validation/databaseErrors"
 import { invalidTokenError } from "@/lib/validation/errorMessages"
 
@@ -12,16 +16,15 @@ export async function POST(req: NextRequest) {
     const reqData: { email: string; token: string } = await req.json()
     const email = reqData.email
     const token = reqData.token
-    const decoded = Buffer.from(token, "base64").toString("ascii")
-    const decrypted = decryptObject<{ memberId: string }>(decoded)
-    if (!decrypted) {
+    const memberId = decodeMemberToken(token, "verify_email_request")
+    const address = memberId ? await getMemberNotifyAddress(memberId) : null
+    if (!memberId || !address || address.email_verified) {
       return Response.json({
         success: false,
         errors: [invalidTokenError],
       })
     }
 
-    const { memberId } = decrypted
     if (!(await consentToGdpr(memberId))) {
       return Response.json({
         success: false,

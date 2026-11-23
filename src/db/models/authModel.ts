@@ -149,11 +149,24 @@ const verifyOldLoginMember = async function (
     SELECT member_id
       FROM members
      WHERE member_id = $1
-       AND old_login = $2
+       AND lower(trim(old_login)) = lower(trim($2))
        AND member_status > 'approved'
   `
   const filter = [memberId, oldLogin]
   return await runQuery(queryString, filter)
+}
+
+// cleared by the trigger once her email is verified
+const hasOldLogin = async function (memberId: MemberId): Promise<boolean> {
+  const queryString = `
+    SELECT member_id
+      FROM members
+     WHERE member_id = $1
+       AND old_login IS NOT NULL
+       AND member_status > 'approved'
+  `
+  const result = await runQuery(queryString, [memberId])
+  return result.length === 1
 }
 
 const destroyPasswordResetHash = async function (token: string) {
@@ -330,6 +343,7 @@ export {
   destroyPasswordResetHash,
   findPossibleMemberByEmail,
   getMemberById,
+  hasOldLogin,
   verifyOldLoginMember,
   verifyPasswordResetHash,
   redeemVerifyEmailHash,

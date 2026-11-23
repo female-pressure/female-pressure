@@ -9739,6 +9739,7 @@ members	invite_account	\N	7 days
 members	invite_verify	\N	7 days
 members	join_work_fields	3	\N
 members	locked	\N	03:00:00
+members	old_login_reset_password	\N	3 days
 members	pw_reset	\N	00:15:00
 ml_requests	re_subscription	\N	7 days
 names	affiliation	6	\N

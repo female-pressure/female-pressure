@@ -31,13 +31,16 @@ enum FlowState {
   Success,
 }
 
-// legacyToken: from the link in the mail a legacy member gets
-const ForgotPassword = ({ legacyToken }: { legacyToken?: string }) => {
+// from the link in the legacy reset mail
+const ForgotPassword = ({
+  oldLoginResetPasswordToken,
+}: {
+  oldLoginResetPasswordToken?: string
+}) => {
   const [email, setEmail] = useState("")
   const [oldLogin, setOldLogin] = useState("")
   const [errors, setErrors] = useState<React.ReactNode[] | undefined>()
   const [flowState, setFlowState] = useState<FlowState | undefined>()
-  const token = legacyToken
   const router = useRouter()
 
   useEffect(() => {
@@ -119,7 +122,7 @@ const ForgotPassword = ({ legacyToken }: { legacyToken?: string }) => {
       response = await fetch("/api/auth/old-login-reset-password-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ oldLogin, token }),
+        body: JSON.stringify({ oldLogin, token: oldLoginResetPasswordToken }),
       })
     } catch {
       setErrors([internalServerError])
@@ -149,7 +152,7 @@ const ForgotPassword = ({ legacyToken }: { legacyToken?: string }) => {
       <br />
       check your spam or junk folder if you can’t find it.
     </FlowResult>
-  ) : token ? (
+  ) : oldLoginResetPasswordToken ? (
     <FlowNode title="forgot password?">
       <p>please verify your identity by entering your old username.</p>
       <LegacyUsernameForm
