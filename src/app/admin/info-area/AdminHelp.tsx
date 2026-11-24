@@ -3,7 +3,7 @@ import Link from "next/link"
 import type { Route } from "next"
 import type { Role } from "@/interfaces/Role"
 import { adminHelpTopicsFor } from "@/lib/adminHelp"
-import styles from "./AdminHelp.module.scss"
+import styles from "../admin.module.scss"
 
 export default function AdminHelp({ role }: { role: Role | null | undefined }) {
   const topics = adminHelpTopicsFor(role)

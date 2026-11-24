@@ -5,9 +5,11 @@ import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 import type { AdminMemberRow } from "@/interfaces/AdminMemberRow"
 import type { SettingsPanel } from "./AdminMemberEditPanel"
+import type { Route } from "next"
 
 import classnames from "classnames"
 import Image from "next/image"
+import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import FilterTree from "@/components/search/FilterTree"
@@ -55,6 +57,8 @@ import {
   sessionEndedError,
 } from "@/lib/validation/errorMessages"
 import type { MediaDomain } from "@/interfaces/models/mediaDomain"
+
+const PROFILE_STATUSES = ["admin_only", "member", "deceased_member"]
 
 type SortKey =
   | "member_id"
@@ -1140,7 +1144,21 @@ const AdminMembersTable = ({
                           {member.member_id}
                         </div>
                         <div className={tableStyles.tableCell}>
-                          {member.display_name ?? "-"}
+                          {member.profile_slug &&
+                          PROFILE_STATUSES.includes(member.member_status) ? (
+                            <Link
+                              href={`/admin/p/${member.profile_slug}` as Route}
+                              className="clickLink"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(event) => event.stopPropagation()}
+                              onKeyDown={(event) => event.stopPropagation()}
+                            >
+                              {member.display_name ?? "-"}
+                            </Link>
+                          ) : (
+                            (member.display_name ?? "-")
+                          )}
                         </div>
                         <div className={tableStyles.tableCell}>
                           {member.name ?? "-"}

@@ -1,5 +1,6 @@
 @use "../../styles/variables.module" as *;
 @use "../../styles/mixins.module" as m;
+@use "../../styles/breakpoints.module" as b;
 
 .adminLayout {
   // covered rather than switched off by route: next keeps the previous page
@@ -68,4 +69,197 @@
       background-size: 90%;
     }
   }
+}
+
+// info area
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 110px;
+  padding: 10px 10px 20px;
+  background: rgb(0 131 165 / 10%);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+  color: black;
+
+  // touch screens keep :hover after a tap
+  @media (hover: hover) {
+    &:hover {
+      background: $admin-tab-info-area;
+      color: white;
+    }
+  }
+}
+
+.halfWidth {
+  grid-column: span 2;
+}
+
+.noHoverCard {
+  transition: none;
+  padding-bottom: 10px;
+
+  .value {
+    color: black;
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background: rgb(0 131 165 / 10%);
+      color: black;
+    }
+
+    &:hover .value {
+      color: black;
+    }
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: lowercase;
+}
+
+.separator {
+  margin: 6px 0 10px;
+  border-top: 1px solid currentColor;
+}
+
+.value {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: black;
+
+  @media (hover: hover) {
+    .card:hover & {
+      color: white;
+    }
+  }
+}
+
+@media (hover: hover) {
+  .card.noHoverCard:hover .value {
+    color: black;
+  }
+}
+
+.note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+
+  @media (hover: hover) {
+    .card:hover & {
+      color: white;
+    }
+  }
+}
+
+.valueRow {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.valueCount {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.valueDetail {
+  font-weight: 400;
+}
+
+.mobileOnly {
+  display: none;
+}
+
+.trendChartSection {
+  margin-top: 1rem;
+  padding: 10px;
+  background: rgb(0 131 165 / 10%);
+}
+
+@media #{b.$tablet} {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .desktopOnly {
+    display: none;
+  }
+
+  .mobileOnly {
+    display: block;
+  }
+
+  .card {
+    min-height: 0;
+    padding-bottom: 10px;
+  }
+
+  // so all tiles are the same height
+  .note {
+    display: none;
+  }
+}
+
+// admin help
+
+.help {
+  margin-bottom: $small-gap;
+}
+
+.summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.arrow {
+  transition: transform 0.3s ease;
+}
+
+.help[open] .arrow {
+  transform: rotate(90deg);
+}
+
+.topics {
+  display: grid;
+  gap: 4px;
+  margin: $mini-gap 0 0;
+  padding: 0 10px;
+  font-size: 13px;
+
+  li {
+    margin-bottom: 0;
+    line-height: normal;
+    font-weight: inherit;
+
+    &::before {
+      color: $admin-accent-text;
+    }
+  }
+}
+
+.description {
+  margin-left: 8px;
 }

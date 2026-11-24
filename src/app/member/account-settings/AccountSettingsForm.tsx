@@ -91,6 +91,16 @@ const AccountSettingsForm = ({
         <MailingListForm isAdminOnly={isAdminOnly} />
       </Lockable>
       <LogOutOtherDevicesForm />
+      {(profile.memberSince || isAdminOnly) && (
+        <div className={styles.formWrapper}>
+          <div className={styles.formGroup}>
+            <span className={styles.label}>
+              {profile.memberSince ? "member since" : "invited"}
+            </span>
+            <p>{profile.memberSince ?? profile.created}</p>
+          </div>
+        </div>
+      )}
       <DeleteAccountForm isAdminOnly={isAdminOnly} />
     </>
   )

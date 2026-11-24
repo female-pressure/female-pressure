@@ -34,7 +34,10 @@ test("the info area shows tiles without statistics", async ({ page }) => {
     "deceased members",
   ]) {
     await expect(
-      page.getByRole("heading", { name: title, exact: true })
+      page
+        .locator("article")
+        .getByText(title, { exact: true })
+        .filter({ visible: true })
     ).toBeVisible()
     await expect(tileLink(page, title)).toHaveCount(0)
   }

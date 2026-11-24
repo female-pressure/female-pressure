@@ -2,7 +2,7 @@ import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import type { Metadata } from "next"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
 import React from "react"
-import styles from "./InfoArea.module.scss"
+import styles from "../admin.module.scss"
 import {
   getAdminInfoMetrics,
   type TrendPoint,
@@ -269,7 +269,7 @@ export default async function AdminInfoAreaPage() {
             <article
               className={`${styles.card} ${metric.halfWidth ? styles.halfWidth : ""} ${metric.chartData ? styles.noHoverCard : ""} ${metric.desktopOnly ? styles.desktopOnly : ""}`}
             >
-              <h2 className={styles.title}>{metric.title}</h2>
+              <p className={styles.title}>{metric.title}</p>
               <div className={styles.separator} />
               {Array.isArray(metric.value) ? (
                 <div className={styles.value}>
@@ -319,7 +319,7 @@ export default async function AdminInfoAreaPage() {
             <Link
               href={metric.link as Route}
               aria-label={label}
-              className={`${styles.cardLink} ${metric.noLinkOnMobile ? styles.desktopOnly : ""}`}
+              className={metric.noLinkOnMobile ? styles.desktopOnly : undefined}
             >
               {card}
             </Link>
