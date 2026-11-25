@@ -98,6 +98,7 @@ dbTests("memberModel", () => {
     // From this point on the applicant row exists in the DB — if any later
     // step in the chain throws, clean it up before propagating the error, so
     // a fixture failure doesn't strand a row for the FK-validation check.
+    let complete = false
     try {
       await authModel.redeemVerifyEmailHash(token)
       const approved = await memberApplicationModel.approveMemberApplication(
@@ -130,10 +131,12 @@ dbTests("memberModel", () => {
           `fixture: setupMemberProfile failed: ${result.error.map((e) => e.message).join(", ")}`
         )
       }
+      complete = true
       return String(memberId)
-    } catch (error) {
-      await memberModel.deleteMember(String(memberId))
-      throw error
+    } finally {
+      if (!complete) {
+        await memberModel.deleteMember(String(memberId))
+      }
     }
   }
 
