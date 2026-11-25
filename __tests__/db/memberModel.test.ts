@@ -9,6 +9,8 @@ import {
   afterAll,
   afterEach,
 } from "@jest/globals"
+import type { Role } from "@/interfaces/Role"
+
 const dbTests = process.env.DB_TESTS === "1" ? describe : describe.skip
 
 dbTests("memberModel", () => {
@@ -297,6 +299,26 @@ dbTests("memberModel", () => {
       )
       expect(data).not.toBeNull()
       expect(data!.is_bookmarked).toBe(false)
+    })
+
+    it("reveals private fields to every admin level, not to members", async () => {
+      const rows = await db.runQuery<{ slug: string }>(
+        `SELECT slug FROM members
+          WHERE member_status >= 'member'
+            AND disclose_first_name = 'private'
+            AND first_name IS NOT NULL
+       ORDER BY member_id LIMIT 1`,
+        []
+      )
+      expect(rows.length).toBe(1)
+      const { slug } = rows[0]
+      const firstName = async (role: Role) =>
+        (await memberModel.getMemberProfileData(slug, "member", "", role))!
+          .first_name
+      for (const role of ["approval", "admin", "superadmin"] as const) {
+        expect(await firstName(role)).not.toBeNull()
+      }
+      expect(await firstName("member")).toBeNull()
     })
 
     it("returns null for an unknown slug", async () => {

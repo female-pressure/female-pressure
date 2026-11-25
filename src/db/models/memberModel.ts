@@ -38,6 +38,7 @@ import {
 import { failedColumns } from "@/db/constraintColumns"
 import { camelCase } from "@/lib/camelCase"
 import { withLegacyConsentBypass } from "@/db/legacyConsent"
+import { hasAdminLevel } from "@/lib/adminAccess"
 
 type MemberUpdateError = DataBaseError
 
@@ -901,8 +902,7 @@ async function getMemberProfileData(
   const disclose =
     accessMode === "self" ||
     accessMode === "admin" ||
-    role === "admin" ||
-    role === "superadmin"
+    hasAdminLevel(role, "approval")
       ? "private"
       : accessMode === "member"
         ? "members"
