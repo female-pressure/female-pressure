@@ -1,4 +1,4 @@
-import styles from "./LinkCheckFlow.module.scss"
+import styles from "./Flow.module.scss"
 
 export default function LinkCheckFlow() {
   return (
@@ -99,15 +99,39 @@ export default function LinkCheckFlow() {
           a new one, fix it where it is used
         </text>
       </g>
-      <path className={styles.line} d="M230,95 L268,95" />
-      <path className={styles.line} d="M500,95 L538,95" />
-      <path className={styles.line} d="M770,95 L808,95" />
-      <path className={styles.line} d="M925,170 L925,238" />
-      <path className={styles.line} d="M600,240 L600,172" />
+      <path
+        className={styles.line}
+        markerEnd="url(#linkCheckFlowArrow)"
+        d="M230,95 L268,95"
+      />
+      <path
+        className={styles.line}
+        markerEnd="url(#linkCheckFlowArrow)"
+        d="M500,95 L538,95"
+      />
+      <path
+        className={styles.line}
+        markerEnd="url(#linkCheckFlowArrow)"
+        d="M770,95 L808,95"
+      />
+      <path
+        className={styles.line}
+        markerEnd="url(#linkCheckFlowArrow)"
+        d="M925,170 L925,238"
+      />
+      <path
+        className={styles.line}
+        markerEnd="url(#linkCheckFlowArrow)"
+        d="M600,240 L600,172"
+      />
       <text className={styles.small} x="612" y="212">
         a verdict
       </text>
-      <path className={styles.line} d="M540,296 L115,296 L115,172" />
+      <path
+        className={styles.line}
+        markerEnd="url(#linkCheckFlowArrow)"
+        d="M540,296 L115,296 L115,172"
+      />
       <text className={styles.small} x="160" y="286">
         the new link is written where the old one is used
       </text>

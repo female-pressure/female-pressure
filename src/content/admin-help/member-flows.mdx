@@ -1,0 +1,67 @@
+import { JoinFlow, ResetFlow, LegacyFlow } from "./MemberFlows"
+import Validity from "./Validity"
+
+how people join female:pressure, and how members get back into their account. the validity periods shown here are the ones set at present; superadmins can change them. in the diagrams, a white box is a mail.
+
+## join
+
+<JoinFlow />
+
+1. on [/join](/join), the applicant reads what happens next, accepts the faq and the code of conduct, and fills in the application. an email address that already belongs to someone is refused, with links to log in, reset the password, or search.
+2. they get a verification mail. the link is valid for <Validity table="members" type="email_verify" />. until they click it, the application is under [incomplete applications](/admin/join-requests/incomplete-applications).
+3. once they clicked it, the application moves to [pending join requests](/admin/join-requests/pending-join-requests). an admin approves or declines it there; possible existing members are flagged. the mail's text can be changed in the colored parts before sending.
+   1. **approve**: they get a mail with a link to create their account, valid for <Validity table="members" type="create_account" />. they then show under [pending accounts](/admin/join-requests/pending-accounts), where the link can be resent, and admins and superadmins can revoke the approval.
+   2. **decline**: the application is deleted, and they get a mail. there are two templates: the standard decline, and the duplicate decline for someone who seems to have a profile already, with links to log in, reset the password, and search for their profile.
+4. they create the account with a password and their profile, and then have the member status member.
+
+**expired links**: every night, applications whose verification link has expired are deleted, and so are approved accounts that were not created in time; only the latter get a mail. if they use the address on the join form or on forgot password before that, the same happens at once, so they can apply again.
+
+## forgot password
+
+<ResetFlow />
+
+1. on forgot password, they enter their email address.
+2. a member gets a reset mail with a link valid for <Validity table="members" type="pw_reset" />.
+3. they set a new password of at least 8 characters. all their sessions end, and they log in with the new password.
+
+an address that belongs to no one gets "no account with this address". for any other address the page only says that an email was sent, and the mail says what applies:
+
+- **a legacy member**: the legacy reset mail [see below].
+- **an applicant who has not verified their address**: a reminder to finish the application with the verification link, and how long it is still valid.
+- **an applicant who has verified it**: their application is being reviewed.
+- **approved, account not created**: a reminder to create the account with the link they got, and how long it is still valid.
+- **an expired link**: a mail saying so; the application or approval is deleted, so they can apply again.
+- **someone's new address, not verified yet**: a reminder to verify it, or to use the previous address.
+
+## legacy members
+
+legacy members came from the old site and still have their old username. their email address is not verified yet, so they first verify an address, and from then on log in with it.
+
+<LegacyFlow />
+
+### they know their old username and password
+
+1. they log in with the old username and password.
+2. on verify email, they enter an address of their choice and give the privacy consent.
+3. they get a verification mail; the link is valid for <Validity table="members" type="email_verify" />. once they clicked it, their old username is gone and they log in with the address.
+
+### they have forgotten their password
+
+1. on forgot password, they enter the address stored for them.
+2. they get the legacy reset mail. its link leads to the old username check and is valid for <Validity table="members" type="old_login_reset_password" />.
+3. after the right old username, they continue on verify email as above.
+4. once the address is verified, they use forgot password again and get a regular reset mail.
+
+### they have forgotten their old username
+
+1. they contact female:pressure by mail.
+2. a superadmin checks their identity and tells them their old username.
+3. they continue with the old username check as above.
+
+### account recovery: no access to the stored address
+
+often an old address from an artist website that no longer exists. they cannot get the legacy reset mail. account recovery is not planned in detail yet; for now:
+
+1. they contact female:pressure by mail.
+2. a superadmin checks their identity and replaces the unverified address stored for them.
+3. they use forgot password with the new address and continue as above.

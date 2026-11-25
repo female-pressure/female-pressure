@@ -2,6 +2,8 @@
 
 .help {
   max-width: 1040px;
+  // the last lines can be scrolled up to eye level
+  padding-bottom: 40vh;
 
   h2 {
     margin-top: v.$mid-gap;
@@ -15,6 +17,37 @@
 
   li::before {
     color: v.$admin-accent-text;
+  }
+
+  // indented, so a paragraph after a list does not read as its last item
+  ol {
+    margin-bottom: v.$small-gap;
+    padding-left: 24px;
+  }
+
+  // a nested list continues its item, so no gap after it
+  li > ul,
+  li > ol {
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  // the same gap as between its items
+  li > ol {
+    margin-top: 8px;
+  }
+
+  ol ol > li::marker {
+    content: counter(list-item, lower-alpha) ") ";
+  }
+
+  ol > li {
+    margin-bottom: 8px;
+    line-height: 22px;
+  }
+
+  h3 {
+    margin-top: v.$small-gap;
   }
 
   table {

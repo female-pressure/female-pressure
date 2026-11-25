@@ -1,0 +1,28 @@
+there are three admin levels: approval, admin, and superadmin. each level can do everything the levels below it can. the admin menu shows only what your level opens.
+
+## approval
+
+- **info area**: the overview figures, the list of admins, the deceased members, and the admin help.
+- **join requests**:
+  - [pending join requests](/admin/join-requests/pending-join-requests): approve or decline an application. possible existing members are flagged.
+  - [pending accounts](/admin/join-requests/pending-accounts): approved applicants who have not created their account yet. resend the create-account link.
+  - [incomplete applications](/admin/join-requests/incomplete-applications): applications whose email address is not verified yet.
+- **link check**: the four link check pages. give a link a verdict [ok or broken] and suggest a new link [see [link check](/admin/info-area/help/link-check)].
+- **member profiles**: all information members gave on their profile, also what they set to private.
+
+## admin
+
+- **member updates**:
+  - [subscription requests](/admin/member-updates/subscription-requests): members who want to join the mailing list. for mailing list moderators: subscribe them to the list and mark the request done.
+  - [deleted profiles](/admin/member-updates/deleted-profiles): deleted profiles, by the members themselves or by a superadmin, with the time, the contact details, and the reason if one was given.
+- **pending accounts**: revoke an approval.
+- **edit pages**: [events](/admin/edit-pages/events), [links](/admin/edit-pages/links), [podcast](/admin/edit-pages/podcast), [press review](/admin/edit-pages/press-review), and [projects](/admin/edit-pages/projects).
+- **link check**: use the new link of a permanent redirect for these pages.
+
+## superadmin
+
+- **edit catalogs**: link categories, music genres, pronouns, work fields, and the maximums and validity periods [see [limits and validity periods](/admin/info-area/help/limits)].
+- **admin members**:
+  - every member's profile and account settings: display name, slug, status, admin level, the admin comment, end all sessions, and delete the member. while a superadmin has a member open, that member cannot edit their profile or display name.
+  - invite admins without a public profile [admin_only].
+- **link check**: replace a link everywhere it is used, profiles included, use the new link of any permanent redirect, and mark a static link fixed in code.

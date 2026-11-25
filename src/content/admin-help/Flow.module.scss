@@ -35,7 +35,11 @@
   fill: none;
   stroke: v.$admin-tab-info-area;
   stroke-width: 1.5;
-  marker-end: url(#linkCheckFlowArrow);
+}
+
+// a branch that is not the main path
+.dashed {
+  stroke-dasharray: 6 5;
 }
 
 .arrowHead {
