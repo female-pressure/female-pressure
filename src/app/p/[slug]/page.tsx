@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import type { MemberProfileData } from "@/interfaces/models/members"
 import type { Role } from "@/interfaces/Role"
+import type { Route } from "next"
 
 import { connection } from "next/server"
 import { notFound } from "next/navigation"
@@ -10,6 +11,7 @@ import { getBaseUrl } from "@/lib/app"
 import ProfileData from "@/components/p/ProfileData"
 import { getMemberProfileData } from "@/db/models/memberModel"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
+import { ADMIN_SECTION_MIN_LEVEL, hasAdminLevel } from "@/lib/adminAccess"
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -74,12 +76,19 @@ const ProfilePage = async ({ params }: Props) => {
   if (member === null || member === undefined) {
     return notFound()
   }
+  const session = await auth()
+  const settingsHref = hasAdminLevel(
+    session?.user?.role,
+    ADMIN_SECTION_MIN_LEVEL["admin-members"]
+  )
+    ? (`/admin/admin-members?member=${member.member_id}` as Route)
+    : undefined
 
   return (
     <>
       <ScrollToTopOnMount />
       <div className="contentWidth">
-        <ProfileData member={member} />
+        <ProfileData member={member} settingsHref={settingsHref} />
       </div>
     </>
   )

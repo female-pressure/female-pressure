@@ -4,7 +4,8 @@ import type { Member } from "@/interfaces/Member"
 
 import React from "react"
 import classnames from "classnames"
-import { useSearchParams } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 
 import FlashMessage from "@/components/shared/FlashMessage"
 import FloatingMessage from "@/components/shared/FloatingMessage"
@@ -16,7 +17,7 @@ import LogOutOtherDevicesForm from "./LogOutOtherDevicesForm"
 import MailingListForm from "./MailingListForm"
 import DeleteAccountForm from "./DeleteAccountForm"
 
-import { profileLockedMessage } from "@/lib/validation/errorMessages"
+import { displayNameLockedMessage } from "@/lib/validation/errorMessages"
 
 import styles from "@/components/form/Form.module.scss"
 
@@ -27,9 +28,9 @@ interface Props {
 }
 
 /*
- * While a superadmin holds the edit lock on this member, the content forms are
- * frozen; the server gates are the real guarantee. Password change and deletion
- * stay open on purpose: they are not edit coordination.
+ * While a superadmin holds the edit lock on this member, the display name is
+ * frozen; the server gate is the real guarantee. The other forms stay open on
+ * purpose: admins cannot edit them, so there is nothing to coordinate.
  */
 const Lockable = ({
   locked,
@@ -58,6 +59,13 @@ const AccountSettingsForm = ({
   const isAdminOnly = profile.memberStatus === "admin_only"
 
   const notice = useSearchParams().get("notice")
+  const router = useRouter()
+  // the lock is read on page load: recheck on return to the tab
+  useRefreshWhenVisible(() => {
+    if (isLocked) {
+      router.refresh()
+    }
+  })
 
   return (
     <>
@@ -69,7 +77,9 @@ const AccountSettingsForm = ({
         </FlashMessage>
       )}
 
-      {isLocked && <FloatingMessage>{profileLockedMessage}</FloatingMessage>}
+      {isLocked && (
+        <FloatingMessage>{displayNameLockedMessage}</FloatingMessage>
+      )}
 
       <Lockable locked={isLocked}>
         <DisplayNameForm
@@ -78,18 +88,14 @@ const AccountSettingsForm = ({
         />
       </Lockable>
       {email && (
-        <Lockable locked={isLocked}>
-          <EmailForm
-            currentEmail={email}
-            greetingName={greetingName || "member"}
-            isAdminOnly={isAdminOnly}
-          />
-        </Lockable>
+        <EmailForm
+          currentEmail={email}
+          greetingName={greetingName || "member"}
+          isAdminOnly={isAdminOnly}
+        />
       )}
       <PasswordChangeForm />
-      <Lockable locked={isLocked}>
-        <MailingListForm isAdminOnly={isAdminOnly} />
-      </Lockable>
+      <MailingListForm isAdminOnly={isAdminOnly} />
       <LogOutOtherDevicesForm />
       {(profile.memberSince || isAdminOnly) && (
         <div className={styles.formWrapper}>

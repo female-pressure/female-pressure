@@ -337,7 +337,6 @@ const AdminMembersTable = ({
   mediaDomains,
 }: Props) => {
   const router = useRouter()
-  useRefreshWhenVisible(() => router.refresh())
   // only another admin's lock greys a row. the id comes from the page: during
   // the server render useSession() is empty, which greyed your own row too
   const isLockedByOther = (member: AdminMemberRow) =>
@@ -383,6 +382,13 @@ const AdminMembersTable = ({
   const [selectedMember, setSelectedMember] =
     useState<AdminMemberDetail | null>(null)
   const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null)
+  // not while the panel is open: it jumped to the top. the table is hidden
+  // behind it, and closing the panel refreshes it
+  useRefreshWhenVisible(() => {
+    if (selectedMemberId === null) {
+      router.refresh()
+    }
+  })
   const [isLoadingMember, setIsLoadingMember] = useState(false)
   const [loadMemberError, setLoadMemberError] = useState<string | null>(null)
   const [initialPanel, setInitialPanel] = useState<SettingsPanel>("profile")
@@ -390,6 +396,11 @@ const AdminMembersTable = ({
   // over from the stored record
   const [panelKey, setPanelKey] = useState(0)
   const restoredFromUrl = useRef(false)
+  // a member left open in the url shows "loading member..." instead of the
+  // table until the lock check has run. the lock itself waits for that check
+  const [isRestoring, setIsRestoring] = useState(() =>
+    /^[1-9]\d*$/.test(searchParams.get("member") ?? "")
+  )
 
   const { memberStatusFilters, adminStatusFilters } = useMemo(
     () => ({
@@ -746,10 +757,10 @@ const AdminMembersTable = ({
     if (!memberParam || !/^[1-9]\d*$/.test(memberParam)) {
       return
     }
-    handleRowSelect(
+    void handleRowSelect(
       Number(memberParam),
       searchParams.get("panel") === "account" ? "account" : "profile"
-    )
+    ).finally(() => setIsRestoring(false))
   }, [])
 
   const handleMemberDeleted = () => {
@@ -828,6 +839,10 @@ const AdminMembersTable = ({
                 <p>{isLoadingMember ? "loading member..." : loadMemberError}</p>
               </div>
             )
+          ) : isRestoring ? (
+            <div className={styles.editPanel}>
+              <p>loading member...</p>
+            </div>
           ) : (
             <>
               <h1>admin members</h1>

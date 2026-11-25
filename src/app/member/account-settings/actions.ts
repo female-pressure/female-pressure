@@ -40,7 +40,7 @@ import {
   changePasswordSchema,
   leaveMotiveSchema,
 } from "@/lib/validation/schemas"
-import { profileLockedMessage } from "@/lib/validation/errorMessages"
+import { displayNameLockedMessage } from "@/lib/validation/errorMessages"
 import {
   displayNameValidator,
   emailAddressValidator,
@@ -57,7 +57,7 @@ export async function updateDisplayName(state: unknown, formData: FormData) {
     const memberId = session.user.memberId
 
     if (await isRecordLockedByAdmin(memberId)) {
-      return { error: profileLockedMessage }
+      return { error: displayNameLockedMessage }
     }
 
     const { data, error, success } = displayNameValidator.safeParse(displayName)

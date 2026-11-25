@@ -912,6 +912,7 @@ async function getMemberProfileData(
 
   const queryString = `
     SELECT n.name
+         , m.member_id
          , m.slug
          , CASE
              WHEN m.disclose_first_name <= $2

@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Route } from "next"
 
 import { connection } from "next/server"
 import { notFound } from "next/navigation"
@@ -8,6 +8,7 @@ import { getMemberProfileData } from "@/db/models/memberModel"
 import ProfileData from "@/components/p/ProfileData"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
+import { ADMIN_SECTION_MIN_LEVEL, hasAdminLevel } from "@/lib/adminAccess"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "member profile",
@@ -32,12 +33,18 @@ const AdminProfilePage = async ({ params }: Props) => {
   if (!member) {
     return notFound()
   }
+  const settingsHref = hasAdminLevel(
+    role,
+    ADMIN_SECTION_MIN_LEVEL["admin-members"]
+  )
+    ? (`/admin/admin-members?member=${member.member_id}` as Route)
+    : undefined
 
   return (
     <>
       <ScrollToTopOnMount />
       <div className="contentWidth">
-        <ProfileData member={member} admin />
+        <ProfileData member={member} admin settingsHref={settingsHref} />
       </div>
     </>
   )

@@ -48,6 +48,7 @@ export interface MemberRow {
 
 export interface MemberProfileData {
   name: string
+  member_id: number
   slug: string
   is_bookmarked: boolean | null
 

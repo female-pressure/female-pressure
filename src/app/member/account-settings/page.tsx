@@ -31,6 +31,9 @@ const MemberSettingsPage = async () => {
       <ScrollToTopOnMount />
       <h1>account settings</h1>
       <AccountSettingsForm
+        // the forms copy the profile once: start over with the admin's changes
+        // when the lock is gone
+        key={isLocked ? "locked" : "open"}
         profile={member}
         isLocked={isLocked}
         slugChangeInterval={slugChangeInterval}

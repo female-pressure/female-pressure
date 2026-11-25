@@ -35,6 +35,8 @@ const multipleRecordsFoundError = "multiple records found for your request"
 
 const profileLockedMessage =
   "your profile is currently being edited by an admin, please try again in a few minutes"
+const displayNameLockedMessage =
+  "your profile is currently being edited by an admin, changing your display name is blocked for now"
 
 const recordLockedError = "this record is locked by another admin"
 const lockCheckFailedError = "could not check the lock"
@@ -138,6 +140,7 @@ export {
   // the admin record lock as the member sees it: on arrival, and on a save
   // when the admin took the lock after she opened the page
   profileLockedMessage,
+  displayNameLockedMessage,
   recordLockedError,
   lockCheckFailedError,
   lockExpiredMessage,

@@ -22,6 +22,8 @@ import {
   nameMaxLength,
 } from "@/lib/validation/schemas"
 import { useScrollToField } from "@/hooks/useScrollToField"
+import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
+import { useRouter } from "next/navigation"
 import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
 
 import { useResettableActionState } from "@/hooks/action"
@@ -73,6 +75,13 @@ const ProfileSettingsForm = ({
   mediaDomains,
 }: ProfileSettingsFormProps) => {
   const isAdminOnly = profile.memberStatus === "admin_only"
+  const router = useRouter()
+  // the lock is read on page load: recheck on return to the tab
+  useRefreshWhenVisible(() => {
+    if (isLocked) {
+      router.refresh()
+    }
+  })
 
   const {
     formData,

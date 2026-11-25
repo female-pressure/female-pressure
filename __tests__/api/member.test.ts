@@ -4,7 +4,10 @@
 import { describe, expect, it, jest, beforeAll, afterAll } from "@jest/globals"
 import { anonymous, member } from "./personas"
 import type { AuthMock } from "./personas"
-import { profileLockedMessage } from "@/lib/validation/errorMessages"
+import {
+  displayNameLockedMessage,
+  profileLockedMessage,
+} from "@/lib/validation/errorMessages"
 
 const dbTests = process.env.DB_TESTS === "1" ? describe : describe.skip
 
@@ -256,7 +259,7 @@ dbTests("/api/member/* routes", () => {
         const formData = new FormData()
         formData.set("displayName", "Locked Out Name")
         const result = await updateDisplayName(null, formData)
-        expect(result).toEqual({ error: profileLockedMessage })
+        expect(result).toEqual({ error: displayNameLockedMessage })
       })
       expect(await displayName()).toBe(before)
     })

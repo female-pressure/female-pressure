@@ -8,6 +8,7 @@ function makeMember(
 ): MemberProfileData {
   return {
     name: "DJ Test",
+    member_id: 1,
     slug: "dj-test",
     is_bookmarked: null,
     first_name: null,
@@ -35,6 +36,21 @@ describe("ProfileData", () => {
     expect(screen.getByRole("heading", { name: /DJ Test/ })).toBeInTheDocument()
     expect(screen.getByText("Berlin")).toBeInTheDocument()
     expect(screen.getByText("DE")).toBeInTheDocument()
+  })
+
+  it("links the name to the settings only when given a settings link", () => {
+    const { rerender } = render(<ProfileData member={makeMember()} />)
+    expect(screen.queryByRole("link", { name: "DJ Test" })).toBeNull()
+    rerender(
+      <ProfileData
+        member={makeMember()}
+        settingsHref="/admin/admin-members?member=1"
+      />
+    )
+    expect(screen.getByRole("link", { name: "DJ Test" })).toHaveAttribute(
+      "href",
+      "/admin/admin-members?member=1"
+    )
   })
 
   it("omits optional sections when the data is empty", () => {

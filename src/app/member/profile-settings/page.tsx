@@ -34,6 +34,9 @@ const MemberSettingsPage = async () => {
       <ScrollToTopOnMount />
       <h1>profile settings</h1>
       <ProfileSettingsForm
+        // the form copies the profile once: start over with the admin's changes
+        // when the lock is gone
+        key={isLocked ? "locked" : "open"}
         profile={member}
         availableWorkFields={availableWorkFields}
         availableGenres={availableGenres}
