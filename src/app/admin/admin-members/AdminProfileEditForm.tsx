@@ -130,7 +130,6 @@ const AdminProfileEditForm = ({
   const [yearDeceased, setYearDeceased] = useState(
     profile.yearDeceased?.toString() ?? ""
   )
-  const [nameCopied, setNameCopied] = useState(false)
   const [formState, setFormState] = useState<FormState>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const { scrollToField, scrollToFirstField } = useScrollToField(formRef)
@@ -433,12 +432,6 @@ const AdminProfileEditForm = ({
     .filter(Boolean)
     .join(" ")
 
-  const copyFullName = () => {
-    navigator.clipboard.writeText(fullName)
-    setNameCopied(true)
-    setTimeout(() => setNameCopied(false), 200)
-  }
-
   return (
     <div className={profileStyles.memberSettings}>
       <form ref={formRef} action={formAction} className={styles.formWrapper}>
@@ -451,14 +444,7 @@ const AdminProfileEditForm = ({
               <label className={styles.label}>full name</label>
             </div>
             <div className={adminStyles.fullNameValue}>
-              {fullName && (
-                <CopyIcon
-                  copied={nameCopied}
-                  onClick={copyFullName}
-                  alt="copy full name"
-                  className={adminStyles.nameCopyIcon}
-                />
-              )}
+              {fullName && <CopyIcon text={fullName} alt="copy full name" />}
               {fullName}
             </div>
           </div>

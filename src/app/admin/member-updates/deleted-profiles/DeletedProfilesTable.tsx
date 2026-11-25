@@ -73,7 +73,6 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
   const [selectedProfileKey, setSelectedProfileKey] = useState<string | null>(
     null
   )
-  const [copiedProfileKey, setCopiedProfileKey] = useState<string | null>(null)
   const selectedRowGroupRef = useRef<HTMLDivElement | null>(null)
 
   const {
@@ -111,15 +110,6 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
     [() => setSelectedProfileKey(null)],
     [selectedProfileKey !== null]
   )
-
-  async function handleCopyEmail(email: string | null, profileKey: string) {
-    if (!email) {
-      return
-    }
-    await navigator.clipboard.writeText(email)
-    setCopiedProfileKey(profileKey)
-    setTimeout(() => setCopiedProfileKey(null), 250)
-  }
 
   const handleRowSelect = (profileKey: string) => {
     setSelectedProfileKey((prev) => (prev === profileKey ? null : profileKey))
@@ -246,24 +236,11 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
                   <div className={styles.tableCell}>
                     {profile.email_address ? (
                       <span className={deletedProfilesStyles.emailCellContent}>
-                        <button
-                          type="button"
+                        <CopyIcon
+                          text={profile.email_address}
+                          alt="copy email address"
                           className={deletedProfilesStyles.copyEmailButton}
-                          onClick={(event) => {
-                            event.preventDefault()
-                            event.stopPropagation()
-                            void handleCopyEmail(
-                              profile.email_address,
-                              profileKey
-                            )
-                          }}
-                          aria-label="copy email address"
-                        >
-                          <CopyIcon
-                            copied={copiedProfileKey === profileKey}
-                            alt="copy email"
-                          />
-                        </button>
+                        />
                         <span className={deletedProfilesStyles.emailText}>
                           {profile.email_address}
                         </span>

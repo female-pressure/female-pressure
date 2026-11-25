@@ -30,7 +30,6 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
   >(null)
   const debounce = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const [shouldScrollTop, setShouldScrollTop] = useState(false)
-  const [copiedCategory, setCopiedCategory] = useState<string | null>(null)
 
   const toggleCategory = (category: string) => {
     setExpandedCategories((prev) => toggle(prev, category))
@@ -95,12 +94,6 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
     window.addEventListener("hashchange", openFromHash)
     return () => window.removeEventListener("hashchange", openFromHash)
   }, [categories])
-
-  const copyCategoryLink = (category: string) => {
-    void navigator.clipboard.writeText(`${buildUrl("links")}#${category}`)
-    setCopiedCategory(category)
-    setTimeout(() => setCopiedCategory(null), 200)
-  }
 
   const handleClearFromPill = () => {
     clearTimeout(debounce.current)
@@ -210,21 +203,14 @@ const Accordion: React.FC<AccordionProps> = ({ categories }) => {
                   >
                     {category.cat_title}
                   </button>
-                  <button
-                    type="button"
+                  <CopyIcon
+                    text={`${buildUrl("links")}#${category.category}`}
+                    alt="copy link to this category"
                     className={`${styles.copyLink} ${
                       showCopyLink ? styles.copyLinkVisible : ""
                     }`}
-                    aria-label="copy link to this category"
-                    title="copy link to this category"
                     inert={!showCopyLink}
-                    onClick={() => copyCategoryLink(category.category)}
-                  >
-                    <CopyIcon
-                      copied={copiedCategory === category.category}
-                      alt=""
-                    />
-                  </button>
+                  />
                 </h5>
                 <div
                   id={panelId}

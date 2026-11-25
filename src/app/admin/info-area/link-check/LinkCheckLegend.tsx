@@ -62,7 +62,7 @@ const ANSWER_NOTES = [
 const suggestionLine = (n: number, copy = false) => (
   <div className={styles.suggestionLine}>
     <Pill n={n} /> suggested:{" "}
-    {copy && <CopyIcon copied={false} className={styles.suggestionCopy} />}
+    {copy && <CopyIcon className={styles.suggestionCopy} />}
     <FakeLink>https://soundcloud.com/example-label-new</FakeLink>
     <span className={styles.medium}>[example admin, 2026-10-26]</span>
   </div>
@@ -270,7 +270,7 @@ const LEGENDS: Record<
           {answerLine(3)}
           <div className={styles.locationLine}>
             <Pill n={10} /> goes to / alternative:{" "}
-            <CopyIcon copied={false} className={styles.suggestionCopy} /> …
+            <CopyIcon className={styles.suggestionCopy} /> …
           </div>
           {suggestionLine(11, true)}
           <div className={styles.membersLine}>

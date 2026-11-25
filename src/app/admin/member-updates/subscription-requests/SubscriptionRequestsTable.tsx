@@ -57,7 +57,6 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
   const [completeRequestError, setCompleteRequestError] = useState<
     string | null
   >(null)
-  const [copiedMemberId, setCopiedMemberId] = useState<number | null>(null)
 
   const {
     sortKey,
@@ -125,12 +124,6 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
     }
     setRequestToComplete(null)
     setCompleteRequestError(null)
-  }
-
-  async function handleCopyEmail(email: string, memberId: number) {
-    await navigator.clipboard.writeText(email)
-    setCopiedMemberId(memberId)
-    setTimeout(() => setCopiedMemberId(null), 250)
   }
 
   return (
@@ -218,24 +211,11 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
               <div className={styles.tableCell}>{request.greeting_name}</div>
               <div className={styles.tableCell}>
                 <span className={pageStyles.emailCellContent}>
-                  <button
-                    type="button"
+                  <CopyIcon
+                    text={request.email_address}
+                    alt="copy email address"
                     className={pageStyles.copyEmailButton}
-                    onClick={(event) => {
-                      event.preventDefault()
-                      event.stopPropagation()
-                      void handleCopyEmail(
-                        request.email_address,
-                        request.member_id
-                      )
-                    }}
-                    aria-label="copy email address"
-                  >
-                    <CopyIcon
-                      copied={copiedMemberId === request.member_id}
-                      alt="copy email"
-                    />
-                  </button>
+                  />
                   <span className={pageStyles.emailText}>
                     {request.email_address}
                   </span>

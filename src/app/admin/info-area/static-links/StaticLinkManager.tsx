@@ -85,7 +85,6 @@ const StaticLinkManager = ({
   const [searchTerm, setSearchTerm] = useState("")
   const [currentPage, setCurrentPage] = useState(0)
   const [busyLink, setBusyLink] = useState<string | null>(null)
-  const [copiedLink, setCopiedLink] = useState<string | null>(null)
   const [replaceRow, setReplaceRow] = useState<StaticLinkRow | null>(null)
   const router = useRouter()
 
@@ -346,14 +345,9 @@ const StaticLinkManager = ({
                     {isAlternative(row) ? "alternative:" : "goes to"}{" "}
                     {isSuperadmin && (
                       <CopyIcon
-                        copied={copiedLink === `${row.link} location`}
+                        text={row.location}
                         alt="copy the new link"
                         className={styles.suggestionCopy}
-                        onClick={() => {
-                          void navigator.clipboard.writeText(row.location ?? "")
-                          setCopiedLink(`${row.link} location`)
-                          setTimeout(() => setCopiedLink(null), 200)
-                        }}
                       />
                     )}
                     <a
@@ -372,16 +366,9 @@ const StaticLinkManager = ({
                     suggested:{" "}
                     {isSuperadmin && (
                       <CopyIcon
-                        copied={copiedLink === row.link}
+                        text={row.replacement}
                         alt="copy the suggested link"
                         className={styles.suggestionCopy}
-                        onClick={() => {
-                          void navigator.clipboard.writeText(
-                            row.replacement ?? ""
-                          )
-                          setCopiedLink(row.link)
-                          setTimeout(() => setCopiedLink(null), 200)
-                        }}
                       />
                     )}
                     <a

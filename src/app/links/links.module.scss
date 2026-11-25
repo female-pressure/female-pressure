@@ -12,6 +12,7 @@
 }
 
 .categoryTitle {
+  position: relative;
   width: 100%;
   font-size: 18px;
   display: flex;
@@ -26,12 +27,12 @@
   cursor: pointer;
 }
 
-// fills the bar, so a click anywhere on it except the copy button still
-// reaches the button
+// fills the bar, so a click anywhere on it except the visible copy button
+// reaches the button; the right padding keeps the name clear of the icon
 .categoryToggle {
   flex: 1;
   margin: 0;
-  padding: 10px;
+  padding: 10px 46px 10px 10px;
   border: none;
   background: transparent;
   text-align: left;
@@ -85,8 +86,13 @@
   overflow: hidden;
 }
 
-// fades with the category instead of vanishing before it has closed
+// fades with the category instead of vanishing before it has closed. on top
+// of the bar's right end, so while hidden (inert) a click goes to the toggle
 .copyLink {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   margin: 0;
   padding: 10px;

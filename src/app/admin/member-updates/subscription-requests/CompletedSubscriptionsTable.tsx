@@ -4,7 +4,7 @@ import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 import type { Route } from "next"
 
 import classnames from "classnames"
-import React, { useState } from "react"
+import React from "react"
 import Link from "next/link"
 import PageSizeControl from "@/components/admin/PageSizeControl"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
@@ -48,8 +48,6 @@ function getSortValue(request: MailingListRequest, key: SortKey) {
 }
 
 const CompletedSubscriptionsTable = ({ requests }: Props) => {
-  const [copiedMemberId, setCopiedMemberId] = useState<number | null>(null)
-
   const {
     sortKey,
     sortDirection,
@@ -66,12 +64,6 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
     "desc",
     getSortValue
   )
-
-  async function handleCopyEmail(email: string, memberId: number) {
-    await navigator.clipboard.writeText(email)
-    setCopiedMemberId(memberId)
-    setTimeout(() => setCopiedMemberId(null), 250)
-  }
 
   return (
     <div className={styles.wrapper}>
@@ -163,24 +155,11 @@ const CompletedSubscriptionsTable = ({ requests }: Props) => {
               <div className={styles.tableCell}>{request.greeting_name}</div>
               <div className={styles.tableCell}>
                 <span className={pageStyles.emailCellContent}>
-                  <button
-                    type="button"
+                  <CopyIcon
+                    text={request.email_address}
+                    alt="copy email address"
                     className={pageStyles.copyEmailButton}
-                    onClick={(event) => {
-                      event.preventDefault()
-                      event.stopPropagation()
-                      void handleCopyEmail(
-                        request.email_address,
-                        request.member_id
-                      )
-                    }}
-                    aria-label="copy email address"
-                  >
-                    <CopyIcon
-                      copied={copiedMemberId === request.member_id}
-                      alt="copy email"
-                    />
-                  </button>
+                  />
                   <span className={pageStyles.emailText}>
                     {request.email_address}
                   </span>
