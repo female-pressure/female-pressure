@@ -68,7 +68,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
       validity,
     })
 
-    const subject = "your join request has been approved"
+    const subject = "one more step: create your female:pressure account"
     sendMail(result.email, { subject, body, footer })
 
     return NextResponse.json({ success: true })

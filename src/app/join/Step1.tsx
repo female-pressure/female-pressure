@@ -94,7 +94,9 @@ const Step1: React.FC<Props> = ({ onNext }) => {
             <p>fill out the form next and submit your application.</p>
           </li>
           <li>
-            <p>verify your email address.</p>
+            <p>
+              verify your email address.<sup>1</sup>
+            </p>
           </li>
           <li>
             <p>your request will be reviewed by our team.</p>
@@ -102,9 +104,11 @@ const Step1: React.FC<Props> = ({ onNext }) => {
           <li>
             <p>
               upon acceptance, you will receive an email with a link to create
-              your account and customize your profile. if you don't see the
-              email within a week, please also check your spam or junk folder.
+              your account.<sup>1</sup>
             </p>
+          </li>
+          <li>
+            <p>create your account to become a member.</p>
           </li>
         </ol>
 
@@ -167,6 +171,11 @@ const Step1: React.FC<Props> = ({ onNext }) => {
           </div>
           <SubmitButton value="next" />
         </form>
+
+        <p className={styles.footnote}>
+          <sup>1</sup> if you don't see our emails, please also check your spam
+          or junk folder.
+        </p>
       </div>
     </>
   )

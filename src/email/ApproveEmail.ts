@@ -6,15 +6,15 @@ import { ADMIN_SIGNOFF } from "./signature"
 
 // Editable defaults shown in the admin panel.
 export const APPROVE_INTRO_DEFAULT =
-  "thank you very much for your application and welcome to our network!"
+  "thank you very much for your application. it has been approved!"
 
-export const APPROVE_OUTRO_DEFAULT = `once your account is created, you will be able to complete your profile on the female:pressure website.
+export const APPROVE_OUTRO_DEFAULT = `once your account is created, you can complete your profile.
 
 ${ADMIN_SIGNOFF}`
 
 // Fixed, non-editable pieces.
 export const APPROVE_LINK_INSTRUCTION =
-  "please create your account using the link below:"
+  "please create your account using the link below to become a member. until then, you are not listed on the female:pressure website."
 
 // Placeholder shown in the admin preview where the real link is injected on send.
 export const LINK_PLACEHOLDER = "[create account link]"

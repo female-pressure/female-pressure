@@ -678,8 +678,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         </div>
 
         <div>
-          all information can be updated later in the profile settings and
-          account settings.
+          only the basics are needed here. once your account has been created,
+          you can add a lot more in your profile settings.
         </div>
 
         <FlashMessage

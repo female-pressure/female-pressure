@@ -125,6 +125,10 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
             our team will review it and contact you by email within the next few
             days.
           </p>
+          <p>
+            if your application is approved, you will need to create your
+            account to become a member.
+          </p>
         </FlowNode>
       ) : (
         <FlowNode className={styles.formWrapper}>
