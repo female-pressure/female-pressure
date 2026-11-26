@@ -25,12 +25,24 @@ import { greeting } from "@/email/signature"
 import {
   DECLINE_DUP_INTRO_DEFAULT,
   DECLINE_DUP_OUTRO_DEFAULT,
-  DECLINE_LINK_PLACEHOLDERS,
+  DECLINE_POSSIBLE_INTRO_DEFAULT,
+  DECLINE_POSSIBLE_OUTRO_DEFAULT,
+  DECLINE_POSSIBLE_LINK_PLACEHOLDERS,
+  declineDuplicatePreview,
 } from "@/email/declineEmail"
 
 import ErrorMark from "@/components/form/ErrorMark"
+import formStyles from "@/components/form/Form.module.scss"
 
 import styles from "./JoinRequestsTable.module.scss"
+
+type DeclineTemplate = "standard" | "duplicate" | "possible"
+
+const declineTabs: { template: DeclineTemplate; label: string }[] = [
+  { template: "standard", label: "standard" },
+  { template: "duplicate", label: "duplicate" },
+  { template: "possible", label: "possible duplicate" },
+]
 
 interface Props {
   request: JoinRequest
@@ -42,7 +54,9 @@ interface Props {
   ) => void
   declineRequest: (
     request: JoinRequest,
-    payload: { message: string } | { intro: string; outro: string }
+    payload:
+      | { message: string }
+      | { intro: string; outro: string; duplicateOf?: number }
   ) => void
   onDeclineTemplateChange?: (useDuplicate: boolean) => void
   // the edit lock ran out: actions disabled until "lock again" works
@@ -81,9 +95,13 @@ export default function JoinRequestDetail({
   const [approveIntro, setApproveIntro] = useState("")
   const [approveOutro, setApproveOutro] = useState("")
   const [declineBody, setDeclineBody] = useState("")
-  const [declineIntro, setDeclineIntro] = useState("")
-  const [declineOutro, setDeclineOutro] = useState("")
-  const [useDuplicateTemplate, setUseDuplicateTemplate] = useState(false)
+  const [dupIntro, setDupIntro] = useState("")
+  const [dupOutro, setDupOutro] = useState("")
+  const [possibleIntro, setPossibleIntro] = useState("")
+  const [possibleOutro, setPossibleOutro] = useState("")
+  const [declineTemplate, setDeclineTemplate] =
+    useState<DeclineTemplate>("standard")
+  const [duplicateOfId, setDuplicateOfId] = useState<number | null>(null)
   const [approveErrors, setApproveErrors] = useState<Record<string, string[]>>(
     {}
   )
@@ -92,6 +110,10 @@ export default function JoinRequestDetail({
   )
 
   const isDuplicate = (request.possible_duplicates?.length ?? 0) > 0
+  const duplicateMatch =
+    request.possible_duplicates?.find(
+      (dup) => dup.member_id === duplicateOfId
+    ) ?? null
   const isUnverifiedEmail = !request.email && !!request.email_tobe
   const emailAddress = isUnverifiedEmail ? request.email_tobe : request.email
   // nothing works before the applicant verifies (the server refuses it) or once
@@ -127,9 +149,12 @@ export default function JoinRequestDetail({
     setApproveIntro(`${hello}\n\n${APPROVE_INTRO_DEFAULT}`)
     setApproveOutro(APPROVE_OUTRO_DEFAULT)
     setDeclineBody(`${hello}\n\n${DECLINE_BODY_DEFAULT}`)
-    setDeclineIntro(`${hello}\n\n${DECLINE_DUP_INTRO_DEFAULT}`)
-    setDeclineOutro(DECLINE_DUP_OUTRO_DEFAULT)
-    setUseDuplicateTemplate(isDuplicate)
+    setDupIntro(`${hello}\n\n${DECLINE_DUP_INTRO_DEFAULT}`)
+    setDupOutro(DECLINE_DUP_OUTRO_DEFAULT)
+    setPossibleIntro(`${hello}\n\n${DECLINE_POSSIBLE_INTRO_DEFAULT}`)
+    setPossibleOutro(DECLINE_POSSIBLE_OUTRO_DEFAULT)
+    setDeclineTemplate(isDuplicate ? "duplicate" : "standard")
+    setDuplicateOfId(request.possible_duplicates?.[0]?.member_id ?? null)
     setApproveErrors({})
     setDeclineErrors({})
   }, [request.member_id])
@@ -144,10 +169,26 @@ export default function JoinRequestDetail({
     approveRequest(request, segments)
   }
 
-  const submitDecline = () => {
-    const payload = useDuplicateTemplate
-      ? { intro: declineIntro, outro: declineOutro }
+  const declinePayload = () => {
+    if (declineTemplate === "duplicate") {
+      return duplicateMatch
+        ? {
+            intro: dupIntro,
+            outro: dupOutro,
+            duplicateOf: duplicateMatch.member_id,
+          }
+        : null
+    }
+    return declineTemplate === "possible"
+      ? { intro: possibleIntro, outro: possibleOutro }
       : { message: declineBody }
+  }
+
+  const submitDecline = () => {
+    const payload = declinePayload()
+    if (!payload) {
+      return
+    }
     const parsed = declineMessageSchema.safeParse(payload)
     if (!parsed.success) {
       setDeclineErrors(issuesByField(parsed.error))
@@ -182,15 +223,88 @@ export default function JoinRequestDetail({
       return rest
     })
 
+  // intro, the fixed link section, and the closing of a duplicate template
+  const composer = ({
+    intro,
+    setIntro,
+    introRows,
+    fixed,
+    outro,
+    setOutro,
+  }: {
+    intro: string
+    setIntro: (value: string) => void
+    introRows: number
+    fixed: string
+    outro: string
+    setOutro: (value: string) => void
+  }) => (
+    <>
+      <textarea
+        className={classnames(
+          styles.detailTextarea,
+          styles.declineTextarea,
+          styles.composerIntro,
+          lockLostClass,
+          declineIntroError.className
+        )}
+        aria-label="decline message intro"
+        {...declineIntroError.aria}
+        readOnly={!canAct}
+        rows={introRows}
+        value={intro}
+        onChange={(e) => {
+          setIntro(e.target.value)
+          clearError(setDeclineErrors, "intro")
+        }}
+      />
+      {declineIntroError.message}
+      <div
+        className={styles.composerFixed}
+        aria-label="link section, always sent, not editable"
+      >
+        {fixed.split("\n").map((line, index) =>
+          line ? (
+            <p key={index} className={styles.composerFixedLine}>
+              {line}
+            </p>
+          ) : (
+            <span key={index} className={styles.composerFixedGap} />
+          )
+        )}
+      </div>
+      <textarea
+        className={classnames(
+          styles.detailTextarea,
+          styles.declineTextarea,
+          styles.composerIntro,
+          lockLostClass,
+          declineOutroError.className
+        )}
+        aria-label="decline message closing"
+        {...declineOutroError.aria}
+        readOnly={!canAct}
+        rows={7}
+        value={outro}
+        onChange={(e) => {
+          setOutro(e.target.value)
+          clearError(setDeclineErrors, "outro")
+        }}
+      />
+      {declineOutroError.message}
+    </>
+  )
+
+  const usesComposer = declineTemplate !== "standard"
   useEffect(() => {
-    onDeclineTemplateChange?.(useDuplicateTemplate)
-  }, [useDuplicateTemplate, onDeclineTemplateChange])
+    onDeclineTemplateChange?.(usesComposer)
+  }, [usesComposer, onDeclineTemplateChange])
   return (
     <div
       className={classnames(
         styles.detailPanel,
         isDuplicate && styles.detailPanelWarning,
-        useDuplicateTemplate && styles.detailPanelDupTemplate
+        usesComposer && styles.detailPanelDupTemplate
       )}
     >
       {lockLost && (
@@ -301,6 +415,24 @@ export default function JoinRequestDetail({
             const name = dup.display_name || `member ${dup.member_id}`
             return (
               <span key={dup.member_id} className={styles.dupItem}>
+                {request.possible_duplicates.length > 1 && (
+                  <span
+                    className={classnames(
+                      formStyles.checkBoxWrapper,
+                      styles.checkboxOverride,
+                      styles.dupPick
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name={`duplicate-of-${request.member_id}`}
+                      aria-label={`link ${name} in the duplicate decline`}
+                      title="link this profile in the duplicate decline"
+                      checked={duplicateOfId === dup.member_id}
+                      onChange={() => setDuplicateOfId(dup.member_id)}
+                    />
+                  </span>
+                )}
                 {dup.slug ? (
                   <Link
                     href={`/p/${dup.slug}` as Route}
@@ -404,83 +536,53 @@ export default function JoinRequestDetail({
         <div className={styles.detailColumn}>
           <div className={styles.detailField}>
             <div className={styles.declineTabs} role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={!useDuplicateTemplate}
-                className={classnames(
-                  styles.declineTab,
-                  !useDuplicateTemplate && styles.declineTabActive
-                )}
-                onClick={() => setUseDuplicateTemplate(false)}
-              >
-                standard decline
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={useDuplicateTemplate}
-                className={classnames(
-                  styles.declineTab,
-                  useDuplicateTemplate && styles.declineTabActive
-                )}
-                onClick={() => setUseDuplicateTemplate(true)}
-              >
-                duplicate decline
-              </button>
+              {declineTabs.map(({ template, label }) => {
+                const unavailable = template === "duplicate" && !isDuplicate
+                return (
+                  <button
+                    key={template}
+                    type="button"
+                    role="tab"
+                    aria-selected={declineTemplate === template}
+                    className={classnames(
+                      styles.declineTab,
+                      declineTemplate === template && styles.declineTabActive
+                    )}
+                    title={unavailable ? "no existing member matched" : label}
+                    disabled={unavailable}
+                    onClick={() => {
+                      setDeclineTemplate(template)
+                      setDeclineErrors({})
+                    }}
+                  >
+                    {label}
+                  </button>
+                )
+              })}
             </div>
             <div className={styles.approveComposer}>
-              {useDuplicateTemplate ? (
-                <>
-                  <textarea
-                    className={classnames(
-                      styles.detailTextarea,
-                      styles.declineTextarea,
-                      styles.composerIntro,
-                      lockLostClass,
-                      declineIntroError.className
-                    )}
-                    aria-label="decline message intro"
-                    {...declineIntroError.aria}
-                    readOnly={!canAct}
-                    rows={10}
-                    value={declineIntro}
-                    onChange={(e) => {
-                      setDeclineIntro(e.target.value)
-                      clearError(setDeclineErrors, "intro")
-                    }}
-                  />
-                  {declineIntroError.message}
-                  <div
-                    className={styles.composerFixed}
-                    aria-label="link section, always sent, not editable"
-                  >
-                    {DECLINE_LINK_PLACEHOLDERS.split("\n").map((line) => (
-                      <p key={line} className={styles.composerFixedLine}>
-                        {line}
-                      </p>
-                    ))}
-                  </div>
-                  <textarea
-                    className={classnames(
-                      styles.detailTextarea,
-                      styles.declineTextarea,
-                      styles.composerIntro,
-                      lockLostClass,
-                      declineOutroError.className
-                    )}
-                    aria-label="decline message closing"
-                    {...declineOutroError.aria}
-                    readOnly={!canAct}
-                    rows={7}
-                    value={declineOutro}
-                    onChange={(e) => {
-                      setDeclineOutro(e.target.value)
-                      clearError(setDeclineErrors, "outro")
-                    }}
-                  />
-                  {declineOutroError.message}
-                </>
+              {declineTemplate === "duplicate" ? (
+                duplicateMatch?.slug &&
+                composer({
+                  intro: dupIntro,
+                  setIntro: setDupIntro,
+                  introRows: 6,
+                  fixed: declineDuplicatePreview({
+                    slug: duplicateMatch.slug,
+                    memberSinceYear: duplicateMatch.member_since_year,
+                  }),
+                  outro: dupOutro,
+                  setOutro: setDupOutro,
+                })
+              ) : declineTemplate === "possible" ? (
+                composer({
+                  intro: possibleIntro,
+                  setIntro: setPossibleIntro,
+                  introRows: 10,
+                  fixed: DECLINE_POSSIBLE_LINK_PLACEHOLDERS,
+                  outro: possibleOutro,
+                  setOutro: setPossibleOutro,
+                })
               ) : (
                 <>
                   <textarea

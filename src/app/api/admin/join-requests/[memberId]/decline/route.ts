@@ -3,8 +3,14 @@ import { NextRequest, NextResponse } from "next/server"
 import footer from "@/email/footer"
 import { requireAdminSection } from "@/lib/auth-server"
 import { sendMail } from "@/lib/email"
-import { deleteMemberApplication } from "@/db/models/memberApplicationModel"
-import { composeDeclineDuplicateEmail } from "@/email/declineEmail"
+import {
+  deleteMemberApplication,
+  getDuplicateProfile,
+} from "@/db/models/memberApplicationModel"
+import {
+  composeDeclineDuplicateEmail,
+  composeDeclinePossibleDuplicateEmail,
+} from "@/email/declineEmail"
 import { adminErrorMessage } from "@/lib/validation/databaseErrors"
 import { declineMessageSchema } from "@/lib/validation/schemas"
 import { editLockProblem } from "@/lib/editLock"
@@ -33,6 +39,19 @@ export async function POST(req: NextRequest, context: RouteContext) {
     if (lockProblem) {
       return NextResponse.json({ error: lockProblem }, { status: 423 })
     }
+    const payload = parsed.data
+    // looked up before the application is deleted, so a member gone since the
+    // panel loaded deletes nothing
+    const profile =
+      "duplicateOf" in payload
+        ? await getDuplicateProfile(payload.duplicateOf)
+        : null
+    if ("duplicateOf" in payload && !profile) {
+      return NextResponse.json(
+        { error: "the linked profile could not be found, nothing was sent" },
+        { status: 409 }
+      )
+    }
     const applicant = await deleteMemberApplication(memberId)
     if (!applicant) {
       return NextResponse.json(
@@ -41,18 +60,23 @@ export async function POST(req: NextRequest, context: RouteContext) {
       )
     }
 
-    const payload = parsed.data
     const subject = "your application to join female:pressure"
 
-    // a duplicate decline sends only intro and outro: its links are composed
-    // here so they can't be edited away
+    // the duplicate templates send only intro and outro: their links are
+    // composed here so they can't be edited away
     const body =
-      "intro" in payload
+      "duplicateOf" in payload && profile
         ? composeDeclineDuplicateEmail({
             intro: payload.intro,
             outro: payload.outro,
+            profile,
           })
-        : payload.message
+        : "intro" in payload
+          ? composeDeclinePossibleDuplicateEmail({
+              intro: payload.intro,
+              outro: payload.outro,
+            })
+          : payload.message
 
     sendMail(applicant.email, {
       subject,

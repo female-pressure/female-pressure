@@ -144,7 +144,8 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 }
 
 .checkboxOverride {
-  input[type="checkbox"] {
+  input[type="checkbox"],
+  input[type="radio"] {
     border-color: black;
     border-width: 1px;
     width: 24px;
@@ -456,6 +457,11 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   gap: 4px;
 }
 
+// a blank line of the sent mail
+.composerFixedGap {
+  height: 6px;
+}
+
 .composerIntro {
   flex: 0 0 auto;
 }
@@ -502,6 +508,10 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 
 .declineTab {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border: 1px solid #ccc;
   background: none;
   color: rgba(0, 0, 0, 0.6);
@@ -516,6 +526,12 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
 .declineTabActive {
   color: black;
   border-color: black;
+}
+
+.declineTab:disabled {
+  color: rgba(0, 0, 0, 0.3);
+  border-color: #e5e5e5;
+  cursor: default;
 }
 
 .detailLabel {
@@ -617,6 +633,18 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   align-items: center;
   min-width: 0;
   font-size: 14px;
+}
+
+// the gender checkbox, smaller; doubled to win over the form box sizes
+.dupPick.dupPick {
+  --fp-focus: black;
+  flex-shrink: 0;
+  margin-right: 8px;
+
+  input[type="radio"] {
+    width: 16px;
+    height: 16px;
+  }
 }
 
 .dupLink {

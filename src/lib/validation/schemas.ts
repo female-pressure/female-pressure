@@ -639,7 +639,14 @@ export const approveMessageSchema = object({
 })
 
 // a duplicate decline sends intro and outro, a normal one the whole message
+// the duplicate shape first: a union picks the first match, and the plain
+// intro and outro shape would drop duplicateOf
 export const declineMessageSchema = union([
+  object({
+    intro: emailTextSchema,
+    outro: emailTextSchema,
+    duplicateOf: number().int().positive(),
+  }),
   object({ intro: emailTextSchema, outro: emailTextSchema }),
   object({ message: emailTextSchema }),
 ])

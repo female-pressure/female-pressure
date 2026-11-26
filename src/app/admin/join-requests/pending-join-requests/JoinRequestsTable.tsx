@@ -344,7 +344,9 @@ const JoinRequestsTable = ({
 
   async function declineRequest(
     { member_id }: JoinRequest,
-    payload: { message: string } | { intro: string; outro: string }
+    payload:
+      | { message: string }
+      | { intro: string; outro: string; duplicateOf?: number }
   ) {
     let response: Response
     try {

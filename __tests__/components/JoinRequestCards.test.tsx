@@ -75,6 +75,7 @@ describe("JoinRequestCards", () => {
                 display_name: null,
                 matched_on: ["name"],
                 is_legacy: false,
+                member_since_year: 2011,
               },
             ],
           }),

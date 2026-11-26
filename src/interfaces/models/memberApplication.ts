@@ -4,6 +4,7 @@ type PossibleDuplicate = {
   display_name: string | null
   matched_on: string[]
   is_legacy: boolean
+  member_since_year: number
 }
 
 export type JoinRequest = {

@@ -6,6 +6,7 @@ import type {
 } from "@/interfaces/models/memberApplication"
 import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 import type AdminLevel from "@/interfaces/AdminLevel"
+import type DuplicateProfile from "@/interfaces/DuplicateProfile"
 
 import { Result, err, ok } from "neverthrow"
 import {
@@ -231,6 +232,27 @@ async function deleteMemberApplication(
   return result.length > 0 ? result[0] : null
 }
 
+// null when the member is gone or no longer listed since the panel loaded
+async function getDuplicateProfile(
+  memberId: number
+): Promise<DuplicateProfile | null> {
+  const query = `
+    SELECT slug
+         , EXTRACT(YEAR FROM member_since)::int AS member_since_year
+      FROM members
+     WHERE member_id = $1
+       AND member_status >= 'member'
+       AND slug IS NOT NULL
+       AND member_since IS NOT NULL
+  `
+  const result = await runQuery<{
+    slug: string
+    member_since_year: number
+  }>(query, [memberId])
+  const row = await fetchOne(result)
+  return row ? { slug: row.slug, memberSinceYear: row.member_since_year } : null
+}
+
 // deleting nothing means the account was already created or revoked
 async function deleteApprovedMember(
   memberId: string
@@ -399,7 +421,8 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
                      'slug', d.slug,
                      'display_name', dn.name,
                      'is_legacy', d.old_login IS NOT NULL,
-                     'matched_on', d.matched_on
+                     'matched_on', d.matched_on,
+                     'member_since_year', EXTRACT(YEAR FROM d.member_since)::int
                    )
                    ORDER BY (d.old_login IS NOT NULL) DESC
                  ) AS possible_duplicates
@@ -407,6 +430,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
                   SELECT dm.member_id
                        , dm.slug
                        , dm.old_login
+                       , dm.member_since
                        , ARRAY_REMOVE(ARRAY[
                            CASE
                              WHEN m.first_name IS NOT NULL
@@ -788,6 +812,7 @@ export {
   applicationErrors,
   createMemberApplication,
   deleteMemberApplication,
+  getDuplicateProfile,
   deleteApprovedMember,
   deleteInvitedMember,
   checkAccountHash,
