@@ -5,6 +5,8 @@ import React from "react"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
+import { auth } from "@/lib/auth-server"
+
 import {
   verifyPasswordResetHash,
   destroyPasswordResetHash,
@@ -31,6 +33,24 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
   }
 
   const results = await verifyPasswordResetHash(token)
+
+  // forgot-password sends a logged-in member home, so point her to her settings
+  const unusable = results.length === 0 || results[0].expired
+  if (unusable && (await auth())?.user) {
+    if (results.length > 0) {
+      destroyPasswordResetHash(token)
+    }
+    return (
+      <FlowResult title="link invalid" status="error">
+        sorry, the link you have clicked is invalid. you can change your
+        password in your{" "}
+        <Link href="/member/account-settings" className="errorLink">
+          account settings
+        </Link>
+        .
+      </FlowResult>
+    )
+  }
   if (results.length === 0) {
     return (
       <FlowResult title="link invalid" status="error">

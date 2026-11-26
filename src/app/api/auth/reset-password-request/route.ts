@@ -6,7 +6,7 @@ import {
 import type { PossibleMember } from "@/db/models/authModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { buildUrl } from "@/lib/app"
-import { createRandomString } from "@/lib/auth"
+import { createLinkToken } from "@/lib/auth"
 import { sendMail } from "@/lib/email"
 import { cleanUpExpired, expiredLink } from "@/lib/expiredLinks"
 import type { ExpiredLink } from "@/lib/expiredLinks"
@@ -137,7 +137,7 @@ async function reminderMail(
     return VerifyNewAddressEmail(name)
   }
 
-  const resetPasswordToken = createRandomString(64)
+  const resetPasswordToken = createLinkToken()
   const [resetRows, validityMinutes] = await Promise.all([
     createPasswordResetHash(address, resetPasswordToken),
     getMaxCatalogInterval("members", "pw_reset"),

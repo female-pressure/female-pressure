@@ -20,19 +20,6 @@ function decode<T extends Record<string, string | number>>(
   return decryptObject<T>(token.replace(".", ":"))
 }
 
-export function encodeToken(payload: {
-  randomString: string
-  memberId: string
-}): string {
-  return encode(payload)
-}
-
-export function decodeToken<T extends Record<string, string | number>>(
-  token: string
-): T | null {
-  return decode<T>(token)
-}
-
 // what a member token opens: the old-username step, or the verify-email form
 type MemberTokenPurpose = "old_login_reset_password" | "verify_email_request"
 

@@ -6,8 +6,7 @@ import { requireSuperadminSession } from "@/lib/auth-server"
 import { checkEmailExists } from "@/db/models/authModel"
 import { createAdminOnlyInvite } from "@/db/models/memberApplicationModel"
 import { inviteAdminOnlySchema } from "@/lib/validation/schemas"
-import { createRandomString } from "@/lib/auth"
-import { encodeToken } from "@/lib/verifyToken"
+import { createLinkToken } from "@/lib/auth"
 import { buildUrl } from "@/lib/app"
 import { sendMail } from "@/lib/email"
 import { InviteAdminOnlyEmail } from "@/email/InviteAdminOnlyEmail"
@@ -69,14 +68,12 @@ export async function inviteAdminOnly(
     return { success: false, errors }
   }
 
-  const randomString = createRandomString(64)
-  let memberId: string
+  const token = createLinkToken()
   try {
-    const result = await createAdminOnlyInvite(data, inviterId, randomString)
+    const result = await createAdminOnlyInvite(data, inviterId, token)
     if (result === null) {
       return { success: false, error: "invite could not be created" }
     }
-    memberId = result
   } catch (error: unknown) {
     // the database refused what the form let through: flash with a
     // reference and the database's text, plus the field a hint names
@@ -106,7 +103,6 @@ export async function inviteAdminOnly(
     }
   }
 
-  const token = encodeToken({ randomString, memberId })
   // reuses the email-verify redeem route, which sends invited rows on to the
   // create-account form
   const inviteLink = buildUrl(`member/verify-email-redeem/${token}`)

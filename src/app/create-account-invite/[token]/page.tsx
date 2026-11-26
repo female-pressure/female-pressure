@@ -1,11 +1,9 @@
 import type { Metadata } from "next"
-import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import { connection } from "next/server"
 
 import { auth } from "@/lib/auth-server"
 
-import { decodeToken } from "@/lib/verifyToken"
 import { getInviteAccountData } from "@/db/models/memberApplicationModel"
 import { getWorkFields, getGenres } from "@/db/models/searchModel"
 import {
@@ -15,10 +13,7 @@ import {
 import { formatDuration } from "@/lib/timeFormat"
 
 import FlowResult from "@/components/member/FlowResult"
-import {
-  accountLinkInvalidError,
-  inviteLinkExpiredError,
-} from "@/lib/validation/errorMessages"
+import { inviteLinkExpiredError } from "@/lib/validation/errorMessages"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import SignOutAndReturn from "@/components/shared/SignOutAndReturn"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
@@ -46,20 +41,6 @@ const InviteCreateAccountPage = async ({ params }: Props) => {
     return <SignOutAndReturn to={`/create-account-invite/${token}`} />
   }
 
-  let decrypted: VerifyEmailMember | null
-  try {
-    decrypted = decodeToken<VerifyEmailMember>(token)
-  } catch {
-    decrypted = null
-  }
-  if (!decrypted || !decrypted.memberId || !decrypted.randomString) {
-    return (
-      <FlowResult status="error" title="link invalid">
-        {accountLinkInvalidError}
-      </FlowResult>
-    )
-  }
-
   const [
     invite,
     availableWorkFields,
@@ -67,13 +48,13 @@ const InviteCreateAccountPage = async ({ params }: Props) => {
     maxCatalogLimits,
     linkValidity,
   ] = await Promise.all([
-    getInviteAccountData(decrypted.memberId, decrypted.randomString),
+    getInviteAccountData(token),
     getWorkFields(),
     getGenres(),
     getMaxCatalog(),
     getMaxCatalogInterval("members", "invite_account").then(formatDuration),
   ])
-  if (!invite || !invite.matched) {
+  if (!invite) {
     return (
       <FlowResult status="error" title="link invalid">
         sorry, the link you have clicked is invalid or has already been used

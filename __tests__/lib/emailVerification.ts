@@ -11,8 +11,6 @@ const mockCreateVerifyEmailHash = jest.fn<() => Promise<number | null>>()
 jest.mock("@/db/models/authModel", () => ({
   createVerifyEmailHash: () => mockCreateVerifyEmailHash(),
 }))
-// the token needs APP_SECRET_KEY, which the tests do not set
-jest.mock("@/lib/verifyToken", () => ({ encodeToken: () => "token" }))
 
 // imported after the mocks: jest.mock is not hoisted above static imports here
 let emailVerification: typeof import("@/lib/emailVerification")

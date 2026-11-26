@@ -5,7 +5,10 @@ import {
   outlinedFields,
   refusedRows,
 } from "@/lib/validation/databaseErrors"
-import { createAccount } from "@/db/models/memberApplicationModel"
+import {
+  AccountLinkInvalidError,
+  createAccount,
+} from "@/db/models/memberApplicationModel"
 import { createAccountSchema } from "@/lib/validation/schemas"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
@@ -17,6 +20,7 @@ export type CreateAccountResult =
       success: false
       errors: Record<string, string[]>
       refusedRow?: Record<string, number>
+      linkLost?: true
     }
 
 type CreateAccountFormData = z.input<typeof createAccountSchema>
@@ -52,6 +56,9 @@ export async function createAccountAction(
   try {
     const result = await createAccount(validatedFields.data)
     if (result.isErr()) {
+      if (result.error.some((e) => e instanceof AccountLinkInvalidError)) {
+        return { success: false, errors: {}, linkLost: true }
+      }
       const refusedRow = refusedRows(result.error, createAccountSchema.shape)
       return {
         success: false,

@@ -108,6 +108,14 @@ const slugBlockedError = (date?: string) =>
     : "the change would result in a different profile url, which can't be changed yet"
 
 const accountLinkInvalidError = "sorry, the link you have clicked is invalid"
+const verifyLinkInvalidError =
+  "sorry, the link you have clicked is invalid. if you were sent a newer one, please use that."
+// both followed by <AlreadyCreatedLogin />
+const createAccountLinkInvalidError =
+  "sorry, the link you have clicked is invalid. if you were sent a newer one, please use that."
+// the link stopped matching while the form was open
+const createAccountLinkLostError =
+  "this link is no longer valid, so your entries could not be saved. if you were sent a newer link, please use that one."
 const accountLinkExpiredError =
   "sorry, the link you have clicked has expired. we'll send you an email with a link to start again."
 const inviteLinkExpiredError =
@@ -165,8 +173,12 @@ export {
   emailTakenError,
   firstNameWrongEndingError,
   slugBlockedError,
-  // the link pages; create account and invite: the page and the save say the same
+  // app-built links: verify-email form, old-username reset
   accountLinkInvalidError,
+  // emailed links
+  verifyLinkInvalidError,
+  createAccountLinkInvalidError,
+  createAccountLinkLostError,
   accountLinkExpiredError,
   inviteLinkExpiredError,
   // join flow: email already in use (code, resolved to a rich message client-side)

@@ -1,8 +1,13 @@
-import { randomBytes } from "node:crypto"
+import { createHash, randomBytes } from "node:crypto"
 
-function createRandomString(length: number = 128) {
-  const bs = randomBytes(length / 2)
-  return bs.toString("hex")
+// 128 bits, url-safe: 22 characters
+function createLinkToken() {
+  return randomBytes(16).toString("base64url")
 }
 
-export { createRandomString }
+// the database keeps only this, never the token itself
+function hashLinkToken(token: string) {
+  return createHash("sha256").update(token).digest("hex")
+}
+
+export { createLinkToken, hashLinkToken }

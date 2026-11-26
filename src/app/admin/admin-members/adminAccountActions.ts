@@ -35,8 +35,7 @@ import { LoggedOutEmail } from "@/email/LoggedOutEmail"
 import { InviteAdminOnlyEmail } from "@/email/InviteAdminOnlyEmail"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
-import { createRandomString } from "@/lib/auth"
-import { encodeToken } from "@/lib/verifyToken"
+import { createLinkToken } from "@/lib/auth"
 import { buildUrl } from "@/lib/app"
 import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
@@ -466,8 +465,8 @@ export async function resendInvite(
     return { success: false, ...problem }
   }
 
-  const randomString = createRandomString(64)
-  const member = await reissueInviteToken(memberId, randomString)
+  const token = createLinkToken()
+  const member = await reissueInviteToken(memberId, token)
   if (!member) {
     return {
       success: false,
@@ -479,7 +478,6 @@ export async function resendInvite(
     return { success: false, error: "no email address on this invite" }
   }
 
-  const token = encodeToken({ randomString, memberId })
   const inviteLink = buildUrl(`member/verify-email-redeem/${token}`)
   const linkValidity = formatDuration(
     await getMaxCatalogInterval("members", "invite_verify")

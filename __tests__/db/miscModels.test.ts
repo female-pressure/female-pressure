@@ -590,18 +590,35 @@ dbTests(
         it("getInviteAccountData matches the invite token and rejects a wrong one", async () => {
           const { memberId, token } = await createInvite()
           try {
-            const data = await memberApplicationModel.getInviteAccountData(
-              memberId,
-              token
-            )
-            expect(data?.matched).toBe(true)
+            const data =
+              await memberApplicationModel.getInviteAccountData(token)
+            expect(String(data?.memberId)).toBe(memberId)
             expect(data?.expired).toBe(false)
 
-            const wrong = await memberApplicationModel.getInviteAccountData(
-              memberId,
-              "wrong-token"
+            const wrong =
+              await memberApplicationModel.getInviteAccountData("wrong-token")
+            expect(wrong).toBeNull()
+          } finally {
+            await cleanupMember(memberId)
+          }
+        })
+
+        // the same value the one-off production update writes
+        it("stores the token's sha256, not the token", async () => {
+          const { memberId, token } = await createInvite()
+          try {
+            const [row] = await db.runQuery<{
+              stored: string
+              expected: string
+            }>(
+              `SELECT email_verify_hash AS stored
+                    , encode(digest($2, 'sha256'), 'hex') AS expected
+                 FROM members
+                WHERE member_id = $1`,
+              [memberId, token]
             )
-            expect(wrong?.matched).toBe(false)
+            expect(row.stored).not.toBe(token)
+            expect(row.stored).toBe(row.expected)
           } finally {
             await cleanupMember(memberId)
           }
@@ -613,7 +630,6 @@ dbTests(
             const geoId = await anyGeoId()
             const workfield = await anyWorkfieldName()
             const result = await memberApplicationModel.createAdminOnlyAccount(
-              memberId,
               token,
               {
                 firstName: "Invited",
@@ -634,7 +650,6 @@ dbTests(
             }
 
             const reuse = await memberApplicationModel.createAdminOnlyAccount(
-              memberId,
               token,
               {
                 firstName: "Invited",

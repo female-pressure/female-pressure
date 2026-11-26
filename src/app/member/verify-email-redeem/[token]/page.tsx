@@ -1,17 +1,15 @@
 import type { Metadata } from "next"
-import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 
 import React from "react"
 import Link from "next/link"
 import { connection } from "next/server"
 
 import { auth } from "@/lib/auth-server"
-import { decodeToken } from "@/lib/verifyToken"
 import { databaseErrorResult } from "@/lib/validation/databaseErrors"
 import {
-  accountLinkInvalidError,
   emailNotVerifiedWithReference,
   emailTakenError,
+  verifyLinkInvalidError,
 } from "@/lib/validation/errorMessages"
 import {
   checkVerifyEmailHash,
@@ -43,44 +41,11 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
 
   const { token } = await params
 
-  let decrypted: VerifyEmailMember | null
-  try {
-    decrypted = decodeToken<VerifyEmailMember>(token)
-  } catch (error) {
-    logError(error)
-    decrypted = null
-  }
-  if (!decrypted) {
-    return (
-      <FlowResult status="error" title="link invalid">
-        {accountLinkInvalidError}
-      </FlowResult>
-    )
-  }
-
-  const result = await checkVerifyEmailHash(decrypted)
+  const result = await checkVerifyEmailHash(token)
   if (!result) {
     return (
       <FlowResult status="error" title="link invalid">
-        {accountLinkInvalidError}
-      </FlowResult>
-    )
-  }
-
-  if (!result.has_verify_hash) {
-    return (
-      <FlowResult status="error" title="link invalid">
-        {accountLinkInvalidError}
-      </FlowResult>
-    )
-  }
-
-  if (!result.matched) {
-    return (
-      <FlowResult status="error" title="link invalid">
-        {result.invited
-          ? "sorry, the link you have clicked has become invalid. please check your inbox for a more recent invitation email, or ask the admin who invited you to send a new one."
-          : "sorry, the link you have clicked has become invalid. please check your inbox for a more recent verification link email or start the process again."}
+        {verifyLinkInvalidError}
       </FlowResult>
     )
   }
@@ -103,7 +68,7 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   }
 
   try {
-    if (!(await redeemVerifyEmailHash(decrypted.randomString))) {
+    if (!(await redeemVerifyEmailHash(token))) {
       return (
         <FlowResult status="error" title="database error">
           {emailNotVerifiedWithReference(

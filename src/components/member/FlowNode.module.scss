@@ -7,10 +7,10 @@
 .error {
   color: v.$error-text;
   & > h1 {
-    color: v.$error-text;
+    color: v.$error;
   }
   & p,
   & a {
-    color: v.$error;
+    color: v.$error-text;
   }
 }

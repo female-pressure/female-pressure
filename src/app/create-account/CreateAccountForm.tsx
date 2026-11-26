@@ -20,6 +20,7 @@ import React from "react"
 import Cookies from "js-cookie"
 
 import { createAccountSchema, nameMaxLength } from "@/lib/validation/schemas"
+import { createAccountLinkLostError } from "@/lib/validation/errorMessages"
 import { passwordValidator } from "@/lib/validation/validators"
 import { deleteKey } from "@/lib/object"
 
@@ -35,6 +36,8 @@ import WorkFieldsAndGenresField from "@/components/form/WorkfieldsAndGenresField
 import PrivacySelector from "@/app/member/profile-settings/PrivacySelector"
 import SubmitButton from "@/components/form/SubmitButton"
 import FlashMessage from "@/components/shared/FlashMessage"
+import AlreadyCreatedLogin from "@/components/member/AlreadyCreatedLogin"
+import FlowResult from "@/components/member/FlowResult"
 import Password from "@/components/member/Password"
 
 import styles from "@/components/form/Form.module.scss"
@@ -109,6 +112,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     useState<string[]>(initialWorkFields)
   const [selectedGenres, setSelectedGenres] = useState<string[]>([])
   const [errors, setErrors] = useState<FormError>({})
+  const [linkLost, setLinkLost] = useState(false)
 
   const [previewSlug, setPreviewSlug] = useState<string | null>(null)
   const [slugNotice, setSlugNotice] = useState<string | null>(null)
@@ -142,6 +146,8 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       setErrors({})
       Cookies.set("welcome", `${token}-${greetingName}`)
       router.push(`/create-account?token=${token}`)
+    } else if (state.linkLost) {
+      setLinkLost(true)
     } else if (Object.keys(state.errors).length > 0) {
       setErrors(state.errors)
       scrollToFirstField(Object.keys(state.errors))
@@ -317,6 +323,10 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
 
     startTransition(async () => {
       const result = await slugPreviewForToken(token, value)
+      if (result.linkLost) {
+        setLinkLost(true)
+        return
+      }
       if (result.error || result.displayNameError) {
         setErrors({
           ...errors,
@@ -385,8 +395,18 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     return result.success
   }, [JSON.stringify(formData)])
 
+  if (linkLost) {
+    return (
+      <FlowResult status="error" title="link invalid">
+        {createAccountLinkLostError}
+        <AlreadyCreatedLogin />
+      </FlowResult>
+    )
+  }
+
   return (
     <div className={styles.formWrapper}>
+      <h1>create account</h1>
       <form
         ref={formRef}
         action={formAction}

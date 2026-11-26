@@ -11,10 +11,7 @@ import {
 import { checkAccountHash } from "@/db/models/memberApplicationModel"
 import { auth } from "@/lib/auth-server"
 import { genericDatabaseError } from "@/lib/validation/databaseErrors"
-import {
-  accountLinkExpiredError,
-  accountLinkInvalidError,
-} from "@/lib/validation/errorMessages"
+import { accountLinkExpiredError } from "@/lib/validation/errorMessages"
 
 const refused = (error: string): SlugPreview => ({
   slug: "",
@@ -75,7 +72,13 @@ export async function slugPreviewForToken(
   try {
     const account = await checkAccountHash(token)
     if (!account) {
-      return refused(accountLinkInvalidError)
+      return {
+        slug: "",
+        notice: null,
+        error: null,
+        displayNameError: null,
+        linkLost: true,
+      }
     }
     if (account.expired) {
       return refused(accountLinkExpiredError)

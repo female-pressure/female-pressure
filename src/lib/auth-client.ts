@@ -21,20 +21,26 @@ const authClient = createAuthClient({
 const { useSession: useBetterAuthSession } = authClient
 
 // our logout endpoint (avoids database session deletion)
-export async function signOut(options?: { redirectTo?: string }) {
+// redirectTo false: log out and stay on the page
+export async function signOut(options?: { redirectTo?: string | false }) {
   try {
     await fetch("/api/auth/logout", {
       method: "POST",
       credentials: "include",
     })
 
+    if (options?.redirectTo === false) {
+      return
+    }
     if (options?.redirectTo) {
       window.location.href = options.redirectTo
     } else {
       window.location.href = "/"
     }
   } catch {
-    window.location.href = options?.redirectTo || "/"
+    if (options?.redirectTo !== false) {
+      window.location.href = options?.redirectTo || "/"
+    }
   }
 }
 

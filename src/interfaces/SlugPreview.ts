@@ -5,6 +5,8 @@ interface SlugPreview {
   error: string | null
   // the name itself: shown under the field
   displayNameError: string | null
+  // the create-account link no longer matches
+  linkLost?: true
 }
 
 export default SlugPreview

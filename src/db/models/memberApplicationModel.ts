@@ -27,9 +27,9 @@ import {
   updateSettings,
 } from "./updateSettings"
 import { unsavedChangesError } from "@/lib/validation/databaseErrors"
+import { hashLinkToken } from "@/lib/auth"
 import {
   accountLinkExpiredError,
-  accountLinkInvalidError,
   inviteLinkExpiredError,
 } from "@/lib/validation/errorMessages"
 import {
@@ -40,6 +40,9 @@ import {
 import { webLinkForStorage } from "@/lib/webLinkForStorage"
 
 type MemberId = string
+
+// the create-account token matches no pending account (any more)
+class AccountLinkInvalidError extends Error {}
 
 async function approveMemberApplication(
   memberId: MemberId,
@@ -56,7 +59,7 @@ async function approveMemberApplication(
   `
   const result = await runQuery<{ email: string; first_name: string | null }>(
     query,
-    [memberId, accountToken]
+    [memberId, hashLinkToken(accountToken)]
   )
   return fetchOne(result)
 }
@@ -71,7 +74,7 @@ async function resetCreateAccountHash(email: string, accountToken: string) {
   `
   const result = await runQuery<{ account_until: Date }>(query, [
     email,
-    accountToken,
+    hashLinkToken(accountToken),
   ])
   return result[0] ?? null
 }
@@ -124,7 +127,9 @@ async function checkAccountHash(token: string): Promise<{
        WHERE account_hash = $1
          AND member_status = 'approved'
       `
-  const row = await fetchOne(await runQuery<AccountHashRow>(query, [token]))
+  const row = await fetchOne(
+    await runQuery<AccountHashRow>(query, [hashLinkToken(token)])
+  )
   return row === null
     ? null
     : {
@@ -302,11 +307,11 @@ async function createAccount(
   const queryResult = await runQuery<{
     member_id: MemberId
     expired: boolean
-  }>(query, [token])
+  }>(query, [hashLinkToken(token)])
 
   const result = await fetchOne(queryResult)
   if (result === null || result.member_id === null) {
-    return err([new Error(accountLinkInvalidError)])
+    return err([new AccountLinkInvalidError()])
   }
   if (result.expired) {
     return err([new Error(accountLinkExpiredError)])
@@ -356,7 +361,7 @@ async function createMemberRecord(
         , $7
         , $8
         , $9
-        , crypt($10, gen_salt('bf'))
+        , $10
         , 'applicant'
       )
       RETURNING member_id
@@ -371,7 +376,7 @@ async function createMemberRecord(
     genderQuestion === "yes",
     gdprConsent,
     mailingList,
-    emailVerificationToken,
+    hashLinkToken(emailVerificationToken),
   ])
   return result.rows[0].member_id
 }
@@ -649,7 +654,7 @@ async function createAdminOnlyInvite(
         , $5
         , false
         , false
-        , crypt($6, gen_salt('bf'))
+        , $6
         , 'applicant'
       )
       RETURNING member_id
@@ -660,7 +665,7 @@ async function createAdminOnlyInvite(
     data.lastName,
     data.adminStatus,
     inviterId,
-    emailVerificationToken,
+    hashLinkToken(emailVerificationToken),
   ])
   return result[0] ? result[0].member_id.toString() : null
 }
@@ -670,7 +675,7 @@ async function createAdminOnlyInvite(
 async function reissueInviteToken(memberId: string, token: string) {
   const query = `
       UPDATE members
-         SET email_verify_hash = crypt($2, gen_salt('bf'))
+         SET email_verify_hash = $2
        WHERE member_id = $1
              AND invited IS NOT NULL
              AND member_status = 'applicant'
@@ -682,7 +687,7 @@ async function reissueInviteToken(memberId: string, token: string) {
     member_id: number
     first_name: string | null
     email: string | null
-  }>(query, [memberId, token])
+  }>(query, [memberId, hashLinkToken(token)])
   return result[0] ?? null
 }
 
@@ -692,19 +697,14 @@ interface InviteAccountRow {
   first_name: string
   last_name: string
   expired: boolean
-  matched: boolean
 }
 
-async function getInviteAccountData(
-  memberId: string,
-  randomString: string
-): Promise<{
+async function getInviteAccountData(token: string): Promise<{
   memberId: number
   email: string
   firstName: string
   lastName: string
   expired: boolean
-  matched: boolean
 } | null> {
   const query = `
       SELECT m.member_id
@@ -712,15 +712,14 @@ async function getInviteAccountData(
            , m.first_name
            , m.last_name
            , m.account_until < current_timestamp AS expired
-           , m.email_verify_hash = crypt($2, m.email_verify_hash) AS matched
         FROM members m
-       WHERE m.member_id = $1
+       WHERE m.email_verify_hash = $1
          AND m.member_status = 'approved'
          AND m.invited IS NOT NULL
        LIMIT 1
   `
   const row = await fetchOne(
-    await runQuery<InviteAccountRow>(query, [memberId, randomString])
+    await runQuery<InviteAccountRow>(query, [hashLinkToken(token)])
   )
   return row === null
     ? null
@@ -730,23 +729,21 @@ async function getInviteAccountData(
         firstName: row.first_name,
         lastName: row.last_name,
         expired: row.expired,
-        matched: row.matched,
       }
 }
 
 async function createAdminOnlyAccount(
-  memberId: string,
-  randomString: string,
+  token: string,
   data: InviteAccountData
 ): Promise<Result<Member, Error[]>> {
-  const check = await getInviteAccountData(memberId, randomString)
-  if (!check || !check.matched) {
+  const check = await getInviteAccountData(token)
+  if (!check) {
     return err([new Error("invalid or already-used invite link")])
   }
   if (check.expired) {
     return err([new Error(inviteLinkExpiredError)])
   }
-  return await setupAdminOnlyProfile(memberId, data)
+  return await setupAdminOnlyProfile(String(check.memberId), data)
 }
 
 // the caller supplies the member_id, but only an expired approval matches, so
@@ -803,6 +800,7 @@ const deleteExpiredApplicant = async function (
 }
 
 export {
+  AccountLinkInvalidError,
   approveMemberApplication,
   createAccount,
   createAdminOnlyInvite,

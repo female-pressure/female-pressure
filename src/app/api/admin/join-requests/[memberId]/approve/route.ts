@@ -4,7 +4,7 @@ import { z } from "zod"
 import footer from "@/email/footer"
 import { requireAdminSection } from "@/lib/auth-server"
 import { buildUrl } from "@/lib/app"
-import { createRandomString } from "@/lib/auth"
+import { createLinkToken } from "@/lib/auth"
 import { sendMail } from "@/lib/email"
 import { approveMemberApplication } from "@/db/models/memberApplicationModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
       return NextResponse.json({ error: lockProblem }, { status: 423 })
     }
 
-    const token = createRandomString(64)
+    const token = createLinkToken()
     const result = await approveMemberApplication(memberId, token)
     if (!result) {
       return NextResponse.json(

@@ -13,7 +13,6 @@ import {
 
 import {
   accountLinkExpiredError,
-  accountLinkInvalidError,
   displayNameIsAliasError,
 } from "@/lib/validation/errorMessages"
 
@@ -85,10 +84,14 @@ describe("slugPreview", () => {
 })
 
 describe("slugPreviewForToken", () => {
-  it("refuses an unknown link", async () => {
+  it("reports an unknown link as lost", async () => {
     mockCheckAccountHash.mockResolvedValue(null)
-    const { error } = await actions.slugPreviewForToken("abc", "dj foo")
-    expect(error).toBe(accountLinkInvalidError)
+    const { error, linkLost } = await actions.slugPreviewForToken(
+      "abc",
+      "dj foo"
+    )
+    expect(linkLost).toBe(true)
+    expect(error).toBeNull()
     expect(mockGetSlugPreview).not.toHaveBeenCalled()
   })
 

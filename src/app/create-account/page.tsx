@@ -6,10 +6,11 @@ import { connection } from "next/server"
 import { auth } from "@/lib/auth-server"
 import React from "react"
 
+import AlreadyCreatedLogin from "@/components/member/AlreadyCreatedLogin"
 import FlowResult from "@/components/member/FlowResult"
 import {
   accountLinkExpiredError,
-  accountLinkInvalidError,
+  createAccountLinkInvalidError,
 } from "@/lib/validation/errorMessages"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import SignOutAndReturn from "@/components/shared/SignOutAndReturn"
@@ -57,7 +58,8 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
   if (result === null) {
     return (
       <FlowResult title="link invalid" status="error">
-        {accountLinkInvalidError}
+        {createAccountLinkInvalidError}
+        <AlreadyCreatedLogin />
       </FlowResult>
     )
   }
@@ -91,7 +93,6 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
   return (
     <>
       <ScrollToTopOnMount />
-      <h1>create account</h1>
       <CreateAccountForm
         initialWorkFields={workfields ?? []}
         availableWorkFields={availableWorkFields}

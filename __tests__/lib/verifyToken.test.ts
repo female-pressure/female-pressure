@@ -1,5 +1,7 @@
 import { beforeAll, describe, expect, it, jest } from "@jest/globals"
 
+import { createLinkToken } from "@/lib/auth"
+
 // crypto.ts reads it at module load
 process.env.APP_SECRET_KEY = "test-secret"
 
@@ -69,13 +71,9 @@ describe("encodeMemberToken / decodeMemberToken", () => {
     ).toBeNull()
   })
 
-  it("refuses an email verification token", () => {
-    const token = verifyToken.encodeToken({
-      randomString: "x",
-      memberId: "42",
-    })
+  it("refuses a link token", () => {
     expect(
-      verifyToken.decodeMemberToken(token, "verify_email_request")
+      verifyToken.decodeMemberToken(createLinkToken(), "verify_email_request")
     ).toBeNull()
   })
 

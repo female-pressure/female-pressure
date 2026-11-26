@@ -1,13 +1,11 @@
 "use server"
 
-import type VerifyEmailMember from "@/interfaces/VerifyEmailMember"
 import { type z } from "zod"
 
 import { createAdminOnlyAccount } from "@/db/models/memberApplicationModel"
 import { inviteCreateAccountSchema } from "@/lib/validation/schemas"
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { getMaxCatalog } from "@/db/models/maxCatalogModel"
-import { decodeToken } from "@/lib/verifyToken"
 import {
   unsavedChangesError,
   outlinedFields,
@@ -40,22 +38,12 @@ export async function submitInviteAccount(
     return { success: false, errors: limitErrors }
   }
 
-  let decrypted: VerifyEmailMember | null
-  try {
-    decrypted = decodeToken<VerifyEmailMember>(token)
-  } catch {
-    decrypted = null
-  }
-  if (!decrypted || !decrypted.memberId || !decrypted.randomString) {
+  if (!token) {
     return { success: false, errors: { general: ["invalid or expired link"] } }
   }
 
   try {
-    const result = await createAdminOnlyAccount(
-      decrypted.memberId,
-      decrypted.randomString,
-      data
-    )
+    const result = await createAdminOnlyAccount(token, data)
     if (result.isErr()) {
       const refusedRow = refusedRows(
         result.error,

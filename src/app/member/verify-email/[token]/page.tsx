@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 import { connection } from "next/server"
-import { checkVerifyEmailHash } from "@/db/models/authModel"
+import { getVerifyEmailState } from "@/db/models/authModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 import { decodeMemberToken } from "@/lib/verifyToken"
@@ -33,7 +33,7 @@ const VerifyEmail = async ({ params }: Props) => {
   }
 
   const [result, validityMinutes] = await Promise.all([
-    checkVerifyEmailHash({ memberId, randomString: "" }),
+    getVerifyEmailState(memberId),
     getMaxCatalogInterval("members", "email_verify"),
   ])
 
