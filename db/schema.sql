@@ -4204,7 +4204,7 @@ COMMENT ON COLUMN fp_admin.members.email_tobe IS 'unique. only for unverified ad
 -- Name: COLUMN members.email_verify_hash; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.email_verify_hash IS 'verify_token: parameter of verification link sent to the user.';
+COMMENT ON COLUMN fp_admin.members.email_verify_hash IS 'sha256 (hex) of the token in the verification link sent to the user.';
 
 
 --
@@ -4241,7 +4241,7 @@ CHECK: select pw_hash = crypt(''entered password'') from members where ...;';
 -- Name: COLUMN members.pw_reset_hash; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.pw_reset_hash IS 'pw_reset_token: parameter of password reset link sent to the user. -> must be updated together with pw_reset_until';
+COMMENT ON COLUMN fp_admin.members.pw_reset_hash IS 'sha256 (hex) of the token in the password reset link sent to the user. -> must be updated together with pw_reset_until';
 
 
 --
@@ -4258,7 +4258,7 @@ pw_reset_hash + pw_reset_until are set to null as part of maintenance job when e
 -- Name: COLUMN members.account_hash; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.account_hash IS 'must be set when an applicant gets member_status "approved" - to verify the create-account link (/create-account?token=account_hash) sent per email. same logic as for pw_reset and email_verify';
+COMMENT ON COLUMN fp_admin.members.account_hash IS 'sha256 (hex) of the token in the create-account link (/create-account?token=…) sent per email. must be set when an applicant gets member_status "approved". same logic as for pw_reset and email_verify';
 
 
 --
