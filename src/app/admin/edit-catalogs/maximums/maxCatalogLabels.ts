@@ -23,6 +23,8 @@ const MAXIMUM_LABELS: Record<string, string> = {
 const INTERVAL_LABELS: Record<string, string> = {
   "members::locked": "admins: member record lock",
   "members::create_account": "create-account link validity",
+  "members::create_account_reminder":
+    "create-account reminder: time before expiry",
   "log::anonymize": "deleted member: log anonymization delay",
   "members::email_verify": "email verification link validity",
   "members::invite_account": "invited admin: create-account link validity",
@@ -55,6 +57,7 @@ const ROW_NOTES: Record<string, RowNote> = {
 
 // an explanation beside the row
 const ROW_INFO: Record<string, string> = {
+  "members::create_account_reminder": "a new link is sent, once per member",
   "linkchecks::result":
     "a refusal [401, 403, 406, 429, 999 or no answer] from one location [server, local] does not replace the other location's result.",
 }

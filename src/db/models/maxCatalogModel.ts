@@ -169,6 +169,29 @@ const describeInterval = async (
   return { positive, parts }
 }
 
+// null when the other entry doesn't exist or holds a maximum
+const compareWithInterval = async (
+  value: string,
+  tableName: string,
+  type: string
+): Promise<{ shorter: boolean; longer: boolean; stored: string } | null> => {
+  const query = `
+    SELECT $1::interval < interval AS shorter
+         , $1::interval > interval AS longer
+         , interval::text AS stored
+      FROM max_catalog
+     WHERE table_name = $2
+       AND type = $3
+       AND interval IS NOT NULL
+  `
+  return await fetchOne(
+    await runQuery<{ shorter: boolean; longer: boolean; stored: string }>(
+      query,
+      [value, tableName, type]
+    )
+  )
+}
+
 const updateMaxCatalogMaximum = async (
   tableName: string,
   type: string,
@@ -208,6 +231,7 @@ export {
   getMaxCatalogUsage,
   membersOverMaximum,
   describeInterval,
+  compareWithInterval,
   updateMaxCatalogMaximum,
   updateMaxCatalogInterval,
 }

@@ -14,6 +14,8 @@ how people join female:pressure, and how members get back into their account. th
    2. **decline**: the application is deleted, and they get a mail. there are two templates: the standard decline, and the duplicate decline for someone who seems to have a profile already, with links to log in, reset the password, and search for their profile.
 4. they create the account with a password and their profile, and then have the member status member.
 
+**reminder**: <Validity table="members" type="create_account_reminder" /> before the create-account link expires, a reminder mail with a new link is sent automatically, once per member. the new link is valid for <Validity table="members" type="create_account" /> again.
+
 **expired links**: every night, applications whose verification link has expired are deleted, and so are approved accounts that were not created in time; only the latter get a mail. if they use the address on the join form or on forgot password before that, the same happens at once, so they can apply again.
 
 ## forgot password

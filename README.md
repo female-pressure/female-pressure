@@ -192,6 +192,11 @@ create-account link expired; only the latter get a mail. When an expired
 address is used on the forgot-password page or the join form before that, the
 app does the same at once, so the address can apply again.
 
+Shortly before the create-account link expires (`max_catalog`
+`create_account_reminder`), the nightly job sends one reminder with a new link,
+valid for the full period again. The reminder is recorded in `log` (reason
+`create_account_reminder`), so it goes out only once.
+
 Superadmins invite `admin_only` admins from the admin area. The invite mail
 links to `/member/verify-email-redeem/<token>`, which leads on to
 `/create-account-invite/<token>`.

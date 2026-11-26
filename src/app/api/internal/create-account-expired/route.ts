@@ -8,9 +8,6 @@
  * out, so a failed send is retried on the next run.
  */
 import { NextRequest, NextResponse } from "next/server"
-import { timingSafeEqual } from "crypto"
-import { appendFile, stat } from "fs/promises"
-import { isAbsolute } from "path"
 
 import { CreateAccountExpiredEmail } from "@/email/CreateAccountExpiredEmail"
 import { InvitationExpiredEmail } from "@/email/ResetRequestEmails"
@@ -23,32 +20,11 @@ import { buildUrl } from "@/lib/app"
 import { sendMail } from "@/lib/email"
 import { formatDuration } from "@/lib/timeFormat"
 import { logError } from "@/lib/log"
-
-// Compares in constant time. Differing lengths short-circuit, which leaks the
-// length of a random 32-byte secret and nothing else.
-function secretMatches(given: string | null): boolean {
-  const expected = process.env.MAINTENANCE_SECRET
-  if (!expected || !given) {
-    return false
-  }
-  const a = Buffer.from(given)
-  const b = Buffer.from(expected)
-  return a.length === b.length && timingSafeEqual(a, b)
-}
-
-// Appends to maintenance.sh's log if the path is absolute and the file exists.
-async function noteInMaintenanceLog(logPath: unknown, line: string) {
-  if (typeof logPath !== "string" || !isAbsolute(logPath)) {
-    return
-  }
-  try {
-    if ((await stat(logPath)).isFile()) {
-      await appendFile(logPath, `${line}\n`)
-    }
-  } catch (e) {
-    logError(e)
-  }
-}
+import {
+  isMemberId,
+  noteInMaintenanceLog,
+  secretMatches,
+} from "@/lib/maintenance"
 
 export async function POST(req: NextRequest) {
   if (!secretMatches(req.headers.get("x-maintenance-secret"))) {
@@ -59,11 +35,7 @@ export async function POST(req: NextRequest) {
     const data: { member_id?: unknown; log?: unknown } = await req.json()
     const memberId = data.member_id
 
-    if (
-      typeof memberId !== "number" ||
-      !Number.isInteger(memberId) ||
-      memberId < 1
-    ) {
+    if (!isMemberId(memberId)) {
       return NextResponse.json(
         { errors: ["member-id-missing"] },
         { status: 400 }

@@ -421,5 +421,29 @@ dbTests("catalog models", () => {
         maxCatalogModel.describeInterval("nonsense")
       ).rejects.toThrow()
     })
+
+    it("compares an interval with a stored one", async () => {
+      const [{ stored }] = await db.runQuery<{ stored: string }>(
+        `SELECT interval::text AS stored FROM max_catalog
+          WHERE table_name = 'names' AND type = 'slug_update'`
+      )
+      expect(
+        await maxCatalogModel.compareWithInterval(
+          "1 second",
+          "names",
+          "slug_update"
+        )
+      ).toEqual({ shorter: true, longer: false, stored })
+      expect(
+        await maxCatalogModel.compareWithInterval(
+          stored,
+          "names",
+          "slug_update"
+        )
+      ).toEqual({ shorter: false, longer: false, stored })
+      expect(
+        await maxCatalogModel.compareWithInterval("1 day", "names", "link")
+      ).toBeNull()
+    })
   })
 })

@@ -13,6 +13,7 @@ const Box = ({
   title,
   lines,
   mail = false,
+  h = H,
 }: {
   x: number
   y: number
@@ -20,9 +21,10 @@ const Box = ({
   title: string
   lines: ReactNode[]
   mail?: boolean
+  h?: number
 }) => (
   <g className={mail ? styles.db : undefined}>
-    <rect x={x} y={y} width={w} height={H} />
+    <rect x={x} y={y} width={w} height={h} />
     <text x={x + 16} y={y + 34}>
       {title}
     </text>
@@ -87,7 +89,7 @@ export function JoinFlow() {
   return (
     <svg
       className={styles.flow}
-      viewBox="-2 -2 1044 364"
+      viewBox="-2 -2 1044 386"
       role="img"
       aria-label="join form, verification mail, join request approved or declined, approval mail, create account"
     >
@@ -159,10 +161,12 @@ export function JoinFlow() {
         x={col(3)}
         y={230}
         w={w}
+        h={H + 22}
         title="not created"
         lines={[
           "pending accounts:",
           "resend or revoke;",
+          "one reminder;",
           "deleted when expired",
         ]}
       />

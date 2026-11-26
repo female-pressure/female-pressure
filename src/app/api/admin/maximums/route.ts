@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server"
 import { z } from "zod"
 
 import {
+  compareWithInterval,
   describeInterval,
   getMaxCatalog,
   updateMaxCatalogInterval,
@@ -103,6 +104,40 @@ export async function PUT(req: NextRequest) {
           { error: "the interval must be longer than zero" },
           { status: 400 }
         )
+      }
+
+      // a reminder as long as the validity would go out the night after
+      // approval, so neither may be moved past the other
+      const { interval } = parsed.data
+      if (tableName === "members" && type === "create_account_reminder") {
+        const validity = await compareWithInterval(
+          interval,
+          "members",
+          "create_account"
+        )
+        if (validity && !validity.shorter) {
+          return NextResponse.json(
+            {
+              error: `the reminder must be shorter than the create-account link validity (${validity.stored})`,
+            },
+            { status: 409 }
+          )
+        }
+      }
+      if (tableName === "members" && type === "create_account") {
+        const reminder = await compareWithInterval(
+          interval,
+          "members",
+          "create_account_reminder"
+        )
+        if (reminder && !reminder.longer) {
+          return NextResponse.json(
+            {
+              error: `the create-account link validity must be longer than the reminder (${reminder.stored})`,
+            },
+            { status: 409 }
+          )
+        }
       }
     }
 

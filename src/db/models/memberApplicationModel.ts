@@ -7,6 +7,7 @@ import type {
 import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 import type AdminLevel from "@/interfaces/AdminLevel"
 import type DuplicateProfile from "@/interfaces/DuplicateProfile"
+import type AccountReminderRecipient from "@/interfaces/AccountReminderRecipient"
 
 import { Result, err, ok } from "neverthrow"
 import {
@@ -785,6 +786,50 @@ const deleteExpiredAccount = async function (
   return (await runQuery<{ member_id: number }>(query, [memberId])).length
 }
 
+// the new hash makes the trigger renew account_until; the log entry keeps the
+// reminder to one per member
+const renewAccountLinkForReminder = async function (
+  client: PoolClient,
+  memberId: number,
+  accountToken: string
+): Promise<AccountReminderRecipient | null> {
+  const query = `
+    WITH renewed AS (
+         UPDATE members m
+            SET account_hash = $2
+          WHERE m.member_id = $1
+            AND m.member_status = 'approved'::member_status
+            AND m.invited IS NULL
+            AND m.account_until > current_timestamp
+            AND m.account_until <= current_timestamp
+                + (SELECT interval
+                     FROM max_catalog
+                    WHERE table_name = 'members'
+                      AND type = 'create_account_reminder')
+            AND NOT EXISTS (SELECT 1
+                              FROM log l
+                             WHERE l.member_id = m.member_id
+                               AND l.reason = 'create_account_reminder')
+      RETURNING m.member_id, m.member_status, m.email
+              , coalesce(m.nickname, m.first_name) AS greeting_name
+         )
+       , logged AS (
+         INSERT INTO log (member_id, action, reason, actor, member_status)
+         SELECT member_id, 'new create account link sent'
+              , 'create_account_reminder', 'maintenance.sh', member_status
+           FROM renewed
+         )
+    SELECT email, greeting_name FROM renewed
+  `
+  return await fetchOne(
+    await runQuery<AccountReminderRecipient>(
+      query,
+      [memberId, hashLinkToken(accountToken)],
+      client
+    )
+  )
+}
+
 // as maintenance.sh does at night; a trigger writes the log entry
 const deleteExpiredApplicant = async function (
   memberId: number
@@ -822,5 +867,6 @@ export {
   getExpiredAccountRecipient,
   deleteExpiredAccount,
   deleteExpiredApplicant,
+  renewAccountLinkForReminder,
   resetCreateAccountHash,
 }
