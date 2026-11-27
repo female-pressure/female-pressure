@@ -118,10 +118,10 @@ export default () => {
             In early November 2013 Antye Greie-Ripatti aka{" "}
             <Link
               className="clickLink"
-              href="http://www.poemproducer.com/"
+              href="https://www.poemproducer.com/"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://www.poemproducer.com/"
+              title="https://www.poemproducer.com/"
             >
               AGF
             </Link>{" "}
@@ -277,10 +277,10 @@ export default () => {
             by{" "}
             <Link
               className="clickLink"
-              href="http://www.poemproducer.com/"
+              href="https://www.poemproducer.com/"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://www.poemproducer.com/"
+              title="https://www.poemproducer.com/"
             >
               AGF
             </Link>{" "}
