@@ -1162,7 +1162,11 @@ const AdminMembersTable = ({
                           {member.profile_slug &&
                           PROFILE_STATUSES.includes(member.member_status) ? (
                             <Link
-                              href={`/admin/p/${member.profile_slug}` as Route}
+                              href={
+                                (member.member_status === "admin_only"
+                                  ? `/admin/p/${member.profile_slug}`
+                                  : `/p/${member.profile_slug}`) as Route
+                              }
                               className="clickLink"
                               target="_blank"
                               rel="noopener noreferrer"

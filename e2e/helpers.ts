@@ -14,6 +14,7 @@ export const personas = {
   },
   secondAdmin: {
     email: "admin-only@example.test",
+    slug: "admin-only-tester",
     state: "e2e/.auth/second-admin.json",
   },
 } as const
