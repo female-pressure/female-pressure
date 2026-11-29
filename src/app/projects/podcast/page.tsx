@@ -45,7 +45,7 @@ const radioStations = [
   },
   {
     name: "resonance extra",
-    info: "[great britain]",
+    info: "[united kingdom]",
     url: "https://extra.resonance.fm/series/female-pressure",
   },
   {
@@ -160,8 +160,8 @@ const PodcastPage = async ({ searchParams }: Props) => {
             one-hour radio slots
           </li>
           <li>
-            music by women or gender non-conforming artists, ideally from the
-            f:p network
+            music by women, non-binary, transgender, or gender non-conforming
+            artists, ideally from the f:p network
           </li>
           <li>
             a short spoken intro about yourself and introductions of the tracks
