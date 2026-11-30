@@ -25,6 +25,7 @@ import {
 } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
 import { checkAccountHash } from "@/db/models/memberApplicationModel"
+import { welcomeName } from "@/lib/welcomeCookie"
 
 export const metadata: Metadata = GenerateMetaData({
   title: "create account",
@@ -46,12 +47,9 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
 
   // set once the member is created; removed after the welcome has been shown,
   // which finally spends the token
-  const welcome = cookieStore.get("welcome")
-  if (welcome) {
-    const [checkToken, name] = welcome.value.split("-", 2)
-    if (checkToken === token) {
-      return <Welcome name={name} />
-    }
+  const name = welcomeName(cookieStore.get("welcome")?.value, token)
+  if (name !== null) {
+    return <Welcome name={name} />
   }
 
   const result = await checkAccountHash(token)

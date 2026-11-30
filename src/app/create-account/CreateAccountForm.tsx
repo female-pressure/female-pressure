@@ -20,6 +20,7 @@ import React from "react"
 import Cookies from "js-cookie"
 
 import { createAccountSchema, nameMaxLength } from "@/lib/validation/schemas"
+import { welcomeCookieValue } from "@/lib/welcomeCookie"
 import { createAccountLinkLostError } from "@/lib/validation/errorMessages"
 import { passwordValidator } from "@/lib/validation/validators"
 import { deleteKey } from "@/lib/object"
@@ -144,7 +145,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     if (state.success) {
       const greetingName = formData.nickname || formData.firstName
       setErrors({})
-      Cookies.set("welcome", `${token}-${greetingName}`)
+      Cookies.set("welcome", welcomeCookieValue(token, greetingName))
       router.push(`/create-account?token=${token}`)
     } else if (state.linkLost) {
       setLinkLost(true)
