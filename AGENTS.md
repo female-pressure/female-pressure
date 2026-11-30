@@ -27,7 +27,7 @@ This project uses a custom `./dev` script for development tasks:
 - `./dev schema stage` - Copy the schema frozen with the newest pending round (`db/stage/<dir>/<dir>.schema.sql`, written on the server by `./dev seed stage` at the freeze) to `db/schema.sql`; rounds frozen without one: the live stage database
 - `./dev schema check stage` - Compare the live stage database with `db/schema.sql`
 - `./dev seed-extract` - Regenerate the anonymized fixtures in `db/seed/` from the dev db
-- `./dev rehearse` - Run the scripts in `db/change/` that production hasn't applied on a fresh copy of production (`fp_rehearse`, dump in `db/rehearse/`), in one transaction with the `db_deployments` inserts, as the deploy will; then compare its structure and catalog tables with the local database (the stage state after `./dev seed stage`); if it passes, export `db-source/` from `fp_rehearse` (the batch's structure, production's comments)
+- `./dev rehearse` - Run the scripts in `db/change/` that production hasn't applied on a fresh copy of production (`fp_rehearse`, dump in `db/rehearse/`), in one transaction with the `db_deployments` inserts, as the deploy will; then compare its structure with the local database (the stage state after `./dev seed stage`), and the catalog rows the scripts change with those the batch changed on stage (from the batch's start dump in `~/stage/postgres/start/`); if it passes, export `db-source/` from `fp_rehearse` (the batch's structure, production's comments)
 - `./dev cleanup` - After a deploy: delete what the rounds recorded in `fp_admin.db_deployments` (with their `files.sh`, if any) leave behind (`db/stage/<dir>/`, their scripts and `<dir>/` folders in `db/change/`, and their hand-over directories on stage if the deploy couldn't remove them) and the rehearsal (`db/rehearse/`, `fp_rehearse`); lists it and asks first. The dumps hold real member data
 - `./dev test-db` - Recreate `fp_test` from `db/schema.sql` + `db/seed/`, refresh matviews, smoke-check
 - `./dev test-db run` - The same, then run all tests against `fp_test`, database suites included
@@ -82,7 +82,7 @@ Four consequences of this Next version that older training data gets wrong:
 - **Provider**: better-auth with a custom `fp-auth` plugin (built-in email/password is disabled); authenticates email or legacy username plus password against the members table
 - **Session Management**: database-backed sessions (`sessionModel`) with custom user properties (memberId, role, slug)
 - **Session shape**: declared in `src/types/better-auth.d.ts` (the `Session` / `User` module augmentations); the server-side view is `SessionUser` in `src/lib/auth-server.ts`, plus `needsRefresh` and `sessionToken`
-- **Email Verification**: custom flow with encrypted tokens (`src/lib/crypto.ts`)
+- **Email Verification**: custom flow: verification, invite, create-account and reset links carry a random token (`createLinkToken`), the database keeps its sha256 (`hashLinkToken`, `src/lib/auth.ts`)
 - **Member System**: role-based access (member/admin status) with custom callbacks
 - **Experimental**: `authInterrupts` enabled for better UX during sign-in flows
 - **Config**: server setup in `src/lib/` (`auth.ts`, `auth-server.ts`, `better-auth.ts`, `auth-plugin.ts`); client in `src/lib/auth-client.ts`; route handler at `src/app/api/auth/[...all]/route.ts`; custom sign-in logic in `src/db/models/authModel.ts`
@@ -158,7 +158,7 @@ Two rules that are deliberate and easy to trip over:
 ### Key Features & Utilities
 
 - **Email System**: Nodemailer for email verification and password reset flows
-- **Crypto**: custom encryption utilities (`src/lib/crypto.ts`) for tokens and member IDs
+- **Crypto**: authenticated encryption (AES-256-GCM, `src/lib/crypto.ts`) for the member tokens of the legacy steps (`src/lib/verifyToken.ts`)
 - **Search**: advanced search with location filtering and geographic queries
 - **Service Layer**: shared helpers in `src/lib/service.ts`
 
