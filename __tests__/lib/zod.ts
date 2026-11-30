@@ -1313,6 +1313,14 @@ describe("normalizeWebLink", () => {
     ).toBe("https://example.com/a?b=1 2")
   })
 
+  it("drops soundcloud's share parameters", () => {
+    expect(
+      normalizeWebLink(
+        "https://soundcloud.com/z-t-g?ref=clipboard&p=i&c=1&si=A833A3D221DB4EE3B87AB012952064D8&utm_source=clipboard&utm_medium=text&utm_campaign=social_sharing"
+      )
+    ).toBe("https://soundcloud.com/z-t-g")
+  })
+
   it("keeps a host-specific name on other hosts", () => {
     expect(normalizeWebLink("https://example.com/a?si=1")).toBe(
       "https://example.com/a?si=1"

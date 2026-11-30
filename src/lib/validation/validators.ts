@@ -91,7 +91,8 @@ const trackingParams =
 
 const trackingParamsByHost: [RegExp, RegExp][] = [
   [/^((www|m|music)\.)?youtube\.com$|^youtu\.be$/i, /^(si|feature)$/i],
-  [/^open\.spotify\.com$|^((www|m|on)\.)?soundcloud\.com$/i, /^si$/i],
+  [/^open\.spotify\.com$/i, /^si$/i],
+  [/^((www|m|on)\.)?soundcloud\.com$/i, /^(si|ref|p|c)$/i],
   [/^(www\.)?tiktok\.com$/i, /^(_t|_r|is_from_webapp|sender_device)$/i],
 ]
 
