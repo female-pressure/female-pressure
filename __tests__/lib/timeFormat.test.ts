@@ -42,6 +42,19 @@ describe("formatDuration", () => {
     expect(formatDuration({ months: 0, days: 0, minutes: 1 })).toBe("1 minute")
   })
 
+  it("shows whole hours as hours", () => {
+    expect(formatDuration({ months: 0, days: 0, minutes: 1440 })).toBe(
+      "24 hours"
+    )
+    expect(formatDuration({ months: 0, days: 0, minutes: 60 })).toBe("1 hour")
+  })
+
+  it("adds days and minutes when both are set", () => {
+    expect(formatDuration({ months: 0, days: 1, minutes: 120 })).toBe(
+      "26 hours"
+    )
+  })
+
   it("prefers months over days and minutes when all are set", () => {
     expect(formatDuration({ months: 2, days: 5, minutes: 10 })).toBe("2 months")
   })

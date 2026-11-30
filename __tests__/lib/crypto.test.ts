@@ -1,69 +1,62 @@
-import { beforeAll, describe, expect, it, jest } from "@jest/globals"
+import { beforeAll, describe, expect, it } from "@jest/globals"
 
 // crypto.ts reads process.env.APP_SECRET_KEY at module-load time and throws
 // if it's missing, so the env var must be set before the module is first
 // imported anywhere in this test file's module graph.
 process.env.APP_SECRET_KEY = "test-secret"
 
-let encryptObject: <T extends Record<string, string | number>>(
-  data: T
-) => string
-let decryptObject: <T extends Record<string, string | number>>(
-  encData: string
-) => T | null
+let encryptBytes: (data: Buffer) => string
+let decryptBytes: (token: string) => Buffer | null
 
 beforeAll(async () => {
   const mod = await import("@/lib/crypto")
-  encryptObject = mod.encryptObject
-  decryptObject = mod.decryptObject
+  encryptBytes = mod.encryptBytes
+  decryptBytes = mod.decryptBytes
 })
 
-// crypto.ts intentionally console.errors on every decrypt failure path (see
-// the eslint-disable comments in src/lib/crypto.ts); several tests below
-// exercise those failure paths on purpose, so silence the noise here rather
-// than letting it pollute the "pristine" test output.
-jest.spyOn(console, "error").mockImplementation(() => {})
+const data = Buffer.from("member 3701")
 
-describe("encryptObject / decryptObject", () => {
-  it("round-trips a simple object", () => {
-    const data = { id: 42, name: "test" }
-    const encrypted = encryptObject(data)
-    expect(decryptObject(encrypted)).toEqual(data)
+describe("encryptBytes / decryptBytes", () => {
+  it("round-trips the bytes", () => {
+    expect(decryptBytes(encryptBytes(data))).toEqual(data)
   })
 
-  it("produces a string containing an iv and ciphertext separated by ':'", () => {
-    const encrypted = encryptObject({ id: 1 })
-    const parts = encrypted.split(":")
-    expect(parts).toHaveLength(2)
-    expect(parts[0].length).toBeGreaterThan(0)
-    expect(parts[1].length).toBeGreaterThan(0)
+  it("is url-safe", () => {
+    expect(encryptBytes(data)).toMatch(/^[A-Za-z0-9_-]+$/)
   })
 
-  it("produces different ciphertext for the same input on each call (random iv)", () => {
-    const data = { id: 1 }
-    expect(encryptObject(data)).not.toBe(encryptObject(data))
+  it("differs on each call (random iv)", () => {
+    expect(encryptBytes(data)).not.toBe(encryptBytes(data))
   })
 
-  it("fails to decrypt tampered ciphertext", () => {
-    const encrypted = encryptObject({ id: 1, name: "test" })
-    const [iv, payload] = encrypted.split(":")
-    // flip the ciphertext to corrupt it
-    const tamperedPayload =
-      payload.slice(0, -4) + (payload.slice(-4) === "AAAA" ? "BBBB" : "AAAA")
-    expect(decryptObject(`${iv}:${tamperedPayload}`)).toBeNull()
+  it("refuses a changed character", () => {
+    const token = encryptBytes(data)
+    const i = Math.floor(token.length / 2)
+    const changed =
+      token.slice(0, i) + (token[i] === "A" ? "B" : "A") + token.slice(i + 1)
+    expect(decryptBytes(changed)).toBeNull()
   })
 
-  it("returns null for a malformed encrypted string", () => {
-    expect(decryptObject("not-a-valid-encrypted-string")).toBeNull()
+  // the targeted change an unauthenticated cipher would let through
+  it("refuses bytes changed without the key", () => {
+    const bytes = Buffer.from(encryptBytes(data), "base64url")
+    const wanted = Buffer.from("member 3611")
+    for (let i = 0; i < data.length; i++) {
+      bytes[12 + i] ^= data[i] ^ wanted[i]
+    }
+    expect(decryptBytes(bytes.toString("base64url"))).toBeNull()
+  })
+
+  it("refuses a shortened token", () => {
+    expect(decryptBytes(encryptBytes(data).slice(0, -6))).toBeNull()
+  })
+
+  it("returns null for garbage", () => {
+    expect(decryptBytes("not-a-token")).toBeNull()
   })
 
   it("throws a TypeError when given a non-string", () => {
     // @ts-expect-error runtime test of invalid input type
-    expect(() => decryptObject(123)).toThrow(TypeError)
-  })
-
-  it("throws a TypeError when given undefined", () => {
-    // @ts-expect-error runtime test of invalid input type
-    expect(() => decryptObject(undefined)).toThrow(TypeError)
+    expect(() => decryptBytes(123)).toThrow(TypeError)
   })
 })

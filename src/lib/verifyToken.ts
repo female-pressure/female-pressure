@@ -1,28 +1,16 @@
 import type { CatalogInterval } from "@/interfaces/models/maxCatalog"
-import { decryptObject, encryptObject } from "./crypto"
-
-/*
- * url-safe for the link path: a "/" splits the (token) segment and ":" arrives
- * percent-encoded, breaking decryptObject's split. translated rather than
- * base64'd twice (a third longer); decryptObject reads it as is
- */
-function encode(data: Record<string, string | number>): string {
-  return encryptObject(data)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=/g, "")
-    .replace(":", ".")
-}
-
-function decode<T extends Record<string, string | number>>(
-  token: string
-): T | null {
-  return decryptObject<T>(token.replace(".", ":"))
-}
+import { decryptBytes, encryptBytes } from "./crypto"
 
 // what a member token opens: the old-username step, or the verify-email form
 type MemberTokenPurpose = "old_login_reset_password" | "verify_email_request"
 
+// stored as one byte; never renumber
+const purposeCodes: Record<MemberTokenPurpose, number> = {
+  old_login_reset_password: 1,
+  verify_email_request: 2,
+}
+
+// member id (4 bytes), purpose (1), expiry in seconds (4): a 50-character token
 export function encodeMemberToken(
   memberId: string | number,
   purpose: MemberTokenPurpose,
@@ -32,7 +20,11 @@ export function encodeMemberToken(
   expires.setMonth(expires.getMonth() + validFor.months)
   expires.setDate(expires.getDate() + validFor.days)
   expires.setMinutes(expires.getMinutes() + validFor.minutes)
-  return encode({ memberId, purpose, expires: expires.getTime() })
+  const data = Buffer.alloc(9)
+  data.writeUInt32BE(Number(memberId), 0)
+  data.writeUInt8(purposeCodes[purpose], 4)
+  data.writeUInt32BE(Math.floor(expires.getTime() / 1000), 5)
+  return encryptBytes(data)
 }
 
 // the member id, if the token is for this purpose and not expired
@@ -40,16 +32,14 @@ export function decodeMemberToken(
   token: string,
   purpose: MemberTokenPurpose
 ): string | null {
-  const data = decode<{ memberId: string; purpose: string; expires: number }>(
-    token
-  )
+  const data = decryptBytes(token)
   if (
     !data ||
-    data.purpose !== purpose ||
-    typeof data.expires !== "number" ||
-    data.expires < Date.now()
+    data.length !== 9 ||
+    data.readUInt8(4) !== purposeCodes[purpose] ||
+    data.readUInt32BE(5) * 1000 < Date.now()
   ) {
     return null
   }
-  return String(data.memberId)
+  return String(data.readUInt32BE(0))
 }

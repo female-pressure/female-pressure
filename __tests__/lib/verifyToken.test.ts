@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it, jest } from "@jest/globals"
+import { beforeAll, describe, expect, it } from "@jest/globals"
 
 import { createLinkToken } from "@/lib/auth"
 
@@ -10,9 +10,6 @@ let verifyToken: typeof import("@/lib/verifyToken")
 beforeAll(async () => {
   verifyToken = await import("@/lib/verifyToken")
 })
-
-// decryptObject logs every failed decrypt
-jest.spyOn(console, "error").mockImplementation(() => {})
 
 const oneHour = { months: 0, days: 0, minutes: 60 }
 
@@ -28,13 +25,13 @@ describe("encodeMemberToken / decodeMemberToken", () => {
     ).toBe("42")
   })
 
-  it("is url-safe", () => {
+  it("is 50 url-safe characters", () => {
     const token = verifyToken.encodeMemberToken(
       "42",
       "verify_email_request",
       oneHour
     )
-    expect(token).toMatch(/^[A-Za-z0-9_.-]+$/)
+    expect(token).toMatch(/^[A-Za-z0-9_-]{50}$/)
   })
 
   it("refuses another purpose", () => {

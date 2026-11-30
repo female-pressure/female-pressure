@@ -14,14 +14,19 @@ export const formatDate = (date: Date | null): string => {
 const unit = (n: number, name: string): string =>
   `${n} ${name}${n !== 1 ? "s" : ""}`
 
+// in the unit it was entered in: "1 day" as days, "24 hours" as hours
 export function formatDuration(interval: CatalogInterval): string {
   if (interval.months) {
     return unit(interval.months, "month")
   }
-  if (interval.days) {
+  if (interval.days && !interval.minutes) {
     return unit(interval.days, "day")
   }
-  return unit(interval.minutes, "minute")
+  const minutes = interval.days * 1440 + interval.minutes
+  if (minutes % 60 === 0) {
+    return unit(minutes / 60, "hour")
+  }
+  return unit(minutes, "minute")
 }
 
 // rounded down, so it never promises more time than is left

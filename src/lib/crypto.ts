@@ -1,7 +1,10 @@
 import * as crypto from "crypto"
-import { logError } from "@/lib/log"
 
-const algorithm = "aes-256-cbc"
+// authenticated: a changed token fails to decrypt instead of decrypting to
+// something else
+const algorithm = "aes-256-gcm"
+const ivSize = 12
+const tagSize = 16
 const rounds = 9921
 const keySize = 32
 const secret = process.env.APP_SECRET_KEY
@@ -13,55 +16,46 @@ if (secret === undefined) {
 }
 
 const salt = crypto.createHash("sha1").update(secret).digest("hex")
+const key = crypto.pbkdf2Sync(secret, salt, rounds, keySize, "sha512")
 
-function encryptObject<T extends Record<string, string | number>>(
-  data: T
-): string {
-  if (secret === undefined) {
-    throw new CryptoMissingValueError("APP_SECRET_KEY secret not set")
-  }
-  try {
-    const iv = crypto.randomBytes(16)
-    const key = crypto.pbkdf2Sync(secret, salt, rounds, keySize, "sha512")
-    const cipher = crypto.createCipheriv(algorithm, Buffer.from(key), iv)
-    const encryptedData = Buffer.concat([
-      cipher.update(JSON.stringify(data)),
-      cipher.final(),
-    ])
-    return iv.toString("base64") + ":" + encryptedData.toString("base64")
-  } catch (err) {
-    logError(err)
-    return ""
-  }
+// iv, ciphertext and tag in one url-safe string (base64url)
+function encryptBytes(data: Buffer): string {
+  const iv = crypto.randomBytes(ivSize)
+  const cipher = crypto.createCipheriv(algorithm, key, iv, {
+    authTagLength: tagSize,
+  })
+  return Buffer.concat([
+    iv,
+    cipher.update(data),
+    cipher.final(),
+    cipher.getAuthTag(),
+  ]).toString("base64url")
 }
 
-function decryptObject<T extends Record<string, string | number>>(
-  encData: string
-): T | null {
-  if (secret === undefined) {
-    throw new CryptoMissingValueError("APP_SECRET_KEY secret not set")
+function decryptBytes(token: string): Buffer | null {
+  if (typeof token !== "string") {
+    throw new TypeError("token not a string")
   }
-  if (encData === undefined) {
-    logError(encData)
-    throw new TypeError("encData is undefined")
-  }
-  if (typeof encData !== "string") {
-    logError(encData)
-    throw new TypeError("encData not a string")
+  const bytes = Buffer.from(token, "base64url")
+  if (bytes.length <= ivSize + tagSize) {
+    return null
   }
   try {
-    const [firstPart, ...rest] = encData.split(":")
-    const iv = Buffer.from(firstPart, "base64")
-    const encryptedData = Buffer.from(rest.join(":"), "base64")
-    const key = crypto.pbkdf2Sync(secret, salt, rounds, keySize, "sha512")
-    const decipher = crypto.createDecipheriv(algorithm, Buffer.from(key), iv)
-    let decryptedData = decipher.update(encryptedData)
-    decryptedData = Buffer.concat([decryptedData, decipher.final()])
-    return JSON.parse(decryptedData.toString())
-  } catch (err) {
-    logError(err)
+    const decipher = crypto.createDecipheriv(
+      algorithm,
+      key,
+      bytes.subarray(0, ivSize),
+      { authTagLength: tagSize }
+    )
+    decipher.setAuthTag(bytes.subarray(bytes.length - tagSize))
+    return Buffer.concat([
+      decipher.update(bytes.subarray(ivSize, bytes.length - tagSize)),
+      decipher.final(),
+    ])
+  } catch {
+    // changed, damaged or cut off: an expected outcome, not an error
     return null
   }
 }
 
-export { encryptObject, decryptObject }
+export { encryptBytes, decryptBytes }
