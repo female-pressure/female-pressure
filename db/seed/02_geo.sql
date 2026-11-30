@@ -38,7 +38,7 @@ COPY geo.geo (geo_id, name, asciiname, latitude, longitude, f_class, f_code, iso
 611717	Tbilisi	Tbilisi	41.69143	44.83412	P	PPLC	GE	\N	51	\N	\N	\N	\N	1049498	\N	433	Asia/Tbilisi	2026-06-11
 616052	Yerevan	Yerevan	40.17765	44.5126	P	PPLC	AM	\N	11	\N	\N	\N	\N	1144700	\N	1002	Asia/Yerevan	2026-08-31
 618426	Chisinau	Chisinau	47.00902	28.85938	P	PPLC	MD	\N	57	\N	\N	\N	\N	635994	\N	24	Europe/Chisinau	2025-06-12
-625144	Minsk	Minsk	53.90019	27.56653	P	PPLC	BY	\N	04	\N	\N	\N	\N	1742124	\N	222	Europe/Minsk	2026-11-08
+625144	Minsk	Minsk	53.90019	27.56653	P	PPLC	BY	\N	04	\N	\N	\N	\N	1742124	\N	222	Europe/Minsk	2026-11-21
 658225	Helsinki	Helsinki	60.16952	24.93545	P	PPLC	FI	\N	01	011	091	\N	\N	658864	\N	26	Europe/Helsinki	2023-02-13
 683506	Bucharest	Bucharest	44.43225	26.10626	P	PPLC	RO	\N	10	179132	11055044	\N	\N	1877155	\N	83	Europe/Bucharest	2026-01-09
 703448	Kyiv	Kyiv	50.45466	30.5238	P	PPLC	UA	\N	12	\N	\N	\N	\N	2952301	\N	187	Europe/Kyiv	2026-08-14
@@ -59,7 +59,7 @@ COPY geo.geo (geo_id, name, asciiname, latitude, longitude, f_class, f_code, iso
 935264	Saint-Denis	Saint-Denis	-20.88231	55.4504	P	PPLC	RE	\N	RE	974	9741	97411	\N	154765	\N	44	Indian/Reunion	2024-01-18
 964137	Pretoria	Pretoria	-25.74486	28.18783	P	PPLC	ZA	\N	06	TSH	TSH	\N	\N	2112693	\N	1332	Africa/Johannesburg	2024-12-02
 1040652	Maputo	Maputo	-25.96553	32.58322	P	PPLC	MZ	\N	11	\N	\N	\N	\N	1254837	\N	70	Africa/Maputo	2024-01-18
-1070940	Antananarivo	Antananarivo	-18.91368	47.53613	P	PPLC	MG	\N	11	\N	\N	\N	\N	1349501	\N	1274	Indian/Antananarivo	2025-05-18
+1070940	Antananarivo	Antananarivo	-18.91368	47.53613	P	PPLC	MG	\N	11	\N	\N	\N	\N	1349501	\N	1274	Indian/Antananarivo	2026-11-24
 1138958	Kabul	Kabul	34.52813	69.17233	P	PPLC	AF	\N	13	101	\N	\N	\N	4434550	\N	1798	Asia/Kabul	2024-11-12
 1176615	Islamabad	Islamabad	33.72148	73.04329	P	PPLC	PK	\N	08	\N	\N	\N	\N	601600	\N	579	Asia/Karachi	2019-09-05
 1185241	Dhaka	Dhaka	23.7104	90.40744	P	PPLC	BD	\N	81	3026	302640	30264072	\N	10356500	\N	23	Asia/Dhaka	2026-09-07
@@ -84,7 +84,7 @@ COPY geo.geo (geo_id, name, asciiname, latitude, longitude, f_class, f_code, iso
 1816670	Beijing	Beijing	39.9075	116.39723	P	PPLC	CN	\N	22	11876380	\N	\N	\N	18960744	\N	49	Asia/Shanghai	2025-12-15
 1819729	Hong Kong	Hong Kong	22.27832	114.17469	P	PPLC	HK	\N	\N	\N	\N	\N	\N	7396076	\N	60	Asia/Hong_Kong	2025-08-25
 1820906	Bandar Seri Begawan	Bandar Seri Begawan	4.89035	114.94006	P	PPLC	BN	\N	02	\N	\N	\N	\N	64409	\N	10	Asia/Brunei	2019-09-05
-1821274	Macau	Macau	22.20056	113.54611	P	PPLC	MO	\N	02	\N	\N	\N	\N	649335	\N	28	Asia/Macau	2024-08-27
+1821274	Macau	Macau	22.20056	113.54611	P	PPLC	MO	\N	02	\N	\N	\N	\N	649335	\N	28	Asia/Macau	2026-11-26
 1821306	Phnom Penh	Phnom Penh	11.56245	104.91601	P	PPLC	KH	\N	22	\N	\N	\N	\N	1573544	\N	20	Asia/Phnom_Penh	2025-10-19
 1835848	Seoul	Seoul	37.566	126.9784	P	PPLC	KR	\N	11	\N	\N	\N	\N	10349312	\N	38	Asia/Seoul	2024-12-01
 1850147	Tokyo	Tokyo	35.6895	139.69171	P	PPLC	JP	\N	40	\N	\N	\N	\N	9733276	\N	44	Asia/Tokyo	2025-07-22
@@ -138,6 +138,7 @@ COPY geo.geo (geo_id, name, asciiname, latitude, longitude, f_class, f_code, iso
 2611396	Tórshavn	Torshavn	62.00973	-6.77164	P	PPLC	FO	{DK}	ST	29	\N	\N	\N	13200	\N	1	Atlantic/Faroe	2024-01-07
 2618425	Copenhagen	Copenhagen	55.67594	12.56553	P	PPLC	DK	\N	17	101	\N	\N	\N	1153615	\N	14	Europe/Copenhagen	2024-09-05
 2643743	London	London	51.50853	-0.12574	P	PPLC	GB	\N	ENG	GLA	\N	\N	\N	8961989	\N	25	Europe/London	2026-08-17
+2654710	Brighton	Brighton	50.82838	-0.13947	P	PPL	GB	\N	ENG	B6	\N	\N	\N	283870	\N	29	Europe/London	2026-04-02
 2661552	Bern	Bern	46.94809	7.44744	P	PPLC	CH	\N	BE	246	351	\N	\N	121631	\N	549	Europe/Zurich	2019-09-18
 2673730	Stockholm	Stockholm	59.32938	18.06871	P	PPLC	SE	\N	26	0180	\N	\N	\N	1515017	\N	17	Europe/Stockholm	2024-06-20
 2729907	Longyearbyen	Longyearbyen	78.22334	15.64689	P	PPLC	SJ	{NO}	21	2111	\N	\N	\N	2368	\N	1	Arctic/Longyearbyen	2022-01-04
@@ -146,9 +147,10 @@ COPY geo.geo (geo_id, name, asciiname, latitude, longitude, f_class, f_code, iso
 2759794	Amsterdam	Amsterdam	52.37403	4.88969	P	PPLC	NL	\N	07	0363	\N	\N	\N	741636	\N	13	Europe/Amsterdam	2026-02-23
 2761369	Vienna	Vienna	48.20849	16.37208	P	PPLC	AT	\N	09	900	\N	\N	\N	1691468	171	193	Europe/Vienna	2025-11-01
 2800866	Brussels	Brussels	50.85045	4.34878	P	PPLC	BE	\N	BRU	BRU	21	\N	\N	1019022	\N	28	Europe/Brussels	2024-05-03
+2818014	Utting am Ammersee	Utting am Ammersee	48.02608	11.08612	P	PPL	DE	\N	02	091	09181	09181144	\N	3983	\N	561	Europe/Berlin	2020-10-20
 2879139	Leipzig	Leipzig	51.33962	12.37129	P	PPLA3	DE	\N	13	00	14713	14713000	0	504971	\N	116	Europe/Berlin	2026-10-18
 2950159	Berlin	Berlin	52.52437	13.41053	P	PPLC	DE	\N	16	00	11000	11000000	\N	3426354	74	43	Europe/Berlin	2025-07-22
-2960316	Luxembourg	Luxembourg	49.60982	6.13268	P	PPLC	LU	\N	LU	2960317	\N	\N	\N	76684	\N	259	Europe/Luxembourg	2025-06-20
+2960316	Luxembourg	Luxembourg	49.60982	6.13268	P	PPLC	LU	\N	LU	0304	\N	\N	\N	76684	\N	259	Europe/Luxembourg	2026-11-22
 2964574	Dublin	Dublin	53.33306	-6.24889	P	PPLC	IE	\N	L	33	\N	\N	\N	1024027	\N	17	Europe/Dublin	2022-03-09
 2988507	Paris	Paris	48.85341	2.3488	P	PPLC	FR	\N	11	75	751	75056	\N	2138551	\N	42	Europe/Paris	2026-02-23
 2993458	Monaco	Monaco	43.73718	7.42145	P	PPLC	MC	\N	00	\N	\N	\N	\N	32965	\N	-9999	Europe/Monaco	2025-12-13
@@ -245,6 +247,7 @@ COPY geo.geo (geo_id, name, asciiname, latitude, longitude, f_class, f_code, iso
 5391959	San Francisco	San Francisco	37.77493	-122.41942	P	PPLA2	US	\N	CA	075	\N	\N	\N	827526	16	28	America/Los_Angeles	2025-07-22
 5881576	Pago Pago	Pago Pago	-14.27806	-170.7025	P	PPLC	AS	\N	010	\N	\N	\N	\N	11500	2	144	Pacific/Pago_Pago	2019-09-05
 5989045	Kamloops	Kamloops	50.66648	-120.3192	P	PPL	CA	\N	02	5933	5933042	\N	\N	104460	\N	414	America/Vancouver	2025-08-04
+6077243	Montréal	Montreal	45.50884	-73.58781	P	PPLA2	CA	\N	10	06	66023	\N	\N	1762949	\N	216	America/Toronto	2026-02-23
 6094817	Ottawa	Ottawa	45.41117	-75.69812	P	PPLC	CA	\N	08	3506	3506008	\N	\N	1017449	\N	71	America/Toronto	2025-08-04
 6611854	Nay Pyi Taw	Nay Pyi Taw	19.745	96.12972	P	PPLC	MM	\N	18	MMR018D002	MMR018002	\N	\N	925000	\N	122	Asia/Yangon	2025-05-08
 6691831	Vatican City	Vatican City	41.90268	12.45414	P	PPLC	VA	{IT}	\N	\N	\N	\N	\N	829	55	61	Europe/Vatican	2026-02-25
@@ -1202,6 +1205,7 @@ COPY geo.altnames FROM stdin;
 7352365	1070940	ru	\N	Тананариве	\N	\N	\N	t	\N	\N
 7483569	1070940	iata	\N	TNR	\N	\N	\N	\N	\N	\N
 8181280	1070940	\N	\N	Tana	\N	t	t	\N	\N	\N
+20984287	1070940	fr	\N	Antananarivo	t	\N	\N	\N	\N	\N
 582191	1138958	\N	\N	Kābol	\N	\N	\N	\N	\N	\N
 582192	1138958	\N	\N	Kubha	\N	\N	\N	\N	\N	\N
 582193	1138958	\N	\N	Cabul	\N	\N	\N	\N	\N	\N
@@ -1622,6 +1626,7 @@ COPY geo.altnames FROM stdin;
 7485978	1821274	iata	\N	MFM	\N	\N	\N	\N	\N	\N
 7581374	1821274	ar	\N	ماكاو	\N	\N	\N	\N	\N	\N
 7581376	1821274	zh	TW	澳門	\N	\N	\N	\N	\N	\N
+20984374	1821274	zh	Hant	澳门	\N	\N	\N	\N	\N	\N
 915290	1821306	\N	\N	Ville de Phnom Penh	\N	\N	\N	\N	\N	\N
 915291	1821306	\N	\N	Nam Van	\N	\N	\N	\N	\N	\N
 915292	1821306	\N	\N	Pnom Penh	\N	\N	\N	\N	\N	\N
@@ -2375,6 +2380,19 @@ COPY geo.altnames FROM stdin;
 15886483	2643743	wkdt	\N	Q84	\N	\N	\N	\N	\N	\N
 16432734	2643743	zh	TW	倫敦	\N	\N	\N	\N	\N	\N
 16432735	2643743	zh	\N	倫敦	t	\N	\N	\N	\N	\N
+1612499	2654710	de	\N	Brighton	\N	\N	\N	\N	\N	\N
+1612500	2654710	en	\N	Brighton	\N	\N	\N	\N	\N	\N
+1612502	2654710	ar	\N	برايتون	\N	\N	\N	\N	\N	\N
+1612504	2654710	fr	\N	Brighton	\N	\N	\N	\N	\N	\N
+1612511	2654710	zh	CN	布赖顿	\N	\N	\N	\N	\N	\N
+1639872	2654710	es	\N	Brighton	\N	\N	\N	\N	\N	\N
+1901965	2654710	ru	\N	Брайтон	\N	\N	\N	\N	\N	\N
+2952822	2654710	link	\N	https://en.wikipedia.org/wiki/Brighton	\N	\N	\N	\N	\N	\N
+3051745	2654710	link	\N	https://ru.wikipedia.org/wiki/%D0%91%D1%80%D0%B0%D0%B9%D1%82%D0%BE%D0%BD	\N	\N	\N	\N	\N	\N
+3175481	2654710	\N	\N	Brighton	\N	\N	\N	\N	\N	\N
+7486220	2654710	iata	\N	BSH	\N	\N	\N	\N	\N	\N
+8203038	2654710	zh	\N	布赖顿	\N	\N	\N	\N	\N	\N
+15555740	2654710	wkdt	\N	Q131491	\N	\N	\N	\N	\N	\N
 1227415	2661552	es	\N	Berna	\N	\N	\N	\N	\N	\N
 1227416	2661552	fr	\N	Berne	\N	\N	\N	\N	\N	\N
 1595631	2661552	de	\N	Bundesstadt	\N	\N	\N	\N	\N	\N
@@ -2632,6 +2650,8 @@ COPY geo.altnames FROM stdin;
 16933001	2800866	zh	\N	布鲁塞尔	\N	\N	\N	\N	\N	\N
 17312453	2800866	zh	TW	布魯塞爾	\N	\N	\N	\N	\N	\N
 17312454	2800866	zh	TW	比律悉	\N	\N	\N	t	\N	\N
+16708738	2818014	de	\N	Utting am Ammersee	\N	\N	\N	\N	\N	\N
+16708739	2818014	de	\N	Utting	\N	\N	\N	\N	\N	\N
 1619986	2879139	de	\N	Leipzig	\N	\N	\N	\N	\N	\N
 1619987	2879139	en	\N	Leipzig	\N	\N	\N	\N	\N	\N
 1619988	2879139	es	\N	Leipzig	\N	\N	\N	\N	\N	\N
@@ -5352,6 +5372,17 @@ COPY geo.altnames FROM stdin;
 7481968	5989045	iata	\N	YKA	\N	\N	\N	\N	\N	\N
 8220584	5989045	ar	\N	كاملوبس	\N	\N	\N	\N	\N	\N
 8220587	5989045	zh	\N	坎卢普斯	\N	\N	\N	\N	\N	\N
+1980815	6077243	fr	\N	Montréal	\N	\N	\N	\N	\N	\N
+1980816	6077243	de	\N	Montreal	\N	\N	\N	\N	\N	\N
+1980817	6077243	es	\N	Montreal	\N	\N	\N	\N	\N	\N
+1980819	6077243	en	\N	Montreal	t	\N	\N	\N	\N	\N
+1980858	6077243	ru	\N	Монреаль	\N	\N	\N	\N	\N	\N
+1980869	6077243	zh	CN	蒙特利尔	\N	\N	\N	\N	\N	\N
+2080522	6077243	iata	\N	YMQ	\N	\N	\N	\N	\N	\N
+3075139	6077243	en	\N	Montreal City	\N	\N	\N	\N	\N	\N
+16241313	6077243	link	\N	https://en.wikipedia.org/wiki/Montreal	\N	\N	\N	\N	\N	\N
+20368524	6077243	ar	\N	مونتريال	\N	\N	\N	\N	\N	\N
+20368528	6077243	wkdt	\N	Q340	\N	\N	\N	\N	\N	\N
 1980599	6094817	de	\N	Ottawa	\N	\N	\N	\N	\N	\N
 1980600	6094817	en	\N	Ottawa	\N	\N	\N	\N	\N	\N
 1980601	6094817	fr	\N	Ottawa	\N	\N	\N	\N	\N	\N

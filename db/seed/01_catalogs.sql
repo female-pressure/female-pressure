@@ -9733,14 +9733,15 @@ geo_conn	all	3	\N
 linkchecks	result	\N	42 days
 linkchecks	verdict	\N	42 days
 log	anonymize	\N	1 year
-members	create_account	\N	7 days
-members	email_verify	\N	01:00:00
+members	create_account	\N	5 days
+members	create_account_reminder	\N	2 days
+members	email_verify	\N	24:00:00
 members	invite_account	\N	7 days
 members	invite_verify	\N	7 days
 members	join_work_fields	3	\N
 members	locked	\N	03:00:00
 members	old_login_reset_password	\N	3 days
-members	pw_reset	\N	00:15:00
+members	pw_reset	\N	01:00:00
 ml_requests	re_subscription	\N	7 days
 names	affiliation	6	\N
 names	alias	3	\N
@@ -9789,7 +9790,7 @@ COPY fp_admin.httpcodes (status, msg, description, triggers_retry, comment, admi
 301	Moved Permanently	This and all future requests should be directed to the given URI. 301 is used for permanent redirecting, meaning that links or records returning this response should be updated. The new URL should be provided in the Location field, included with the response. The 301 redirect is considered a best practice for upgrading users from HTTP to HTTPS	\N	\N	moved for good. if the chain starts with it, the new address is offered
 302	Found (Previously "Moved temporarily")	Tells the client to look at (browse to) another URL. The HTTP/1.0 specification required the client to perform a temporary redirect with the same method (the original describing phrase was "Moved Temporarily"), but popular browsers implemented 302 redirects by changing the method to GET. Therefore, HTTP/1.1 added status codes 303 and 307 to distinguish between the two behaviours.	\N	\N	a temporary redirect. the link stays as it is
 303	See Other (since HTTP/1.1), temporary	The response to the request can be found under another URI using the GET method. When received in response to a POST (or PUT/DELETE), the client should presume that the server has received the data and should issue a new GET request to the given URI. 303 is considered a temporary redirect.	\N	\N	sent to another page for now. the link stays as it is
-304	Not Modified	Indicates that the resource has not been modified since the version specified by the request headers If-Modified-Since or If-None-Match. In such case, there is no need to retransmit the resource since the client still has a previously-downloaded copy.	\N	\N	\N
+304	Not Modified	Indicates that the resource has not been modified since the version specified by the request headers If-Modified-Since or If-None-Match. In such case, there is no need to retransmit the resource since the client still has a previously-downloaded copy.	\N	\N	the site sent no page, as if we had a cached copy. a misconfigured server, no verdict
 305	Use Proxy (since HTTP/1.1)	The requested resource is available only through a proxy, the address for which is provided in the response. For security reasons, many HTTP clients (such as Mozilla Firefox and Internet Explorer) do not obey this status code.	\N	\N	\N
 306	Switch Proxy	No longer used. Originally meant "Subsequent requests should use the specified proxy."	\N	\N	\N
 307	Temporary Redirect (since HTTP/1.1)	In this case, the request should be repeated with another URI; however, future requests should still use the original URI. In contrast to how 302 was historically implemented, the request method is not allowed to be changed when reissuing the original request. For example, a POST request should be repeated using another POST request.	\N	\N	a temporary redirect. the link stays as it is
@@ -9883,43 +9884,43 @@ staticlinks	link	link	f	\N
 \.
 
 COPY fp_admin.linkcheck_rules FROM stdin;
-bandcamp-canonical	t	2026-11-20
-bandcamp-embedded-player	t	2026-11-20
-bandcamp-listed	t	2026-11-20
-bandcamp-not-found	t	2026-11-20
-behance-oembed	t	2026-11-20
-blogspot-feed	t	2026-11-20
-bluesky-resolvehandle	t	2026-11-20
-discogs-api	t	2026-11-20
-facebook-csp	t	2026-11-20
-facebook-graph	t	2026-11-20
-flickr-status	t	2026-11-20
-github-api	t	2026-11-20
-host-default	t	2026-11-20
-imdb-suggestion	t	2026-11-20
+bandcamp-canonical	t	2026-11-30
+bandcamp-embedded-player	t	2026-11-30
+bandcamp-listed	t	2026-11-30
+bandcamp-not-found	t	2026-11-30
+behance-oembed	t	2026-11-30
+blogspot-feed	t	2026-11-30
+bluesky-resolvehandle	t	2026-11-30
+discogs-api	t	2026-11-30
+facebook-csp	t	2026-11-30
+facebook-graph	t	2026-11-30
+flickr-status	t	2026-11-30
+github-api	t	2026-11-30
+host-default	t	2026-11-30
+imdb-suggestion	t	2026-11-30
 instagram-document-only	t	2026-11-13
-instagram-embed-account	t	2026-11-20
+instagram-embed-account	t	2026-11-30
 instagram-policy-set	t	2026-11-13
-linkedin-status	t	2026-11-17
-linktree-status	t	2026-11-20
-mixcloud-genre-status	t	2026-11-20
-mixcloud-oembed	t	2026-11-20
-residentadvisor-graphql	t	2026-11-20
-reverbnation-status	t	2026-11-20
-soundcloud-oembed	t	2026-11-20
-soundcloud-profile-status	t	2026-11-20
-spotify-oembed	t	2026-11-20
-tiktok-oembed	t	2026-11-20
-tumblr-avatar	t	2026-11-20
-vimeo-oembed	t	2026-11-20
-vimeo-profile-status	t	2026-11-20
-wayback-status	t	2026-11-20
-wikipedia-api	t	2026-11-20
-wordpress-not-found	t	2026-11-20
-wordpress-status	t	2026-11-20
-x-status	t	2026-11-20
-youtube-channel-status	t	2026-11-20
-youtube-oembed	t	2026-11-20
+linkedin-status	t	2026-11-30
+linktree-status	t	2026-11-30
+mixcloud-genre-status	t	2026-11-30
+mixcloud-oembed	t	2026-11-30
+residentadvisor-graphql	t	2026-11-30
+reverbnation-status	t	2026-11-30
+soundcloud-oembed	t	2026-11-30
+soundcloud-profile-status	t	2026-11-30
+spotify-oembed	t	2026-11-30
+tiktok-oembed	t	2026-11-30
+tumblr-avatar	t	2026-11-30
+vimeo-oembed	t	2026-11-30
+vimeo-profile-status	t	2026-11-30
+wayback-status	t	2026-11-30
+wikipedia-api	t	2026-11-30
+wordpress-not-found	t	2026-11-30
+wordpress-status	t	2026-11-30
+x-status	t	2026-11-30
+youtube-channel-status	t	2026-11-30
+youtube-oembed	t	2026-11-30
 \.
 
 COPY fp_admin.linkcheck_hosts (host, verdict, status_live, status_invented, probe_url, invented_url, checked_from, checked_on, location_invented) FROM stdin;

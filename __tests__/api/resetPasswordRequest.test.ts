@@ -179,10 +179,9 @@ dbTests("POST /api/auth/reset-password-request", () => {
   // only read, never changed
   async function legacyMember() {
     const [row] = await db.runQuery<{ email: string }>(
-      `SELECT email FROM members
+      `SELECT email_tobe AS email FROM members
         WHERE member_status = 'member'
-          AND email IS NOT NULL
-          AND email_tobe IS NULL
+          AND email_tobe IS NOT NULL
           AND old_login IS NOT NULL
         ORDER BY member_id LIMIT 1`
     )

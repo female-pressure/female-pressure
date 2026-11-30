@@ -85,6 +85,7 @@ dbTests("pending accounts and invites", () => {
     ;[regular] = await db.runQuery<{ member_id: string; email: string }>(
       `SELECT member_id::text, email FROM members
         WHERE member_status = 'member' AND admin_status IS NULL
+          AND email IS NOT NULL
         ORDER BY member_id LIMIT 1`
     )
   })

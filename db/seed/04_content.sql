@@ -47,6 +47,7 @@ blogs-en	right chord music	https://www.rightchordmusic.co.uk/	en
 blogs-en	struma+iodine	https://strumandiodine.com/	en
 blogs-en	tchno magazine	https://tchno.info/magazine/	en
 blogs-en	texas and glory	https://texas-glory.com/magazine-publications/	en
+blogs-en	the quietus	https://thequietus.com/	en
 blogs-en	the sampler	https://soundandmusic.org/discover/thesampler/	en
 blogs-en	tom tom magazine	https://www.instagram.com/tomtommag/	en
 blogs-en	wicked girls blog	https://wickedgirlsblog.tumblr.com/	en
@@ -232,13 +233,15 @@ production	synth library prague	https://www.instagram.com/synthlibraryprague/	en
 production	synthtopia	https://www.synthtopia.com/content/tag/women-in-electronic-music/	en
 production	techne	https://technesound.org/	en
 production	we make noise	https://www.we-make-noise.org/	en
-production	women in sound	https://www.womeninsound.com/	en
+production	women in sound	https://www.instagram.com/womeninsound/	en
+production	women matrix	https://www.instagram.com/womenmatrixx/	fr
 production	women's audio mission	https://womensaudiomission.org/	en
 production	wonomute young	https://wonomute-young.no/	no
 production	yorkshire sound women network	https://yorkshiresoundwomen.com/	en
 resources	awid	https://awid.org/	en/fr/es
 resources	be your own plattform	https://beyourownplatform.site/	en
 resources	british music collection	https://britishmusiccollection.org.uk/	en
+resources	change the beat	https://www.changethebeat.ca/	en
 resources	cnmlab	https://cnmlab.fr/	fr
 resources	fanfare for the uncommon woman conductor	https://jessicamusic.blogspot.com/2013/09/fanfare-for-uncommon-woman-conductor.html	en
 resources	feminist center for creative work	https://fccwla.org/	en
@@ -525,6 +528,7 @@ COPY fp_admin.press (date, journal, article, art_link, iso2, author) FROM stdin;
 2024-04-01	Journal 201	Press coverage #201	https://example.test/press/201	DE	Journalist 201
 2025-04-01	Journal 202	Press coverage #202	https://example.test/press/202	DE	Journalist 202
 2025-07-01	Journal 203	Press coverage #203	https://example.test/press/203	FR	Journalist 203
+2026-11-25	Journal 204	Press coverage #204	https://example.test/press/204	AT	\N
 \.
 
 COPY fp_admin.events FROM stdin;
@@ -556,8 +560,8 @@ COPY fp_admin.events FROM stdin;
 2026-11-10	female:pressure	radio orange	https://o94.at/de	\N	f:p @ oe94.at	https://o94.at/de/sendereihe/203/female-pressure	by
 2026-11-23	female:pressure	refuge worldwide	https://refugeworldwide.com/	\N	f:p @ refuge worldwide	https://refugeworldwide.com/artists/female-pressure	w/
 2026-12-08	female:pressure	radio orange	https://o94.at/de	\N	f:p @ oe94.at	https://o94.at/de/sendereihe/203/female-pressure	by
-2026-12-21	female:pressure	refuge worldwide	https://refugeworldwide.com/	\N	f:p @ refuge worldwide	https://refugeworldwide.com/artists/female-pressure	w/
 2027-01-11	female:pressure	radio orange	https://o94.at/de	\N	f:p @ oe94.at	https://o94.at/de/sendereihe/203/female-pressure	by
+2027-01-21	female:pressure	refuge worldwide	https://refugeworldwide.com/	\N	f:p @ refuge worldwide	https://refugeworldwide.com/artists/female-pressure	w/
 \.
 
 COPY fp_admin.eventartists (date, event, location, rank, artist, delimiter, member_id) FROM stdin;
@@ -600,8 +604,8 @@ COPY fp_admin.eventartists (date, event, location, rank, artist, delimiter, memb
 2026-11-10	female:pressure	radio orange	1	Event Artist 2026-11-10-1	\N	\N
 2026-11-23	female:pressure	refuge worldwide	1	Event Artist 2026-11-23-1	\N	\N
 2026-12-08	female:pressure	radio orange	1	Event Artist 2026-12-08-1	\N	\N
-2026-12-21	female:pressure	refuge worldwide	1	Event Artist 2026-12-21-1	 , exact date to be confirmed	\N
 2027-01-11	female:pressure	radio orange	1	Event Artist 2027-01-11-1	\N	\N
+2027-01-21	female:pressure	refuge worldwide	1	Event Artist 2027-01-21-1	 , exact date to be confirmed	\N
 \.
 
 COPY fp_admin.projects (year_from, year_to, project, img, link, description, current) FROM stdin;
@@ -636,5 +640,4 @@ COPY fp_admin.podcasts (number, is_special, special_title, member_id, recording_
 100	f	\N	\N	Podcast Artist 100	\N	Bio text for podcast #100. <a href="https://soft404.example.test/podcast/100">more</a>, <a href="https://redirect.example.test/podcast/100">old page</a>	{"Track 1 - Podcast Artist 100","Track 2 - Podcast Artist 100","Track 3 - Podcast Artist 100","Track 4 - Podcast Artist 100","Track 5 - Podcast Artist 100","Track 6 - Podcast Artist 100","Track 7 - Podcast Artist 100","Track 8 - Podcast Artist 100","Track 9 - Podcast Artist 100","Track 10 - Podcast Artist 100","Track 11 - Podcast Artist 100","Track 12 - Podcast Artist 100","Track 13 - Podcast Artist 100","Track 14 - Podcast Artist 100","Track 15 - Podcast Artist 100","Track 16 - Podcast Artist 100","Track 17 - Podcast Artist 100","Track 18 - Podcast Artist 100","Track 19 - Podcast Artist 100","Track 20 - Podcast Artist 100","Track 21 - Podcast Artist 100","Track 22 - Podcast Artist 100","Track 23 - Podcast Artist 100","Track 24 - Podcast Artist 100","Track 25 - Podcast Artist 100","Track 26 - Podcast Artist 100","Track 27 - Podcast Artist 100","Track 28 - Podcast Artist 100","Track 29 - Podcast Artist 100","Track 30 - Podcast Artist 100","Track 31 - Podcast Artist 100","Track 32 - Podcast Artist 100","Track 33 - Podcast Artist 100"}	\N	\N
 116	f	\N	1	Podcast Artist 116	https://example.test/podcast/116	Bio text for podcast #116. <a href="https://soft404.example.test/podcast/116">more</a>, <a href="https://redirect.example.test/podcast/116">old page</a>	{"Track 1 - Podcast Artist 116","Track 2 - Podcast Artist 116","Track 3 - Podcast Artist 116","Track 4 - Podcast Artist 116","Track 5 - Podcast Artist 116","Track 6 - Podcast Artist 116","Track 7 - Podcast Artist 116","Track 8 - Podcast Artist 116","Track 9 - Podcast Artist 116","Track 10 - Podcast Artist 116","Track 11 - Podcast Artist 116","Track 12 - Podcast Artist 116","Track 13 - Podcast Artist 116","Track 14 - Podcast Artist 116","Track 15 - Podcast Artist 116","Track 16 - Podcast Artist 116","Track 17 - Podcast Artist 116","Track 18 - Podcast Artist 116","Track 19 - Podcast Artist 116"}	—> if you like the tracks, please support the artists and labels and buy them on Bandcamp	images/podcast/116-cover.jpg
 145	f	\N	\N	Podcast Artist 145	https://example.test/podcast/145	Bio text for podcast #145. <a href="https://soft404.example.test/podcast/145">more</a>, <a href="https://redirect.example.test/podcast/145">old page</a>	{"Track 1 - Podcast Artist 145","Track 2 - Podcast Artist 145","Track 3 - Podcast Artist 145","Track 4 - Podcast Artist 145","Track 5 - Podcast Artist 145","Track 6 - Podcast Artist 145","Track 7 - Podcast Artist 145","Track 8 - Podcast Artist 145","Track 9 - Podcast Artist 145","Track 10 - Podcast Artist 145","Track 11 - Podcast Artist 145","Track 12 - Podcast Artist 145","Track 13 - Podcast Artist 145","Track 14 - Podcast Artist 145","Track 15 - Podcast Artist 145","Track 16 - Podcast Artist 145"}	\N	images/podcast/145-cover.jpg
-185	f	\N	961	Podcast Artist 185	https://example.test/podcast/185	Bio text for podcast #185. <a href="https://soft404.example.test/podcast/185">more</a>, <a href="https://redirect.example.test/podcast/185">old page</a>	{"Track 1 - Podcast Artist 185","Track 2 - Podcast Artist 185","Track 3 - Podcast Artist 185","Track 4 - Podcast Artist 185","Track 5 - Podcast Artist 185","Track 6 - Podcast Artist 185","Track 7 - Podcast Artist 185","Track 8 - Podcast Artist 185","Track 9 - Podcast Artist 185","Track 10 - Podcast Artist 185","Track 11 - Podcast Artist 185","Track 12 - Podcast Artist 185","Track 13 - Podcast Artist 185","Track 14 - Podcast Artist 185","Track 15 - Podcast Artist 185","Track 16 - Podcast Artist 185"}	\N	images/podcast/185-cover.jpg
 \.

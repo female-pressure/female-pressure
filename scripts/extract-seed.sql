@@ -165,11 +165,14 @@ SELECT '\.';
 \o db/seed/03_members.sql
 \qecho SET session_replication_role = replica;
 \qecho
-\qecho COPY fp_admin.members (member_id, email, disclose_email, old_login, pw_hash, first_name, disclose_first_name, last_name, disclose_last_name, nickname, disclose_nickname, disclose_phone, pronouns, disclose_pronouns, disclose_blurb, year_deceased, member_status, admin_status, invited, last_updated, created, approved, member_since, admin_id, gdpr_consent, special_gender, subscribe_ml, slug_raw, slug_cnt) FROM stdin;
+\qecho COPY fp_admin.members (member_id, email, disclose_email, email_tobe, old_login, pw_hash, first_name, disclose_first_name, last_name, disclose_last_name, nickname, disclose_nickname, disclose_phone, pronouns, disclose_pronouns, disclose_blurb, year_deceased, member_status, admin_status, invited, last_updated, created, approved, member_since, admin_id, gdpr_consent, special_gender, subscribe_ml, slug_raw, slug_cnt) FROM stdin;
 COPY (
   SELECT m.member_id,
-         'member' || m.member_id || '@example.test',
+         -- a legacy member's address is unverified, as on production: in email_tobe
+         CASE WHEN m.old_login IS NULL THEN 'member' || m.member_id || '@example.test' END,
          m.disclose_email,
+         CASE WHEN m.old_login IS NOT NULL AND m.email_tobe IS NOT NULL
+              THEN 'member' || m.member_id || '@example.test' END,
          CASE WHEN m.old_login IS NULL THEN NULL ELSE 'member' || m.member_id END,
          -- pw_hash must be NULL for member_status < admin_only (check constraint), set otherwise
          CASE WHEN m.member_status < 'admin_only'::fp_admin.member_status THEN NULL ELSE :'test_hash' END,
