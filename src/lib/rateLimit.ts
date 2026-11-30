@@ -2,6 +2,7 @@
 
 const MINUTE = 60 * 1000
 const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
 
 interface Rule {
   limit: number
@@ -17,12 +18,22 @@ const limits = {
     perIp: { limit: 5, windowMs: HOUR },
     perEmail: { limit: 3, windowMs: HOUR },
   },
-  oldLogin: { perIp: { limit: 5, windowMs: HOUR } },
+  // failed old username checks only (countFailure)
+  oldLogin: {
+    perIp: { limit: 10, windowMs: HOUR },
+    perMember: { limit: 10, windowMs: DAY },
+  },
   join: { perIp: { limit: 10, windowMs: HOUR } },
   feedback: { perIp: { limit: 5, windowMs: HOUR } },
-} satisfies Record<string, { perIp: Rule; perEmail?: Rule }>
+} satisfies Record<string, { perIp: Rule; perEmail?: Rule; perMember?: Rule }>
 
 type LimitName = keyof typeof limits
+
+const longestWindow = Math.max(
+  ...Object.values(limits).flatMap((rules) =>
+    Object.values(rules).map((rule: Rule) => rule.windowMs)
+  )
+)
 
 const requests = new Map<string, number[]>()
 const MAX_KEYS = 10_000
@@ -30,10 +41,18 @@ const MAX_KEYS = 10_000
 // drops keys with nothing left inside the longest window
 function sweep(now: number) {
   for (const [key, times] of requests) {
-    if (times.every((time) => time <= now - HOUR)) {
+    if (times.every((time) => time <= now - longestWindow)) {
       requests.delete(key)
     }
   }
+}
+
+function recentTimes(key: string, rule: Rule, now: number) {
+  const recent = (requests.get(key) ?? []).filter(
+    (time) => time > now - rule.windowMs
+  )
+  requests.set(key, recent)
+  return recent
 }
 
 // true if allowed, and then counted; refused requests aren't counted
@@ -41,15 +60,11 @@ function allowRequest(key: string, rule: Rule, now = Date.now()) {
   if (requests.size > MAX_KEYS) {
     sweep(now)
   }
-  const recent = (requests.get(key) ?? []).filter(
-    (time) => time > now - rule.windowMs
-  )
+  const recent = recentTimes(key, rule, now)
   if (recent.length >= rule.limit) {
-    requests.set(key, recent)
     return false
   }
   recent.push(now)
-  requests.set(key, recent)
   return true
 }
 
@@ -125,8 +140,58 @@ function isRateLimited(
   return false
 }
 
+// for limits on failures: checking counts nothing, countFailure does
+function failureKeys(headers: Headers, name: LimitName, memberId: string) {
+  const rules: { perIp: Rule; perMember?: Rule } = limits[name]
+  const ip = clientIp(headers)
+  const keys: [string, Rule][] = []
+  if (ip) {
+    keys.push([`${name}:ip:${ipKey(ip)}`, rules.perIp])
+  }
+  if (rules.perMember) {
+    keys.push([`${name}:member:${memberId}`, rules.perMember])
+  }
+  return keys
+}
+
+function isFailureLimited(
+  headers: Headers,
+  name: LimitName,
+  memberId: string,
+  now = Date.now()
+) {
+  if (process.env.RATE_LIMIT_OFF === "1") {
+    return false
+  }
+  return failureKeys(headers, name, memberId).some(
+    ([key, rule]) => recentTimes(key, rule, now).length >= rule.limit
+  )
+}
+
+function countFailure(
+  headers: Headers,
+  name: LimitName,
+  memberId: string,
+  now = Date.now()
+) {
+  if (requests.size > MAX_KEYS) {
+    sweep(now)
+  }
+  for (const [key, rule] of failureKeys(headers, name, memberId)) {
+    recentTimes(key, rule, now).push(now)
+  }
+}
+
 function resetRateLimits() {
   requests.clear()
 }
 
-export { clientIp, ipKey, isRateLimited, limits, resetRateLimits }
+export {
+  clientIp,
+  countFailure,
+  ipKey,
+  isFailureLimited,
+  isRateLimited,
+  limits,
+  resetRateLimits,
+}

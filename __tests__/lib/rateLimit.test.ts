@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from "@jest/globals"
 import {
   clientIp,
+  countFailure,
   ipKey,
+  isFailureLimited,
   isRateLimited,
   limits,
   resetRateLimits,
@@ -128,6 +130,84 @@ describe("isRateLimited", () => {
   it("limits nothing without the header", () => {
     for (let i = 0; i < 20; i++) {
       expect(isRateLimited(new Headers(), "feedback")).toBe(false)
+    }
+  })
+})
+
+describe("isFailureLimited and countFailure", () => {
+  beforeEach(resetRateLimits)
+
+  const HOUR = 60 * 60 * 1000
+
+  it("counts nothing by checking", () => {
+    for (let i = 0; i < 30; i++) {
+      expect(isFailureLimited(fromIp("1.1.1.1"), "oldLogin", "7")).toBe(false)
+    }
+  })
+
+  it("limits an ip after its failures, for an hour", () => {
+    const { limit, windowMs } = limits.oldLogin.perIp
+    const start = 1_000_000
+    for (let i = 0; i < limit; i++) {
+      countFailure(fromIp("1.1.1.1"), "oldLogin", `${i}`, start)
+    }
+    expect(
+      isFailureLimited(fromIp("1.1.1.1"), "oldLogin", "99", start + 1)
+    ).toBe(true)
+    expect(
+      isFailureLimited(fromIp("2.2.2.2"), "oldLogin", "99", start + 1)
+    ).toBe(false)
+    expect(
+      isFailureLimited(
+        fromIp("1.1.1.1"),
+        "oldLogin",
+        "99",
+        start + windowMs + 1
+      )
+    ).toBe(false)
+  })
+
+  it("limits a member across ips, for a day", () => {
+    const { limit, windowMs } = limits.oldLogin.perMember
+    const start = 1_000_000
+    for (let i = 0; i < limit; i++) {
+      countFailure(fromIp(`1.1.1.${i}`), "oldLogin", "7", start)
+    }
+    expect(
+      isFailureLimited(fromIp("2.2.2.2"), "oldLogin", "7", start + HOUR + 1)
+    ).toBe(true)
+    expect(
+      isFailureLimited(fromIp("2.2.2.2"), "oldLogin", "8", start + HOUR + 1)
+    ).toBe(false)
+    expect(
+      isFailureLimited(fromIp("2.2.2.2"), "oldLogin", "7", start + windowMs + 1)
+    ).toBe(false)
+  })
+
+  it("keeps a member's failures through a cleanup", () => {
+    const { limit } = limits.oldLogin.perMember
+    const start = 1_000_000
+    for (let i = 0; i < limit; i++) {
+      countFailure(new Headers(), "oldLogin", "7", start)
+    }
+    // more keys than the cleanup threshold, two hours later
+    for (let i = 0; i < 10_001; i++) {
+      countFailure(new Headers(), "oldLogin", `other-${i}`, start + 2 * HOUR)
+    }
+    expect(
+      isFailureLimited(new Headers(), "oldLogin", "7", start + 2 * HOUR + 1)
+    ).toBe(true)
+  })
+
+  it("limits nothing with RATE_LIMIT_OFF", () => {
+    for (let i = 0; i < 20; i++) {
+      countFailure(fromIp("1.1.1.1"), "oldLogin", "7")
+    }
+    process.env.RATE_LIMIT_OFF = "1"
+    try {
+      expect(isFailureLimited(fromIp("1.1.1.1"), "oldLogin", "7")).toBe(false)
+    } finally {
+      delete process.env.RATE_LIMIT_OFF
     }
   })
 })

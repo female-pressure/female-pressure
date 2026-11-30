@@ -1,7 +1,7 @@
 import type User from "@/interfaces/User"
 import type MemberStatus from "@/interfaces/MemberStatus"
 import { hashLinkToken } from "@/lib/auth"
-import { fetchOne, runQuery, runUpdateQuery } from "../db"
+import { fetchOne, runQuery, runUpdateQuery, withTransaction } from "../db"
 
 type MemberId = string
 
@@ -154,6 +154,49 @@ const verifyOldLoginMember = async function (
   `
   const filter = [memberId, oldLogin]
   return await runQuery(queryString, filter)
+}
+
+// the legacy reset link proved her inbox: consent, verification and the new
+// password in one go. two updates, since the trigger refuses email_verified
+// when the hash changes in the same statement
+const resetLegacyPassword = async function (
+  memberId: MemberId,
+  oldLogin: string,
+  token: string,
+  password: string
+): Promise<boolean> {
+  return withTransaction(async (client) => {
+    const found = await runQuery(
+      `SELECT member_id
+         FROM members
+        WHERE member_id = $1
+          AND lower(trim(old_login)) = lower(trim($2))
+          AND member_status > 'approved'
+          FOR UPDATE`,
+      [memberId, oldLogin],
+      client
+    )
+    if (found.length !== 1) {
+      return false
+    }
+    await runUpdateQuery(
+      `UPDATE members
+          SET gdpr_consent = true
+            , email_verify_hash = $2
+        WHERE member_id = $1`,
+      [memberId, hashLinkToken(token)],
+      client
+    )
+    await runUpdateQuery(
+      `UPDATE members
+          SET email_verified = current_timestamp
+            , pw_hash = crypt($2, gen_salt('bf'))
+        WHERE member_id = $1`,
+      [memberId, password],
+      client
+    )
+    return true
+  })
 }
 
 // cleared by the trigger once her email is verified
@@ -359,6 +402,7 @@ export {
   verifyOldLoginMember,
   verifyPasswordResetHash,
   redeemVerifyEmailHash,
+  resetLegacyPassword,
   resetPassword,
   updateCurrentPassword,
   AuthenticationFailure,
