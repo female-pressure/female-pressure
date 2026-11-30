@@ -267,7 +267,7 @@ export function LegacyFlow() {
       className={styles.flow}
       viewBox="-2 -2 1044 714"
       role="img"
-      aria-label="a legacy member logs in with old username and password, or uses forgot password, the legacy reset mail and the old username check; both lead to verify email and the verification mail. a superadmin tells a member who forgot the old username, and replaces the stored address for a member without access to it"
+      aria-label="a legacy member logs in with old username and password, verifies an address of their choice and gets the verification mail. or they use forgot password: the legacy reset mail leads to the old username check, then the privacy consent and a new password. both end with the address verified. a superadmin tells a member who forgot the old username, and replaces the stored address for a member without access to it"
     >
       <Marker id={id} />
       <Box
@@ -278,15 +278,31 @@ export function LegacyFlow() {
         lines={["with old username", "and password"]}
       />
       <Box
+        x={col(1)}
+        y={row(0)}
+        w={w}
+        title="verify email"
+        lines={["an address of their", "choice and the", "privacy consent"]}
+      />
+      <Box
         x={col(2)}
         y={row(0)}
         w={w}
-        title="forgot old username"
+        mail
+        title="verification mail"
         lines={[
-          "they mail female:pressure;",
-          "a superadmin checks their",
-          "identity and tells them",
+          "they click the link,",
+          <>
+            valid for <Validity table="members" type="email_verify" />
+          </>,
         ]}
+      />
+      <Box
+        x={col(3)}
+        y={row(0)}
+        w={w}
+        title="address verified"
+        lines={["old username gone;", "they log in with", "the address"]}
       />
       <Box
         x={col(0)}
@@ -320,35 +336,8 @@ export function LegacyFlow() {
         x={col(3)}
         y={row(1)}
         w={w}
-        title="verify email"
-        lines={["an address of their", "choice and the", "privacy consent"]}
-      />
-      <Box
-        x={col(3)}
-        y={row(2)}
-        w={w}
-        mail
-        title="verification mail"
-        lines={[
-          "they click the link,",
-          <>
-            valid for <Validity table="members" type="email_verify" />
-          </>,
-        ]}
-      />
-      <Box
-        x={col(2)}
-        y={row(2)}
-        w={w}
-        title="address verified"
-        lines={["old username gone;", "they log in with", "the address"]}
-      />
-      <Box
-        x={col(1)}
-        y={row(2)}
-        w={w}
-        title="forgot password"
-        lines={["if they do not know", "the password:", "a regular reset"]}
+        title="new password"
+        lines={["the privacy consent", "and a new password"]}
       />
       <Box
         x={col(0)}
@@ -358,40 +347,46 @@ export function LegacyFlow() {
         lines={["checks their identity", "and replaces the", "stored address"]}
       />
       <Box
+        x={col(2)}
+        y={row(2)}
+        w={w}
+        title="forgot old username"
+        lines={[
+          "they mail female:pressure;",
+          "a superadmin checks their",
+          "identity and tells them",
+        ]}
+      />
+      <Box
         x={col(0)}
         y={row(3)}
         w={w}
         title="no access"
         lines={["to the stored address:", "they mail", "female:pressure"]}
       />
-      <Arrow
-        id={id}
-        d={`M${center(0)},${row(0)} L${center(0)},22 L${col(3) + w - 30},22 L${col(3) + w - 30},${row(1) - 2}`}
-      />
-      <Label x={col(1)} y={14}>
+      <Label x={col(0)} y={36}>
         knows their credentials
       </Label>
+      <Label x={col(0)} y={row(1) - 14}>
+        forgot their password
+      </Label>
+      {[0, 1].map((r) =>
+        [0, 1, 2].map((n) => (
+          <Arrow
+            key={`${r}-${n}`}
+            id={id}
+            d={`M${col(n) + w},${mid(r)} L${col(n + 1) - 2},${mid(r)}`}
+          />
+        ))
+      )}
+      <Arrow
+        id={id}
+        d={`M${center(3)},${row(1)} L${center(3)},${row(0) + H + 2}`}
+      />
       <Arrow
         id={id}
         dashed
-        d={`M${center(2)},${row(0) + H} L${center(2)},${row(1) - 2}`}
-      />
-      {[0, 1, 2].map((n) => (
-        <Arrow
-          key={n}
-          id={id}
-          d={`M${col(n) + w},${mid(1)} L${col(n + 1) - 2},${mid(1)}`}
-        />
-      ))}
-      <Arrow
-        id={id}
-        d={`M${center(3)},${row(1) + H} L${center(3)},${row(2) - 2}`}
-      />
-      <Arrow id={id} d={`M${col(3)},${mid(2)} L${col(2) + w + 2},${mid(2)}`} />
-      <Arrow
-        id={id}
-        dashed
-        d={`M${col(2)},${mid(2)} L${col(1) + w + 2},${mid(2)}`}
+        d={`M${center(2)},${row(2)} L${center(2)},${row(1) + H + 2}`}
       />
       <Arrow
         id={id}

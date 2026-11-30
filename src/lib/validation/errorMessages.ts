@@ -31,7 +31,6 @@ const displayNameIsAliasError =
 const nonEmptyNameError = "please enter a name"
 
 const invalidTokenError = "invalid token. please start the process again."
-const multipleRecordsFoundError = "multiple records found for your request"
 
 const profileLockedMessage =
   "your profile is currently being edited by an admin, please try again in a few minutes"
@@ -144,7 +143,6 @@ export {
   nonEmptyNameError,
   // forgot password flow
   invalidTokenError,
-  multipleRecordsFoundError,
   // the admin record lock as the member sees it: on arrival, and on a save
   // when the admin took the lock after she opened the page
   profileLockedMessage,

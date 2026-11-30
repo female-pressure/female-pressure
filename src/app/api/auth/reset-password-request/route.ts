@@ -126,9 +126,7 @@ async function reminderMail(
     )
     return LegacyResetEmail(
       name,
-      buildUrl("member/forgot-password", {
-        "old-login": oldLoginResetPasswordToken,
-      }),
+      buildUrl(`member/legacy-reset/${oldLoginResetPasswordToken}`),
       formatDuration(validFor)
     )
   }

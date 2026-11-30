@@ -199,6 +199,22 @@ const resetLegacyPassword = async function (
   })
 }
 
+// where the legacy reset mail went; null once her email is verified
+const getLegacyResetAddress = async function (
+  memberId: MemberId
+): Promise<string | null> {
+  const queryString = `
+    SELECT email_tobe
+      FROM members
+     WHERE member_id = $1
+       AND old_login IS NOT NULL
+       AND email_tobe IS NOT NULL
+       AND member_status > 'approved'
+  `
+  const result = await runQuery<{ email_tobe: string }>(queryString, [memberId])
+  return result[0]?.email_tobe ?? null
+}
+
 // cleared by the trigger once her email is verified
 const hasOldLogin = async function (memberId: MemberId): Promise<boolean> {
   const queryString = `
@@ -396,6 +412,7 @@ export {
   createVerifyEmailHash,
   destroyPasswordResetHash,
   findPossibleMemberByEmail,
+  getLegacyResetAddress,
   getMemberById,
   getVerifyEmailState,
   hasOldLogin,

@@ -3,27 +3,20 @@
 import type { ZodError } from "zod"
 
 import React, { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
 import { fromZodError } from "@/lib/validation"
 import { passwordForgotSchema } from "@/lib/validation/schemas"
 import {
-  invalidTokenError,
-  multipleRecordsFoundError,
   internalServerError,
   tooManyAttemptsError,
 } from "@/lib/validation/errorMessages"
 import ForgotPasswordForm from "@/components/member/ForgotPasswordForm"
-import LegacyUsernameForm from "@/components/member/LegacyUsernameForm"
 import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
 import UserNotFoundError from "./UserNotFoundError"
 
 type ForgotPasswordErrorCode =
   | "email-not-found"
-  | "username-not-found"
-  | "multiple-records-found"
   | "internal-server-error"
-  | "invalid-token"
   | "too-many-requests"
 
 enum FlowState {
@@ -31,17 +24,10 @@ enum FlowState {
   Success,
 }
 
-// from the link in the legacy reset mail
-const ForgotPassword = ({
-  oldLoginResetPasswordToken,
-}: {
-  oldLoginResetPasswordToken?: string
-}) => {
+const ForgotPassword = () => {
   const [email, setEmail] = useState("")
-  const [oldLogin, setOldLogin] = useState("")
   const [errors, setErrors] = useState<React.ReactNode[] | undefined>()
   const [flowState, setFlowState] = useState<FlowState | undefined>()
-  const router = useRouter()
 
   useEffect(() => {
     if (errors && errors.length > 0) {
@@ -53,18 +39,12 @@ const ForgotPassword = ({
     window.scrollTo(0, 0)
   }, [flowState])
 
-  useEffect(() => setErrors(undefined), [email, oldLogin])
+  useEffect(() => setErrors(undefined), [email])
 
   function getError(code: ForgotPasswordErrorCode) {
     switch (code) {
-      case "username-not-found":
-        return <UserNotFoundError mode="username" />
       case "email-not-found":
         return <UserNotFoundError mode="email address" />
-      case "invalid-token":
-        return invalidTokenError
-      case "multiple-records-found":
-        return multipleRecordsFoundError
       case "internal-server-error":
         return internalServerError
       case "too-many-requests":
@@ -114,37 +94,6 @@ const ForgotPassword = ({
     }
   }
 
-  async function handleOldLoginSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-
-    let response
-    try {
-      response = await fetch("/api/auth/old-login-reset-password-request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ oldLogin, token: oldLoginResetPasswordToken }),
-      })
-    } catch {
-      setErrors([internalServerError])
-      return
-    }
-
-    const result = await response.json().catch(() => null)
-
-    if (response.ok && result?.redirectTo) {
-      router.push(result.redirectTo)
-      return
-    }
-
-    if (result?.errors) {
-      setErrors(
-        result.errors.map((code: ForgotPasswordErrorCode) => getError(code))
-      )
-    } else {
-      setErrors([internalServerError])
-    }
-  }
-
   return flowState === FlowState.Success ? (
     <FlowResult title="email sent">
       we sent an email to {email} with the next step.
@@ -152,16 +101,6 @@ const ForgotPassword = ({
       <br />
       check your spam or junk folder if you can’t find it.
     </FlowResult>
-  ) : oldLoginResetPasswordToken ? (
-    <FlowNode title="forgot password?">
-      <p>please verify your identity by entering your old username.</p>
-      <LegacyUsernameForm
-        oldLogin={oldLogin}
-        setOldLogin={setOldLogin}
-        errors={errors}
-        handleSubmit={handleOldLoginSubmit}
-      />
-    </FlowNode>
   ) : (
     <FlowNode title="forgot password?">
       <p>we’ll send you an email with the next step.</p>

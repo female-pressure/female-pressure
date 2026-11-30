@@ -24,6 +24,7 @@ export function proxy(request: NextRequest) {
     const publicMemberRoutes = [
       "/member/login",
       "/member/forgot-password",
+      "/member/legacy-reset",
       "/member/reset-password",
       "/member/reset-password-success",
       "/member/verify-email",

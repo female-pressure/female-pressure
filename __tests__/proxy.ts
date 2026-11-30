@@ -54,5 +54,6 @@ describe("proxy", () => {
   it("leaves public pages and the login page alone", () => {
     expect(loginRedirect("/events")).toBeNull()
     expect(loginRedirect("/member/login")).toBeNull()
+    expect(loginRedirect("/member/legacy-reset/abc")).toBeNull()
   })
 })

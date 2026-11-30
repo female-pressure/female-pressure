@@ -17,6 +17,8 @@ dbTests("POST /api/auth/reset-password-request", () => {
   let memberModel: typeof import("@/db/models/memberModel")
   let authModel: typeof import("@/db/models/authModel")
   let rateLimit: typeof import("@/lib/rateLimit")
+  let maxCatalogModel: typeof import("@/db/models/maxCatalogModel")
+  let formatDuration: typeof import("@/lib/timeFormat").formatDuration
   let POST: typeof import("@/app/api/auth/reset-password-request/route").POST
   let sendMail: jest.MockedFunction<typeof import("@/lib/email").sendMail>
   const created: string[] = []
@@ -29,6 +31,8 @@ dbTests("POST /api/auth/reset-password-request", () => {
     memberModel = await import("@/db/models/memberModel")
     authModel = await import("@/db/models/authModel")
     rateLimit = await import("@/lib/rateLimit")
+    maxCatalogModel = await import("@/db/models/maxCatalogModel")
+    ;({ formatDuration } = await import("@/lib/timeFormat"))
     ;({ POST } = await import("@/app/api/auth/reset-password-request/route"))
     ;({ sendMail } = (await import("@/lib/email")) as unknown as {
       sendMail: typeof sendMail
@@ -239,11 +243,17 @@ dbTests("POST /api/auth/reset-password-request", () => {
     expect(mail.body).toContain("/member/reset-password?token=")
   })
 
-  it("mails a legacy member the link to the old-username step", async () => {
+  it("mails a legacy member the link to the legacy reset page", async () => {
     const { email } = await legacyMember()
     const mail = await mailFor(email)
-    expect(mail.body).toContain("/member/forgot-password?old-login=")
-    expect(mail.body).toContain("the link is valid for 3 days.")
+    expect(mail.body).toContain("/member/legacy-reset/")
+    const validFor = await maxCatalogModel.getMaxCatalogInterval(
+      "members",
+      "old_login_reset_password"
+    )
+    expect(mail.body).toContain(
+      `the link is valid for ${formatDuration(validFor)}.`
+    )
   })
 
   it("reminds an unverified applicant, without a new link", async () => {

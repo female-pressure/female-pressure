@@ -72,6 +72,7 @@ describe("onOneTimeLinkPage", () => {
     expect(onOneTimeLinkPage("/member/verify-email/abc")).toBe(true)
     expect(onOneTimeLinkPage("/member/verify-email-redeem/abc")).toBe(true)
     expect(onOneTimeLinkPage("/member/reset-password")).toBe(true)
+    expect(onOneTimeLinkPage("/member/legacy-reset/abc")).toBe(true)
   })
 
   it("leaves other pages alone", () => {

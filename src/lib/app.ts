@@ -71,9 +71,12 @@ export const onProtectedPage = (urlPath: string) =>
 
 // one-time links are spent after use: logging in or out there goes home
 export const onOneTimeLinkPage = (urlPath: string) =>
-  ["/create-account", "/member/verify-email", "/member/reset-password"].some(
-    (path) => urlPath.startsWith(path)
-  )
+  [
+    "/create-account",
+    "/member/verify-email",
+    "/member/reset-password",
+    "/member/legacy-reset",
+  ].some((path) => urlPath.startsWith(path))
 
 export const logoutTarget = (urlPath: string) =>
   onOneTimeLinkPage(urlPath)

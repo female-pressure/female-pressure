@@ -87,7 +87,7 @@ test("forgot password: an unknown address gets the answer on the page", async ({
   ).toBeVisible()
 })
 
-// a legacy member: the mail goes to the old-username step, nothing is written
+// a legacy member: the mail links to the legacy reset page, nothing is written
 test("forgot password: a known address only says an email was sent", async ({
   page,
 }) => {
@@ -102,10 +102,8 @@ test("forgot password: a known address only says an email was sent", async ({
   ).toBeVisible()
 })
 
-test("forgot password: an invalid old-login link asks for nothing", async ({
-  page,
-}) => {
-  await page.goto("/member/forgot-password?old-login=x", {
+test("legacy reset: an invalid link asks for nothing", async ({ page }) => {
+  await page.goto("/member/legacy-reset/x", {
     waitUntil: "networkidle",
   })
   const main = page.getByRole("main")

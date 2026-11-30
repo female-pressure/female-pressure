@@ -88,10 +88,11 @@ const LegacyResetEmail = (
   mail(
     greetingName,
     "reset your password",
-    `to reset your password, please follow the link below. it takes three steps:
-1. enter your username from the old female:pressure site
-2. verify your email address: we'll send you a link for this
-3. use "forgot password?" once more to set a new password
+    `to reset your password, please follow the link below. it takes two steps:
+1. enter your username from the old female:pressure website [not an email address]
+2. agree to the privacy notice and choose a new password
+
+from then on, you log in with this email address.
 
 ${link}
 
