@@ -162,8 +162,10 @@ Commands:
     rehearse  Run the scripts in db/change/ that production hasn't applied on a
               fresh copy of production (fp_rehearse), as the deploy will, and
               compare the result with the local database (the stage state after
-              ./dev seed stage); comments ignored. If it passes, exports
-              db-source/ from fp_rehearse
+              ./dev seed stage): the structure, comments ignored, and the catalog
+              rows the scripts change with those the batch changed on stage
+              (from its start dump). If it passes, exports db-source/ from
+              fp_rehearse
     cleanup   After a deploy: delete what the rounds production has applied leave
               behind (db/stage/<dir>/, their scripts and folders in db/change/, hand-over
               directories the deploy left on stage) and the rehearsal
@@ -435,6 +437,48 @@ catalog_tables="fp_admin.categories fp_admin.fieldsgenres fp_admin.hist_catalog
     fp_admin.httpcodes fp_admin.max_catalog fp_admin.media_catalog fp_admin.media_dom
     fp_admin.pronouns_catalog fp_admin.sources_cat"
 
+# the batch's start dump on stage: the newest one older than the batch's first
+# pending round; $1: the pending scripts
+batch_start_dump() {
+    local f first='' starts newest=''
+    while read -r f
+    do
+        f=${f##*/}
+        [[ -n $first && ! ${f:0:15} < $first ]] || first=${f:0:15}
+    done <<< "$1"
+    starts=$(run_remote "ls -1 $stage_handover_dir/start 2>/dev/null" || true)
+    while read -r f
+    do
+        if [[ $f =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{4}\..*\.sql$ && ${f:0:15} < $first && ! ${f:0:15} < ${newest:0:15} ]]
+        then newest=$f
+        fi
+    done <<< "$starts"
+    echo "$newest"
+}
+
+# reads a plain dump, prints "<table><tab><row>" for each catalog row;
+# awk -v tables="<catalog tables>"
+catalog_rows_awk='BEGIN { n = split(tables, t, " "); for (i = 1; i <= n; i++) c["COPY " t[i] " "] = t[i] } on && $0 == "\\." { on = ""; next } on { print on "\t" $0; next } /^COPY / { for (k in c) if (index($0, k) == 1) on = c[k] }'
+
+# the catalog rows of a local database, as catalog_rows_awk prints them; $1: a
+# database, or none for the local one
+catalog_rows() {
+    local t
+    for t in $catalog_tables
+    do
+        run_t psql ${1:+-d "$1"} -v ON_ERROR_STOP=1 -c "COPY $t TO STDOUT" | awk -v t="$t" '{ print t "\t" $0 }'
+    done | sort_c
+}
+
+# rows only in $2: "+ <row>", rows only in $1: "- <row>"
+row_changes() {
+    { LC_ALL=C comm -13 "$1" "$2" | sed 's/^/+ /'; LC_ALL=C comm -23 "$1" "$2" | sed 's/^/- /'; } | sort_c
+}
+
+sort_c() {
+    LC_ALL=C sort
+}
+
 # ./dev cleanup: after a deploy, what the rounds production has applied leave
 # behind: db/stage/<dir>/, their scripts in db/change/, their hand-over
 # directories on stage if the deploy couldn't remove them, and the rehearsal
@@ -503,9 +547,11 @@ cleanup() {
 # local database, which holds the frozen stage state after ./dev seed stage
 rehearse() {
     require_production_env
-    local f name pending args='' dump start t a b differ=''
+    local f name pending args='' dump start start_dump
     pending=$(pending_changes)
     [ -n "$pending" ] || { info "No scripts in db/change/ that production hasn't applied"; return; }
+    start_dump=$(batch_start_dump "$pending")
+    [ -n "$start_dump" ] || { error "No start dump for this batch in ~/$stage_handover_dir/start/ on the server"; exit "$ERROR"; }
     while read -r f
     do
         name=${f##*/}
@@ -519,7 +565,9 @@ rehearse() {
     done <<< "$pending"
 
     mkdir -p db/rehearse
-    rm -f db/rehearse/*.sql
+    rm -f db/rehearse/*.sql db/rehearse/*.rows
+    info "Reading the catalog rows of the batch's start dump $start_dump"
+    run_remote "awk -v tables=$(printf '%q' "$(echo $catalog_tables)") $(printf '%q' "$catalog_rows_awk") $(printf '%q' "$stage_handover_dir/start/$start_dump")" | sort_c > db/rehearse/stage-start.rows
     dump="db/rehearse/$(date +%F_%H%M).fp_db_p.sql"
     info "Dumping production to $dump"
     run_remote "bash -o pipefail -c '. ~/prod/config/env && pg_dump --no-owner | gzip'" > "$dump.gz"
@@ -531,6 +579,7 @@ rehearse() {
 
     info "Running the scripts in one transaction, as the deploy will"
     start=$(date +%s)
+    awk -v tables="$(echo $catalog_tables)" "$catalog_rows_awk" "$dump" | sort_c > db/rehearse/production-before.rows
     run sh -c "psql -d fp_rehearse -v ON_ERROR_STOP=1 --single-transaction$args"
     info "The scripts took $(( $(date +%s) - start ))s"
 
@@ -545,19 +594,17 @@ rehearse() {
         exit "$ERROR"
     fi
 
-    for t in $catalog_tables
-    do
-        a=$(run_t psql -d fp_rehearse -tA -c "SELECT count(*) || ' ' || coalesce(md5(string_agg(x::text, E'\\n' ORDER BY x::text)), '') FROM $t x")
-        b=$(run_t psql -tA -c "SELECT count(*) || ' ' || coalesce(md5(string_agg(x::text, E'\\n' ORDER BY x::text)), '') FROM $t x")
-        if [ "$a" != "$b" ]
-        then
-            error "$t differs: ${b%% *} rows on stage, ${a%% *} after the scripts"
-            differ=1
-        fi
-    done
-    if [ -n "$differ" ]
+    info "Comparing the catalog rows the scripts change with those the batch changed on stage"
+    catalog_rows fp_rehearse > db/rehearse/production-after.rows
+    catalog_rows > db/rehearse/stage-now.rows
+    row_changes db/rehearse/production-before.rows db/rehearse/production-after.rows > db/rehearse/production.changes
+    row_changes db/rehearse/stage-start.rows db/rehearse/stage-now.rows > db/rehearse/stage.changes
+    if ! cmp -s db/rehearse/production.changes db/rehearse/stage.changes
     then
-        error "Catalog rows differ: from the scripts, or edited on production since stage was refreshed"
+        error "The scripts change catalog rows differently than the batch did on stage"
+        error "(+ added, - removed; an edited row shows as both):"
+        LC_ALL=C comm -23 db/rehearse/production.changes db/rehearse/stage.changes | sed 's/^/  only on production: /' | head -20 >&2
+        LC_ALL=C comm -13 db/rehearse/production.changes db/rehearse/stage.changes | sed 's/^/  only on stage:      /' | head -20 >&2
         exit "$ERROR"
     fi
     info "Rehearsal passed: production after the scripts matches the stage state"
