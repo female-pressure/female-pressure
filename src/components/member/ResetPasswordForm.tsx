@@ -4,6 +4,7 @@ import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 
 import SubmitButton from "../form/SubmitButton"
+import AccountUsername from "./AccountUsername"
 import Password from "./Password"
 
 import styles from "../form/Form.module.scss"
@@ -11,11 +12,12 @@ import { internalServerError } from "@/lib/validation/errorMessages"
 
 interface Props {
   token: string
+  email: string
 }
 
 const ResetPasswordForm = (props: Props) => {
   const router = useRouter()
-  const { token } = props
+  const { token, email } = props
   const [password, setPassword] = useState("")
   const [errors, setErrors] = useState<string[] | undefined>(undefined)
 
@@ -61,6 +63,7 @@ const ResetPasswordForm = (props: Props) => {
   return (
     <div>
       <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
+        <AccountUsername email={email} />
         <label htmlFor="password" className={styles.label}>
           password
         </label>

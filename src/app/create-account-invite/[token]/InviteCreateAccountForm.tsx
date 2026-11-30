@@ -21,6 +21,7 @@ import SubmitButton from "@/components/form/SubmitButton"
 import FlashMessage from "@/components/shared/FlashMessage"
 import FlowNode from "@/components/member/FlowNode"
 import LoginForm from "@/components/member/LoginForm"
+import AccountUsername from "@/components/member/AccountUsername"
 
 import styles from "@/components/form/Form.module.scss"
 
@@ -132,7 +133,7 @@ const InviteCreateAccountForm = ({
       <FlowNode className={styles.formWrapper}>
         <h1>account created</h1>
         <p>welcome, {greetingName}! your admin account is ready.</p>
-        <LoginForm redirectTo="/" acceptsUsername={false} disableAutofill />
+        <LoginForm redirectTo="/" acceptsUsername={false} />
       </FlowNode>
     )
   }
@@ -145,16 +146,7 @@ const InviteCreateAccountForm = ({
         action={formAction}
         className={styles.formWrapper}
         noValidate
-        autoComplete="off"
       >
-        {/* dummy field to prevent browser autofill */}
-        <input
-          type="password"
-          name="fakePassword"
-          autoComplete="new-password"
-          style={{ display: "none" }}
-        />
-
         <div className={styles.formGroup} data-field="displayName">
           <label htmlFor="displayName" className={styles.label}>
             display name<span className={styles.asterisk}>*</span>
@@ -310,6 +302,7 @@ const InviteCreateAccountForm = ({
         </div>
 
         <div className={styles.formGroup} data-field="password">
+          <AccountUsername email={email} />
           <label htmlFor="password" className={styles.label}>
             password<span className={styles.asterisk}>*</span>
           </label>

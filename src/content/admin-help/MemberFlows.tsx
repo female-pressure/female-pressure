@@ -89,7 +89,7 @@ export function JoinFlow() {
   return (
     <svg
       className={styles.flow}
-      viewBox="-2 -2 1044 386"
+      viewBox="-2 -2 1044 346"
       role="img"
       aria-label="join form, verification mail, join request approved or declined, approval mail, create account"
     >
@@ -144,14 +144,14 @@ export function JoinFlow() {
       />
       <Box
         x={col(1)}
-        y={230}
+        y={190}
         w={w}
         title="not verified"
         lines={["incomplete", "applications; deleted", "when expired"]}
       />
       <Box
         x={col(2)}
-        y={230}
+        y={190}
         w={w}
         mail
         title="declined"
@@ -159,7 +159,7 @@ export function JoinFlow() {
       />
       <Box
         x={col(3)}
-        y={230}
+        y={190}
         w={w}
         h={H + 22}
         title="not created"
@@ -178,7 +178,7 @@ export function JoinFlow() {
           key={n}
           id={id}
           dashed
-          d={`M${col(n) + w / 2},150 L${col(n) + w / 2},228`}
+          d={`M${col(n) + w / 2},150 L${col(n) + w / 2},188`}
         />
       ))}
     </svg>
@@ -192,7 +192,7 @@ export function ResetFlow() {
   return (
     <svg
       className={styles.flow}
-      viewBox="-2 -2 1044 364"
+      viewBox="-2 -2 1044 324"
       role="img"
       aria-label="forgot password, reset mail, new password, log in; other accounts get a different mail"
     >
@@ -233,7 +233,7 @@ export function ResetFlow() {
       />
       <Box
         x={col(1)}
-        y={230}
+        y={190}
         w={w}
         mail
         title="a different mail"
@@ -249,7 +249,7 @@ export function ResetFlow() {
       <Arrow
         id={id}
         dashed
-        d={`M${w / 2},150 L${w / 2},295 L${col(1) - 2},295`}
+        d={`M${w / 2},150 L${w / 2},255 L${col(1) - 2},255`}
       />
     </svg>
   )
@@ -259,13 +259,13 @@ export function LegacyFlow() {
   const id = "legacyFlowArrow"
   const w = 230
   const col = (n: number) => n * 270
-  const row = (n: number) => 50 + n * 170
+  const row = (n: number) => 50 + n * 210
   const mid = (n: number) => row(n) + H / 2
   const center = (n: number) => col(n) + w / 2
   return (
     <svg
       className={styles.flow}
-      viewBox="-2 -2 1044 714"
+      viewBox="-2 -2 1044 814"
       role="img"
       aria-label="a legacy member logs in with old username and password, verifies an address of their choice and gets the verification mail. or they use forgot password: the legacy reset mail leads to the old username check, then the privacy consent and a new password. both end with the address verified. a superadmin tells a member who forgot the old username, and replaces the stored address for a member without access to it"
     >

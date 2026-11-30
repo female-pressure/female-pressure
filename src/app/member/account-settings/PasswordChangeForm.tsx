@@ -6,6 +6,7 @@ import { deleteKey } from "@/lib/object"
 import FormFlash from "@/components/shared/FormFlash"
 import InfoBubble from "@/components/shared/InfoBubble"
 import InputError, { fieldAria } from "@/components/form/InputError"
+import AccountUsername from "@/components/member/AccountUsername"
 import Password from "@/components/member/Password"
 import SubmitButton from "@/components/form/SubmitButton"
 import { useResettableActionState } from "@/hooks/action"
@@ -18,7 +19,7 @@ import styles from "@/components/form/Form.module.scss"
 
 const aria = fieldAria("password")
 
-const PasswordChangeForm = () => {
+const PasswordChangeForm = ({ email }: { email: string | null }) => {
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
   const [errors, setErrors] = useState<FormError>({})
@@ -50,15 +51,8 @@ const PasswordChangeForm = () => {
       action={formAction}
       className={classnames(styles.inputForm, styles.formWrapper)}
       noValidate
-      autoComplete="off"
     >
-      {/* dummy field to prevent browser autofill */}
-      <input
-        type="password"
-        name="fakePassword"
-        autoComplete="new-password"
-        style={{ display: "none" }}
-      />
+      <AccountUsername email={email} />
 
       <div className={styles.formGroup}>
         <div className={styles.labelGroup}>
@@ -77,7 +71,7 @@ const PasswordChangeForm = () => {
           errorId={aria.id("currentPassword")}
           placeholder="enter current password"
           name="currentPassword"
-          autoComplete="off"
+          autoComplete="current-password"
         />
         {errors?.currentPassword && (
           <InputError

@@ -68,7 +68,7 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
     )
   }
 
-  const { expired } = results[0]
+  const { expired, email } = results[0]
   if (expired) {
     destroyPasswordResetHash(token)
     return (
@@ -93,7 +93,7 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
       <FlowNode>
         <h1>reset password</h1>
         <p style={{ marginBottom: "40px" }}>enter a new password:</p>
-        <ResetPasswordForm token={token} />
+        <ResetPasswordForm token={token} email={email} />
       </FlowNode>
     </>
   )

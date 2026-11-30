@@ -210,10 +210,11 @@ links to `/member/verify-email-redeem/<token>`, which leads on to
    reveal the status. The mail says what applies:
    - an account above `approved`: a random token is stored as a hash in
      `pw_reset_hash`, and the mail links to `/member/reset-password?token=…`
-   - a legacy member: a link to the step that asks for the old username, valid
-     for the time set in `max_catalog` and only until her email address is
-     verified; she then verifies the email address, and resets the password as
-     above
+   - a legacy member: a link to `/member/legacy-reset/<token>`, valid for the
+     time set in `max_catalog` and only until her email address is verified.
+     There she enters her old username, then gives the privacy consent and
+     chooses a new password; this verifies the address the mail went to. Wrong
+     usernames are rate limited per IP address and per member.
    - an applicant who hasn't verified the address yet: a reminder to finish the
      application with the verification link sent earlier, and how long it is
      still valid; an invited admin: the same for the invitation link

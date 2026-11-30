@@ -94,7 +94,7 @@ const AccountSettingsForm = ({
           isAdminOnly={isAdminOnly}
         />
       )}
-      <PasswordChangeForm />
+      <PasswordChangeForm email={email} />
       <MailingListForm isAdminOnly={isAdminOnly} />
       <LogOutOtherDevicesForm />
       {(profile.memberSince || isAdminOnly) && (

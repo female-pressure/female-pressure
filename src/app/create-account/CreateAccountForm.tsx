@@ -20,6 +20,7 @@ import Cookies from "js-cookie"
 
 import { createAccountSchema, nameMaxLength } from "@/lib/validation/schemas"
 import { welcomeCookieValue } from "@/lib/welcomeCookie"
+import AccountUsername from "@/components/member/AccountUsername"
 import { createAccountLinkLostError } from "@/lib/validation/errorMessages"
 import { passwordValidator } from "@/lib/validation/validators"
 import { deleteKey } from "@/lib/object"
@@ -351,20 +352,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
   return (
     <div className={styles.formWrapper}>
       <h1>create account</h1>
-      <form
-        ref={formRef}
-        action={formAction}
-        className={styles.formWrapper}
-        autoComplete="off"
-      >
-        {/* dummy field to prevent browser autofill */}
-        <input
-          type="password"
-          name="fakePassword"
-          autoComplete="new-password"
-          style={{ display: "none" }}
-        />
-
+      <form ref={formRef} action={formAction} className={styles.formWrapper}>
         <div className={styles.formGroup}>
           <div className={styles.labelGroup} data-field="displayName">
             <label htmlFor="displayName" className={styles.label}>
@@ -572,6 +560,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         </div>
 
         <div className={styles.formGroup}>
+          <AccountUsername email={email} />
           <div className={styles.labelGroup} data-field="password">
             <label htmlFor="password" className={styles.label}>
               password<span className={styles.asterisk}>*</span>

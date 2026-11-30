@@ -243,6 +243,7 @@ const verifyPasswordResetHash = async function (
 ): Promise<{ email: string; expired: boolean; gdpr_consent: boolean }[]> {
   const query = `
     SELECT pw_reset_until - current_timestamp < interval '0 seconds' AS expired
+         , email
       FROM members
      WHERE pw_reset_hash = $1
   `

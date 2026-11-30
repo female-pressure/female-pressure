@@ -9,6 +9,7 @@ import {
 } from "@/lib/validation/errorMessages"
 import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
+import AccountUsername from "@/components/member/AccountUsername"
 import GdprCheckbox from "@/components/member/GdprCheckbox"
 import LegacyUsernameForm from "@/components/member/LegacyUsernameForm"
 import Password from "@/components/member/Password"
@@ -173,6 +174,7 @@ const LegacyReset = ({
         on, you log in with {address}.
       </p>
       <form onSubmit={save} className={styles.inputForm} noValidate>
+        <AccountUsername email={address} />
         <div className={styles.fieldGroup}>
           <GdprCheckbox
             checked={gdprConsent}

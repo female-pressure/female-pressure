@@ -24,7 +24,6 @@ interface Props {
   redirectTo?: string
   acceptsUsername: boolean
   showLineBreak?: boolean
-  disableAutofill?: boolean
   // instead of leaving the page
   onLoggedIn?: () => void
 }
@@ -100,16 +99,6 @@ const LoginForm = (props: Props) => {
     <>
       <Flash flash={flash} onClear={clearFlash} />
       <form onSubmit={handleSubmit} className={styles.inputForm} noValidate>
-        {/* a dummy field, to prevent browser autofill */}
-        {props.disableAutofill && (
-          <input
-            type="text"
-            name="fake_email"
-            autoComplete="email"
-            style={{ display: "none" }}
-          />
-        )}
-
         <div className={styles.fieldGroup}>
           <label htmlFor={`${id}-email`} className={styles.label}>
             {title}
@@ -117,7 +106,7 @@ const LoginForm = (props: Props) => {
           <div className={error ? styles.errorMark : undefined}>
             <input
               id={`${id}-email`}
-              name={props.disableAutofill ? "email_no_autofill" : "email"}
+              name="email"
               required
               type={props.acceptsUsername ? "text" : "email"}
               value={email}
@@ -129,13 +118,7 @@ const LoginForm = (props: Props) => {
               )}
               {...invalidAria(!!error, "login-error")}
               placeholder={title}
-              autoComplete={
-                props.disableAutofill
-                  ? "off"
-                  : props.acceptsUsername
-                    ? "username"
-                    : "email"
-              }
+              autoComplete="username"
             />
           </div>
         </div>
@@ -154,6 +137,7 @@ const LoginForm = (props: Props) => {
             }
             className={error ? loginStyles.errorText : undefined}
             placeholder="password"
+            autoComplete="current-password"
           />
 
           {error && (
