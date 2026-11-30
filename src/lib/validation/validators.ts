@@ -77,12 +77,47 @@ const encodeReservedLiterals = (value: string) =>
 // otherwise change on reload. a pasted xn-- host is decoded server-side: the
 // one case where field and stored value differ until the next reload.
 const normalizeWebLink = (value: string) => {
-  const normalized = parsedWebLink(encodeReservedLiterals(value))
-  if (normalized === null) {
+  const parsed = parsedWebLink(encodeReservedLiterals(value))
+  if (parsed === null) {
     return value
   }
+  const normalized = withoutTracking(parsed)
   const typed = value.trim().match(/^[a-z][a-z0-9+.-]*:\/\/([^/?#]*)/i)?.[1]
   return decodeWebLink(typed ? withTypedHost(normalized, typed) : normalized)
+}
+
+const trackingParams =
+  /^(utm_\w+|fbclid|gclid|igsh|igshid|mibextid|mc_cid|mc_eid)$/i
+
+const trackingParamsByHost: [RegExp, RegExp][] = [
+  [/^((www|m|music)\.)?youtube\.com$|^youtu\.be$/i, /^(si|feature)$/i],
+  [/^open\.spotify\.com$|^((www|m|on)\.)?soundcloud\.com$/i, /^si$/i],
+  [/^(www\.)?tiktok\.com$/i, /^(_t|_r|is_from_webapp|sender_device)$/i],
+]
+
+// share tracking; on instagram any query opens a follow popup. the rest of the
+// query is kept as typed: searchParams would re-encode it.
+const withoutTracking = (href: string) => {
+  const url = new URL(href)
+  if (/^(www\.)?instagram\.com$/i.test(url.hostname)) {
+    url.search = ""
+    return url.href
+  }
+  if (!url.search) {
+    return href
+  }
+  const hostParams = trackingParamsByHost.find(([host]) =>
+    host.test(url.hostname)
+  )?.[1]
+  url.search = url.search
+    .slice(1)
+    .split("&")
+    .filter((pair) => {
+      const key = pair.split("=")[0]
+      return !trackingParams.test(key) && !hostParams?.test(key)
+    })
+    .join("&")
+  return url.href
 }
 
 // the WHATWG parser, the one zod's url() used underneath

@@ -1296,6 +1296,29 @@ describe("normalizeWebLink", () => {
     )
   })
 
+  it("drops the whole query on instagram", () => {
+    expect(
+      normalizeWebLink(
+        "https://www.instagram.com/emergence.dnb?gwpx=eTE5a3Z4bHk5bnEz"
+      )
+    ).toBe("https://www.instagram.com/emergence.dnb")
+  })
+
+  it("drops share tracking and keeps the rest of the query", () => {
+    expect(normalizeWebLink("https://www.youtube.com/watch?v=abc&si=xyz")).toBe(
+      "https://www.youtube.com/watch?v=abc"
+    )
+    expect(
+      normalizeWebLink("https://example.com/a?utm_source=ig&b=1%202")
+    ).toBe("https://example.com/a?b=1 2")
+  })
+
+  it("keeps a host-specific name on other hosts", () => {
+    expect(normalizeWebLink("https://example.com/a?si=1")).toBe(
+      "https://example.com/a?si=1"
+    )
+  })
+
   it("passes a value it cannot parse straight through", () => {
     expect(normalizeWebLink("münchen.de")).toBe("münchen.de")
     expect(normalizeWebLink("")).toBe("")
