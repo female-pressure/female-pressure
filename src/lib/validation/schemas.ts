@@ -281,15 +281,7 @@ export const changePasswordSchema = object({
   currentPassword: string().trim().min(1, "please fill out this field"),
 
   newPassword: passwordField,
-
-  confirmPassword: string().trim().min(1, "please fill out this field"),
-}).refine(
-  ({ newPassword, confirmPassword }) => newPassword === confirmPassword,
-  {
-    message: "passwords don't match",
-    path: ["confirmPassword"],
-  }
-)
+})
 
 export const createAccountSchema = object({
   token: string(),
@@ -298,7 +290,6 @@ export const createAccountSchema = object({
   nickname: nullable(stringMax(nameMaxLength)),
   displayName: displayNameValidator,
   password: passwordValidator,
-  confirmPassword: string(),
   locations: array(
     object({
       geoId: union([number().transform((n) => n.toString()), string()]),
@@ -313,9 +304,6 @@ export const createAccountSchema = object({
     lastName: literal(discloseValues),
     nickname: literal(discloseValues),
   }),
-}).refine(({ password, confirmPassword }) => password === confirmPassword, {
-  message: "passwords don't match",
-  path: ["confirmPassword"],
 })
 
 export type CreateAccountData = z.infer<typeof createAccountSchema>
@@ -369,14 +357,10 @@ export const inviteCreateAccountSchema = object({
   workfields: array(string()).min(1, "please select at least one work field"),
   website: urlValidator.or(literal("")),
   password: passwordValidator,
-  confirmPassword: string(),
   gdprConsent: boolean().refine(
     (value) => value,
     "please agree to our privacy notice"
   ),
-}).refine(({ password, confirmPassword }) => password === confirmPassword, {
-  message: "passwords don't match",
-  path: ["confirmPassword"],
 })
 
 // admin forms

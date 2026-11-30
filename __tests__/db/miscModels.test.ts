@@ -145,7 +145,6 @@ dbTests(
           nickname: null,
           displayName: `Test Member ${uniqueSuffix()}`,
           password: "Sup3rSecret!1",
-          confirmPassword: "Sup3rSecret!1",
           locations: [{ geoId: geoId, name: "testcity" }],
           workfields: [workfield],
           genres: null,
@@ -428,7 +427,6 @@ dbTests(
           nickname: null,
           displayName: `Test Member ${uniqueSuffix()}`,
           password: "Sup3rSecret!1",
-          confirmPassword: "Sup3rSecret!1",
           locations: [{ geoId: geoId, name: "testcity" }],
           workfields: [workfield],
           genres: null,
@@ -461,7 +459,6 @@ dbTests(
           nickname: null,
           displayName: `Test Member ${uniqueSuffix()}`,
           password: "Sup3rSecret!1",
-          confirmPassword: "Sup3rSecret!1",
           locations: [{ geoId: geoId, name: "testcity" }],
           workfields: [workfield],
           genres: null,
@@ -640,7 +637,6 @@ dbTests(
                 workfields: [workfield],
                 website: "",
                 password: "Sup3rSecret!1",
-                confirmPassword: "Sup3rSecret!1",
                 gdprConsent: true,
               }
             )
@@ -660,7 +656,6 @@ dbTests(
                 workfields: [workfield],
                 website: "",
                 password: "Sup3rSecret!1",
-                confirmPassword: "Sup3rSecret!1",
                 gdprConsent: true,
               }
             )

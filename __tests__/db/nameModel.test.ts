@@ -91,7 +91,6 @@ dbTests("nameModel", () => {
         nickname: null,
         displayName: `Test Member ${suffix}`,
         password: "Sup3rSecret!1",
-        confirmPassword: "Sup3rSecret!1",
         locations: [{ geoId: geoId, name: "testcity" }],
         workfields: [workfield],
         genres: null,

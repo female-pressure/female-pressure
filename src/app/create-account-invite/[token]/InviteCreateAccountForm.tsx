@@ -47,7 +47,6 @@ interface FormState {
   workfields: string[]
   website: string
   password: string
-  confirmPassword: string
   gdprConsent: boolean
 }
 
@@ -71,7 +70,6 @@ const InviteCreateAccountForm = ({
     workfields: [],
     website: "",
     password: "",
-    confirmPassword: "",
     gdprConsent: false,
   })
   const [errors, setErrors] = useState<FormError>({})
@@ -327,28 +325,6 @@ const InviteCreateAccountForm = ({
           />
           {errors?.password && (
             <InputError id={aria.id("password")} error={errors.password} />
-          )}
-        </div>
-
-        <div className={styles.formGroup} data-field="confirmPassword">
-          <label htmlFor="confirmPassword" className={styles.label}>
-            confirm password<span className={styles.asterisk}>*</span>
-          </label>
-          <Password
-            id="confirmPassword"
-            value={formData.confirmPassword}
-            onChange={handleChange}
-            error={!!errors?.confirmPassword}
-            errorId={aria.id("confirmPassword")}
-            placeholder="confirm password"
-            name="confirmPassword"
-            autoComplete="new-password"
-          />
-          {errors?.confirmPassword && (
-            <InputError
-              id={aria.id("confirmPassword")}
-              error={errors.confirmPassword}
-            />
           )}
         </div>
 

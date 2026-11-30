@@ -625,29 +625,16 @@ describe("changePasswordSchema", () => {
   const valid = {
     currentPassword: "12345678",
     newPassword: "abcdefgh",
-    confirmPassword: "abcdefgh",
   }
 
-  it("accepts matching passwords", () => {
+  it("accepts a valid change", () => {
     expect(changePasswordSchema.safeParse(valid).success).toBe(true)
-  })
-
-  it("rejects a mismatched confirmation", () => {
-    const result = changePasswordSchema.safeParse({
-      ...valid,
-      confirmPassword: "different",
-    })
-    expect(result.success).toBe(false)
-    expect(
-      result.error?.issues.find((i) => i.path[0] === "confirmPassword")?.message
-    ).toBe("passwords don't match")
   })
 
   it("rejects a new password shorter than 8 characters", () => {
     const result = changePasswordSchema.safeParse({
       ...valid,
       newPassword: "short",
-      confirmPassword: "short",
     })
     expect(result.success).toBe(false)
   })
@@ -672,7 +659,6 @@ describe("createAccountSchema", () => {
     nickname: null,
     displayName: "JD",
     password: "abcdefgh",
-    confirmPassword: "abcdefgh",
     locations: [{ geoId: "360630", name: "Cairo" }],
     workfields: ["dj"],
     genres: null,
@@ -686,17 +672,6 @@ describe("createAccountSchema", () => {
 
   it("accepts a valid payload", () => {
     expect(createAccountSchema.safeParse(valid).success).toBe(true)
-  })
-
-  it("rejects a mismatched password confirmation", () => {
-    const result = createAccountSchema.safeParse({
-      ...valid,
-      confirmPassword: "different",
-    })
-    expect(result.success).toBe(false)
-    expect(
-      result.error?.issues.find((i) => i.path[0] === "confirmPassword")?.message
-    ).toBe("passwords don't match")
   })
 
   it("rejects a missing displayName", () => {
@@ -783,7 +758,6 @@ describe("inviteCreateAccountSchema", () => {
     workfields: ["dj"],
     website: "",
     password: "abcdefgh",
-    confirmPassword: "abcdefgh",
     gdprConsent: true,
   }
 
@@ -798,14 +772,6 @@ describe("inviteCreateAccountSchema", () => {
         website: "https://example.com",
       }).success
     ).toBe(true)
-  })
-
-  it("rejects a mismatched password confirmation", () => {
-    const result = inviteCreateAccountSchema.safeParse({
-      ...valid,
-      confirmPassword: "different",
-    })
-    expect(result.success).toBe(false)
   })
 
   it("rejects gdprConsent false", () => {

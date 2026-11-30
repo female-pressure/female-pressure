@@ -320,11 +320,10 @@ describe("signInSchema", () => {
 })
 
 describe("changePasswordSchema", () => {
-  it("should have a matching confirmation", () => {
+  it("accepts a valid change", () => {
     const data = {
       currentPassword: "12345678",
       newPassword: "12345678",
-      confirmPassword: "12345678",
     }
     const result = changePasswordSchema.safeParse(data)
     expect(result.success).toBe(true)

@@ -21,7 +21,6 @@ const aria = fieldAria("password")
 const PasswordChangeForm = () => {
   const [currentPassword, setCurrentPassword] = useState("")
   const [newPassword, setNewPassword] = useState("")
-  const [confirmPassword, setConfirmPassword] = useState("")
   const [errors, setErrors] = useState<FormError>({})
   const [state, formAction, pending, reset] = useResettableActionState(
     changePassword,
@@ -33,7 +32,6 @@ const PasswordChangeForm = () => {
     if (state.success) {
       setCurrentPassword("")
       setNewPassword("")
-      setConfirmPassword("")
     }
   }, [state])
 
@@ -45,11 +43,6 @@ const PasswordChangeForm = () => {
   function handleNewPasswordChange(e: React.ChangeEvent<HTMLInputElement>) {
     setNewPassword(e.currentTarget.value)
     setErrors((prev) => deleteKey(prev, "newPassword"))
-  }
-
-  function handleConfirmPasswordChange(e: React.ChangeEvent<HTMLInputElement>) {
-    setConfirmPassword(e.currentTarget.value)
-    setErrors((prev) => deleteKey(prev, "confirmPassword"))
   }
 
   return (
@@ -116,31 +109,6 @@ const PasswordChangeForm = () => {
           <InputError
             id={aria.id("newPassword")}
             error={errors.newPassword}
-            style={{ marginBottom: 0 }}
-          />
-        )}
-
-        <br />
-
-        <div className={styles.labelGroup}>
-          <label htmlFor="confirmPassword" className={styles.label}>
-            confirm new password
-          </label>
-        </div>
-        <Password
-          id="confirmPassword"
-          value={confirmPassword}
-          onChange={handleConfirmPasswordChange}
-          error={!!errors?.confirmPassword}
-          errorId={aria.id("confirmPassword")}
-          placeholder="confirm new password"
-          name="confirmPassword"
-          autoComplete="new-password"
-        />
-        {errors?.confirmPassword && (
-          <InputError
-            id={aria.id("confirmPassword")}
-            error={errors.confirmPassword}
             style={{ marginBottom: 0 }}
           />
         )}

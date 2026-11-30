@@ -12,7 +12,6 @@ import {
   useEffect,
   useRef,
   useActionState,
-  useMemo,
   startTransition,
 } from "react"
 import { useRouter } from "next/navigation"
@@ -66,7 +65,6 @@ interface CreateAccountFormData {
   nickname: string
   displayName: string
   password: string
-  confirmPassword: string
   locations: Array<{ geoId: string; name: string }>
   workfields: string[]
   genres: string[]
@@ -100,7 +98,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
     displayName,
     nickname: "",
     password: "",
-    confirmPassword: "",
     locations: [],
     workfields: initialWorkFields,
     genres: [],
@@ -254,55 +251,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         if (newErrors.password) {
           delete newErrors.password
         }
-        if (formData.confirmPassword) {
-          const passwordMatchResult = createAccountSchema.safeParse({
-            ...getFormDataForSubmission(),
-            password: value,
-            confirmPassword: formData.confirmPassword,
-          })
-          if (!passwordMatchResult.success) {
-            const confirmPasswordError =
-              passwordMatchResult.error.flatten().fieldErrors.confirmPassword
-            if (confirmPasswordError) {
-              newErrors.confirmPassword = confirmPasswordError
-            }
-          } else {
-            if (newErrors.confirmPassword) {
-              delete newErrors.confirmPassword
-            }
-          }
-        }
         setErrors(newErrors)
-      }
-    } else if (name === "confirmPassword") {
-      if (!value) {
-        const newErrors = { ...errors }
-        if (newErrors.confirmPassword) {
-          delete newErrors.confirmPassword
-        }
-        setErrors(newErrors)
-      } else if (formData.password) {
-        const passwordMatchResult = createAccountSchema.safeParse({
-          ...getFormDataForSubmission(),
-          password: formData.password,
-          confirmPassword: value,
-        })
-        if (!passwordMatchResult.success) {
-          const confirmPasswordError =
-            passwordMatchResult.error.flatten().fieldErrors.confirmPassword
-          if (confirmPasswordError) {
-            setErrors({
-              ...errors,
-              [name]: confirmPasswordError,
-            })
-          }
-        } else {
-          const newErrors = { ...errors }
-          if (newErrors.confirmPassword) {
-            delete newErrors.confirmPassword
-          }
-          setErrors(newErrors)
-        }
       }
     }
   }
@@ -389,12 +338,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
       setFormData({ ...formData, genres: selected })
     }
   }
-
-  const isFormValid = useMemo(() => {
-    const dataToValidate = getFormDataForSubmission()
-    const result = createAccountSchema.safeParse(dataToValidate)
-    return result.success
-  }, [JSON.stringify(formData)])
 
   if (linkLost) {
     return (
@@ -653,31 +596,6 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
           )}
         </div>
 
-        <div className={styles.formGroup}>
-          <div className={styles.labelGroup} data-field="confirmPassword">
-            <label htmlFor="confirmPassword" className={styles.label}>
-              confirm password<span className={styles.asterisk}>*</span>
-            </label>
-          </div>
-          <Password
-            id="confirmPassword"
-            name="confirmPassword"
-            autoComplete="new-password"
-            value={formData.confirmPassword}
-            onChange={handleChange}
-            onBlur={handleBlur}
-            placeholder="confirm password"
-            error={!!errors?.confirmPassword}
-            errorId={aria.id("confirmPassword")}
-          />
-          {errors?.confirmPassword && (
-            <InputError
-              id={aria.id("confirmPassword")}
-              error={errors.confirmPassword}
-            />
-          )}
-        </div>
-
         <div>
           only the basics are needed here. once your account has been created,
           you can add a lot more in your profile settings.
@@ -695,7 +613,7 @@ const CreateAccountForm: React.FC<CreateAccountProps> = ({
         </FlashMessage>
 
         <SubmitButton
-          disabled={pending || !isFormValid}
+          disabled={pending}
           value={pending ? "creating account" : "create account"}
           className={styles.submitButton}
         />

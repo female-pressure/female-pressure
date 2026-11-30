@@ -345,19 +345,32 @@ const checkCurrentPassword = async function (
   return result.length > 0
 }
 
+// an open reset link goes first: the trigger refuses a new password while an
+// expired one is set, and a changed password makes it pointless anyway
 const updateCurrentPassword = async function (
   memberId: MemberId,
   currentPassword: string,
   newPassword: string
 ) {
-  const query = `
-    UPDATE members
-       SET pw_hash = fp_admin.crypt($3, pw_hash)
-     WHERE member_id = $1
-           AND pw_hash = fp_admin.crypt($2, pw_hash)
-  `
-  const data = [memberId, currentPassword, newPassword]
-  return await runUpdateQuery(query, data)
+  return withTransaction(async (client) => {
+    await runUpdateQuery(
+      `UPDATE members
+          SET pw_reset_hash = null
+        WHERE member_id = $1
+          AND pw_hash = fp_admin.crypt($2, pw_hash)
+          AND pw_reset_hash IS NOT NULL`,
+      [memberId, currentPassword],
+      client
+    )
+    return await runUpdateQuery(
+      `UPDATE members
+          SET pw_hash = fp_admin.crypt($3, fp_admin.gen_salt('bf'))
+        WHERE member_id = $1
+          AND pw_hash = fp_admin.crypt($2, pw_hash)`,
+      [memberId, currentPassword, newPassword],
+      client
+    )
+  })
 }
 
 const checkEmailExists = async function (email: string): Promise<boolean> {

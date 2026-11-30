@@ -220,7 +220,6 @@ dbTests("POST /api/auth/login and /api/auth/logout", () => {
       nickname: null,
       displayName: `Auth Test ${suffix}`,
       password,
-      confirmPassword: password,
       locations: [{ geoId: geoId, name: "testcity" }],
       workfields: [workfield],
       genres: null,
