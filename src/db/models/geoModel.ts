@@ -70,6 +70,7 @@ const findLocationsByTerm = async (term: string): Promise<Location[]> => {
     FROM geo.geo_v g
     WHERE search_name LIKE lt_unaccent($1) || '%'
       AND duplicate_rank = 1
+      AND f_code <> 'PPLX'
     ORDER BY g.population DESC
         , g.name
         , g.country
