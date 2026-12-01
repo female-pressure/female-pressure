@@ -67,10 +67,10 @@ export default () => {
             director at{" "}
             <Link
               className="clickLink"
-              href="http://voiceproject.org/"
+              href="https://voiceproject.org/"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://voiceproject.org/"
+              title="https://voiceproject.org/"
             >
               The Voice Project
             </Link>
@@ -249,10 +249,10 @@ export default () => {
             All money raised from this compilation will be donated directly to{" "}
             <Link
               className="clickLink"
-              href="http://voiceproject.org/takeaction/pussyriot1937/"
+              href="https://web.archive.org/web/20200121003735/http://voiceproject.org/takeaction/pussyriot1937/"
               target="_blank"
               rel="noopener noreferrer"
-              title="http://voiceproject.org/takeaction/pussyriot1937/"
+              title="https://web.archive.org/web/20200121003735/http://voiceproject.org/takeaction/pussyriot1937/"
             >
               The Voice Project
             </Link>
