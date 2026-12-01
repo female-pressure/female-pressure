@@ -7049,7 +7049,7 @@ CREATE INDEX geo_f_class_f_code_idx ON geo.geo USING btree (f_class, f_code);
 -- Name: geo_v_city_search_idx; Type: INDEX; Schema: geo; Owner: -
 --
 
-CREATE INDEX geo_v_city_search_idx ON geo.geo_v USING btree (search_name) INCLUDE (geo_id, name, country, state_admin, population) WHERE (duplicate_rank = 1);
+CREATE INDEX geo_v_city_search_idx ON geo.geo_v USING btree (search_name text_pattern_ops) INCLUDE (geo_id, name, country, state_admin, population) WHERE ((duplicate_rank = 1) AND ((f_code)::text <> 'PPLX'::text));
 
 
 --
