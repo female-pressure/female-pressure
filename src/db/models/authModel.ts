@@ -72,7 +72,18 @@ const loginWithEmail = async function (
        AND pw_hash = fp_admin.crypt($2, pw_hash)
   `
   const filter = [email, password]
-  return await runQuery(queryString, filter)
+  const users = await runQuery<User>(queryString, filter)
+  // knowing the password makes an open reset link pointless, or it wasn't hers
+  if (users.length === 1) {
+    await runUpdateQuery(
+      `UPDATE members
+          SET pw_reset_hash = null
+        WHERE member_id = $1
+          AND pw_reset_hash IS NOT NULL`,
+      [users[0].memberId]
+    )
+  }
+  return users
 }
 
 // a row per match, so the caller can count them and greet the member by name
