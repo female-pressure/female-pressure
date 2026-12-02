@@ -2,6 +2,7 @@
 
 import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 
+import { useState } from "react"
 import classnames from "classnames"
 import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
 import AdminMemberIdStatus from "./AdminMemberIdStatus"
@@ -19,6 +20,7 @@ import AdminForceLogoutForm from "./AdminForceLogoutForm"
 import AdminDeleteMemberForm from "./AdminDeleteMemberForm"
 import AdminRevokeInviteForm from "./AdminRevokeInviteForm"
 import AdminResendInviteForm from "./AdminResendInviteForm"
+import AdminInfoBubble from "./AdminInfoBubble"
 
 import formStyles from "@/components/form/Form.module.scss"
 import styles from "./AdminAccountEditForm.module.scss"
@@ -54,6 +56,7 @@ const AdminAccountEditForm = ({
   onError,
 }: Props) => {
   const showEditableProfileFields = isMemberEditable(member.memberStatus)
+  const [deleteConfirming, setDeleteConfirming] = useState(false)
 
   // the action also bypasses the legacy gdpr consent
   async function saveComment(comment: string): Promise<CommentSaveResult> {
@@ -153,6 +156,12 @@ const AdminAccountEditForm = ({
               onError={onError}
             />
           </div>
+          {deleteConfirming && (
+            <div className={classnames(styles.info, styles.infoError)}>
+              <AdminInfoBubble />
+              <div>please add the delete reason here</div>
+            </div>
+          )}
         </div>
         {isMemberEditable(member.memberStatus) && (
           <>
@@ -161,7 +170,11 @@ const AdminAccountEditForm = ({
               email={member.email}
               emailTobe={member.emailTobe}
             />
-            <AdminDeleteMemberForm memberId={memberId} onDeleted={onDeleted} />
+            <AdminDeleteMemberForm
+              memberId={memberId}
+              onDeleted={onDeleted}
+              onConfirmingChange={setDeleteConfirming}
+            />
           </>
         )}
       </fieldset>

@@ -302,7 +302,7 @@ ul {
   color: v.$error-text;
 
   &::placeholder {
-    color: v.$error;
+    color: v.$error-text;
   }
 }
 

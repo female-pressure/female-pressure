@@ -54,7 +54,7 @@ form.inputForm {
 
   color: v.$error-text;
   &::placeholder {
-    color: v.$error;
+    color: v.$error-text;
   }
 
   &:focus {
@@ -109,6 +109,7 @@ textarea.inputError {
   &.warningText {
     color: v.$error-text;
     margin-bottom: v.$small-gap;
+    font-size: 16px;
   }
 }
 
@@ -400,7 +401,7 @@ textarea.inputError {
     color: black;
 
     &::placeholder {
-      color: v.$error;
+      color: v.$error-text;
     }
 
     &:focus {

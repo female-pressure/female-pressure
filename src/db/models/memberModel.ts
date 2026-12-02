@@ -1128,12 +1128,30 @@ async function updateEmailSpelling(
   return result[0]?.email ?? null
 }
 
-async function deleteMember(memberId: string) {
+// clearAdminId: for a self-delete, so a stale lock doesn't log an admin as
+// the one who deleted
+async function deleteMember(
+  memberId: string,
+  { clearAdminId = false }: { clearAdminId?: boolean } = {}
+) {
   const query = `
     DELETE FROM members
           WHERE member_id = $1
   `
-  return await runUpdateQuery(query, [memberId])
+  if (!clearAdminId) {
+    return await runUpdateQuery(query, [memberId])
+  }
+  return await withTransaction(async (client) => {
+    await runUpdateQuery(
+      `UPDATE members
+          SET admin_id = NULL
+        WHERE member_id = $1
+          AND admin_id IS NOT NULL`,
+      [memberId],
+      client
+    )
+    return await runUpdateQuery(query, [memberId], client)
+  })
 }
 
 async function isMemberRecordLocked(

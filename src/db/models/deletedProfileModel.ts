@@ -12,7 +12,12 @@ export async function fetchDeletedProfiles(): Promise<DeletedProfile[]> {
           , l.web_link
           , l.leave_motive
           , l.comment
+          , l.admin_id
+          , n.name AS deleted_by_name
      FROM log l
+     LEFT JOIN names n
+       ON n.member_id = l.admin_id
+      AND n.name_type = 'display_name'
      WHERE l.action = 'delete row'
      AND l.member_status >= 'member'
      AND l.ts > current_timestamp - interval '1 year'

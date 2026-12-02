@@ -216,6 +216,28 @@ dbTests(
         expect(match).toBeDefined()
         expect(match!.email_address).toBe(email)
       })
+
+      it("logs the locking admin on an admin delete", async () => {
+        const memberId = await createFullMember()
+        const adminId = await anyAdminId()
+        await memberModel.lockMemberRecord(memberId, adminId)
+        await memberModel.deleteMember(memberId)
+
+        const deleted = await deletedProfileModel.fetchDeletedProfiles()
+        const match = deleted.find((d) => d.member_id === Number(memberId))
+        expect(match!.admin_id).toBe(Number(adminId))
+      })
+
+      it("logs no admin on a self-delete, even with a stale lock", async () => {
+        const memberId = await createFullMember()
+        await memberModel.lockMemberRecord(memberId, await anyAdminId())
+        await memberModel.deleteMember(memberId, { clearAdminId: true })
+
+        const deleted = await deletedProfileModel.fetchDeletedProfiles()
+        const match = deleted.find((d) => d.member_id === Number(memberId))
+        expect(match!.admin_id).toBeNull()
+        expect(match!.deleted_by_name).toBeNull()
+      })
     })
 
     describe("updateSettings", () => {

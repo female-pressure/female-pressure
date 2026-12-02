@@ -16,9 +16,14 @@ import layout from "./AdminAccountEditForm.module.scss"
 interface Props {
   memberId: string
   onDeleted: () => void
+  onConfirmingChange: (confirming: boolean) => void
 }
 
-const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
+const AdminDeleteMemberForm = ({
+  memberId,
+  onDeleted,
+  onConfirmingChange,
+}: Props) => {
   const [confirming, setConfirming] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -26,16 +31,17 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
   const confirmRef = useRef<HTMLButtonElement>(null)
   const refuseLock = useLockRefusal()
 
-  // the confirm step opens at the bottom of the form: scroll the warning and
-  // both buttons into view
+  // the confirm step opens at the bottom of the form: both buttons at the
+  // bottom of the window keeps the comment field above in view
   useEffect(() => {
+    onConfirmingChange(confirming)
     if (confirming) {
       confirmRef.current?.scrollIntoView({
         behavior: "smooth",
-        block: "center",
+        block: "end",
       })
     }
-  }, [confirming])
+  }, [confirming, onConfirmingChange])
 
   function handleStartDelete() {
     setError(null)
@@ -93,6 +99,9 @@ const AdminDeleteMemberForm = ({ memberId, onDeleted }: Props) => {
             <label className={classnames(styles.label, styles.warningText)}>
               permanently delete this member and their profile? this can't be
               undone.
+              <br />
+              <br />
+              please add the reason in the comment field above.
             </label>
             <button
               type="button"

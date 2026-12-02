@@ -303,7 +303,7 @@ export async function deleteAccount(state: unknown, formData: FormData) {
     }
 
     await deleteAllSessionsForMember(memberId)
-    const result = await deleteMember(memberId)
+    const result = await deleteMember(memberId, { clearAdminId: true })
     if (!result) {
       return {
         error: "member could not be deleted",
