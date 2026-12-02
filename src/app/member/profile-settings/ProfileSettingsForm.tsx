@@ -689,10 +689,11 @@ const ProfileSettingsForm = ({
                 </InfoBubble>
               ) : (
                 <InfoBubble>
-                  you can choose whether you want to disclose your nickname to
-                  other members [default setting], only to the admins [private],
-                  or whether to show it on your public profile [public]. the
-                  maximum length of a name is {nameMaxLength} characters.
+                  a familiar or short name people use for you. you can choose
+                  whether you want to disclose your nickname to other members
+                  [default setting], only to the admins [private], or whether to
+                  show it on your public profile [public]. the maximum length of
+                  a name is {nameMaxLength} characters.
                 </InfoBubble>
               )}
             </div>
