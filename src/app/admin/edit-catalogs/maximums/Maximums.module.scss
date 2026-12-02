@@ -45,8 +45,7 @@ $entry-grid-narrow: minmax(0, 310px) v.$short-input-width 150px minmax(0, 260px)
 
 .sectionNote {
   max-width: $row-width;
-  margin: 0 0 v.$small-gap;
-  font-size: 14px;
+  margin: v.$mid-gap 0 0;
   color: v.$deceased;
 }
 

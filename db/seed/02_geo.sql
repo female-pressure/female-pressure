@@ -147,7 +147,6 @@ COPY geo.geo (geo_id, name, asciiname, latitude, longitude, f_class, f_code, iso
 2759794	Amsterdam	Amsterdam	52.37403	4.88969	P	PPLC	NL	\N	07	0363	\N	\N	\N	741636	\N	13	Europe/Amsterdam	2026-02-23
 2761369	Vienna	Vienna	48.20849	16.37208	P	PPLC	AT	\N	09	900	\N	\N	\N	1691468	171	193	Europe/Vienna	2025-11-01
 2800866	Brussels	Brussels	50.85045	4.34878	P	PPLC	BE	\N	BRU	BRU	21	\N	\N	1019022	\N	28	Europe/Brussels	2024-05-03
-2818014	Utting am Ammersee	Utting am Ammersee	48.02608	11.08612	P	PPL	DE	\N	02	091	09181	09181144	\N	3983	\N	561	Europe/Berlin	2020-10-20
 2879139	Leipzig	Leipzig	51.33962	12.37129	P	PPLA3	DE	\N	13	00	14713	14713000	0	504971	\N	116	Europe/Berlin	2026-10-18
 2950159	Berlin	Berlin	52.52437	13.41053	P	PPLC	DE	\N	16	00	11000	11000000	\N	3426354	74	43	Europe/Berlin	2025-07-22
 2960316	Luxembourg	Luxembourg	49.60982	6.13268	P	PPLC	LU	\N	LU	0304	\N	\N	\N	76684	\N	259	Europe/Luxembourg	2026-11-22
@@ -212,7 +211,7 @@ COPY geo.geo (geo_id, name, asciiname, latitude, longitude, f_class, f_code, iso
 3577887	Kingstown	Kingstown	13.15527	-61.22742	P	PPLC	VC	\N	04	\N	\N	\N	\N	24518	\N	9	America/St_Vincent	2019-09-05
 3578069	Plymouth	Plymouth	16.70555	-62.21292	P	PPLC	MS	\N	01	\N	\N	\N	\N	0	\N	77	America/Montserrat	2019-09-05
 3578851	Marigot	Marigot	18.06819	-63.08302	P	PPLC	MF	\N	00	\N	\N	\N	\N	5700	\N	9	America/Marigot	2019-09-05
-3579132	Gustavia	Gustavia	17.89618	-62.84978	P	PPLC	BL	\N	00	\N	\N	\N	\N	5988	\N	6	America/St_Barthelemy	2019-09-05
+3579132	Gustavia	Gustavia	17.895	-62.851	P	PPLC	BL	\N	00	\N	\N	\N	\N	5988	\N	-9999	America/St_Barthelemy	2026-11-30
 3579732	Basse-Terre	Basse-Terre	15.99714	-61.73214	P	PPLC	GP	\N	GP	971	9711	97105	\N	11472	\N	11	America/Guadeloupe	2019-09-05
 3579925	Saint George's	Saint George's	12.05288	-61.75226	P	PPLC	GD	\N	03	\N	\N	\N	\N	7500	6	26	America/Grenada	2021-02-20
 3580661	George Town	George Town	19.2866	-81.37436	P	PPLC	KY	\N	10346796	\N	\N	\N	\N	29370	\N	3	America/Cayman	2021-08-01
@@ -2650,8 +2649,6 @@ COPY geo.altnames FROM stdin;
 16933001	2800866	zh	\N	布鲁塞尔	\N	\N	\N	\N	\N	\N
 17312453	2800866	zh	TW	布魯塞爾	\N	\N	\N	\N	\N	\N
 17312454	2800866	zh	TW	比律悉	\N	\N	\N	t	\N	\N
-16708738	2818014	de	\N	Utting am Ammersee	\N	\N	\N	\N	\N	\N
-16708739	2818014	de	\N	Utting	\N	\N	\N	\N	\N	\N
 1619986	2879139	de	\N	Leipzig	\N	\N	\N	\N	\N	\N
 1619987	2879139	en	\N	Leipzig	\N	\N	\N	\N	\N	\N
 1619988	2879139	es	\N	Leipzig	\N	\N	\N	\N	\N	\N

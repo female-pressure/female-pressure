@@ -29,6 +29,7 @@ const INTERVAL_LABELS: Record<string, string> = {
   "members::email_verify": "email verification link validity",
   "members::invite_account": "invited admin: create-account link validity",
   "members::invite_verify": "invited admin: verification link validity",
+  "linkcheck_changes::retention": "link check: history kept",
   "linkchecks::result": "link check: result kept against refusals",
   "linkchecks::verdict": "link check: verdict validity",
   "ml_requests::re_subscription":
@@ -60,6 +61,8 @@ const ROW_INFO: Record<string, string> = {
   "members::create_account_reminder": "a new link is sent, once per member",
   "linkchecks::result":
     "a refusal [401, 403, 406, 429, 999 or no answer] from one location [server, local] does not replace the other location's result.",
+  "linkcheck_changes::retention":
+    "older changes and verdicts are deleted nightly",
 }
 
 export const entryInfo = (
