@@ -344,6 +344,28 @@ export default async function AboutPage() {
             : backend, frontend, devops
           </p>
           <p>
+            source code on{" "}
+            <Link
+              className="clickLink"
+              href="https://github.com/female-pressure/female-pressure"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://github.com/female-pressure/female-pressure"
+            >
+              github
+            </Link>{" "}
+            under the{" "}
+            <Link
+              className="clickLink"
+              href="https://www.gnu.org/licenses/agpl-3.0.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="https://www.gnu.org/licenses/agpl-3.0.html"
+            >
+              agpl-3.0
+            </Link>{" "}
+            license
+            <br />
             geodata provided by{" "}
             <Link
               className="clickLink"
