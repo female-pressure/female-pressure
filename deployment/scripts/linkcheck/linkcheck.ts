@@ -350,9 +350,9 @@ async function main() {
   // probe takes hosts, the other modes rule names
   const names = mode === "probe" || mode === "probe-depths" ? [] : rest
   const all = await loadRules()
-  const { inactive, orphans } = register(all.map((rule) => rule.name))
-  if (orphans.length) {
-    say(`rules with a row but no file: ${orphans.join(", ")}`)
+  const { inactive, deleted } = register(all.map((rule) => rule.name))
+  if (deleted.length) {
+    say(`rule rows deleted, no file: ${deleted.join(", ")}`)
   }
   if (inactive.size) {
     say(`rules switched off: ${[...inactive].join(", ")}`)

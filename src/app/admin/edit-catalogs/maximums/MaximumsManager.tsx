@@ -446,24 +446,24 @@ const MaximumsManager = ({ entries, usage }: Props) => {
 
       {tab === "intervals" ? (
         <div className={styles.section}>
+          {renderUndo(false)}
+          <div className={styles.entryList}>{intervals.map(renderRow)}</div>
           <p className={styles.sectionNote}>
             write it however you like: 3 h, 3 hrs, 3 hours and 3h all work, and
             so do 15 m, 15 min and 15 minutes. note that a bare m is minutes;
             months need at least mon. a number on its own is seconds.
           </p>
-          {renderUndo(false)}
-          <div className={styles.entryList}>{intervals.map(renderRow)}</div>
         </div>
       ) : (
         <div className={classnames(styles.section, styles.narrow)}>
+          {renderUndo(true)}
+          <div className={styles.entryList}>{maximums.map(renderRow)}</div>
           <p className={styles.sectionNote}>
             the database enforces the maximum numbers. lowering one does not
             remove what members already have, but a member who is over the new
             maximum cannot save their profile settings until they remove the
             extras.
           </p>
-          {renderUndo(true)}
-          <div className={styles.entryList}>{maximums.map(renderRow)}</div>
         </div>
       )}
 

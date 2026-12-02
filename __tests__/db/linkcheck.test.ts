@@ -148,6 +148,26 @@ dbTests("link check: the database side", () => {
       expect(await inLinkchecks()).toBe(0)
     })
 
+    it("deletes a host without links", async () => {
+      const host = `gone-${suffix}.example.test`
+      await db.runQuery(
+        `INSERT INTO linkcheck_hosts (host, verdict, checked_from, checked_on)
+         VALUES ($1, 'strict', 'local', current_date)`,
+        [host]
+      )
+      try {
+        runner("refreshSources")
+        expect(
+          await count(
+            `SELECT count(*) AS n FROM linkcheck_hosts WHERE host = $1`,
+            [host]
+          )
+        ).toBe(0)
+      } finally {
+        await db.runQuery(`DELETE FROM linkcheck_hosts WHERE host = $1`, [host])
+      }
+    })
+
     it("refreshes nothing when a source loses more than half its links", async () => {
       const saved = await db.runQuery<{
         number: number
@@ -361,6 +381,44 @@ dbTests("link check: the database side", () => {
       )
       expect((await state()).location).toBeNull()
     })
+
+    it("deletes changes older than max_catalog's retention", async () => {
+      const added = await db.runQuery(
+        `INSERT INTO max_catalog (table_name, type, interval)
+         VALUES ('linkcheck_changes', 'retention', '1 year')
+         ON CONFLICT DO NOTHING RETURNING 1`
+      )
+      try {
+        await db.runQuery(
+          `INSERT INTO linkcheck_changes (link, ts, result, status, rule, check_from)
+           SELECT $1, now() - m.interval - interval '1 day', 'ok', 200, $2, 'local'
+             FROM max_catalog m
+            WHERE m.table_name = 'linkcheck_changes' AND m.type = 'retention'`,
+          [link, rule]
+        )
+        const before = await changes()
+        runner(
+          "writeResults",
+          [
+            outcome({
+              result: "broken",
+              status: 301,
+              location: null,
+              checkTs: "2026-10-08 10:00",
+            }),
+          ],
+          "local"
+        )
+        expect(await changes()).toBe(before - 1)
+      } finally {
+        if (added.length) {
+          await db.runQuery(
+            `DELETE FROM max_catalog
+              WHERE table_name = 'linkcheck_changes' AND type = 'retention'`
+          )
+        }
+      }
+    })
   })
 
   describe("writeHosts", () => {
@@ -443,29 +501,34 @@ dbTests("link check: the database side", () => {
     afterAll(async () => {
       await db.runQuery(`DELETE FROM linkcheck_rules WHERE rule = $1`, [rule])
       await db.runQuery(
+        `INSERT INTO linkcheck_rules (rule, active) VALUES ($1, $2)
+         ON CONFLICT (rule) DO UPDATE SET active = EXCLUDED.active`,
+        [existing[0].rule, existing[0].active]
+      )
+      await db.runQuery(
         `UPDATE linkcheck_rules SET active = $1 WHERE rule = $2`,
-        [existing[0].active, existing[0].rule]
+        [existing[1].active, existing[1].rule]
       )
     })
 
-    it("registers a new rule and reports switched-off and orphaned ones", async () => {
+    it("registers a new rule, reports switched-off ones and deletes those without a file", async () => {
       await db.runQuery(
         `UPDATE linkcheck_rules SET active = false WHERE rule = $1`,
-        [existing[0].rule]
+        [existing[1].rule]
       )
-      const { inactive, orphans } = runner<{
+      const { inactive, deleted } = runner<{
         inactive: string[]
-        orphans: string[]
+        deleted: string[]
       }>("register", [...existing.slice(1).map((r) => r.rule), rule])
 
-      expect(
-        await count(
-          `SELECT count(*) AS n FROM linkcheck_rules WHERE rule = $1`,
-          [rule]
-        )
-      ).toBe(1)
-      expect(inactive).toContain(existing[0].rule)
-      expect(orphans).toEqual([existing[0].rule])
+      const rows = (name: string) =>
+        count(`SELECT count(*) AS n FROM linkcheck_rules WHERE rule = $1`, [
+          name,
+        ])
+      expect(await rows(rule)).toBe(1)
+      expect(inactive).toContain(existing[1].rule)
+      expect(deleted).toEqual([existing[0].rule])
+      expect(await rows(existing[0].rule)).toBe(0)
     })
 
     it("sets checked_on for the rules that passed", async () => {

@@ -3,10 +3,8 @@ import type { LinkRow, Outcome } from "./checklink.ts"
 import { outages, refusals } from "./judge.ts"
 import type { Probe } from "./probe.ts"
 
-// psql, connected by the PG* variables like every script here. the statements
-// run in order and in one transaction; a failing one ends psql with an error,
-// which rolls back all of them and ends the run. input: data for a copy from
-// stdin
+// psql via the PG* variables. the statements run in one transaction: one that
+// fails rolls back all and ends the run. input: data for a copy from stdin
 function psql(statements: string[], input = ""): string[] {
   const args = ["-qtAX", "-1", "-v", "ON_ERROR_STOP=1", "-F", "\t"]
   for (const statement of statements) {
@@ -21,27 +19,27 @@ function psql(statements: string[], input = ""): string[] {
     .filter(Boolean)
 }
 
-// every statement of the link check. rule names are safe to quote: they are
-// checked on load, and --from is local or server
+// rule names and --from are checked on load, so safe to quote
 
 const quoted = (names: string[]) => names.map((name) => `'${name}'`).join(",")
 
-// adds a linkcheck_rules row for each rule file that has none yet. returns the
-// rules switched off, and the rows whose file is gone: reported, never deleted
+const hostOf = (link: string) =>
+  `regexp_replace(lower((regexp_match(${link}, '^https?://([^/?#]+)'))[1]), '^[^@]*@|:(80|443)$', '', 'g')`
+
+// syncs linkcheck_rules with the rule files
 export function register(names: string[]) {
-  psql([
+  const deleted = psql([
     `insert into fp_admin.linkcheck_rules (rule)
      values ${names.map((name) => `('${name}')`).join(",")}
      on conflict do nothing`,
+    `delete from fp_admin.linkcheck_rules
+      where rule not in (${quoted(names)}) returning rule`,
   ])
   return {
     inactive: new Set(
       psql(["select rule from fp_admin.linkcheck_rules where not active"])
     ),
-    orphans: psql([
-      `select rule from fp_admin.linkcheck_rules
-        where rule not in (${quoted(names)}) order by rule`,
-    ]),
+    deleted,
   }
 }
 
@@ -52,10 +50,8 @@ export function passed(names: string[]) {
   ])
 }
 
-// podcast_embed rebuilt from the podcasts' texts, as its table comment says,
-// which repairs it where its triggers were bypassed. then sourcelinks from
-// sources_cat, and linkchecks from sourcelinks. a source that loses more than
-// half its links rolls all of it back
+// rebuilds podcast_embed, sourcelinks and linkchecks, and drops hosts without
+// links. a source that loses more than half its links rolls all of it back
 export const refreshSources = () =>
   psql([
     "set search_path to fp_admin",
@@ -117,14 +113,19 @@ export const refreshSources = () =>
         where not exists (select from sourcelinks s where s.link = l.link)
        returning 1
      ) select 'removed', count(*) from removed`,
+    `with removed as (
+       delete from linkcheck_hosts
+        where host not in (select ${hostOf("link")} from linkchecks
+                            where ${hostOf("link")} is not null)
+       returning 1
+     ) select 'hosts removed', count(*) from removed`,
     `select table_name || '.' || fld_name, count(*)
        from sourcelinks group by table_name, fld_name order by 1`,
   ])
 
-// every link with its medium and its host's verdict. the host normalised as
-// in linkcheck_hosts
+// every link with its medium and its host's verdict
 export function readLinks(): LinkRow[] {
-  const host = `regexp_replace(lower((regexp_match(l.link, '^https?://([^/?#]+)'))[1]), '^[^@]*@|:(80|443)$', '', 'g')`
+  const host = hostOf("l.link")
   return psql([
     `select l.link, coalesce(${host}, ''), coalesce(h.verdict, 'no host verdict'),
             coalesce(h.location_invented, ''), coalesce(l.link_sm, ''),
@@ -163,8 +164,7 @@ export function readLinks(): LinkRow[] {
   })
 }
 
-// every rule's row: whether it is active, and when it last passed its test
-// links. read only, for the rules page
+// active and checked_on per rule, for the rules page
 export function readRuleStates() {
   return new Map(
     psql([
@@ -177,12 +177,11 @@ export function readRuleStates() {
   )
 }
 
-// the hosts with a verdict, and the link their verdict was probed with
+// every host and the link it was probed with
 export function readProbedHosts() {
   return psql([
     `select host, verdict, coalesce(probe_url, '')
        from fp_admin.linkcheck_hosts
-      where verdict in ('strict', 'soft404', 'redirect')
       order by host`,
   ]).map((line) => {
     const [host = "", verdict = "", probeUrl = ""] = line.split("\t")
@@ -204,12 +203,9 @@ const field = (value: string | number | null) =>
 const refusal = (column: string) =>
   `coalesce(${column} in (${[...refusals, ...outages].join(", ")}) or ${column} >= 800, false)`
 
-// the results into linkchecks, and a row in linkcheck_changes for each link
-// whose result or status changed or that was never checked before. a status
-// change from or to a refusal is no change: the two locations get 403 and 200
-// for the same page, and a verdict would not hold [djguide.nl, 2026-10-27].
-// since moves only when the result changes. a location that is not a valid
-// link is dropped
+// a linkcheck_changes row on a first check or a changed result or status. a
+// status change from or to a refusal does not count: the two locations get 403
+// and 200 for the same page [djguide.nl, 2026-10-27]
 export function writeResults(outcomes: Outcome[], from: string) {
   if (!outcomes.length) {
     return
@@ -245,15 +241,17 @@ export function writeResults(outcomes: Outcome[], from: string) {
                       then r.check_ts::date else l.since end
          from r
         where l.link = r.link`,
+      `delete from linkcheck_changes
+        where ts < now() - (select interval from max_catalog
+                             where table_name = 'linkcheck_changes'
+                               and type = 'retention')`,
     ],
     rows.join("\n") + "\n\\.\n"
   )
 }
 
-// the probe's verdicts into linkcheck_hosts. a soft404 stays unless overwrite;
-// overwrite also deletes the row of a host that gave no verdict this time. a
-// redirect whose target is not a valid link counts as no verdict. returns
-// "<verdict> <n>" and "soft404 kept <n>"
+// a soft404 stays unless overwrite, which also deletes hosts without a verdict.
+// a redirect to an invalid link is no verdict
 export function writeHosts(probes: Probe[], from: string, overwrite: boolean) {
   if (!probes.length) {
     return []

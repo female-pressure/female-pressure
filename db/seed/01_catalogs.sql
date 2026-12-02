@@ -9730,6 +9730,7 @@ COPY fp_admin.max_catalog FROM stdin;
 fieldsgenres_conn	music genre	12	\N
 fieldsgenres_conn	work field	12	\N
 geo_conn	all	3	\N
+linkcheck_changes	retention	\N	1 year
 linkchecks	result	\N	42 days
 linkchecks	verdict	\N	42 days
 log	anonymize	\N	1 year
@@ -9740,7 +9741,7 @@ members	invite_account	\N	7 days
 members	invite_verify	\N	7 days
 members	join_work_fields	3	\N
 members	locked	\N	03:00:00
-members	old_login_reset_password	\N	3 days
+members	old_login_reset_password	\N	24:00:00
 members	pw_reset	\N	01:00:00
 ml_requests	re_subscription	\N	7 days
 names	affiliation	6	\N
@@ -9884,43 +9885,43 @@ staticlinks	link	link	f	\N
 \.
 
 COPY fp_admin.linkcheck_rules FROM stdin;
-bandcamp-canonical	t	2026-11-30
-bandcamp-embedded-player	t	2026-11-30
-bandcamp-listed	t	2026-11-30
-bandcamp-not-found	t	2026-11-30
-behance-oembed	t	2026-11-30
-blogspot-feed	t	2026-11-30
-bluesky-resolvehandle	t	2026-11-30
-discogs-api	t	2026-11-30
-facebook-csp	t	2026-11-30
-facebook-graph	t	2026-11-30
-flickr-status	t	2026-11-30
-github-api	t	2026-11-30
-host-default	t	2026-11-30
-imdb-suggestion	t	2026-11-30
+bandcamp-canonical	t	2026-12-02
+bandcamp-embedded-player	t	2026-12-02
+bandcamp-listed	t	2026-12-02
+bandcamp-not-found	t	2026-12-02
+behance-oembed	t	2026-12-02
+blogspot-feed	t	2026-12-02
+bluesky-resolvehandle	t	2026-12-02
+discogs-api	t	2026-12-01
+facebook-csp	t	2026-12-02
+facebook-graph	t	2026-12-02
+flickr-status	t	2026-12-02
+github-api	t	2026-12-02
+host-default	t	2026-12-02
+imdb-suggestion	t	2026-12-02
 instagram-document-only	t	2026-11-13
-instagram-embed-account	t	2026-11-30
+instagram-embed-account	t	2026-12-02
 instagram-policy-set	t	2026-11-13
-linkedin-status	t	2026-11-30
-linktree-status	t	2026-11-30
-mixcloud-genre-status	t	2026-11-30
-mixcloud-oembed	t	2026-11-30
-residentadvisor-graphql	t	2026-11-30
-reverbnation-status	t	2026-11-30
-soundcloud-oembed	t	2026-11-30
-soundcloud-profile-status	t	2026-11-30
-spotify-oembed	t	2026-11-30
-tiktok-oembed	t	2026-11-30
-tumblr-avatar	t	2026-11-30
-vimeo-oembed	t	2026-11-30
-vimeo-profile-status	t	2026-11-30
-wayback-status	t	2026-11-30
-wikipedia-api	t	2026-11-30
-wordpress-not-found	t	2026-11-30
-wordpress-status	t	2026-11-30
-x-status	t	2026-11-30
-youtube-channel-status	t	2026-11-30
-youtube-oembed	t	2026-11-30
+linkedin-status	t	2026-12-01
+linktree-status	t	2026-12-02
+mixcloud-genre-status	t	2026-12-02
+mixcloud-oembed	t	2026-12-02
+residentadvisor-graphql	t	2026-12-02
+reverbnation-status	t	2026-12-02
+soundcloud-oembed	t	2026-12-02
+soundcloud-profile-status	t	2026-12-02
+spotify-oembed	t	2026-12-02
+tiktok-oembed	t	2026-12-02
+tumblr-avatar	t	2026-12-02
+vimeo-oembed	t	2026-12-02
+vimeo-profile-status	t	2026-12-02
+wayback-status	t	2026-12-02
+wikipedia-api	t	2026-12-02
+wordpress-not-found	t	2026-12-02
+wordpress-status	t	2026-12-02
+x-status	t	2026-12-02
+youtube-channel-status	t	2026-12-01
+youtube-oembed	t	2026-12-02
 \.
 
 COPY fp_admin.linkcheck_hosts (host, verdict, status_live, status_invented, probe_url, invented_url, checked_from, checked_on, location_invented) FROM stdin;

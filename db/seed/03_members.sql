@@ -1,7 +1,7 @@
 SET session_replication_role = replica;
 
 COPY fp_admin.members (member_id, email, disclose_email, email_tobe, old_login, pw_hash, first_name, disclose_first_name, last_name, disclose_last_name, nickname, disclose_nickname, disclose_phone, pronouns, disclose_pronouns, disclose_blurb, year_deceased, member_status, admin_status, invited, last_updated, created, approved, member_since, admin_id, gdpr_consent, special_gender, subscribe_ml, slug_raw, slug_cnt) FROM stdin;
-1	member1@example.test	private	\N	\N	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Billie	members	Adler	private	\N	members	private	she/her/hers	public	members	\N	member	superadmin	\N	2026-11-30 17:20:10.486921+01	1997-12-28 00:00:00+01	\N	1998-01-01 00:00:00+01	\N	t	t	\N	member-1	\N
+1	member1@example.test	private	\N	\N	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Billie	members	Adler	private	\N	members	private	she/her/hers	public	members	\N	member	superadmin	\N	2026-11-18 00:00:01.882361+01	1997-12-28 00:00:00+01	\N	1998-01-01 00:00:00+01	\N	t	t	\N	member-1	\N
 2	\N	private	member2@example.test	member2	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Charlie	private	Adler	private	\N	members	members	\N	members	members	\N	member	\N	\N	\N	1998-01-03 00:00:00+01	\N	1998-01-07 00:00:00+01	\N	f	t	\N	member-2	\N
 3	\N	private	member3@example.test	member3	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Dana	private	Adler	private	\N	members	members	\N	members	members	\N	member	\N	\N	\N	1998-01-10 00:00:00+01	\N	1998-01-14 00:00:00+01	\N	f	t	\N	member-3	\N
 5	\N	members	member5@example.test	member5	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Fenna	private	Adler	private	nick5	private	members	\N	members	members	\N	member	\N	\N	\N	1998-01-24 00:00:00+01	\N	1998-01-28 00:00:00+01	\N	f	t	\N	member-5	\N
@@ -11,7 +11,6 @@ COPY fp_admin.members (member_id, email, disclose_email, email_tobe, old_login, 
 14	\N	members	member14@example.test	member14	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Gio	private	Berg	private	\N	members	members	\N	members	members	\N	member	\N	\N	\N	1998-03-27 00:00:00+01	\N	1998-03-31 00:00:00+02	\N	f	t	\N	member-14	\N
 15	\N	members	member15@example.test	member15	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Hana	private	Berg	private	\N	members	members	\N	members	members	\N	member	\N	\N	\N	1998-04-03 00:00:00+02	\N	1998-04-07 00:00:00+02	\N	f	t	\N	member-15	\N
 16	\N	private	member16@example.test	member16	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Alex	private	Chen	private	\N	members	members	\N	members	members	\N	member	\N	\N	\N	1998-04-10 00:00:00+02	\N	1998-04-14 00:00:00+02	\N	f	t	\N	member-16	\N
-71	member71@example.test	private	\N	\N	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Hana	private	Adler	private	nick71	private	members	\N	members	members	\N	member	\N	\N	2026-11-30 17:18:58.717519+01	1999-04-23 00:00:00+02	\N	1999-04-27 00:00:00+02	\N	t	t	\N	member-71	\N
 97	\N	private	member97@example.test	member97	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Billie	private	Eriksen	private	\N	members	members	\N	members	members	2021	deceased_member	\N	\N	\N	1999-10-18 00:00:00+02	\N	1999-10-22 00:00:00+02	\N	f	t	\N	member-97	\N
 126	\N	private	member126@example.test	member126	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Gio	private	Holm	private	\N	members	members	\N	members	members	2022	deceased_member	\N	\N	\N	2000-05-05 00:00:00+02	\N	2000-05-09 00:00:00+02	\N	f	t	\N	member-126	\N
 163	\N	private	\N	member163	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Dana	private	Eriksen	private	\N	members	members	\N	members	members	2021	deceased_member	\N	\N	\N	2001-01-14 00:00:00+01	\N	2001-01-18 00:00:00+01	\N	f	t	\N	member-163	\N
@@ -23,20 +22,17 @@ COPY fp_admin.members (member_id, email, disclose_email, email_tobe, old_login, 
 859	member859@example.test	private	\N	\N	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Dana	private	Duarte	private	\N	members	private	just my name	members	members	\N	member	\N	\N	2026-11-29 17:06:18.605089+01	2007-01-17 00:00:00+01	\N	2007-01-21 00:00:00+01	\N	t	t	\N	member-859	\N
 945	\N	private	\N	member945	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Billie	private	Garcia	private	\N	members	members	\N	members	members	2016	deceased_member	\N	\N	\N	2007-01-16 00:00:00+01	\N	2007-01-20 00:00:00+01	\N	f	t	\N	member-945	\N
 948	member948@example.test	members	\N	\N	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Eli	private	Garcia	private	nick948	private	members	she/her/hers	members	members	\N	member	\N	\N	2026-11-16 15:21:20.084182+01	2007-09-25 00:00:00+02	\N	2007-09-29 00:00:00+02	\N	t	t	\N	member-948	\N
+961	member961@example.test	members	\N	\N	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Billie	public	Adler	members	\N	members	members	she/her/hers	members	members	\N	member	\N	\N	2026-11-06 11:30:21.95725+01	2007-12-09 00:00:00+01	\N	2007-12-13 00:00:00+01	\N	t	t	\N	member-961	\N
 1236	member1236@example.test	public	\N	\N	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Eli	members	Chen	private	\N	members	members	she/her/hers	public	members	\N	member	admin	\N	2026-11-25 17:52:44.065245+01	2012-03-03 00:00:00+01	\N	2012-03-07 00:00:00+01	\N	t	t	\N	member-1236	\N
 1268	\N	private	member1268@example.test	member1268	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Eli	private	Garcia	private	\N	members	members	\N	members	members	2024	deceased_member	\N	\N	\N	2012-07-26 00:00:00+02	\N	2012-07-30 00:00:00+02	\N	f	t	\N	member-1268	\N
 1455	\N	private	\N	member1455	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Hana	private	Fontaine	private	\N	members	members	\N	members	members	2019	deceased_member	\N	\N	\N	2014-02-03 00:00:00+01	\N	2014-02-07 00:00:00+01	\N	f	t	\N	member-1455	\N
 3666	member3666@example.test	private	\N	\N	$2a$06$1Iv3A8GRFQ/FSqpdcppgTOMGcyYRBfex9c5DVUOcqFAZ3H73oBD0.	Charlie	private	Chen	private	\N	members	members	\N	members	members	\N	member	superadmin	\N	2026-11-14 13:33:00.978234+01	2026-07-23 00:00:00+02	\N	2026-07-23 00:00:00+02	\N	t	t	\N	member-3666	\N
-3696	member3696@example.test	members	\N	\N	\N	Alex	members	Garcia	private	\N	members	members	\N	members	members	\N	approved	\N	\N	2026-11-26 15:59:15.459122+01	2026-11-22 14:39:36.685348+01	2026-11-22 15:08:12.205295+01	\N	\N	t	t	f	member-3696	\N
-3714	member3714@example.test	members	\N	\N	\N	Charlie	members	Adler	private	\N	members	members	\N	members	members	\N	approved	\N	\N	2026-11-26 15:59:15.459122+01	2026-11-24 05:41:33.342752+01	2026-11-24 08:57:05.006259+01	\N	\N	t	t	f	member-3714	\N
-3716	member3716@example.test	members	\N	\N	\N	Eli	members	Adler	private	\N	members	members	\N	members	members	\N	approved	\N	\N	2026-11-26 15:59:15.459122+01	2026-11-24 10:43:23.016926+01	2026-11-24 10:46:11.38027+01	\N	\N	t	t	t	member-3716	\N
-3720	member3720@example.test	members	\N	\N	\N	Alex	members	Berg	private	\N	members	members	\N	members	members	\N	approved	\N	\N	2026-11-26 15:59:15.459122+01	2026-11-24 14:03:44.249259+01	2026-11-24 15:04:37.20959+01	\N	\N	t	t	t	member-3720	\N
-3725	member3725@example.test	members	\N	\N	\N	Fenna	members	Berg	private	\N	members	members	\N	members	members	\N	approved	\N	\N	2026-11-26 15:59:15.459122+01	2026-11-26 04:43:16.693066+01	2026-11-26 10:06:23.622499+01	\N	\N	t	t	t	member-3725	\N
+3696	member3696@example.test	members	\N	\N	\N	Alex	members	Garcia	private	\N	members	members	\N	members	members	\N	approved	\N	\N	2026-12-02 00:00:02.208811+01	2026-11-22 14:39:36.685348+01	2026-11-22 15:08:12.205295+01	\N	\N	t	t	f	member-3696	\N
+3714	member3714@example.test	members	\N	\N	\N	Charlie	members	Adler	private	\N	members	members	\N	members	members	\N	approved	\N	\N	2026-12-02 00:00:02.576806+01	2026-11-24 05:41:33.342752+01	2026-11-24 08:57:05.006259+01	\N	\N	t	t	f	member-3714	\N
+3716	member3716@example.test	members	\N	\N	\N	Eli	members	Adler	private	\N	members	members	\N	members	members	\N	approved	\N	\N	2026-12-02 00:00:03.227414+01	2026-11-24 10:43:23.016926+01	2026-11-24 10:46:11.38027+01	\N	\N	t	t	t	member-3716	\N
+3720	member3720@example.test	members	\N	\N	\N	Alex	members	Berg	private	\N	members	members	\N	members	members	\N	approved	\N	\N	2026-12-02 00:00:03.843041+01	2026-11-24 14:03:44.249259+01	2026-11-24 15:04:37.20959+01	\N	\N	t	t	t	member-3720	\N
+3725	member3725@example.test	members	\N	\N	\N	Fenna	members	Berg	private	\N	members	members	\N	members	members	\N	approved	\N	\N	2026-12-02 00:00:04.052376+01	2026-11-26 04:43:16.693066+01	2026-11-26 10:06:23.622499+01	\N	\N	t	t	t	member-3725	\N
 3734	member3734@example.test	members	\N	\N	\N	Gio	members	Chen	private	\N	members	members	\N	members	members	\N	approved	\N	\N	2026-11-30 11:11:17.804676+01	2026-11-30 10:32:05.662743+01	2026-11-30 11:11:17.804676+01	\N	\N	t	t	f	member-3734	\N
-3735	member3735@example.test	members	\N	\N	\N	Hana	members	Chen	private	\N	members	members	\N	members	members	\N	applicant	\N	\N	\N	2026-11-30 11:39:54.536458+01	\N	\N	\N	t	t	t	member-3735	\N
-3737	member3737@example.test	members	\N	\N	\N	Billie	members	Duarte	private	\N	members	members	\N	members	members	\N	applicant	\N	\N	\N	2026-11-30 11:47:02.963372+01	\N	\N	\N	t	t	t	member-3737	\N
-3738	member3738@example.test	members	\N	\N	\N	Charlie	members	Duarte	private	\N	members	members	\N	members	members	\N	approved	\N	\N	2026-11-30 17:21:59.652964+01	2026-11-30 17:21:29.446582+01	2026-11-30 17:21:59.652964+01	\N	\N	t	t	f	member-3738	\N
-3739	member3739@example.test	members	\N	\N	\N	Dana	members	Duarte	private	\N	members	members	\N	members	members	\N	applicant	\N	admin	\N	2026-11-30 17:22:41.970658+01	\N	\N	\N	f	f	\N	member-3739	\N
 \.
 
 COPY fp_admin.members (member_id, email, pw_hash, first_name, disclose_first_name, last_name, pronouns, disclose_pronouns, member_status, admin_status, special_gender, slug_raw, gdpr_consent) FROM stdin;
@@ -79,8 +75,6 @@ COPY fp_admin.names (member_id, name_type, rank, name, web_link, email, phone, r
 15	display_name	1	Artist 15-display_name-1	\N	\N	\N	\N
 16	display_name	1	Artist 16-display_name-1	\N	\N	\N	\N
 16	booking_contact	1	Artist 16-booking_contact-1	https://example.test/16-1	\N	\N	\N
-71	display_name	1	Artist 71-display_name-1	\N	\N	\N	\N
-71	booking_contact	1	Artist 71-booking_contact-1	https://example.test/71-1	\N	\N	\N
 97	display_name	1	Artist 97-display_name-1	\N	\N	\N	\N
 126	display_name	1	Artist 126-display_name-1	\N	\N	\N	\N
 163	display_name	1	Artist 163-display_name-1	\N	\N	\N	\N
@@ -99,6 +93,12 @@ COPY fp_admin.names (member_id, name_type, rank, name, web_link, email, phone, r
 945	display_name	1	Artist 945-display_name-1	\N	\N	\N	\N
 948	display_name	1	Artist 948-display_name-1	\N	\N	\N	\N
 948	alias	1	Artist 948-alias-1	\N	\N	\N	\N
+961	display_name	1	Artist 961-display_name-1	\N	\N	\N	\N
+961	band	1	Artist 961-band-1	\N	\N	\N	\N
+961	band	2	Artist 961-band-2	\N	\N	\N	\N
+961	band	3	Artist 961-band-3	\N	\N	\N	\N
+961	affiliation	1	Artist 961-affiliation-1	https://example.test/961-1	\N	\N	\N
+961	booking_contact	1	Artist 961-booking_contact-1	https://example.test/961-1	\N	\N	\N
 1236	display_name	1	Artist 1236-display_name-1	\N	\N	\N	\N
 1236	alias	1	Artist 1236-alias-1	\N	\N	\N	\N
 1236	affiliation	1	Artist 1236-affiliation-1	https://example.test/1236-1	\N	\N	\N
@@ -133,8 +133,6 @@ COPY fp_admin.names (member_id, name_type, rank, web_link) FROM stdin;
 15	link	2	https://example.test/15-link-2
 16	link	1	https://example.test/16-link-1
 16	link	2	https://example.test/16-link-2
-71	link	1	https://example.test/71-link-1
-71	link	2	https://example.test/71-link-2
 97	link	1	https://example.test/97-link-1
 126	link	1	https://example.test/126-link-1
 126	link	2	https://example.test/126-link-2
@@ -156,6 +154,15 @@ COPY fp_admin.names (member_id, name_type, rank, web_link) FROM stdin;
 945	link	2	https://example.test/945-link-2
 948	link	1	https://example.test/948-link-1
 948	link	2	https://example.test/948-link-2
+961	link	1	https://example.test/961-link-1
+961	link	2	https://example.test/961-link-2
+961	link	3	https://example.test/961-link-3
+961	link	4	https://example.test/961-link-4
+961	link	5	https://example.test/961-link-5
+961	link	6	https://example.test/961-link-6
+961	link	7	https://example.test/961-link-7
+961	link	8	https://example.test/961-link-8
+961	link	9	https://example.test/961-link-9
 1236	link	1	https://example.test/1236-link-1
 1236	link	2	https://example.test/1236-link-2
 1236	link	3	https://example.test/1236-link-3
@@ -174,9 +181,6 @@ COPY fp_admin.names (member_id, name_type, rank, web_link) FROM stdin;
 3720	link	1	https://example.test/3720-link-1
 3725	link	1	https://example.test/3725-link-1
 3734	link	1	https://example.test/3734-link-1
-3735	link	1	https://example.test/3735-link-1
-3737	link	1	https://example.test/3737-link-1
-3738	link	1	https://example.test/3738-link-1
 \.
 
 COPY fp_admin.geo_conn FROM stdin;
@@ -190,7 +194,6 @@ COPY fp_admin.geo_conn FROM stdin;
 14	3191648	1	\N
 15	2761369	1	\N
 16	2761369	1	\N
-71	2818014	1	\N
 97	2756253	1	\N
 126	2643743	1	\N
 163	4990729	1	\N
@@ -203,6 +206,7 @@ COPY fp_admin.geo_conn FROM stdin;
 945	5391959	1	\N
 948	2735943	1	\N
 948	2950159	2	\N
+961	2950159	1	\N
 1236	6077243	1	\N
 1268	4954763	1	\N
 1455	2879139	1	\N
@@ -276,16 +280,6 @@ COPY fp_admin.fieldsgenres_conn FROM stdin;
 16	music producer	4	\N
 16	remixer	5	\N
 16	uk garage	8	\N
-71	chicago house	1	\N
-71	detroit techno	2	\N
-71	disco	3	\N
-71	dj	1	\N
-71	experimental house	4	\N
-71	film editing	2	\N
-71	funky techno	5	\N
-71	minimal techno	6	\N
-71	music producer	3	\N
-71	video installations	4	\N
 97	dj	1	\N
 97	electro	1	\N
 97	music producer	2	\N
@@ -383,6 +377,26 @@ COPY fp_admin.fieldsgenres_conn FROM stdin;
 948	sound installations	1	\N
 948	soundscape	4	\N
 948	techno	1	\N
+961	ambient	3	\N
+961	cover artwork	1	\N
+961	dark techno	4	\N
+961	deep techno	5	\N
+961	dj	2	\N
+961	dub techno	2	\N
+961	electronica	6	\N
+961	experimental electronics	9	\N
+961	experimental techno	1	\N
+961	granular synthesis	11	\N
+961	graphic design	3	\N
+961	live performer	4	\N
+961	modular synths	9	\N
+961	motion design	5	\N
+961	music producer	6	\N
+961	radio host	10	\N
+961	sound design	7	\N
+961	soundscape	7	\N
+961	techno	8	\N
+961	web design	8	\N
 1236	acid techno	4	\N
 1236	ambient	3	\N
 1236	broken techno	5	\N
@@ -425,17 +439,14 @@ COPY fp_admin.fieldsgenres_conn FROM stdin;
 3734	dj	3	\N
 3734	instrumentalist	2	\N
 3734	music producer	1	\N
-3735	dj	2	\N
-3735	journalist	3	\N
-3735	radio host	1	\N
-3737	dj	1	\N
-3737	educator	2	\N
-3738	dj	1	\N
 \.
 
 COPY fp_admin.bookmarks FROM stdin;
 1	859
 859	859
+961	1
+961	961
+961	1236
 \.
 
 COPY fp_admin.hist_attributes (member_id, attribute, created, value, value_arr) FROM stdin;
@@ -460,8 +471,6 @@ COPY fp_admin.hist_attributes (member_id, attribute, created, value, value_arr) 
 15	slug	2026-04-03 00:00:00+02	member-15	\N
 16	display_name	2026-04-03 00:00:00+02	Artist 16	\N
 16	slug	2026-04-03 00:00:00+02	member-16	\N
-71	display_name	2026-04-03 00:00:00+02	Artist 71	\N
-71	slug	2026-04-03 00:00:00+02	member-71	\N
 97	display_name	2026-04-03 00:00:00+02	Artist 97	\N
 97	slug	2026-04-03 00:00:00+02	member-97	\N
 126	display_name	2026-04-03 00:00:00+02	Artist 126	\N
@@ -486,6 +495,8 @@ COPY fp_admin.hist_attributes (member_id, attribute, created, value, value_arr) 
 948	aliases	2026-11-16 15:21:20.084182+01	alias948	{alias948}
 948	display_name	2026-04-03 00:00:00+02	Artist 948	\N
 948	slug	2026-04-03 00:00:00+02	member-948	\N
+961	display_name	2026-04-03 00:00:00+02	Artist 961	\N
+961	slug	2026-04-03 00:00:00+02	member-961	\N
 1236	aliases	2026-11-03 17:10:10.812512+01	alias1236	{alias1236}
 1236	display_name	2026-04-03 00:00:00+02	Artist 1236	\N
 1236	slug	2026-04-03 00:00:00+02	member-1236	\N
