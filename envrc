@@ -25,6 +25,10 @@ export PRODUCTION_HOST=
 # (production value lives in ~/prod/config/secrets)
 export MAINTENANCE_SECRET=
 
+# link check: the discogs application's consumer key and secret
+export DISCOGS_KEY=
+export DISCOGS_SECRET=
+
 # email transport secrets
 export MAIL_HOST=
 export MAIL_USER=
