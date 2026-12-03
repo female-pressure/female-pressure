@@ -247,7 +247,10 @@ export const dvd1Tracks: DvdTrack[] = [
     youtubeHref:
       "https://www.youtube.com/watch?v=fklKg5jVY2o&list=PLB46C048B2CC675EE&index=15",
     video: [
-      { name: "Ni", href: "https://www.senf.tv/" },
+      {
+        name: "Ni",
+        href: "https://web.archive.org/web/20240228133548/http://www.senf.tv/",
+      },
       { name: "boesebertha", href: "https://www.viablethings.net/" },
     ],
     videoCredits:
