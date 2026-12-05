@@ -190,7 +190,7 @@ dbTests("linkChecksModel", () => {
         [link]
       )
 
-    it("keeps an ok verdict listed until the next check, with its history", async () => {
+    it("keeps an ok verdict listed until the next run, with its history", async () => {
       const before = await model.linkCheckSummary()
       expect(await model.setVerdict(link, "ok", adminId)).toBe(true)
 
@@ -234,6 +234,18 @@ dbTests("linkChecksModel", () => {
         [link]
       )
       expect((await row())?.verdict).toBeNull()
+      await model.setVerdict(link, null, adminId)
+      await db.runQuery(`DELETE FROM linkcheck_changes WHERE link = $1`, [link])
+    })
+
+    it("drops an ok verdict from the list after the next run, checked or not", async () => {
+      await model.setVerdict(link, "ok", adminId)
+      // given before the last run: the link was checked an hour ago
+      await db.runQuery(
+        `UPDATE linkchecks SET v_ts = v_ts - interval '2 hours' WHERE link = $1`,
+        [link]
+      )
+      expect(await row()).toBeUndefined()
       await model.setVerdict(link, null, adminId)
       await db.runQuery(`DELETE FROM linkcheck_changes WHERE link = $1`, [link])
     })

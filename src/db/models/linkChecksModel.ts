@@ -48,14 +48,15 @@ const STATE_SQL = `
       ELSE 'undecided'
     END`
 
-// checked, something to look at, and no ok verdict that holds - except one given since
-// the link's last check, so the click can be taken back
+// checked, something to look at, and no ok verdict that holds - except one given
+// since the last run, so the click can be taken back
 const LISTED_SQL = `
     (l.check_ts IS NOT NULL
       AND (l.result IS DISTINCT FROM 'ok'
         OR l.location IS NOT NULL
         OR ${VERDICT_SQL} IS NOT DISTINCT FROM 'broken')
-      AND NOT (${VERDICT_SQL} IS NOT DISTINCT FROM 'ok' AND l.v_ts < l.check_ts))`
+      AND NOT (${VERDICT_SQL} IS NOT DISTINCT FROM 'ok'
+               AND l.v_ts < (SELECT max(check_ts) FROM linkchecks)))`
 
 type LinkCheckState = "broken" | "redirected" | "undecided"
 
