@@ -83,11 +83,7 @@ async function expiredMail(
         return InvitationExpiredEmail(name)
       }
       // the nightly job's mail
-      return CreateAccountExpiredEmail(
-        name,
-        buildUrl("join"),
-        formatDuration(await getMaxCatalogInterval("members", "create_account"))
-      )
+      return CreateAccountExpiredEmail(name, buildUrl("join"))
   }
 }
 

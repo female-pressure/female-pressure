@@ -15,7 +15,7 @@ your application has been approved, but you have not created your account yet. u
 please create your account using the link below to become a member:
 ${createAccountLink}
 
-this link will remain valid for maximum ${linkValidity} and becomes invalid as soon as you have created your account. the link in our previous email no longer works.
+this link is valid for ${linkValidity} and becomes invalid once you have created your account. the link in our previous email no longer works.
 
 ${MACHINE_SIGNOFF}
 `,

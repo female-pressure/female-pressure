@@ -13,7 +13,7 @@ const CreateAccountLinkEmail = (
 please create your account by clicking the link below:
 ${createAccountLink}
 
-this link will remain valid for maximum ${linkValidity} and becomes invalid as soon as you have created your account.
+this link is valid for ${linkValidity} and becomes invalid once you have created your account.
 
 ${MACHINE_SIGNOFF}
 `,
