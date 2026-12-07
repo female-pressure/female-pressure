@@ -2,8 +2,6 @@ import { connection } from "next/server"
 import Image from "next/image"
 import Link from "next/link"
 import { buildAssetUrl, buildUrl } from "@/lib/app"
-import { EMAILS } from "@/lib/publicEmail"
-import PublicEmail from "@/components/shared/PublicEmail"
 import { podcastItems } from "@/db/models/podcastModel"
 import PodcastClient from "./PodcastClient"
 import styles from "./podcast.module.scss"
@@ -155,13 +153,10 @@ const PodcastPage = async ({ searchParams }: Props) => {
             any format is welcome: deep dives, radio shows, live sets, or dj
             mixes
           </li>
-          <li>
-            a 58 min recording [wav, 44.1 khz, 16 bit], exact length for
-            one-hour radio slots
-          </li>
+          <li>a 58 min recording [wav, 44.1 khz, 16 bit]</li>
           <li>
             music by women, non-binary, transgender, or gender non-conforming
-            artists, ideally from the f:p network
+            artists
           </li>
           <li>
             a short spoken intro about yourself and introductions of the tracks
@@ -173,10 +168,17 @@ const PodcastPage = async ({ searchParams }: Props) => {
           </li>
         </ul>
         <p>
-          your episode is scheduled once we've received everything. when it's
-          out, please share it and tag the podcast and female:pressure. for the
-          full guidelines, write to{" "}
-          <PublicEmail className="clickLink" {...EMAILS.podcast} />.
+          please read the{" "}
+          <Link
+            className="clickLink"
+            href="/projects/podcast/guidelines"
+            title={buildUrl("projects/podcast/guidelines")}
+          >
+            full guidelines
+          </Link>{" "}
+          before you start. your episode is scheduled once we've received
+          everything. when it's out, please share it and tag the podcast and
+          female:pressure.
         </p>
         <h2>episodes</h2>
         {items.length === 0 ? (

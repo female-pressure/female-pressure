@@ -33,6 +33,7 @@ export async function staticPages(): Promise<MetadataRoute.Sitemap> {
     "interactive-globe",
     "links",
     "projects",
+    "projects/podcast/guidelines",
     "search",
     "feedback",
     "pictures",
