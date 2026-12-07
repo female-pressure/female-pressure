@@ -15,10 +15,8 @@ import {
   deleteExpiredAccount,
   getExpiredAccountRecipient,
 } from "@/db/models/memberApplicationModel"
-import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { buildUrl } from "@/lib/app"
 import { sendMail } from "@/lib/email"
-import { formatDuration } from "@/lib/timeFormat"
 import { logError } from "@/lib/log"
 import {
   isMemberId,
@@ -59,13 +57,7 @@ export async function POST(req: NextRequest) {
     // an invited admin can't start again through the join form
     const mail = recipient.invited
       ? InvitationExpiredEmail(name)
-      : CreateAccountExpiredEmail(
-          name,
-          buildUrl("join"),
-          formatDuration(
-            await getMaxCatalogInterval("members", "create_account")
-          )
-        )
+      : CreateAccountExpiredEmail(name, buildUrl("join"))
 
     await sendMail(recipient.email, mail)
 
