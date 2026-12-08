@@ -14,6 +14,7 @@ dbTests(
     let updateSettingsModel: typeof import("@/db/models/updateSettings")
     let memberModel: typeof import("@/db/models/memberModel")
     let authModel: typeof import("@/db/models/authModel")
+    let linkToken: typeof import("@/lib/linkToken")
 
     beforeAll(async () => {
       db = await import("@/db/db")
@@ -24,6 +25,7 @@ dbTests(
       updateSettingsModel = await import("@/db/models/updateSettings")
       memberModel = await import("@/db/models/memberModel")
       authModel = await import("@/db/models/authModel")
+      linkToken = await import("@/lib/linkToken")
     })
 
     afterAll(async () => {
@@ -70,7 +72,7 @@ dbTests(
       const suffix = uniqueSuffix()
       const workfield = await anyWorkfieldName()
       const email = `applicant-${suffix}@example.test`
-      const token = `verify-${suffix}`
+      const secret = linkToken.newLinkSecret()
       const created = await memberApplicationModel.createMemberApplication(
         {
           email,
@@ -85,7 +87,7 @@ dbTests(
           mailingList: false,
           gdprConsent: true,
         },
-        token
+        secret.hash
       )
       if (created.isErr()) {
         throw new Error(
@@ -99,7 +101,9 @@ dbTests(
       // verification step throws, clean it up before propagating the error, so
       // a fixture failure doesn't strand a row for the FK-validation check.
       try {
-        await authModel.redeemVerifyEmailHash(token)
+        await authModel.redeemVerifyEmailHash(
+          linkToken.linkFor(secret, memberId)
+        )
         return { memberId: String(memberId), email }
       } catch (error) {
         await memberModel.deleteMember(String(memberId))
@@ -115,10 +119,10 @@ dbTests(
       const { memberId, email } = await createVerifiedApplicant()
       let created = false
       try {
-        const accountToken = `account-${uniqueSuffix()}`
+        const { link: accountToken, hash } = linkToken.createLinkToken(memberId)
         const approved = await memberApplicationModel.approveMemberApplication(
           memberId,
-          accountToken
+          hash
         )
         if (!approved) {
           throw new Error("fixture: failed to approve applicant")
@@ -345,7 +349,7 @@ dbTests(
                 mailingList: false,
                 gdprConsent: true,
               },
-              `verify-${uniqueSuffix()}`
+              linkToken.newLinkSecret().hash
             )
           expect(duplicate.isErr()).toBe(true)
           expect(consoleError).toHaveBeenCalledTimes(1)
@@ -395,7 +399,7 @@ dbTests(
         try {
           const result = await memberApplicationModel.approveMemberApplication(
             memberId,
-            `account-${uniqueSuffix()}`
+            linkToken.createLinkToken(memberId).hash
           )
           expect(result?.email).toBe(email)
           const status = await memberModel.getMemberStatus(memberId)
@@ -404,7 +408,7 @@ dbTests(
           const secondAttempt =
             await memberApplicationModel.approveMemberApplication(
               memberId,
-              `account-${uniqueSuffix()}`
+              linkToken.createLinkToken(memberId).hash
             )
           expect(secondAttempt).toBeNull()
         } finally {
@@ -498,10 +502,10 @@ dbTests(
         const { memberId, email, accountToken } =
           await createApprovedApplicant()
         try {
-          const newToken = `account-reset-${uniqueSuffix()}`
+          const { link: newToken, hash } = linkToken.createLinkToken(memberId)
           const reset = await memberApplicationModel.resetCreateAccountHash(
             email,
-            newToken
+            hash
           )
           expect(reset).not.toBeNull()
 
@@ -524,7 +528,7 @@ dbTests(
           expect(
             await memberApplicationModel.resetCreateAccountHash(
               email,
-              `account-${uniqueSuffix()}`
+              linkToken.createLinkToken(memberId).hash
             )
           ).toBeNull()
         } finally {
@@ -583,7 +587,7 @@ dbTests(
         }> {
           const suffix = uniqueSuffix()
           const adminId = await anyAdminId()
-          const token = `invite-${suffix}`
+          const secret = linkToken.newLinkSecret()
           const memberId = await memberApplicationModel.createAdminOnlyInvite(
             {
               email: `invite-${suffix}@example.test`,
@@ -592,11 +596,12 @@ dbTests(
               adminStatus: "approval",
             },
             adminId,
-            token
+            secret.hash
           )
           if (!memberId) {
             throw new Error("fixture: failed to create invite")
           }
+          const token = linkToken.linkFor(secret, memberId)
           try {
             await authModel.redeemVerifyEmailHash(token)
             return { memberId, token }
@@ -614,30 +619,26 @@ dbTests(
             expect(String(data?.memberId)).toBe(memberId)
             expect(data?.expired).toBe(false)
 
-            const wrong =
-              await memberApplicationModel.getInviteAccountData("wrong-token")
+            const wrong = await memberApplicationModel.getInviteAccountData(
+              linkToken.createLinkToken(memberId).link
+            )
             expect(wrong).toBeNull()
           } finally {
             await cleanupMember(memberId)
           }
         })
 
-        // the same value the one-off production update writes
-        it("stores the token's sha256, not the token", async () => {
+        it("stores the token's hash, not the link", async () => {
           const { memberId, token } = await createInvite()
           try {
-            const [row] = await db.runQuery<{
-              stored: string
-              expected: string
-            }>(
+            const [row] = await db.runQuery<{ stored: string }>(
               `SELECT email_verify_hash AS stored
-                    , encode(digest($2, 'sha256'), 'hex') AS expected
                  FROM members
                 WHERE member_id = $1`,
-              [memberId, token]
+              [memberId]
             )
-            expect(row.stored).not.toBe(token)
-            expect(row.stored).toBe(row.expected)
+            expect(row.stored).toMatch(/^[0-9a-f]{8}$/)
+            expect(row.stored).toBe(linkToken.readLinkToken(token)?.hash)
           } finally {
             await cleanupMember(memberId)
           }

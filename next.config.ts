@@ -145,6 +145,7 @@ const nextConfig = async (
       ...config,
       env: {
         APP_SECRET_KEY: process.env.APP_SECRET_KEY,
+        LINK_TOKEN_KEY: process.env.LINK_TOKEN_KEY,
         BASE_URL: process.env.BASE_URL,
       },
     }
@@ -160,6 +161,7 @@ const nextConfig = async (
       ...config,
       env: {
         APP_SECRET_KEY: process.env.APP_SECRET_KEY,
+        LINK_TOKEN_KEY: process.env.LINK_TOKEN_KEY,
         BASE_URL: process.env.BASE_URL,
       },
     }

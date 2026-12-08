@@ -1,6 +1,7 @@
 import type User from "@/interfaces/User"
 import type MemberStatus from "@/interfaces/MemberStatus"
 import { hashLinkToken } from "@/lib/auth"
+import { readLinkToken } from "@/lib/linkToken"
 import { fetchOne, runQuery, runUpdateQuery, withTransaction } from "../db"
 
 type MemberId = string
@@ -87,7 +88,7 @@ const loginWithEmail = async function (
 }
 
 // a row per match, so the caller can count them and greet the member by name
-const createPasswordResetHash = async function (email: string, token: string) {
+const createPasswordResetHash = async function (email: string, hash: string) {
   const query = `
     UPDATE members
        SET pw_reset_hash = $2
@@ -96,7 +97,7 @@ const createPasswordResetHash = async function (email: string, token: string) {
        AND old_login IS NULL
  RETURNING coalesce(nickname, first_name) AS greeting_name
   `
-  const filter = [email, hashLinkToken(token)]
+  const filter = [email, hash]
   return await runQuery<{ greeting_name: string | null }>(query, filter)
 }
 
@@ -240,13 +241,17 @@ const hasOldLogin = async function (memberId: MemberId): Promise<boolean> {
 }
 
 const destroyPasswordResetHash = async function (token: string) {
+  const read = readLinkToken(token)
+  if (!read) {
+    return 0
+  }
   const query = `
     UPDATE members
        SET pw_reset_hash = null
-     WHERE pw_reset_hash = $1
+     WHERE member_id = $1
+       AND pw_reset_hash = $2
   `
-  const filter = [hashLinkToken(token)]
-  return await runUpdateQuery(query, filter)
+  return await runUpdateQuery(query, [read.memberId, read.hash])
 }
 
 const verifyPasswordResetHash = async function (
@@ -256,10 +261,14 @@ const verifyPasswordResetHash = async function (
     SELECT pw_reset_until - current_timestamp < interval '0 seconds' AS expired
          , email
       FROM members
-     WHERE pw_reset_hash = $1
+     WHERE member_id = $1
+       AND pw_reset_hash = $2
   `
-  const filter = [hashLinkToken(token)]
-  return await runQuery(query, filter)
+  const read = readLinkToken(token)
+  if (!read) {
+    return []
+  }
+  return await runQuery(query, [read.memberId, read.hash])
 }
 
 // returns the member id so the caller can revoke her sessions
@@ -267,14 +276,19 @@ const resetPassword = async function (
   token: string,
   password: string
 ): Promise<MemberId | null> {
+  const read = readLinkToken(token)
+  if (!read) {
+    return null
+  }
   const query = `
     UPDATE members
-       SET pw_hash = crypt($2, gen_salt('bf'))
-     WHERE pw_reset_hash = $1
+       SET pw_hash = crypt($3, gen_salt('bf'))
+     WHERE member_id = $1
+       AND pw_reset_hash = $2
        AND pw_reset_until > current_timestamp
     RETURNING member_id
   `
-  const filter = [hashLinkToken(token), password]
+  const filter = [read.memberId, read.hash, password]
   const result = await runQuery<{ member_id: number }>(query, filter)
   const row = await fetchOne(result)
   return row ? String(row.member_id) : null
@@ -282,7 +296,7 @@ const resetPassword = async function (
 
 const createVerifyEmailHash = async function (
   memberId: MemberId,
-  token: string,
+  hash: string,
   email: string
 ) {
   const query = `
@@ -291,7 +305,7 @@ const createVerifyEmailHash = async function (
          , email_verify_hash = $2
      WHERE member_id = $1
   `
-  const filter = [memberId, hashLinkToken(token), email]
+  const filter = [memberId, hash, email]
   return await runUpdateQuery(query, filter)
 }
 
@@ -304,9 +318,13 @@ const checkVerifyEmailHash = async function (token: string) {
          , member_status
          , invited
       FROM members
-     WHERE email_verify_hash = $1
-     LIMIT 1
+     WHERE member_id = $1
+       AND email_verify_hash = $2
   `
+  const read = readLinkToken(token)
+  if (!read) {
+    return null
+  }
   const result = await runQuery<{
     member_id: number
     email_verified: Date
@@ -314,7 +332,7 @@ const checkVerifyEmailHash = async function (token: string) {
     expired: boolean
     member_status: MemberStatus
     invited: string | null
-  }>(query, [hashLinkToken(token)])
+  }>(query, [read.memberId, read.hash])
   return fetchOne(result)
 }
 
@@ -333,13 +351,18 @@ const getVerifyEmailState = async function (memberId: MemberId) {
 }
 
 const redeemVerifyEmailHash = async function (token: string) {
+  const read = readLinkToken(token)
+  if (!read) {
+    return 0
+  }
   // a trigger copies email_tobe to email once email_verified is set
   const query = `
     UPDATE members
        SET email_verified = current_timestamp
-     WHERE email_verify_hash = $1
+     WHERE member_id = $1
+       AND email_verify_hash = $2
   `
-  return await runUpdateQuery(query, [hashLinkToken(token)])
+  return await runUpdateQuery(query, [read.memberId, read.hash])
 }
 
 const checkCurrentPassword = async function (

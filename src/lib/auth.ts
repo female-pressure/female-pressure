@@ -1,13 +1,9 @@
-import { createHash, randomBytes } from "node:crypto"
+import { createHash } from "node:crypto"
 
-// 128 bits, url-safe: 22 characters
-function createLinkToken() {
-  return randomBytes(16).toString("base64url")
-}
-
-// the database keeps only this, never the token itself
+// the legacy reset stores this for its member token; the other links keep a
+// shorter hash (linkToken.ts)
 function hashLinkToken(token: string) {
   return createHash("sha256").update(token).digest("hex")
 }
 
-export { createLinkToken, hashLinkToken }
+export { hashLinkToken }

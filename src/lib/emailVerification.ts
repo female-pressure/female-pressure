@@ -5,7 +5,7 @@ import { Result, ResultAsync, err, ok, okAsync, errAsync } from "neverthrow"
 import { createVerifyEmailHash } from "@/db/models/authModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { buildUrl } from "./app"
-import { createLinkToken } from "./auth"
+import { createLinkToken } from "./linkToken"
 import { sendMail } from "./email"
 import { formatDuration } from "./timeFormat"
 import {
@@ -43,10 +43,10 @@ export async function generateToken(
   memberId: string,
   email: EmailAddress
 ): Promise<Result<EmailVerificationToken, EmailVerificationError>> {
-  const token = createLinkToken()
+  const { link: token, hash } = createLinkToken(memberId)
 
   const result = await ResultAsync.fromPromise(
-    createVerifyEmailHash(memberId, token, email),
+    createVerifyEmailHash(memberId, hash, email),
     handleExceptions
   )
 

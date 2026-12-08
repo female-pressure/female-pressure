@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { describe, expect, it, jest, beforeAll, afterAll } from "@jest/globals"
+import { linkFor, newLinkSecret } from "@/lib/linkToken"
 import { NextRequest } from "next/server"
 import { admin } from "./personas"
 import type { AuthMock } from "./personas"
@@ -101,7 +102,7 @@ dbTests("decline a join request", () => {
       []
     )
     const email = `decline-${suffix}@example.test`
-    const token = `verify-${suffix}`
+    const secret = newLinkSecret()
     const application = await applications.createMemberApplication(
       {
         email,
@@ -116,14 +117,14 @@ dbTests("decline a join request", () => {
         mailingList: false,
         gdprConsent: true,
       },
-      token
+      secret.hash
     )
     if (application.isErr()) {
       throw new Error("fixture: failed to create applicant")
     }
     const memberId = String(application.value)
     created.push(memberId)
-    await authModel.redeemVerifyEmailHash(token)
+    await authModel.redeemVerifyEmailHash(linkFor(secret, memberId))
     await memberModel.lockMemberRecord(memberId, adminId)
     return { memberId, email }
   }

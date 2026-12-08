@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { describe, expect, it, jest, beforeAll, afterAll } from "@jest/globals"
+import { newLinkSecret } from "@/lib/linkToken"
 
 const dbTests = process.env.DB_TESTS === "1" ? describe : describe.skip
 
@@ -79,7 +80,7 @@ dbTests("submitJoinForm", () => {
   async function applied(email: string) {
     const result = await applications.createMemberApplication(
       form(email),
-      `verify-${suffix}-${counter}`
+      newLinkSecret().hash
     )
     if (result.isErr()) {
       throw new Error("fixture: application failed")

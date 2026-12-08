@@ -11,7 +11,7 @@ import { renewAccountLinkForReminder } from "@/db/models/memberApplicationModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { withTransaction } from "@/db/db"
 import { buildUrl } from "@/lib/app"
-import { createLinkToken } from "@/lib/auth"
+import { createLinkToken } from "@/lib/linkToken"
 import { sendMail } from "@/lib/email"
 import { formatDuration } from "@/lib/timeFormat"
 import { logError } from "@/lib/log"
@@ -42,11 +42,11 @@ export async function POST(req: NextRequest) {
     )
 
     const sent = await withTransaction(async (client) => {
-      const token = createLinkToken()
+      const { link: token, hash } = createLinkToken(memberId)
       const recipient = await renewAccountLinkForReminder(
         client,
         memberId,
-        token
+        hash
       )
       if (!recipient) {
         return false

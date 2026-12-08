@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { describe, expect, it, jest, beforeAll, afterAll } from "@jest/globals"
+import { createLinkToken, linkFor, newLinkSecret } from "@/lib/linkToken"
 import { admin, anonymous, member } from "./personas"
 import type { AuthMock } from "./personas"
 
@@ -127,7 +128,7 @@ dbTests("admin members: the superadmin's writes", () => {
       `SELECT geo_id FROM geo.geo_v ORDER BY geo_id LIMIT 1`
     )
     const unique = `${suffix}-${Math.random().toString(36).slice(2, 6)}`
-    const token = `verify-${unique}`
+    const linkSecret = newLinkSecret()
     const created = await applications.createMemberApplication(
       {
         email: `admin-test-${unique}@example.test`,
@@ -142,14 +143,14 @@ dbTests("admin members: the superadmin's writes", () => {
         mailingList: false,
         gdprConsent: true,
       },
-      token
+      linkSecret.hash
     )
     if (created.isErr()) {
       throw new Error("fixture: application failed")
     }
     const id = String(created.value)
-    await authModel.redeemVerifyEmailHash(token)
-    await applications.approveMemberApplication(id, `account-${unique}`)
+    await authModel.redeemVerifyEmailHash(linkFor(linkSecret, id))
+    await applications.approveMemberApplication(id, createLinkToken(id).hash)
     const result = await memberModel.setupMemberProfile(id, {
       firstName: "Admin",
       lastName: "Target",
@@ -407,7 +408,7 @@ dbTests("admin members: the superadmin's writes", () => {
           adminStatus: "approval",
         },
         superadminId,
-        `invite-${suffix}`
+        newLinkSecret().hash
       )
       if (!id) {
         throw new Error("fixture: invite failed")

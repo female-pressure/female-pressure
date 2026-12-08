@@ -9,6 +9,7 @@ import {
   afterAll,
   afterEach,
 } from "@jest/globals"
+import { createLinkToken, linkFor, newLinkSecret } from "@/lib/linkToken"
 import type { Role } from "@/interfaces/Role"
 
 const dbTests = process.env.DB_TESTS === "1" ? describe : describe.skip
@@ -70,7 +71,7 @@ dbTests("memberModel", () => {
     const suffix = uniqueSuffix()
     const workfield = await anyWorkfieldName()
     const geoId = await anyGeoId()
-    const token = `verify-${suffix}`
+    const secret = newLinkSecret()
     const created = await memberApplicationModel.createMemberApplication(
       {
         email: `applicant-${suffix}@example.test`,
@@ -85,7 +86,7 @@ dbTests("memberModel", () => {
         mailingList: false,
         gdprConsent: true,
       },
-      token
+      secret.hash
     )
     if (created.isErr()) {
       throw new Error(
@@ -100,10 +101,10 @@ dbTests("memberModel", () => {
     // a fixture failure doesn't strand a row for the FK-validation check.
     let complete = false
     try {
-      await authModel.redeemVerifyEmailHash(token)
+      await authModel.redeemVerifyEmailHash(linkFor(secret, memberId))
       const approved = await memberApplicationModel.approveMemberApplication(
         String(memberId),
-        `account-${suffix}`
+        createLinkToken(String(memberId)).hash
       )
       if (!approved) {
         throw new Error("fixture: failed to approve applicant")
@@ -147,7 +148,7 @@ dbTests("memberModel", () => {
   async function createApprovedInvite(): Promise<string> {
     const suffix = uniqueSuffix()
     const adminId = await anyAdminId()
-    const token = `invite-${suffix}`
+    const secret = newLinkSecret()
     const memberId = await memberApplicationModel.createAdminOnlyInvite(
       {
         email: `invite-${suffix}@example.test`,
@@ -156,13 +157,13 @@ dbTests("memberModel", () => {
         adminStatus: "approval",
       },
       adminId,
-      token
+      secret.hash
     )
     if (!memberId) {
       throw new Error("fixture: failed to create invite")
     }
     try {
-      await authModel.redeemVerifyEmailHash(token)
+      await authModel.redeemVerifyEmailHash(linkFor(secret, memberId))
       return memberId
     } catch (error) {
       await memberModel.deleteMember(memberId)

@@ -41,6 +41,7 @@ jobs:
       - name: set env
         run: |
           echo "APP_SECRET_KEY=xxx" >> $GITHUB_ENV
+          echo "LINK_TOKEN_KEY=deadbeefdeadbeefdeadbeefdeadbeef" >> $GITHUB_ENV
       - name: install dependencies 
         run: yarn install
       - name: write .pgpass
@@ -84,6 +85,7 @@ jobs:
       PGDATABASE: fp_test
       PGOPTIONS: -c search_path=fp_admin
       APP_SECRET_KEY: xxx
+      LINK_TOKEN_KEY: deadbeefdeadbeefdeadbeefdeadbeef
       BETTER_AUTH_SECRET: yyy
       BASE_URL: http://localhost:3000
       NEXT_PUBLIC_BASE_URL: http://localhost:3000
