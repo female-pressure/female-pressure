@@ -2,7 +2,15 @@ import { describe, expect, it } from "@jest/globals"
 import { render, screen } from "@testing-library/react"
 import PendingAccountCards from "@/app/admin/join-requests/pending-accounts/PendingAccountCards"
 import type { PendingAccount } from "@/interfaces/models/memberApplication"
-import { formatDate } from "@/lib/timeFormat"
+
+// LocalDateTime writes the viewer's local time
+const pad = (n: number) => String(n).padStart(2, "0")
+const localDate = (d: Date) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+
+// the text of one card line, across its elements
+const line = (text: string) =>
+  screen.getByText((_, el) => el?.tagName === "P" && el.textContent === text)
 
 const account = (overrides: Partial<PendingAccount> = {}): PendingAccount => ({
   member_id: 1,
@@ -49,16 +57,22 @@ describe("PendingAccountCards", () => {
     ).toEqual(["newer", "older"])
   })
 
-  it("shows approval and account link validity", () => {
+  it("shows approval and account link validity in local time", () => {
+    const a = account({ account_until: new Date(Date.now() + 86400000) })
+    render(<PendingAccountCards accounts={[a]} />)
+    expect(
+      line(`approved ${localDate(a.approved)} by Susanne`)
+    ).toBeInTheDocument()
+    expect(
+      line(`account link valid until ${localDate(a.account_until)}`)
+    ).toBeInTheDocument()
+  })
+
+  it("marks an expired account link", () => {
     const a = account()
     render(<PendingAccountCards accounts={[a]} />)
     expect(
-      screen.getByText(`approved ${formatDate(a.approved)} by Susanne`)
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        `account link valid until ${formatDate(a.account_until)}`
-      )
+      line(`account link expired ${localDate(a.account_until)}`)
     ).toBeInTheDocument()
   })
 

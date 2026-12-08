@@ -11,7 +11,7 @@ import TableTooltip from "@/components/admin/TableTooltip"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
 import MaskedIcon from "@/components/shared/MaskedIcon"
 import { PaginationFooter } from "@/components/admin/PaginationFooter"
-import { formatDate } from "@/lib/timeFormat"
+import LocalDateTime from "@/components/shared/LocalDateTime"
 import { useSortedPager } from "@/hooks/useSortedPager"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import Flash from "@/components/shared/Flash"
@@ -382,7 +382,7 @@ const PendingAccountsTable = (props: Props) => {
                     }}
                   >
                     <div className={styles.tableCell}>
-                      {formatDate(account.created)}
+                      <LocalDateTime date={account.created} />
                     </div>
                     <div className={styles.tableCell}>
                       <TableTooltip text={fullName} truncated>
@@ -440,7 +440,7 @@ const PendingAccountsTable = (props: Props) => {
                       ) : null}
                     </div>
                     <div className={styles.tableCell}>
-                      {formatDate(account.approved)}
+                      <LocalDateTime date={account.approved} />
                     </div>
                     <div className={styles.tableCell}>
                       {account.approved_by ?? "-"}

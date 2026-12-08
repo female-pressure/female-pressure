@@ -1,6 +1,6 @@
 import type { PendingAccount } from "@/interfaces/models/memberApplication"
 
-import { formatDate } from "@/lib/timeFormat"
+import LocalDateTime from "@/components/shared/LocalDateTime"
 
 import styles from "../../MobileCards.module.scss"
 
@@ -29,18 +29,22 @@ export default function PendingAccountCards({
               {account.artist_name || fullName(account)}
             </h2>
             <span className={styles.date}>
-              created {formatDate(account.created)}
+              created <LocalDateTime date={account.created} />
             </span>
           </div>
           {account.artist_name && (
             <p className={styles.line}>{fullName(account)}</p>
           )}
           <p className={styles.line}>
-            approved {formatDate(account.approved)}
+            approved <LocalDateTime date={account.approved} />
             {account.approved_by ? ` by ${account.approved_by}` : ""}
           </p>
           <p className={styles.line}>
-            account link valid until {formatDate(account.account_until)}
+            <LocalDateTime
+              date={account.account_until}
+              label="account link valid until"
+              pastLabel="account link expired"
+            />
           </p>
           {account.comment && (
             <p className={styles.line}>admin comment: {account.comment}</p>
