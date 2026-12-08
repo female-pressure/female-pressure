@@ -48,7 +48,7 @@ const VerifyEmail = async ({ params }: Props) => {
   if (result && result.email_verified) {
     return (
       <FlowResult title="email verified">
-        <p>the email address has already been verified.</p>
+        the email address has already been verified.
       </FlowResult>
     )
   }

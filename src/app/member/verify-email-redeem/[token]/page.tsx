@@ -7,12 +7,13 @@ import { connection } from "next/server"
 import { auth } from "@/lib/auth-server"
 import { databaseErrorResult } from "@/lib/validation/databaseErrors"
 import {
+  accountLinkInvalidError,
   emailNotVerifiedWithReference,
   emailTakenError,
-  verifyLinkInvalidError,
 } from "@/lib/validation/errorMessages"
 import {
   checkVerifyEmailHash,
+  getLinkState,
   redeemVerifyEmailHash,
 } from "@/db/models/authModel"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
@@ -20,6 +21,7 @@ import { unlockAllRecordsOfAdmin } from "@/db/models/memberModel"
 import ClientRedirect from "./ClientRedirect"
 import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
+import { linkStateResult } from "@/components/member/LinkStateResult"
 import LoginForm from "@/components/member/LoginForm"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
@@ -44,9 +46,14 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   const result = await checkVerifyEmailHash(token)
   if (!result) {
     return (
-      <FlowResult status="error" title="link invalid">
-        {verifyLinkInvalidError}
-      </FlowResult>
+      linkStateResult(
+        await getLinkState(token, "email_verify_hash"),
+        "verify"
+      ) ?? (
+        <FlowResult status="error" title="link invalid">
+          {accountLinkInvalidError}
+        </FlowResult>
+      )
     )
   }
 
@@ -60,9 +67,26 @@ const VerifyEmailRedeem = async ({ params }: Props) => {
   if (result.expired) {
     return (
       <FlowResult status="error" title="link expired">
-        {result.invited
-          ? "sorry, the link you have clicked has expired. please ask the admin who invited you to send a new one."
-          : "sorry, the link you have clicked has expired. please start the process again."}
+        {result.invited ? (
+          "sorry, this invitation has expired. please ask the admin who invited you for a new one."
+        ) : result.member_status === "applicant" ? (
+          <>
+            sorry, the link you have clicked has expired. you&apos;re welcome to{" "}
+            <Link href="/join" className="errorLink">
+              apply again
+            </Link>
+            .
+          </>
+        ) : (
+          <>
+            sorry, the link you have clicked has expired. please{" "}
+            <Link href="/member/login" className="errorLink">
+              log in
+            </Link>{" "}
+            with your previous email address and change it again in your account
+            settings.
+          </>
+        )}
       </FlowResult>
     )
   }

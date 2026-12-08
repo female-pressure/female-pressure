@@ -8,11 +8,13 @@ import { notFound } from "next/navigation"
 import { auth } from "@/lib/auth-server"
 
 import {
+  getLinkState,
   verifyPasswordResetHash,
   destroyPasswordResetHash,
 } from "@/db/models/authModel"
 import FlowNode from "@/components/member/FlowNode"
 import FlowResult from "@/components/member/FlowResult"
+import { linkStateResult } from "@/components/member/LinkStateResult"
 import ResetPasswordForm from "@/components/member/ResetPasswordForm"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
@@ -53,18 +55,20 @@ const ResetPasswordPage = async ({ searchParams }: Props) => {
   }
   if (results.length === 0) {
     return (
-      <FlowResult title="link invalid" status="error">
-        sorry, the link you have clicked is invalid. please start the process
-        again{" "}
-        <Link
-          href="/member/forgot-password"
-          className="errorLink"
-          scroll={true}
-        >
-          here
-        </Link>
-        .
-      </FlowResult>
+      linkStateResult(await getLinkState(token, "pw_reset_hash"), "reset") ?? (
+        <FlowResult title="link invalid" status="error">
+          sorry, the link you have clicked is invalid. please start the process
+          again{" "}
+          <Link
+            href="/member/forgot-password"
+            className="errorLink"
+            scroll={true}
+          >
+            here
+          </Link>
+          .
+        </FlowResult>
+      )
     )
   }
 

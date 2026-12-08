@@ -4,6 +4,7 @@ import { connection } from "next/server"
 
 import { auth } from "@/lib/auth-server"
 
+import { getLinkState } from "@/db/models/authModel"
 import { getInviteAccountData } from "@/db/models/memberApplicationModel"
 import { getWorkFields, getGenres } from "@/db/models/searchModel"
 import {
@@ -13,7 +14,11 @@ import {
 import { formatDuration } from "@/lib/timeFormat"
 
 import FlowResult from "@/components/member/FlowResult"
-import { inviteLinkExpiredError } from "@/lib/validation/errorMessages"
+import { linkStateResult } from "@/components/member/LinkStateResult"
+import {
+  accountLinkInvalidError,
+  inviteLinkExpiredError,
+} from "@/lib/validation/errorMessages"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import SignOutAndReturn from "@/components/shared/SignOutAndReturn"
 import GenerateMetaData from "@/components/shared/GenerateMetaData"
@@ -56,9 +61,14 @@ const InviteCreateAccountPage = async ({ params }: Props) => {
   ])
   if (!invite) {
     return (
-      <FlowResult status="error" title="link invalid">
-        sorry, the link you have clicked is invalid or has already been used
-      </FlowResult>
+      linkStateResult(
+        await getLinkState(token, "email_verify_hash"),
+        "invite"
+      ) ?? (
+        <FlowResult status="error" title="link invalid">
+          {accountLinkInvalidError}
+        </FlowResult>
+      )
     )
   }
   if (invite.expired) {
