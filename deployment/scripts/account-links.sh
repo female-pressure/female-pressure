@@ -84,8 +84,9 @@ call_app() {
 	return $rc
 }
 create_account_expired() {
-	# call the app to write the mail just with the member_id (app also checks member_status and account_until), 
-	# then the app deletes the record -> log entry is handled by trigger update_members
+	# call the app with the member_id and mail type.
+	# app: checks member_status and account_until, sends the mail and deletes the record
+	# -> log entry of the delete is handled by trigger update_members.
 	# to distinguish from other account deletes: this log entry has no admin_id
 	local ids
 	ids="$(psql -Atc "select member_id from members \
@@ -101,7 +102,9 @@ create_account_expired() {
 	# no delete here, delete of each record is done by the app
 }
 create_account_reminder() {
-	# call the app with the member_id, it checks again, renews the link, logs and mails
+	# call the app with the member_id and mail type.
+	# app: checks preconditions, updates the account_hash, sends the mail with a new link, inserts into table log
+	# -> the log entry is necessary to know if this is the first reminder - and for statistical reasons
 	local ids
 	ids="$(psql -Atc "select m.member_id from members m \
 						where m.member_status = 'approved' \
@@ -109,7 +112,7 @@ create_account_reminder() {
 						and m.account_until > '$ts'::timestamp \
 						and m.account_until <= '$ts'::timestamp + (select interval from max_catalog \
 							where table_name = 'members' and type = 'create_account_reminder') \
-						and not exists (select 1 from log l \
+						and not exists (select from log l \
 							where l.member_id = m.member_id and l.reason = 'create_account_reminder')";)" || return
 	[[ -z $ids ]] && return
 	ensure_trigger || return
