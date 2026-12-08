@@ -9,7 +9,7 @@ const dateFor = (page: Page, label: string) =>
   page
     .getByText(label, { exact: true })
     .locator("..")
-    .getByText(/^\d{4}-\d{2}-\d{2}$/)
+    .getByText(/^\d{4}-\d{2}-\d{2}( \[estimate\])?$/)
 
 test.describe("a member", () => {
   test.use({ storageState: personas.superadmin.state })

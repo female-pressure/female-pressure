@@ -220,6 +220,19 @@ dbTests("memberModel", () => {
       expect(Array.isArray(member.locations)).toBe(true)
     })
 
+    it("marks a member_since at midnight Vienna time as an estimate", async () => {
+      const rows = await db.runQuery<{ member_id: number }>(
+        `SELECT member_id FROM members
+          WHERE (member_since AT TIME ZONE 'Europe/Vienna')::time = '00:00'
+       ORDER BY member_id LIMIT 1`,
+        []
+      )
+      const member = await memberModel.fetchAdminMemberById(
+        String(rows[0].member_id)
+      )
+      expect(member.memberSince).toMatch(/^\d{4}-\d{2}-\d{2} \[estimate\]$/)
+    })
+
     it("rejects for an unknown member id", async () => {
       await expect(
         memberModel.fetchAdminMemberById("999999999")

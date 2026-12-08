@@ -197,7 +197,9 @@ const fetchMemberById = async function (
          , m.join_motive
          , to_char(m.created, 'YYYY-MM-DD') AS created
          , to_char(m.approved, 'YYYY-MM-DD') AS approved
-         , to_char(m.member_since, 'YYYY-MM-DD') AS member_since
+         , to_char(m.member_since, 'YYYY-MM-DD')
+           || CASE WHEN (m.member_since AT TIME ZONE 'Europe/Vienna')::time = '00:00'
+                   THEN ' [estimate]' ELSE '' END AS member_since
          , to_char(m.last_updated, 'YYYY-MM-DD') AS last_updated
          , g.locations
          , n.aliases
@@ -304,7 +306,9 @@ const fetchAdminMemberById = async function (
          , m.join_motive
          , to_char(m.created, 'YYYY-MM-DD') AS created
          , to_char(m.approved, 'YYYY-MM-DD') AS approved
-         , to_char(m.member_since, 'YYYY-MM-DD') AS member_since
+         , to_char(m.member_since, 'YYYY-MM-DD')
+           || CASE WHEN (m.member_since AT TIME ZONE 'Europe/Vienna')::time = '00:00'
+                   THEN ' [estimate]' ELSE '' END AS member_since
          , to_char(m.last_updated, 'YYYY-MM-DD') AS last_updated
          , COALESCE(g.locations, '[]'::json) AS locations
          , n.aliases
