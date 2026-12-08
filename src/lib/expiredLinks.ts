@@ -1,4 +1,4 @@
-// what maintenance.sh would do that night for a link that has expired, done at
+// what the cron jobs would do later for a link that has expired, done at
 // once, so the address can be used again (reset page, join form)
 import type { PossibleMember } from "@/db/models/authModel"
 import { clearExpiredNewAddress } from "@/db/models/authModel"

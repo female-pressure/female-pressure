@@ -12,7 +12,7 @@ const dbTests = process.env.DB_TESTS === "1" ? describe : describe.skip
 
 jest.mock("@/lib/email", () => ({ sendMail: jest.fn() }))
 
-// the route maintenance.sh calls each night for an approved member whose
+// the route account-links.sh calls hourly for an approved member whose
 // create-account link has expired: mail first, then delete
 dbTests("create account expired", () => {
   let db: typeof import("@/db/db")

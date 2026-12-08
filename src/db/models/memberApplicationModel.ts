@@ -830,7 +830,7 @@ const renewAccountLinkForReminder = async function (
        , logged AS (
          INSERT INTO log (member_id, action, reason, actor, member_status)
          SELECT member_id, 'new create account link sent'
-              , 'create_account_reminder', 'maintenance.sh', member_status
+              , 'create_account_reminder', 'account-links.sh', member_status
            FROM renewed
          )
     SELECT email, greeting_name FROM renewed

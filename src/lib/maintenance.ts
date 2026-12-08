@@ -1,4 +1,4 @@
-// shared by the internal routes maintenance.sh calls
+// shared by the internal routes account-links.sh calls
 import { timingSafeEqual } from "crypto"
 import { appendFile, stat } from "fs/promises"
 import { isAbsolute } from "path"
@@ -17,7 +17,7 @@ function secretMatches(given: string | null): boolean {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-// Appends to maintenance.sh's log if the path is absolute and the file exists.
+// Appends to the calling script's log if the path is absolute and the file exists.
 async function noteInMaintenanceLog(logPath: unknown, line: string) {
   if (typeof logPath !== "string" || !isAbsolute(logPath)) {
     return
@@ -31,7 +31,7 @@ async function noteInMaintenanceLog(logPath: unknown, line: string) {
   }
 }
 
-// maintenance.sh names the member by id only
+// the script names the member by id only
 const isMemberId = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value > 0
 

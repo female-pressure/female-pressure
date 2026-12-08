@@ -187,8 +187,9 @@ or ending their sessions in the admin area (all sessions).
 
 Under pending accounts, admins can resend the create-account link or revoke
 the approval. The nightly maintenance job (`deployment/scripts/maintenance.sh`)
-deletes applicants whose verification link expired, and approved members whose
-create-account link expired; only the latter get a mail. When an expired
+deletes applicants whose verification link expired; the hourly job
+(`deployment/scripts/account-links.sh`) deletes approved members whose
+create-account link expired, with a mail. When an expired
 address is used on the forgot-password page or the join form before that, the
 app does the same at once, so the address can apply again.
 
@@ -261,7 +262,7 @@ with secrets sourced from a separate section.
     APP_SECRET_KEY: RandomString
     BETTER_AUTH_SECRET: RandomString, signs the session cookies
     BETTER_AUTH_URL: same value as BASE_URL
-    MAINTENANCE_SECRET: shared with maintenance.sh, which sends it as the x-maintenance-secret header
+    MAINTENANCE_SECRET: shared with account-links.sh, which sends it as the x-maintenance-secret header
     MAIL_HOST: hetzner smtp server
     MAIL_USER: hetzner smtp user
     MAIL_PASS: hetzner smtp password
