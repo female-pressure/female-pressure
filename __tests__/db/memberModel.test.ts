@@ -230,7 +230,7 @@ dbTests("memberModel", () => {
       const member = await memberModel.fetchAdminMemberById(
         String(rows[0].member_id)
       )
-      expect(member.memberSince).toMatch(/^\d{4}-\d{2}-\d{2} \[estimate\]$/)
+      expect(member.memberSince).toMatch(/^\d{4}-\d{2}-\d{2} \[estimate]$/)
     })
 
     it("rejects for an unknown member id", async () => {
