@@ -6,11 +6,11 @@ import { connection } from "next/server"
 import { auth } from "@/lib/auth-server"
 import React from "react"
 
-import AlreadyCreatedLogin from "@/components/member/AlreadyCreatedLogin"
 import FlowResult from "@/components/member/FlowResult"
+import { linkStateResult } from "@/components/member/LinkStateResult"
 import {
   accountLinkExpiredError,
-  createAccountLinkInvalidError,
+  accountLinkInvalidError,
 } from "@/lib/validation/errorMessages"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import SignOutAndReturn from "@/components/shared/SignOutAndReturn"
@@ -24,6 +24,7 @@ import {
   getMaxCatalogInterval,
 } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
+import { getLinkState } from "@/db/models/authModel"
 import { checkAccountHash } from "@/db/models/memberApplicationModel"
 import { welcomeName } from "@/lib/welcomeCookie"
 
@@ -55,10 +56,11 @@ const CreateAccountPage = async ({ searchParams }: Props) => {
   const result = await checkAccountHash(token)
   if (result === null) {
     return (
-      <FlowResult title="link invalid" status="error">
-        {createAccountLinkInvalidError}
-        <AlreadyCreatedLogin />
-      </FlowResult>
+      linkStateResult(await getLinkState(token, "account_hash"), "account") ?? (
+        <FlowResult title="link invalid" status="error">
+          {accountLinkInvalidError}
+        </FlowResult>
+      )
     )
   }
 

@@ -8,7 +8,7 @@ interface Props {
 
 const FlowResult = ({ title, children, status }: Props) => (
   <FlowNode title={title} status={status}>
-    {children}
+    <p>{children}</p>
   </FlowNode>
 )
 

@@ -68,6 +68,7 @@ dbTests(
     async function createVerifiedApplicant(): Promise<{
       memberId: string
       email: string
+      verifyToken: string
     }> {
       const suffix = uniqueSuffix()
       const workfield = await anyWorkfieldName()
@@ -100,11 +101,10 @@ dbTests(
       // From this point on the applicant row exists in the DB — if the email
       // verification step throws, clean it up before propagating the error, so
       // a fixture failure doesn't strand a row for the FK-validation check.
+      const verifyToken = linkToken.linkFor(secret, memberId)
       try {
-        await authModel.redeemVerifyEmailHash(
-          linkToken.linkFor(secret, memberId)
-        )
-        return { memberId: String(memberId), email }
+        await authModel.redeemVerifyEmailHash(verifyToken)
+        return { memberId: String(memberId), email, verifyToken }
       } catch (error) {
         await memberModel.deleteMember(String(memberId))
         throw error
@@ -534,6 +534,81 @@ dbTests(
         } finally {
           await memberApplicationModel.deleteMemberApplication(memberId)
         }
+      })
+
+      describe("getLinkState", () => {
+        it("knows nothing about an unreadable link", async () => {
+          expect(
+            await authModel.getLinkState("not-a-link", "account_hash")
+          ).toBeNull()
+        })
+
+        it("tells a current link from a replaced one", async () => {
+          const { memberId, email, accountToken } =
+            await createApprovedApplicant()
+          try {
+            expect(
+              await authModel.getLinkState(accountToken, "account_hash")
+            ).toMatchObject({ found: "member", link: "current" })
+            await memberApplicationModel.resetCreateAccountHash(
+              email,
+              linkToken.createLinkToken(memberId).hash
+            )
+            expect(
+              await authModel.getLinkState(accountToken, "account_hash")
+            ).toMatchObject({
+              found: "member",
+              link: "replaced",
+              memberStatus: "approved",
+              accountCreated: false,
+            })
+          } finally {
+            await memberApplicationModel.deleteApprovedMember(memberId)
+          }
+        })
+
+        it("calls a verified applicant's verify link used", async () => {
+          const { memberId, verifyToken } = await createVerifiedApplicant()
+          try {
+            expect(
+              await authModel.getLinkState(verifyToken, "email_verify_hash")
+            ).toMatchObject({
+              found: "member",
+              link: "used",
+              memberStatus: "applicant",
+              invited: false,
+            })
+          } finally {
+            await memberApplicationModel.deleteMemberApplication(memberId)
+          }
+        })
+
+        it("reads a deletion from the log: by an admin under her lock", async () => {
+          const { memberId, accountToken } = await createApprovedApplicant()
+          await memberModel.lockMemberRecord(memberId, await anyAdminId())
+          await memberApplicationModel.deleteApprovedMember(memberId)
+          expect(
+            await authModel.getLinkState(accountToken, "account_hash")
+          ).toEqual({
+            found: "deleted",
+            memberStatus: "approved",
+            invited: false,
+            byAdmin: true,
+          })
+        })
+
+        it("reads a deletion from the log: by maintenance, without an admin", async () => {
+          const { memberId, verifyToken } = await createVerifiedApplicant()
+          await memberModel.deleteMember(memberId)
+          expect(
+            await authModel.getLinkState(verifyToken, "email_verify_hash")
+          ).toEqual({
+            found: "deleted",
+            memberStatus: "applicant",
+            invited: false,
+            byAdmin: false,
+          })
+        })
       })
 
       describe("mailing list requests", () => {

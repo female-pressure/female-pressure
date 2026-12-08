@@ -365,6 +365,85 @@ const redeemVerifyEmailHash = async function (token: string) {
   return await runUpdateQuery(query, [read.memberId, read.hash])
 }
 
+type LinkColumn = "email_verify_hash" | "account_hash" | "pw_reset_hash"
+
+// why a link no longer matches, so its page can say what happened
+type LinkState =
+  | {
+      found: "member"
+      link: "current" | "replaced" | "used"
+      memberStatus: MemberStatus
+      invited: boolean
+      accountCreated: boolean
+    }
+  | {
+      found: "deleted"
+      memberStatus: MemberStatus
+      invited: boolean
+      // maintenance deletes without admin_id; admins delete under their lock
+      byAdmin: boolean
+    }
+
+const getLinkState = async function (
+  token: string,
+  column: LinkColumn
+): Promise<LinkState | null> {
+  const read = readLinkToken(token)
+  if (!read) {
+    return null
+  }
+  const [member] = await runQuery<{
+    link: "current" | "replaced" | "used"
+    member_status: MemberStatus
+    invited: boolean
+    account_created: boolean
+  }>(
+    `SELECT CASE WHEN ${column} = $2 THEN 'current'
+                 WHEN ${column} IS NOT NULL THEN 'replaced'
+                 ELSE 'used'
+            END AS link
+          , member_status
+          , invited IS NOT NULL AS invited
+          , member_status >= 'admin_only'::member_status AS account_created
+       FROM members
+      WHERE member_id = $1`,
+    [read.memberId, read.hash]
+  )
+  if (member) {
+    return {
+      found: "member",
+      link: member.link,
+      memberStatus: member.member_status,
+      invited: member.invited,
+      accountCreated: member.account_created,
+    }
+  }
+  const [deleted] = await runQuery<{
+    member_status: MemberStatus
+    invited: boolean
+    by_admin: boolean
+  }>(
+    `SELECT member_status
+          , inviter_id IS NOT NULL AS invited
+          , admin_id IS NOT NULL AS by_admin
+       FROM log
+      WHERE member_id = $1
+        AND action = 'delete row'
+      ORDER BY ts DESC
+      LIMIT 1`,
+    [read.memberId]
+  )
+  if (deleted) {
+    return {
+      found: "deleted",
+      memberStatus: deleted.member_status,
+      invited: deleted.invited,
+      byAdmin: deleted.by_admin,
+    }
+  }
+  return null
+}
+
 const checkCurrentPassword = async function (
   memberId: MemberId,
   currentPassword: string
@@ -450,11 +529,13 @@ const getMemberById = async function (
   return fetchOne(result)
 }
 
+export type { LinkState }
 export {
   login,
   checkCurrentPassword,
   checkEmailExists,
   checkVerifyEmailHash,
+  getLinkState,
   clearExpiredNewAddress,
   createPasswordResetHash,
   createVerifyEmailHash,
