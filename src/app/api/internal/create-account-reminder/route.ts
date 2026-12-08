@@ -1,5 +1,5 @@
 /*
- * maintenance.sh calls this for an approved member whose create-account link
+ * account-links.sh calls this for an approved member whose create-account link
  * expires soon. Only one reminder per member: the new link, the log entry and
  * the mail go together, and a failed send rolls back, so the old link keeps
  * working and the next run tries again.

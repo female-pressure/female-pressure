@@ -1,5 +1,5 @@
 /*
- * maintenance.sh calls this when a create-account link has expired, so the mail
+ * account-links.sh calls this when a create-account link has expired, so the mail
  * comes from the shared templates rather than being written again in bash.
  *
  * Reachable from the internet, so it fails closed: nothing without the secret,

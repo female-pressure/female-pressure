@@ -17,13 +17,6 @@
 # email_verify_expired
 #	-> if applicant, delete record (log entry is handled by trigger update_members)
 #	-> else set email_verify_hash to null (email_verify_until and email_tobe are handled by trigger)
-# create_account_expired
-# 	-> send mail +
-# 	-> delete record (log entry is handled by trigger update_members)
-# create_account_reminder
-# 	-> once per approved, not invited member whose create_account link expires within
-# 	   the max_catalog interval 'create_account_reminder': the app sets a new link
-# 	   (account_until starts again), writes the log entry and sends the mail
 # anonymize
 # 	-> anonymizes entries in table log of deleted member_id's
 # 	-> if the max_catalog interval 'anonymize' is expired vs. log.ts field and log.action = 'delete row'
@@ -39,6 +32,8 @@
 # db_maintenance
 #	-> vacuum analyze
 #	-> generate html docs (for db docu)
+#----------------------------------------------------------------------------------------------------
+# create_account_expired and create_account_reminder: see account-links.sh (hourly)
 #---------------------------------------------------------------------------------------------------- 
 # function err_cleanup - to be called by ERR and EXIT trap
 err_cleanup() {
@@ -133,56 +128,6 @@ email_verify_expired() {
 		;
 	HERE
 }
-call_app() {
-	# $1: route under /api/internal, $2: member_id
-	# the logfile goes along so that the app can write special errors to the maintenance log (e.g. delete failed)
-	local secrets_f="/usr/home/femaly/prod/config/secrets"
-	curl --silent --show-error --fail --max-time 30 \
-	-H @<(sed -En "s/.+MAINTENANCE_SECRET='?(.+)('|$)/x-maintenance-secret: \1\n/ p" "$secrets_f") \
-	-H 'content-type: application/json' \
-	--data "$(printf '{"member_id":%s,"log":"%s"}' "$2" "$logfile")" \
-	"http://localhost:3000/api/internal/$1"
-}
-create_account_expired() {
-	# call the app to write the mail just with the member_id (app also checks member_status and account_until), 
-	# then the app deletes the record -> log entry is handled by trigger update_members
-	# to distinguish from other account deletes: this log entry has no admin_id
-	printf '%s\n# create_account_expired\n%s\n' "$str" "$str"
-	local ids
-	ids="$(psql -Atc "select member_id from members \
-						where member_status = 'approved' \
-						and account_until < '$ts'::timestamp";)"
-	if [[ -z $ids ]]
-	then echo "no expired create_account detected"
-		return
-	fi
-	for id in $ids
-	do	echo "calling app via curl with member_id $id to send mail and delete account"
-		call_app create-account-expired "$id" || return	# without return the trap doesn't work
-	done
-	# no delete here, delete of each record is done by the app
-}
-create_account_reminder() {
-	# call the app with the member_id, it checks again, renews the link, logs and mails
-	printf '%s\n# create_account_reminder\n%s\n' "$str" "$str"
-	local ids
-	ids="$(psql -Atc "select m.member_id from members m \
-						where m.member_status = 'approved' \
-						and m.invited is null \
-						and m.account_until > '$ts'::timestamp \
-						and m.account_until <= '$ts'::timestamp + (select interval from max_catalog \
-							where table_name = 'members' and type = 'create_account_reminder') \
-						and not exists (select 1 from log l \
-							where l.member_id = m.member_id and l.reason = 'create_account_reminder')";)"
-	if [[ -z $ids ]]
-	then echo "no create_account reminder due"
-		return
-	fi
-	for id in $ids
-	do	echo "calling app via curl with member_id $id to send a create_account reminder"
-		call_app create-account-reminder "$id" || return	# without return the trap doesn't work
-	done
-}
 anonymize() {
 	printf '%s\n# anonymize log entries of deleted members\n%s\n' "$str" "$str"
 	psql <<- HERE
@@ -270,7 +215,5 @@ psql -v ON_ERROR_STOP=on -c 'alter table members enable trigger update_members'
 locked_expired
 pw_reset_expired
 email_verify_expired
-create_account_expired
-create_account_reminder
 anonymize
 db_maintenance

@@ -374,7 +374,7 @@ copy-deployment() {
     transfer-dir deployment "$deploy_dir.new"
     # the cron scripts are for production only
     if [ "$target" = production ]
-    then run-remote "chmod 755 $deploy_dir.new/scripts/linkcheck/linkcheck.sh $deploy_dir.new/scripts/maintenance.sh"
+    then run-remote "chmod 755 $deploy_dir.new/scripts/linkcheck/linkcheck.sh $deploy_dir.new/scripts/maintenance.sh $deploy_dir.new/scripts/account-links.sh"
     else run-remote "rm -rf $deploy_dir.new/scripts"
     fi
     # absent when the build did not write one - not worth failing a deploy for
