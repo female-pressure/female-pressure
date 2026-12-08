@@ -49,6 +49,15 @@ export const RedirectCodes = ({
 // a three-digit number standing alone, not part of an address or a longer word
 const codeInText = /(?<![\w./:-])(\d{3})(?![\w./-])/
 
+// host-default's answer, "200 strict elsewhere: …", shown with its parts separated
+const hostAnswer =
+  /\b(\d{3}) (strict|soft404|redirect|no host verdict)(?: (target|homepage|elsewhere:))?/g
+
+const separated = (text: string) =>
+  text.replace(hostAnswer, (_, code, verdict, extra) =>
+    [code, verdict, extra].filter(Boolean).join(" · ")
+  )
+
 // a rule's evidence, e.g. "host-default: 503 strict", with its codes explained
 export const EvidenceText = ({
   text,
@@ -58,7 +67,7 @@ export const EvidenceText = ({
   notes: StatusNoteMap
 }) => (
   <span>
-    {text
+    {separated(text)
       .split(codeInText)
       .map((part, i) =>
         i % 2 === 1 && notes.has(Number(part)) ? (

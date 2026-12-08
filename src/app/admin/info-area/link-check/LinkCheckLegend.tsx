@@ -53,7 +53,7 @@ const ANSWER_NOTES = [
   "the error, when the request failed [8xx]",
   "the redirects the link went through, in order",
   "the rule that decided ok or broken",
-  "what the rule saw; if no rule decided, each rule's answer",
+  "evidence: what the rule saw; if no rule decided, each rule's answer, its name first",
   "since when the check's result has stayed the same",
   "“goes to”: the new address of a permanent redirect [301, 308], a temporary redirect is not shown\n“alternative”: the same address with the other protocol [http or https], where only that one works or https works too",
 ]
