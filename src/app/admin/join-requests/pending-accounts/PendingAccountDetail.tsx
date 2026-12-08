@@ -18,7 +18,7 @@ import {
   REVOKE_EMAIL_CLOSING,
 } from "@/email/RevokeApprovalEmail"
 import { greeting } from "@/email/signature"
-import { formatDate } from "@/lib/timeFormat"
+import LocalDateTime from "@/components/shared/LocalDateTime"
 
 import formStyles from "@/components/form/Form.module.scss"
 import adminStyles from "../../admin.module.scss"
@@ -299,7 +299,12 @@ export default function PendingAccountDetail({
 
         <div className={pendingAccountStyles.actionRow}>
           <span>
-            account link valid until {formatDate(account.account_until)}
+            <LocalDateTime
+              date={account.account_until}
+              withTime
+              label="account link valid until"
+              pastLabel="account link expired"
+            />
           </span>
           <div className={pendingAccountStyles.resendButtonColumn}>
             {email && (
