@@ -5,6 +5,8 @@ export BASE_URL=http://localhost:3000
 # app secrets
 export APP_SECRET_KEY=app-secret-required-for-next
 export BETTER_AUTH_SECRET=better-auth-secret-required-for-dev-only
+# link tokens: 32 hex characters (openssl rand -hex 16)
+export LINK_TOKEN_KEY=deadbeefdeadbeefdeadbeefdeadbeef
 
 # database connection, same names the production environment uses
 export PGHOST=db

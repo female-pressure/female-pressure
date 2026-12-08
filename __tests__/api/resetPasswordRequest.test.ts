@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { describe, expect, it, jest, beforeAll, afterAll } from "@jest/globals"
+import { createLinkToken, linkFor, newLinkSecret } from "@/lib/linkToken"
 import { NextRequest } from "next/server"
 
 const dbTests = process.env.DB_TESTS === "1" ? describe : describe.skip
@@ -77,7 +78,7 @@ dbTests("POST /api/auth/reset-password-request", () => {
 
   async function applicant() {
     const email = `reset-${suffix}-${++counter}@example.test`
-    const token = `verify-${suffix}-${counter}`
+    const linkSecret = newLinkSecret()
     const [{ name: workfield }] = await db.runQuery<{ name: string }>(
       `SELECT name FROM fieldsgenres_v
         WHERE path[1] = 'work field' AND path[3] IS NOT NULL
@@ -97,25 +98,22 @@ dbTests("POST /api/auth/reset-password-request", () => {
         mailingList: false,
         gdprConsent: true,
       },
-      token
+      linkSecret.hash
     )
     if (result.isErr()) {
       throw new Error("fixture: application failed")
     }
     const memberId = String(result.value)
     created.push(memberId)
-    return { memberId, email, token }
+    return { memberId, email, token: linkFor(linkSecret, memberId) }
   }
 
   async function approved() {
     const fixture = await applicant()
-    const accountToken = `account-${suffix}-${counter}`
+    const { link: accountToken, hash } = createLinkToken(fixture.memberId)
     await authModel.redeemVerifyEmailHash(fixture.token)
     if (
-      !(await applications.approveMemberApplication(
-        fixture.memberId,
-        accountToken
-      ))
+      !(await applications.approveMemberApplication(fixture.memberId, hash))
     ) {
       throw new Error("fixture: approval failed")
     }
@@ -162,6 +160,7 @@ dbTests("POST /api/auth/reset-password-request", () => {
       `SELECT member_id FROM members WHERE admin_status = 'superadmin'
         ORDER BY member_id LIMIT 1`
     )
+    const linkSecret = newLinkSecret()
     const memberId = await applications.createAdminOnlyInvite(
       {
         email,
@@ -170,13 +169,17 @@ dbTests("POST /api/auth/reset-password-request", () => {
         adminStatus: "admin",
       },
       String(inviter),
-      `invite-${suffix}-${counter}`
+      linkSecret.hash
     )
     if (!memberId) {
       throw new Error("fixture: invite failed")
     }
     created.push(String(memberId))
-    return { memberId: String(memberId), email }
+    return {
+      memberId: String(memberId),
+      email,
+      token: linkFor(linkSecret, memberId),
+    }
   }
 
   // only read, never changed
@@ -196,7 +199,7 @@ dbTests("POST /api/auth/reset-password-request", () => {
     const newAddress = `new-${suffix}-${++counter}@example.test`
     await authModel.createVerifyEmailHash(
       memberId,
-      `new-address-${suffix}-${counter}`,
+      newLinkSecret().hash,
       newAddress
     )
     return { memberId, newAddress }
@@ -319,8 +322,8 @@ dbTests("POST /api/auth/reset-password-request", () => {
   })
 
   it("sends an invited admin whose account link expired the invitation mail", async () => {
-    const { memberId, email } = await invited()
-    await authModel.redeemVerifyEmailHash(`invite-${suffix}-${counter}`)
+    const { memberId, email, token } = await invited()
+    await authModel.redeemVerifyEmailHash(token)
     expect(await statusOf(memberId)).toBe("approved")
     await expire(memberId, "account_until")
     const mail = await mailFor(email)

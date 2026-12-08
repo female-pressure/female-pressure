@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { describe, expect, it, jest, beforeAll, afterAll } from "@jest/globals"
+import { createLinkToken, linkFor, newLinkSecret } from "@/lib/linkToken"
 import { notLoggedInProblem } from "@/lib/sessionEnded"
 import {
   emailExistsCode,
@@ -106,8 +107,7 @@ dbTests("pending accounts and invites", () => {
   // an applicant through the app's chain: applied, verified, approved
   async function approved() {
     const email = `pending-${suffix}-${++counter}@example.test`
-    const token = `verify-${suffix}-${counter}`
-    const accountToken = `account-${suffix}-${counter}`
+    const linkSecret = newLinkSecret()
     const [{ name: workfield }] = await db.runQuery<{ name: string }>(
       `SELECT name FROM fieldsgenres_v
         WHERE path[1] = 'work field' AND path[3] IS NOT NULL
@@ -127,17 +127,16 @@ dbTests("pending accounts and invites", () => {
         mailingList: false,
         gdprConsent: true,
       },
-      token
+      linkSecret.hash
     )
     if (result.isErr()) {
       throw new Error("fixture: application failed")
     }
     const memberId = String(result.value)
     created.push(memberId)
-    await authModel.redeemVerifyEmailHash(token)
-    if (
-      !(await applications.approveMemberApplication(memberId, accountToken))
-    ) {
+    await authModel.redeemVerifyEmailHash(linkFor(linkSecret, memberId))
+    const { link: accountToken, hash } = createLinkToken(memberId)
+    if (!(await applications.approveMemberApplication(memberId, hash))) {
       throw new Error("fixture: approval failed")
     }
     return { memberId, email, accountToken }

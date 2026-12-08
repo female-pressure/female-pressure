@@ -6,7 +6,7 @@ import { requireSuperadminSession } from "@/lib/auth-server"
 import { checkEmailExists } from "@/db/models/authModel"
 import { createAdminOnlyInvite } from "@/db/models/memberApplicationModel"
 import { inviteAdminOnlySchema } from "@/lib/validation/schemas"
-import { createLinkToken } from "@/lib/auth"
+import { linkFor, newLinkSecret } from "@/lib/linkToken"
 import { buildUrl } from "@/lib/app"
 import { sendMail } from "@/lib/email"
 import { InviteAdminOnlyEmail } from "@/email/InviteAdminOnlyEmail"
@@ -68,12 +68,15 @@ export async function inviteAdminOnly(
     return { success: false, errors }
   }
 
-  const token = createLinkToken()
+  // the hash goes into the new row; the link needs its member id
+  const secret = newLinkSecret()
+  let token: string
   try {
-    const result = await createAdminOnlyInvite(data, inviterId, token)
+    const result = await createAdminOnlyInvite(data, inviterId, secret.hash)
     if (result === null) {
       return { success: false, error: "invite could not be created" }
     }
+    token = linkFor(secret, result)
   } catch (error: unknown) {
     // the database refused what the form let through: flash with a
     // reference and the database's text, plus the field a hint names

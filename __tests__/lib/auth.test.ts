@@ -1,16 +1,6 @@
 import { describe, expect, it } from "@jest/globals"
 
-import { createLinkToken, hashLinkToken } from "@/lib/auth"
-
-describe("createLinkToken", () => {
-  it("is 22 url-safe characters", () => {
-    expect(createLinkToken()).toMatch(/^[A-Za-z0-9_-]{22}$/)
-  })
-
-  it("differs each time", () => {
-    expect(createLinkToken()).not.toBe(createLinkToken())
-  })
-})
+import { hashLinkToken } from "@/lib/auth"
 
 describe("hashLinkToken", () => {
   // the published sha256 test vector

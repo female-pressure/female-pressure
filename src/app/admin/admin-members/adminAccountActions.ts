@@ -35,7 +35,7 @@ import { LoggedOutEmail } from "@/email/LoggedOutEmail"
 import { InviteAdminOnlyEmail } from "@/email/InviteAdminOnlyEmail"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
-import { createLinkToken } from "@/lib/auth"
+import { createLinkToken } from "@/lib/linkToken"
 import { buildUrl } from "@/lib/app"
 import { canBeMadeAdmin, isMemberEditable } from "@/lib/memberStatus"
 import { deleteAllSessionsForMember } from "@/db/models/sessionModel"
@@ -465,8 +465,8 @@ export async function resendInvite(
     return { success: false, ...problem }
   }
 
-  const token = createLinkToken()
-  const member = await reissueInviteToken(memberId, token)
+  const { link: token, hash } = createLinkToken(memberId)
+  const member = await reissueInviteToken(memberId, hash)
   if (!member) {
     return {
       success: false,

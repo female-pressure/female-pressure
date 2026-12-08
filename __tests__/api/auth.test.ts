@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { describe, expect, it, jest, beforeAll, afterAll } from "@jest/globals"
+import { createLinkToken, linkFor, newLinkSecret } from "@/lib/linkToken"
 import { NextRequest } from "next/server"
 import { anonymous, member } from "./personas"
 import type { AuthMock } from "./personas"
@@ -178,7 +179,7 @@ dbTests("POST /api/auth/login and /api/auth/logout", () => {
     const workfield = workfieldRows[0].name
     const geoId = String(geoRows[0].geo_id)
     const email = `auth-test-${suffix}@example.test`
-    const token = `verify-${suffix}`
+    const linkSecret = newLinkSecret()
     const password = "Sup3rSecret!1"
 
     const created = await memberApplicationModel.createMemberApplication(
@@ -195,7 +196,7 @@ dbTests("POST /api/auth/login and /api/auth/logout", () => {
         mailingList: false,
         gdprConsent: true,
       },
-      token
+      linkSecret.hash
     )
     if (created.isErr()) {
       throw new Error(
@@ -205,10 +206,10 @@ dbTests("POST /api/auth/login and /api/auth/logout", () => {
       )
     }
     const memberId = created.value
-    await authModel.redeemVerifyEmailHash(token)
+    await authModel.redeemVerifyEmailHash(linkFor(linkSecret, memberId))
     const approved = await memberApplicationModel.approveMemberApplication(
       String(memberId),
-      `account-${suffix}`
+      createLinkToken(String(memberId)).hash
     )
     if (!approved) {
       throw new Error("fixture: failed to approve applicant")

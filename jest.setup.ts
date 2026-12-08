@@ -3,6 +3,9 @@
 // injects as the global — which is the one this repo's tests import.
 import "@testing-library/jest-dom/jest-globals"
 
+// link tokens need a key; the one Andreas's fp_admin.get_etoken examples used
+process.env.LINK_TOKEN_KEY ??= "00112233445566778899aabbccddeeff"
+
 // Safety net: the DB_TESTS-gated suites (__tests__/db, __tests__/api)
 // connect to whatever PGDATABASE points at and mutate it, and everything
 // about them assumes the disposable fp_test fixtures. Forgetting

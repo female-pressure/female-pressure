@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { describe, expect, it, jest, beforeAll, afterAll } from "@jest/globals"
+import { createLinkToken, linkFor, newLinkSecret } from "@/lib/linkToken"
 import { mkdtemp, readFile, rm, writeFile } from "fs/promises"
 import { tmpdir } from "os"
 import { join } from "path"
@@ -68,7 +69,7 @@ dbTests("create account reminder", () => {
   // an applicant through the app's chain: applied, verified, approved
   async function approved(): Promise<{ memberId: string; email: string }> {
     const email = `reminder-${suffix}-${++counter}@example.test`
-    const token = `verify-${suffix}-${counter}`
+    const linkSecret = newLinkSecret()
     const [{ name: workfield }] = await db.runQuery<{ name: string }>(
       `SELECT name FROM fieldsgenres_v
         WHERE path[1] = 'work field' AND path[3] IS NOT NULL
@@ -88,18 +89,18 @@ dbTests("create account reminder", () => {
         mailingList: false,
         gdprConsent: true,
       },
-      token
+      linkSecret.hash
     )
     if (result.isErr()) {
       throw new Error("fixture: application failed")
     }
     const memberId = String(result.value)
     created.push(memberId)
-    await authModel.redeemVerifyEmailHash(token)
+    await authModel.redeemVerifyEmailHash(linkFor(linkSecret, memberId))
     if (
       !(await applications.approveMemberApplication(
         memberId,
-        `account-${suffix}-${counter}`
+        createLinkToken(memberId).hash
       ))
     ) {
       throw new Error("fixture: approval failed")
@@ -166,11 +167,11 @@ dbTests("create account reminder", () => {
   describe("the model", () => {
     it("renews the link of a member who is due, once", async () => {
       const { memberId, email } = await approved()
-      expect(await renew(memberId, `early-${suffix}`)).toBeNull()
+      expect(await renew(memberId, newLinkSecret().hash)).toBeNull()
 
       await dueSoon(memberId)
       const before = await linkState(memberId)
-      expect(await renew(memberId, `first-${suffix}`)).toEqual({
+      expect(await renew(memberId, newLinkSecret().hash)).toEqual({
         email,
         greeting_name: "Reminded",
       })
@@ -180,7 +181,7 @@ dbTests("create account reminder", () => {
       expect(after.reminders).toBe(1)
 
       await dueSoon(memberId)
-      expect(await renew(memberId, `second-${suffix}`)).toBeNull()
+      expect(await renew(memberId, newLinkSecret().hash)).toBeNull()
       expect((await linkState(memberId)).reminders).toBe(1)
     })
   })

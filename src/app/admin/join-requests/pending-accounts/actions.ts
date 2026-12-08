@@ -6,7 +6,7 @@ import { auth, AuthenticationError } from "@/lib/auth-server"
 import { buildUrl } from "@/lib/app"
 import { canRevokeApproval } from "@/lib/auth-plugin"
 import { sendMail } from "@/lib/email"
-import { createLinkToken } from "@/lib/auth"
+import { createLinkToken } from "@/lib/linkToken"
 import {
   deleteApprovedMember,
   resetCreateAccountHash,
@@ -51,8 +51,8 @@ export async function resendCreateAccountLink(
   }
 
   try {
-    const token = createLinkToken()
-    const account_until = await resetCreateAccountHash(email, token)
+    const { link: token, hash } = createLinkToken(memberId)
+    const account_until = await resetCreateAccountHash(email, hash)
     if (account_until === null) {
       return {
         ok: false,

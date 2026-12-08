@@ -10,7 +10,7 @@ import { headers } from "next/headers"
 import { findPossibleMemberByEmail } from "@/db/models/authModel"
 import { createMemberApplication } from "@/db/models/memberApplicationModel"
 import { joinFormSchema } from "@/lib/validation/schemas"
-import { createLinkToken } from "@/lib/auth"
+import { linkFor, newLinkSecret } from "@/lib/linkToken"
 import { sendVerificationEmail } from "@/lib/emailVerification"
 import {
   getMaxCatalog,
@@ -92,10 +92,12 @@ export async function submitJoinForm(formData: unknown) {
     }
   }
 
-  const token = createLinkToken()
+  // the hash goes into the new row; the link needs its member id
+  const secret = newLinkSecret()
+  let token: string
 
   try {
-    const result = await createMemberApplication(data!, token)
+    const result = await createMemberApplication(data!, secret.hash)
     if (result.isErr()) {
       // a refused value the member can correct shows under its field; anything
       // else is outlined beside the reference code in the flash
@@ -122,6 +124,7 @@ export async function submitJoinForm(formData: unknown) {
         ...(refusedRow && { refusedRow }),
       }
     }
+    token = linkFor(secret, result.value)
   } catch (error: unknown) {
     return { success: false, error: unsavedChangesError(error) }
   }

@@ -28,7 +28,7 @@ import {
   updateSettings,
 } from "./updateSettings"
 import { unsavedChangesError } from "@/lib/validation/databaseErrors"
-import { hashLinkToken } from "@/lib/auth"
+import { readLinkToken } from "@/lib/linkToken"
 import {
   accountLinkExpiredError,
   inviteLinkExpiredError,
@@ -47,7 +47,7 @@ class AccountLinkInvalidError extends Error {}
 
 async function approveMemberApplication(
   memberId: MemberId,
-  accountToken: string
+  accountHash: string
 ) {
   const query = `
       UPDATE members
@@ -60,12 +60,12 @@ async function approveMemberApplication(
   `
   const result = await runQuery<{ email: string; first_name: string | null }>(
     query,
-    [memberId, hashLinkToken(accountToken)]
+    [memberId, accountHash]
   )
   return fetchOne(result)
 }
 
-async function resetCreateAccountHash(email: string, accountToken: string) {
+async function resetCreateAccountHash(email: string, accountHash: string) {
   const query = `
       UPDATE members
          SET account_hash = $2
@@ -75,7 +75,7 @@ async function resetCreateAccountHash(email: string, accountToken: string) {
   `
   const result = await runQuery<{ account_until: Date }>(query, [
     email,
-    hashLinkToken(accountToken),
+    accountHash,
   ])
   return result[0] ?? null
 }
@@ -125,11 +125,16 @@ async function checkAccountHash(token: string): Promise<{
             GROUP BY c.member_id
            ) wf
              ON wf.member_id = m.member_id
-       WHERE account_hash = $1
+       WHERE m.member_id = $1
+         AND account_hash = $2
          AND member_status = 'approved'
       `
+  const read = readLinkToken(token)
+  if (!read) {
+    return null
+  }
   const row = await fetchOne(
-    await runQuery<AccountHashRow>(query, [hashLinkToken(token)])
+    await runQuery<AccountHashRow>(query, [read.memberId, read.hash])
   )
   return row === null
     ? null
@@ -178,7 +183,7 @@ const applicationErrors = async (error: unknown): Promise<Error[]> => {
 
 async function createMemberApplication(
   data: MemberApplication,
-  emailVerificationToken: string
+  emailVerificationHash: string
 ): Promise<Result<MemberId, Error[]>> {
   try {
     // one transaction: a refused write leaves no half applicant behind
@@ -186,7 +191,7 @@ async function createMemberApplication(
       const memberId = await createMemberRecord(
         client,
         data,
-        emailVerificationToken
+        emailVerificationHash
       )
       const errors = [
         ...forField(
@@ -302,13 +307,18 @@ async function createAccount(
      SELECT member_id
           , account_until < current_timestamp AS expired
        FROM members m
-      WHERE account_hash = $1
+      WHERE member_id = $1
+            AND account_hash = $2
             AND member_status = 'approved'
   `
+  const read = readLinkToken(token)
+  if (!read) {
+    return err([new AccountLinkInvalidError()])
+  }
   const queryResult = await runQuery<{
     member_id: MemberId
     expired: boolean
-  }>(query, [hashLinkToken(token)])
+  }>(query, [read.memberId, read.hash])
 
   const result = await fetchOne(queryResult)
   if (result === null || result.member_id === null) {
@@ -324,7 +334,7 @@ async function createAccount(
 async function createMemberRecord(
   client: PoolClient,
   data: MemberApplication,
-  emailVerificationToken: string
+  emailVerificationHash: string
 ) {
   const {
     email,
@@ -377,7 +387,7 @@ async function createMemberRecord(
     genderQuestion === "yes",
     gdprConsent,
     mailingList,
-    hashLinkToken(emailVerificationToken),
+    emailVerificationHash,
   ])
   return result.rows[0].member_id
 }
@@ -633,7 +643,7 @@ async function createAdminOnlyInvite(
     adminStatus: AdminLevel
   },
   inviterId: string,
-  emailVerificationToken: string
+  emailVerificationHash: string
 ): Promise<MemberId | null> {
   const queryString = `
    INSERT INTO members (
@@ -666,14 +676,14 @@ async function createAdminOnlyInvite(
     data.lastName,
     data.adminStatus,
     inviterId,
-    hashLinkToken(emailVerificationToken),
+    emailVerificationHash,
   ])
   return result[0] ? result[0].member_id.toString() : null
 }
 
 // email_verify_until is left alone: a trigger owns it and refuses the write.
 // once verified, an expired account_until blocks, which a new hash won't fix
-async function reissueInviteToken(memberId: string, token: string) {
+async function reissueInviteToken(memberId: string, hash: string) {
   const query = `
       UPDATE members
          SET email_verify_hash = $2
@@ -688,7 +698,7 @@ async function reissueInviteToken(memberId: string, token: string) {
     member_id: number
     first_name: string | null
     email: string | null
-  }>(query, [memberId, hashLinkToken(token)])
+  }>(query, [memberId, hash])
   return result[0] ?? null
 }
 
@@ -714,13 +724,17 @@ async function getInviteAccountData(token: string): Promise<{
            , m.last_name
            , m.account_until < current_timestamp AS expired
         FROM members m
-       WHERE m.email_verify_hash = $1
+       WHERE m.member_id = $1
+         AND m.email_verify_hash = $2
          AND m.member_status = 'approved'
          AND m.invited IS NOT NULL
-       LIMIT 1
   `
+  const read = readLinkToken(token)
+  if (!read) {
+    return null
+  }
   const row = await fetchOne(
-    await runQuery<InviteAccountRow>(query, [hashLinkToken(token)])
+    await runQuery<InviteAccountRow>(query, [read.memberId, read.hash])
   )
   return row === null
     ? null
@@ -791,7 +805,7 @@ const deleteExpiredAccount = async function (
 const renewAccountLinkForReminder = async function (
   client: PoolClient,
   memberId: number,
-  accountToken: string
+  accountHash: string
 ): Promise<AccountReminderRecipient | null> {
   const query = `
     WITH renewed AS (
@@ -824,7 +838,7 @@ const renewAccountLinkForReminder = async function (
   return await fetchOne(
     await runQuery<AccountReminderRecipient>(
       query,
-      [memberId, hashLinkToken(accountToken)],
+      [memberId, accountHash],
       client
     )
   )
