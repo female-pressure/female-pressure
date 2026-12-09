@@ -86,19 +86,19 @@ COMMENT ON COLUMN fp_admin.members.member_id IS 'do NOT provide a value at inser
 COMMENT ON COLUMN fp_admin.members.email IS 'unique. only for verified addresses. mandatory for login. only updated by trigger when email_tobe is verified.';
 COMMENT ON COLUMN fp_admin.members.disclose_email IS 'default: members. logic for legacy members: if the address is in the mailinglist then ''members'' else ''private''.';
 COMMENT ON COLUMN fp_admin.members.email_tobe IS 'unique. only for unverified addresses.';
-COMMENT ON COLUMN fp_admin.members.email_verify_hash IS 'verify_token: parameter of verification link sent to the user.';
+COMMENT ON COLUMN fp_admin.members.email_verify_hash IS 'first 4 bytes of sha256 (8 hex characters) of the token in the link';
 COMMENT ON COLUMN fp_admin.members.email_verify_until IS 'until verify_token is valid -> see table max_catalog type email_verify for the deadline';
 COMMENT ON COLUMN fp_admin.members.email_verified IS 'updated by frontend with current timestamp when link with verify_token is clicked. trigger then updates: email -> email_tobe; email_tobe, email_verify_hash, email_verify_until -> null';
 COMMENT ON COLUMN fp_admin.members.old_login IS 'for switch to email as login: when entered instead of email, the email verification process is started. set to null by trigger after email verified.';
 COMMENT ON COLUMN fp_admin.members.pw_hash IS 'extension pgcrypto, algorithm bf -> password length up to 72 char.
 SET: update members set pw_hash = crypt(''new password'', gen_salt(''bf'')) where ...;
 CHECK: select pw_hash = crypt(''entered password'') from members where ...;';
-COMMENT ON COLUMN fp_admin.members.pw_reset_hash IS 'pw_reset_token: parameter of password reset link sent to the user. -> must be updated together with pw_reset_until';
+COMMENT ON COLUMN fp_admin.members.pw_reset_hash IS 'first 4 bytes of sha256 (8 hex characters) of the token in the link';
 COMMENT ON COLUMN fp_admin.members.pw_reset_until IS 'time until pw_reset_token expires -> see table max_catalog type pw_reset for the deadline.
 pw_reset_hash + pw_reset_until need to be set to null by frontend: at normal login (when user remembered password).
 pw_reset_hash + pw_reset_until are set to null by trigger on update of pw_hash.
 pw_reset_hash + pw_reset_until are set to null as part of maintenance job when expired.';
-COMMENT ON COLUMN fp_admin.members.account_hash IS 'must be set when an applicant gets member_status "approved" - to verify the create-account link (/create-account?token=account_hash) sent per email. same logic as for pw_reset and email_verify';
+COMMENT ON COLUMN fp_admin.members.account_hash IS 'first 4 bytes of sha256 (8 hex characters) of the token in the link';
 COMMENT ON COLUMN fp_admin.members.account_until IS 'must be set when an applicant gets member_status "approved" - to verify the create-account link sent per email. same logic as for pw_reset and email_verify
 -> see table max_catalog type create_account for the deadline. when expired, maintenance.sh deletes the member and sends an email';
 COMMENT ON COLUMN fp_admin.members.first_name IS 'mandatory first name';
