@@ -458,9 +458,12 @@ begin
 				'delete row', 
 				'APP/manual', 
 				'update_members trigger', 
-				(select name from names
-					where member_id = OLD.member_id
-					and   name_type = 'display_name'::name_type) as display_name,
+				coalesce(
+					(select name from names
+						where member_id = OLD.member_id
+						and   name_type = 'display_name'::name_type
+					), OLD.display_name_tobe
+				)  as display_name,
 				(select web_link from names
 					where member_id = OLD.member_id
 					and name_type = 'link'::name_type and rank = 1) as web_link,

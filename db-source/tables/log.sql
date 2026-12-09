@@ -29,7 +29,9 @@ CREATE TABLE fp_admin.log (
   workfields text[],
   comment text,
   anonymized boolean DEFAULT false NOT NULL,
-  CONSTRAINT log_pkey PRIMARY KEY (member_id, ts, action)
+  decline_type text,
+  CONSTRAINT log_pkey PRIMARY KEY (member_id, ts, action),
+  CONSTRAINT log_decline_type_check CHECK (((decline_type <> ''::text) AND (decline_type = TRIM(BOTH FROM decline_type))))
 );
 
 COMMENT ON COLUMN fp_admin.log.member_id IS 'the concerned member''s member_id';
@@ -59,5 +61,6 @@ COMMENT ON COLUMN fp_admin.log.subscribe_ml IS 'logged for applicants, on approv
 COMMENT ON COLUMN fp_admin.log.workfields IS 'logged for applicants, on approval. array of workfields - no reference on table fieldsgenres, because log is history, not reflecting changes of workfields';
 COMMENT ON COLUMN fp_admin.log.comment IS 'members.comment field, logged when applicants are approved and on delete from members table';
 COMMENT ON COLUMN fp_admin.log.anonymized IS 'true if the record was anonymized (probably by the maintenance script) - for easy identifying anonymized records. "coalesce(email, email_tobe) not null" is no alternative, because there are members without any email';
+COMMENT ON COLUMN fp_admin.log.decline_type IS 'type of reason why an admin declined an approbant - set by the app, dependent on the admin form. No ENUM created - for more flexibility';
 
 COMMENT ON TABLE fp_admin.log IS 'log of member related actions taken by maintenance.sh + all approved and deleted members (insert via trigger)';
