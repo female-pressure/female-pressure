@@ -84,7 +84,7 @@ call_app() {
 	return $rc
 }
 create_account_expired() {
-	# call the app with the member_id and mail type.
+	# call the app with the member_id; the route create-account-expired decides the kind of mail (expiry notice)
 	# app: checks member_status and account_until, sends the mail and deletes the record
 	# -> log entry of the delete is handled by trigger update_members.
 	# to distinguish from other account deletes: this log entry has no admin_id
@@ -102,8 +102,9 @@ create_account_expired() {
 	# no delete here, delete of each record is done by the app
 }
 create_account_reminder() {
-	# call the app with the member_id and mail type.
-	# app: checks preconditions, updates the account_hash, sends the mail with a new link, inserts into table log
+	# call the app with the member_id; the route create-account-reminder decides the kind of mail (reminder)
+	# app: checks preconditions, updates the account_hash and inserts into table log,
+	#      then sends the mail with the new link; a failed send rolls both back
 	# -> the log entry is necessary to know if this is the first reminder - and for statistical reasons
 	local ids
 	ids="$(psql -Atc "select m.member_id from members m \

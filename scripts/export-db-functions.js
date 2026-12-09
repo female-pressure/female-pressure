@@ -101,7 +101,7 @@ async function exportAll() {
       WHERE n.nspname = 'fp_admin'
         AND p.prokind IN ('f', 'p')
         AND NOT EXISTS (
-          SELECT 1 FROM pg_depend dep
+          SELECT FROM pg_depend dep
           JOIN pg_extension e ON dep.refobjid = e.oid
           WHERE dep.objid = p.oid AND dep.deptype = 'e'
         )
