@@ -495,14 +495,15 @@ $_$;
 --
 
 COMMENT ON FUNCTION fp_admin.check_etoken(etoken character, key_hex character, OUT id integer, OUT hash character) IS 'function to check an etoken (token + member_id, encrypted -> see function get_etoken) and get the id (member_id) and the tokens''s hash value.
+the app creates and checks etokens itself (in node, with LINK_TOKEN_KEY); this function is for manual decryption only.
 returns record: id int - the member_id, hash char(8) - hex string from the first 4 bytes of sha256(token)
-mandatory IN parameter: etoken char(22), key_hex char(32) - the hex string of the 16 byte secret key to encrypt token + member_id
-psql example call with key_hex = the first 16 byte of the APP_SECRET_KEY from the stage environment
+mandatory IN parameter: etoken char(22), key_hex char(32) - the hex string of the 16 byte secret key to encrypt token + member_id (LINK_TOKEN_KEY)
+psql example call with key_hex = LINK_TOKEN_KEY from the stage environment
 ------- paste and execute the psql commands one by one! -------------------------------------------
-\set app_secret `. ~/stage/config/secrets; echo $APP_SECRET_KEY`
+\set link_key `. ~/stage/config/secrets; echo $LINK_TOKEN_KEY`
 \set etoken kvG1Jhh-I6mJeY6DoTkyxQ
-    select id as member_id, hash, :''etoken'' as etoken, substr(:''app_secret'', 1, 32) as key 
-    from check_etoken(:''etoken'', substr(:''app_secret'', 1, 32));';
+    select id as member_id, hash, :''etoken'' as etoken, :''link_key'' as key
+    from check_etoken(:''etoken'', :''link_key'');';
 
 
 --
@@ -602,16 +603,17 @@ $_$;
 -- Name: FUNCTION get_etoken(id integer, key_hex character, OUT etoken character, OUT hash character); Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON FUNCTION fp_admin.get_etoken(id integer, key_hex character, OUT etoken character, OUT hash character) IS 'function to create an etoken (token + member_id, encrypted) - to be sent to the user via email as part of a link and the token''s hash value (the first 3 bytes of the token''s sha256 hash value, as 6 character hex string) - to be stored in the db for later check when the user has clicked on the link.
+COMMENT ON FUNCTION fp_admin.get_etoken(id integer, key_hex character, OUT etoken character, OUT hash character) IS 'function to create an etoken (token + member_id, encrypted) - to be sent to the user via email as part of a link and the token''s hash value (the first 4 bytes of the token''s sha256 hash value, as 8 character hex string) - to be stored in the db for later check when the user has clicked on the link.
+the app creates and checks etokens itself (in node, with LINK_TOKEN_KEY); this function is for manual use only.
 returns record: etoken char(22), hash char(8) - hex string from the first 4 bytes of sha256(token)
-mandatory IN parameter: id int - the member_id, key_hex char(32) - the hex string of the 16 byte secret key to encrypt token + member_id
-psql example call with key_hex = the first 16 byte of the APP_SECRET_KEY from the stage environment
+mandatory IN parameter: id int - the member_id, key_hex char(32) - the hex string of the 16 byte secret key to encrypt token + member_id (LINK_TOKEN_KEY)
+psql example call with key_hex = LINK_TOKEN_KEY from the stage environment
 ------- paste and execute the psql commands one by one! -------------------------------------------
 -- `` -> sh shell, so use . instead of source
-\set app_secret `. ~/stage/config/secrets; echo $APP_SECRET_KEY`
+\set link_key `. ~/stage/config/secrets; echo $LINK_TOKEN_KEY`
 select min(member_id) as id from members where member_id > 1000 \gset
-    select :id as member_id, substr(:''app_secret'', 1, 32) as key, etoken, hash
-    from get_etoken(:id, substr(:''app_secret'', 1, 32));';
+    select :id as member_id, :''link_key'' as key, etoken, hash
+    from get_etoken(:id, :''link_key'');';
 
 
 --
@@ -4094,7 +4096,7 @@ COMMENT ON COLUMN fp_admin.log.anonymized IS 'true if the record was anonymized 
 -- Name: COLUMN log.decline_type; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.log.decline_type IS 'type of reason why an admin declined an approbant - set by the app, dependent on the admin form. No ENUM created - for more flexibility';
+COMMENT ON COLUMN fp_admin.log.decline_type IS 'type of reason why an admin declined an applicant - set by the app, dependent on the admin form. No ENUM created - for more flexibility';
 
 
 --
@@ -4403,7 +4405,7 @@ COMMENT ON COLUMN fp_admin.members.account_hash IS 'first 4 bytes of sha256 (8 h
 --
 
 COMMENT ON COLUMN fp_admin.members.account_until IS 'must be set when an applicant gets member_status "approved" - to verify the create-account link sent per email. same logic as for pw_reset and email_verify
--> see table max_catalog type create_account for the deadline. when expired, maintenance.sh deletes the member and sends an email';
+-> see table max_catalog type create_account for the deadline. when expired, account-links.sh (hourly) deletes the member and sends an email';
 
 
 --
