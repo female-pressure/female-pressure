@@ -594,6 +594,7 @@ dbTests(
             memberStatus: "approved",
             invited: false,
             byAdmin: true,
+            declineType: null,
           })
         })
 
@@ -607,6 +608,25 @@ dbTests(
             memberStatus: "applicant",
             invited: false,
             byAdmin: false,
+            declineType: null,
+          })
+        })
+
+        it("reads the decline type of an applicant declined as a duplicate", async () => {
+          const { memberId, verifyToken } = await createVerifiedApplicant()
+          await memberModel.lockMemberRecord(memberId, await anyAdminId())
+          await memberApplicationModel.declineMemberApplication(
+            memberId,
+            "duplicate"
+          )
+          expect(
+            await authModel.getLinkState(verifyToken, "email_verify_hash")
+          ).toEqual({
+            found: "deleted",
+            memberStatus: "applicant",
+            invited: false,
+            byAdmin: true,
+            declineType: "duplicate",
           })
         })
       })

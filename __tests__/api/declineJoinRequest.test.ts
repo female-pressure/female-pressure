@@ -148,6 +148,15 @@ dbTests("decline a join request", () => {
     return rows.length > 0
   }
 
+  async function declineType(memberId: string): Promise<string | null> {
+    const [row] = await db.runQuery<{ decline_type: string | null }>(
+      `SELECT decline_type FROM log
+        WHERE member_id = $1 AND action = 'delete row'`,
+      [memberId]
+    )
+    return row.decline_type
+  }
+
   it("sends the duplicate decline with the profile link and the year", async () => {
     const { memberId, email } = await lockedApplicant()
     const response = await decline(memberId, {
@@ -162,6 +171,7 @@ dbTests("decline a join request", () => {
     expect(body).toContain(`intro:\n${buildUrl(`p/${existing.slug}`)}`)
     expect(body).toContain(`since ${existing.year}.`)
     expect(await stillApplying(memberId)).toBe(false)
+    expect(await declineType(memberId)).toBe("duplicate")
   })
 
   it("refuses a member who no longer qualifies, and keeps the application", async () => {
@@ -190,6 +200,7 @@ dbTests("decline a join request", () => {
     expect(possibleBody).toContain(
       `search for your profile: ${buildUrl("search")}`
     )
+    expect(await declineType(possible.memberId)).toBe("possible_duplicate")
 
     const standard = await lockedApplicant()
     expect(
@@ -200,5 +211,13 @@ dbTests("decline a join request", () => {
       { body: string },
     ]
     expect(standardBody).toBe("standard text")
+    expect(await declineType(standard.memberId)).toBe("standard")
+
+    const { fetchDeclinedApplications } =
+      await import("@/db/models/declinedApplicationModel")
+    const listed = await fetchDeclinedApplications()
+    expect(
+      listed.find((a) => a.member_id === Number(standard.memberId))
+    ).toMatchObject({ decline_type: "standard", admin_id: Number(adminId) })
   })
 })

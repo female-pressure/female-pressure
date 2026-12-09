@@ -5,6 +5,7 @@ import type {
   PendingAccount,
 } from "@/interfaces/models/memberApplication"
 import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
+import type { DeclineType } from "@/interfaces/models/declinedApplication"
 import type AdminLevel from "@/interfaces/AdminLevel"
 import type DuplicateProfile from "@/interfaces/DuplicateProfile"
 import type AccountReminderRecipient from "@/interfaces/AccountReminderRecipient"
@@ -241,6 +242,48 @@ async function deleteMemberApplication(
     [memberId]
   )
   return result.length > 0 ? result[0] : null
+}
+
+// the trigger logs the delete; the type goes onto that log row in the same
+// transaction, so a decline it can't be recorded for is rolled back
+async function declineMemberApplication(
+  memberId: string,
+  declineType: DeclineType
+): Promise<{ email: string; first_name: string | null } | null> {
+  return await withTransaction(async (client) => {
+    const [applicant] = await runQuery<{
+      email: string
+      first_name: string | null
+    }>(
+      `
+    DELETE FROM members
+          WHERE member_id = $1
+            AND member_status = 'applicant'
+            AND email IS NOT NULL     -- unverified applicants are not shown in the admin form
+      RETURNING email, first_name
+  `,
+      [memberId],
+      client
+    )
+    if (!applicant) {
+      return null
+    }
+    const logged = await runQuery<{ member_id: number }>(
+      `
+    UPDATE log
+       SET decline_type = $2
+     WHERE member_id = $1
+       AND action = 'delete row'
+ RETURNING member_id
+  `,
+      [memberId, declineType],
+      client
+    )
+    if (logged.length === 0) {
+      throw new Error(`no log row for the decline of member ${memberId}`)
+    }
+    return applicant
+  })
 }
 
 // null when the member is gone or no longer listed since the panel loaded
@@ -869,6 +912,7 @@ export {
   applicationErrors,
   createMemberApplication,
   deleteMemberApplication,
+  declineMemberApplication,
   getDuplicateProfile,
   deleteApprovedMember,
   deleteInvitedMember,

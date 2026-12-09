@@ -435,6 +435,77 @@ select check_cast(''https://examle.com?weirdparameter=Hudriwusch'', ''link''); -
 
 
 --
+-- Name: check_etoken(character, character); Type: FUNCTION; Schema: fp_admin; Owner: -
+--
+
+CREATE FUNCTION fp_admin.check_etoken(etoken character, key_hex character, OUT id integer, OUT hash character) RETURNS record
+    LANGUAGE plpgsql
+    AS $_$
+    declare
+        key bytea;
+        raw_bytes bytea;
+    begin
+        -- check IN parameter
+        if etoken !~ '^[A-Za-z0-9_-]+$' then     -- base64url
+            raise exception 'etoken contains invalid characters (not base64url): %', etoken;
+        elsif key_hex !~ '^[A-Fa-f0-9]+$' then      -- hex
+            raise exception 'key_hex contains invalid characters (not hexadecimal): %', key_hex;
+        end if;
+        -- do the work
+        key := '\x' || key_hex;
+        raw_bytes :=    decrypt(
+                            decode(
+                                rpad(
+                                    translate(
+                                        etoken, '-_', '+/'
+                                    ),
+                                    24,
+                                    '='
+                                ),
+                                'base64'
+                            ),
+                            key,
+                            'aes-ecb/pad:none'
+                        );
+        hash := encode(
+                    substr(
+                        sha256(
+                            substr(
+                                raw_bytes, 1, 12
+                            )
+                        ),
+                        1, 4
+                    ),
+                    'hex'
+                );
+        id := ( 'x' ||
+                encode(
+                    substr(
+                        raw_bytes, 13, 4
+                    ),
+                    'hex'
+                )
+            )::bit(32)::int4;
+    end;
+$_$;
+
+
+--
+-- Name: FUNCTION check_etoken(etoken character, key_hex character, OUT id integer, OUT hash character); Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON FUNCTION fp_admin.check_etoken(etoken character, key_hex character, OUT id integer, OUT hash character) IS 'function to check an etoken (token + member_id, encrypted -> see function get_etoken) and get the id (member_id) and the tokens''s hash value.
+returns record: id int - the member_id, hash char(8) - hex string from the first 4 bytes of sha256(token)
+mandatory IN parameter: etoken char(22), key_hex char(32) - the hex string of the 16 byte secret key to encrypt token + member_id
+psql example call with key_hex = the first 16 byte of the APP_SECRET_KEY from the stage environment
+------- paste and execute the psql commands one by one! -------------------------------------------
+\set app_secret `. ~/stage/config/secrets; echo $APP_SECRET_KEY`
+\set etoken kvG1Jhh-I6mJeY6DoTkyxQ
+    select id as member_id, hash, :''etoken'' as etoken, substr(:''app_secret'', 1, 32) as key 
+    from check_etoken(:''etoken'', substr(:''app_secret'', 1, 32));';
+
+
+--
 -- Name: check_ml_requests(); Type: FUNCTION; Schema: fp_admin; Owner: -
 --
 
@@ -487,6 +558,60 @@ end$$;
 --
 
 COMMENT ON FUNCTION fp_admin.get_embed_links(embed_txt text) IS 'returns a table of distinct embedded external href links (ret_link) and the occurrencies of that link in the embed_txt (ret_cnt)';
+
+
+--
+-- Name: get_etoken(integer, character); Type: FUNCTION; Schema: fp_admin; Owner: -
+--
+
+CREATE FUNCTION fp_admin.get_etoken(id integer, key_hex character, OUT etoken character, OUT hash character) RETURNS record
+    LANGUAGE plpgsql
+    AS $_$
+    declare
+        key bytea;
+        token constant bytea := gen_random_bytes(12);
+    begin
+        -- check IN parameter
+        if id < 1 or id > 9000000 then     -- base64url
+            raise exception 'id is probably no member_id (should be between 1 and 9 millions): %', id;
+        elsif key_hex !~ '^[A-Fa-f0-9]+$' then      -- hex
+            raise exception 'key_hex contains invalid characters (not hexadecimal): %', key_hex;
+        end if;
+        -- do the work
+        key := '\x' || key_hex;
+        etoken := rtrim(
+                    translate(
+                        encode(
+                            encrypt(
+                                token || int4send(id),  -- 12 byte token + 4 byte (member_)id
+                                key,                    -- 16 bytes (AES-128)
+                                'aes-ecb/pad:none'      -- Exact 16B block, no extra padding block added
+                            ), 
+                            'base64'
+                        ),
+                        '+/', '-_'      -- for base64url -> replace + with - and / with _
+                    ),
+                    '='                 -- for base64url -> trim the base64 padding with = (to get full 3 byte blocks)
+                );
+        hash := encode(substr(sha256(token), 1, 4), 'hex');
+    end;
+$_$;
+
+
+--
+-- Name: FUNCTION get_etoken(id integer, key_hex character, OUT etoken character, OUT hash character); Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON FUNCTION fp_admin.get_etoken(id integer, key_hex character, OUT etoken character, OUT hash character) IS 'function to create an etoken (token + member_id, encrypted) - to be sent to the user via email as part of a link and the token''s hash value (the first 3 bytes of the token''s sha256 hash value, as 6 character hex string) - to be stored in the db for later check when the user has clicked on the link.
+returns record: etoken char(22), hash char(8) - hex string from the first 4 bytes of sha256(token)
+mandatory IN parameter: id int - the member_id, key_hex char(32) - the hex string of the 16 byte secret key to encrypt token + member_id
+psql example call with key_hex = the first 16 byte of the APP_SECRET_KEY from the stage environment
+------- paste and execute the psql commands one by one! -------------------------------------------
+-- `` -> sh shell, so use . instead of source
+\set app_secret `. ~/stage/config/secrets; echo $APP_SECRET_KEY`
+select min(member_id) as id from members where member_id > 1000 \gset
+    select :id as member_id, substr(:''app_secret'', 1, 32) as key, etoken, hash
+    from get_etoken(:id, substr(:''app_secret'', 1, 32));';
 
 
 --
@@ -1596,9 +1721,12 @@ begin
 				'delete row', 
 				'APP/manual', 
 				'update_members trigger', 
-				(select name from names
-					where member_id = OLD.member_id
-					and   name_type = 'display_name'::name_type) as display_name,
+				coalesce(
+					(select name from names
+						where member_id = OLD.member_id
+						and   name_type = 'display_name'::name_type
+					), OLD.display_name_tobe
+				)  as display_name,
 				(select web_link from names
 					where member_id = OLD.member_id
 					and name_type = 'link'::name_type and rank = 1) as web_link,
@@ -3760,7 +3888,9 @@ CREATE TABLE fp_admin.log (
     subscribe_ml boolean,
     workfields text[],
     comment text,
-    anonymized boolean DEFAULT false NOT NULL
+    anonymized boolean DEFAULT false NOT NULL,
+    decline_type text,
+    CONSTRAINT log_decline_type_check CHECK (((decline_type <> ''::text) AND (decline_type = TRIM(BOTH FROM decline_type))))
 );
 
 
@@ -3958,6 +4088,13 @@ COMMENT ON COLUMN fp_admin.log.comment IS 'members.comment field, logged when ap
 --
 
 COMMENT ON COLUMN fp_admin.log.anonymized IS 'true if the record was anonymized (probably by the maintenance script) - for easy identifying anonymized records. "coalesce(email, email_tobe) not null" is no alternative, because there are members without any email';
+
+
+--
+-- Name: COLUMN log.decline_type; Type: COMMENT; Schema: fp_admin; Owner: -
+--
+
+COMMENT ON COLUMN fp_admin.log.decline_type IS 'type of reason why an admin declined an approbant - set by the app, dependent on the admin form. No ENUM created - for more flexibility';
 
 
 --
@@ -4204,7 +4341,7 @@ COMMENT ON COLUMN fp_admin.members.email_tobe IS 'unique. only for unverified ad
 -- Name: COLUMN members.email_verify_hash; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.email_verify_hash IS 'sha256 (hex) of the token in the verification link sent to the user.';
+COMMENT ON COLUMN fp_admin.members.email_verify_hash IS 'first 4 bytes of sha256 (8 hex characters) of the token in the link';
 
 
 --
@@ -4241,7 +4378,7 @@ CHECK: select pw_hash = crypt(''entered password'') from members where ...;';
 -- Name: COLUMN members.pw_reset_hash; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.pw_reset_hash IS 'sha256 (hex) of the token in the password reset link sent to the user. -> must be updated together with pw_reset_until';
+COMMENT ON COLUMN fp_admin.members.pw_reset_hash IS 'first 4 bytes of sha256 (8 hex characters) of the token in the link';
 
 
 --
@@ -4258,7 +4395,7 @@ pw_reset_hash + pw_reset_until are set to null as part of maintenance job when e
 -- Name: COLUMN members.account_hash; Type: COMMENT; Schema: fp_admin; Owner: -
 --
 
-COMMENT ON COLUMN fp_admin.members.account_hash IS 'sha256 (hex) of the token in the create-account link (/create-account?token=…) sent per email. must be set when an applicant gets member_status "approved". same logic as for pw_reset and email_verify';
+COMMENT ON COLUMN fp_admin.members.account_hash IS 'first 4 bytes of sha256 (8 hex characters) of the token in the link';
 
 
 --

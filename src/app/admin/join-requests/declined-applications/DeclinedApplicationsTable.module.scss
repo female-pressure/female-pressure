@@ -1,0 +1,108 @@
+@use "../../../../styles/variables.module" as v;
+
+.grid.grid {
+  display: grid;
+  grid-template-columns:
+    minmax(135px, 0.85fr) minmax(140px, 0.9fr) minmax(180px, 1.4fr)
+    minmax(50px, 0.4fr) minmax(50px, 0.3fr) minmax(150px, 0.9fr)
+    minmax(135px, 0.85fr);
+}
+
+.tableRow {
+  border-bottom: 2px solid v.$admin-accent;
+  transition:
+    background-color 0.1s ease,
+    color 0.1s ease;
+  cursor: pointer;
+
+  &:hover {
+    background-color: v.$admin-accent;
+  }
+}
+
+.tableRowSelected {
+  background-color: v.$admin-accent;
+}
+
+.wrapperDetailOpen {
+  padding-bottom: 490px;
+}
+
+.detailPanel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 2px);
+  z-index: 20;
+  background: white;
+  border: 1px solid v.$admin-accent;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  max-height: 470px;
+  overflow: auto;
+}
+
+.detailRow {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+
+  .wide {
+    flex: 2;
+    min-width: 0;
+  }
+
+  .narrow {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .half {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.detailLink {
+  align-self: flex-start;
+}
+
+.note {
+  font-size: 14px;
+}
+
+.detailTextArea {
+  width: 100%;
+  box-sizing: border-box;
+  height: 180px;
+  flex: none;
+  border: 1px solid black;
+  padding: 8px;
+  resize: none;
+  font-size: 14px;
+  cursor: default;
+}
+
+.emailCellContent {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.emailText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+}
+
+.copyEmailButton {
+  border: none;
+  background: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
