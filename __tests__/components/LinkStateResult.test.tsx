@@ -38,6 +38,15 @@ describe("linkStateResult for a declined applicant", () => {
     ).toHaveAttribute("href", "/search")
   })
 
+  it("mentions the email after a standard decline", () => {
+    render(declinedApplicant("standard"))
+    expect(
+      screen.getByText(
+        "sorry, this link is no longer valid: your application was not accepted. we've sent you an email explaining why."
+      )
+    ).toBeInTheDocument()
+  })
+
   it("keeps the not accepted text without a decline type", () => {
     render(declinedApplicant(null))
     expect(
