@@ -829,18 +829,39 @@ const getExpiredAccountRecipient = async function (
   )
 }
 
-// a trigger writes the log entry
+// a trigger writes the log entry. an expiry, not an admin's delete: a stale
+// lock's admin_id would otherwise be logged, and the link page reads it as
+// withdrawn
+async function deleteExpired(memberId: number, condition: string) {
+  return await withTransaction(async (client) => {
+    await runQuery(
+      `UPDATE members
+          SET admin_id = NULL
+        WHERE member_id = $1
+          AND admin_id IS NOT NULL
+          AND ${condition}`,
+      [memberId],
+      client
+    )
+    const deleted = await runQuery<{ member_id: number }>(
+      `DELETE FROM members
+             WHERE member_id = $1
+               AND ${condition}
+         RETURNING member_id`,
+      [memberId],
+      client
+    )
+    return deleted.length
+  })
+}
+
 const deleteExpiredAccount = async function (
   memberId: number
 ): Promise<number> {
-  const query = `
-    DELETE FROM members
-          WHERE member_id = $1
-            AND member_status = 'approved'::member_status
-            AND account_until < current_timestamp
-      RETURNING member_id
-  `
-  return (await runQuery<{ member_id: number }>(query, [memberId])).length
+  return await deleteExpired(
+    memberId,
+    "member_status = 'approved'::member_status AND account_until < current_timestamp"
+  )
 }
 
 // the new hash makes the trigger renew account_until; the log entry keeps the
@@ -887,18 +908,14 @@ const renewAccountLinkForReminder = async function (
   )
 }
 
-// as maintenance.sh does at night; a trigger writes the log entry
+// as maintenance.sh does at night
 const deleteExpiredApplicant = async function (
   memberId: number
 ): Promise<number> {
-  const query = `
-    DELETE FROM members
-          WHERE member_id = $1
-            AND member_status = 'applicant'::member_status
-            AND email_verify_until < current_timestamp
-      RETURNING member_id
-  `
-  return (await runQuery<{ member_id: number }>(query, [memberId])).length
+  return await deleteExpired(
+    memberId,
+    "member_status = 'applicant'::member_status AND email_verify_until < current_timestamp"
+  )
 }
 
 export {

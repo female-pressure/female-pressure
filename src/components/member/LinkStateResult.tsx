@@ -90,7 +90,7 @@ function message(
       ? {
           title: "invitation withdrawn",
           error: true,
-          text: "sorry, this invitation was withdrawn. we've sent you an email about it.",
+          text: "sorry, this invitation was withdrawn. we've sent you an email explaining why.",
         }
       : {
           title: "invitation expired",
@@ -118,7 +118,11 @@ function message(
       ? {
           title: "link invalid",
           error: true,
-          text: "sorry, this link is no longer valid: your application was not accepted.",
+          // a standard decline sends a mail; a delete without a type doesn't
+          text:
+            state.declineType === "standard"
+              ? "sorry, this link is no longer valid: your application was not accepted. we've sent you an email explaining why."
+              : "sorry, this link is no longer valid: your application was not accepted.",
         }
       : {
           title: "link expired",
@@ -136,7 +140,7 @@ function message(
       ? {
           title: "approval withdrawn",
           error: true,
-          text: "sorry, this link is no longer valid: your approval was withdrawn. we've sent you an email with the reason.",
+          text: "sorry, this link is no longer valid: your approval was withdrawn. we've sent you an email explaining why.",
         }
       : {
           title: "link expired",

@@ -153,6 +153,25 @@ dbTests("create account expired", () => {
       expect(await applications.deleteExpiredAccount(regular)).toBe(0)
     })
 
+    it("logs an expiry without the admin of a stale lock", async () => {
+      const { memberId } = await approved()
+      const [{ member_id: adminId }] = await db.runQuery<{
+        member_id: number
+      }>(
+        `SELECT member_id FROM members WHERE admin_status = 'superadmin'
+          ORDER BY member_id LIMIT 1`
+      )
+      await memberModel.lockMemberRecord(memberId, String(adminId))
+      await expire(memberId)
+      expect(await applications.deleteExpiredAccount(Number(memberId))).toBe(1)
+      const [row] = await db.runQuery<{ admin_id: number | null }>(
+        `SELECT admin_id FROM log
+          WHERE member_id = $1 AND action = 'delete row'`,
+        [memberId]
+      )
+      expect(row.admin_id).toBeNull()
+    })
+
     it("deletes only that member, and the trigger logs it", async () => {
       const { memberId } = await approved()
       expect(await applications.deleteExpiredAccount(Number(memberId))).toBe(0)
