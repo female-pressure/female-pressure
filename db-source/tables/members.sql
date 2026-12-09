@@ -100,7 +100,7 @@ pw_reset_hash + pw_reset_until are set to null by trigger on update of pw_hash.
 pw_reset_hash + pw_reset_until are set to null as part of maintenance job when expired.';
 COMMENT ON COLUMN fp_admin.members.account_hash IS 'first 4 bytes of sha256 (8 hex characters) of the token in the link';
 COMMENT ON COLUMN fp_admin.members.account_until IS 'must be set when an applicant gets member_status "approved" - to verify the create-account link sent per email. same logic as for pw_reset and email_verify
--> see table max_catalog type create_account for the deadline. when expired, maintenance.sh deletes the member and sends an email';
+-> see table max_catalog type create_account for the deadline. when expired, account-links.sh (hourly) deletes the member and sends an email';
 COMMENT ON COLUMN fp_admin.members.first_name IS 'mandatory first name';
 COMMENT ON COLUMN fp_admin.members.disclose_first_name IS 'who may see the first name? logic for legacy members: if first_name was null then ''members'' (default), else ''private''';
 COMMENT ON COLUMN fp_admin.members.last_name IS 'last name, in the app mandatory, here in the db optional (there are some legacy members with unknown last name)';

@@ -1,14 +1,15 @@
 -- Function: fp_admin.get_etoken(id integer, key_hex character, OUT etoken character, OUT hash character)
--- function to create an etoken (token + member_id, encrypted) - to be sent to the user via email as part of a link and the token's hash value (the first 3 bytes of the token's sha256 hash value, as 6 character hex string) - to be stored in the db for later check when the user has clicked on the link.
+-- function to create an etoken (token + member_id, encrypted) - to be sent to the user via email as part of a link and the token's hash value (the first 4 bytes of the token's sha256 hash value, as 8 character hex string) - to be stored in the db for later check when the user has clicked on the link.
+-- the app creates and checks etokens itself (in node, with LINK_TOKEN_KEY); this function is for manual use only.
 -- returns record: etoken char(22), hash char(8) - hex string from the first 4 bytes of sha256(token)
--- mandatory IN parameter: id int - the member_id, key_hex char(32) - the hex string of the 16 byte secret key to encrypt token + member_id
--- psql example call with key_hex = the first 16 byte of the APP_SECRET_KEY from the stage environment
+-- mandatory IN parameter: id int - the member_id, key_hex char(32) - the hex string of the 16 byte secret key to encrypt token + member_id (LINK_TOKEN_KEY)
+-- psql example call with key_hex = LINK_TOKEN_KEY from the stage environment
 -- ------- paste and execute the psql commands one by one! -------------------------------------------
 -- -- `` -> sh shell, so use . instead of source
--- \set app_secret `. ~/stage/config/secrets; echo $APP_SECRET_KEY`
+-- \set link_key `. ~/stage/config/secrets; echo $LINK_TOKEN_KEY`
 -- select min(member_id) as id from members where member_id > 1000 \gset
---     select :id as member_id, substr(:'app_secret', 1, 32) as key, etoken, hash
---     from get_etoken(:id, substr(:'app_secret', 1, 32));
+--     select :id as member_id, :'link_key' as key, etoken, hash
+--     from get_etoken(:id, :'link_key');
 
 CREATE OR REPLACE FUNCTION fp_admin.get_etoken(id integer, key_hex character, OUT etoken character, OUT hash character)
  RETURNS record
