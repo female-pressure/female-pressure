@@ -3,7 +3,6 @@ import type { Route } from "next"
 
 import classnames from "classnames"
 import Link from "next/link"
-import CopyIcon from "@/components/shared/CopyIcon"
 
 import styles from "../pending-join-requests/JoinRequestsTable.module.scss"
 import pendingAccountStyles from "../pending-accounts/PendingAccountsTable.module.scss"
@@ -29,32 +28,30 @@ export default function DeclinedApplicationDetail({ application }: Props) {
       >
         <div className={styles.detailTopItem}>
           <span className={styles.detailLabel}>web link</span>
-          {webLink ? (
-            <Link
-              href={webLink as Route}
-              className="clickLink"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {webLink}
-            </Link>
-          ) : (
-            <span>-</span>
-          )}
+          <span>
+            {webLink ? (
+              <Link
+                href={webLink as Route}
+                className="clickLink"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {webLink}
+              </Link>
+            ) : (
+              "-"
+            )}
+          </span>
         </div>
         <div className={styles.detailTopItem}>
           <span className={styles.detailLabel}>email</span>
           {application.email ? (
-            <span className={declinedStyles.emailCellContent}>
-              <CopyIcon
-                text={application.email}
-                alt="copy email address"
-                className={declinedStyles.copyEmailButton}
-              />
-              <span className={declinedStyles.emailText}>
-                {application.email}
-              </span>
-            </span>
+            <Link
+              href={`mailto:${application.email}` as Route}
+              className="clickLink"
+            >
+              {application.email}
+            </Link>
           ) : (
             <span>-</span>
           )}
