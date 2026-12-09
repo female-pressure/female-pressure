@@ -24,7 +24,7 @@ import declinedStyles from "./DeclinedApplicationsTable.module.scss"
 import DeclinedApplicationDetail from "./DeclinedApplicationDetail"
 import commentIcon from "../../../../../public/symbols/commentIcon.svg"
 
-type SortKey = "created" | "display_name" | "decline_type" | "ts"
+type SortKey = "created" | "member_id" | "display_name" | "decline_type" | "ts"
 type ColumnKey = SortKey | "full_name" | "special_gender" | "comment"
 
 interface Props {
@@ -33,6 +33,7 @@ interface Props {
 
 const HEADERS: { key: ColumnKey; label: string; sortable?: true }[] = [
   { key: "created", label: "date created", sortable: true },
+  { key: "member_id", label: "id", sortable: true },
   { key: "full_name", label: "name" },
   { key: "display_name", label: "artist name", sortable: true },
   { key: "special_gender", label: "gender" },
@@ -47,8 +48,9 @@ const DECLINE_TYPE_LABELS: Record<DeclineType, string> = {
   possible_duplicate: "possible duplicate",
 }
 
+// no type: deleted without a mail
 const declineTypeLabel = (type: DeclineType | null) =>
-  type ? DECLINE_TYPE_LABELS[type] : "-"
+  type ? DECLINE_TYPE_LABELS[type] : "deleted"
 
 const fullName = ({ first_name, last_name }: DeclinedApplication) =>
   [first_name, last_name].filter(Boolean).join(" ") || "-"
@@ -60,6 +62,8 @@ function getSortValue(
   switch (key) {
     case "created":
       return application.created ? new Date(application.created).getTime() : 0
+    case "member_id":
+      return application.member_id
     case "display_name":
       return application.display_name ?? ""
     case "decline_type":
@@ -218,6 +222,9 @@ const DeclinedApplicationsTable = ({ applications }: Props) => {
                 >
                   <div className={styles.tableCell}>
                     <LocalDateTime date={application.created} />
+                  </div>
+                  <div className={styles.tableCell}>
+                    {application.member_id}
                   </div>
                   <div className={styles.tableCell}>
                     <TableTooltip text={name} truncated>
