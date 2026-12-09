@@ -60,7 +60,7 @@ empty=$(psql -d fp_test -tA -v ON_ERROR_STOP=1 -c "
       JOIN pg_namespace n ON n.oid = c.relnamespace
      WHERE c.relkind IN ('r', 'p')
        AND n.nspname IN ('fp_admin', 'geo')
-       AND query_to_xml(format('SELECT 1 FROM %I.%I LIMIT 1', n.nspname, c.relname),
+       AND query_to_xml(format('SELECT FROM %I.%I LIMIT 1', n.nspname, c.relname),
                         false, true, '')::text = ''
      ORDER BY 1")
 missing=

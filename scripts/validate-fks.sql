@@ -40,7 +40,7 @@ BEGIN
                              AND a.attnum = x.attnum;
 
         EXECUTE format(
-            'SELECT count(*) FROM %s c WHERE %s AND NOT EXISTS (SELECT 1 FROM %s p WHERE (%s) = (%s))',
+            'SELECT count(*) FROM %s c WHERE %s AND NOT EXISTS (SELECT FROM %s p WHERE (%s) = (%s))',
             con.child, not_null_cond, con.parent, parent_cols, child_cols
         ) INTO orphans;
 
