@@ -181,18 +181,20 @@ export default function PendingAccountDetail({
           )}
         >
           <span className={styles.detailLabel}>web link</span>
-          {account.web_link ? (
-            <Link
-              href={account.web_link as Route}
-              className="clickLink"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {account.web_link}
-            </Link>
-          ) : (
-            <span>-</span>
-          )}
+          <span>
+            {account.web_link ? (
+              <Link
+                href={account.web_link as Route}
+                className="clickLink"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {account.web_link}
+              </Link>
+            ) : (
+              "-"
+            )}
+          </span>
         </div>
 
         <div
