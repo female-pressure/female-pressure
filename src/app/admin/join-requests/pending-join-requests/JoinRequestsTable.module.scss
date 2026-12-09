@@ -143,7 +143,8 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   display: block;
 }
 
-.checkboxOverride {
+// doubled: outweighs Form.module.scss whatever the stylesheet order
+.checkboxOverride.checkboxOverride {
   input[type="checkbox"],
   input[type="radio"] {
     border-color: black;
@@ -158,7 +159,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   }
 }
 
-.checkboxMissing {
+.checkboxMissing.checkboxMissing {
   input[type="checkbox"] {
     border-color: v.$error;
   }
@@ -337,7 +338,7 @@ $join-requests-grid: minmax(120px, 0.8fr) minmax(200px, 1.6fr)
   }
 }
 
-.textareaGenderMissing {
+.textareaGenderMissing.textareaGenderMissing {
   border-color: v.$error;
   color: v.$error-text;
 }
