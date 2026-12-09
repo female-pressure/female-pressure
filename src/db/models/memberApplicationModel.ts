@@ -458,7 +458,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
                            CASE
                              WHEN m.display_name_tobe IS NOT NULL
                               AND EXISTS (
-                                    SELECT 1
+                                    SELECT
                                       FROM names nx
                                      WHERE nx.member_id = dm.member_id
                                        AND nx.name_type IN (
@@ -492,7 +492,7 @@ async function fetchJoinRequests(): Promise<JoinRequest[]> {
                            OR (
                              m.display_name_tobe IS NOT NULL
                              AND EXISTS (
-                                   SELECT 1
+                                   SELECT
                                      FROM names nx
                                     WHERE nx.member_id = dm.member_id
                                       AND nx.name_type IN (
@@ -820,7 +820,7 @@ const renewAccountLinkForReminder = async function (
                      FROM max_catalog
                     WHERE table_name = 'members'
                       AND type = 'create_account_reminder')
-            AND NOT EXISTS (SELECT 1
+            AND NOT EXISTS (SELECT
                               FROM log l
                              WHERE l.member_id = m.member_id
                                AND l.reason = 'create_account_reminder')

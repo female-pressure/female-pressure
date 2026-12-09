@@ -142,10 +142,9 @@ dbTests("decline a join request", () => {
   }
 
   async function stillApplying(memberId: string): Promise<boolean> {
-    const rows = await db.runQuery(
-      `SELECT 1 FROM members WHERE member_id = $1`,
-      [memberId]
-    )
+    const rows = await db.runQuery(`SELECT FROM members WHERE member_id = $1`, [
+      memberId,
+    ])
     return rows.length > 0
   }
 

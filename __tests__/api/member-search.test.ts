@@ -116,7 +116,7 @@ dbTests("POST /api/member-search", () => {
       `SELECT m.member_id, m.slug
          FROM members m
         WHERE m.member_status >= 'member'
-          AND NOT EXISTS (SELECT 1 FROM bookmarks b WHERE b.member_id = m.member_id)
+          AND NOT EXISTS (SELECT FROM bookmarks b WHERE b.member_id = m.member_id)
      ORDER BY m.member_id LIMIT 1`,
       []
     )

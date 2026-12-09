@@ -36,7 +36,7 @@ JOIN names display_name
   AND display_name.name_type = 'display_name'
 WHERE m.member_status >= 'member'
   AND EXISTS (
-    SELECT 1
+    SELECT
     FROM names searchable_name
     WHERE searchable_name.member_id = m.member_id
       AND searchable_name.name_type IN ('display_name', 'alias', 'band')
