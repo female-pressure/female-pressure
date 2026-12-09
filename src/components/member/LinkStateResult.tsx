@@ -17,6 +17,23 @@ const applyAgain = (
     apply again
   </Link>
 )
+const memberLinks = (
+  <>
+    please{" "}
+    <Link href="/member/login" className="errorLink">
+      log in
+    </Link>
+    ,{" "}
+    <Link href="/member/forgot-password" className="errorLink">
+      reset your password
+    </Link>
+    , or{" "}
+    <Link href="/search" className="errorLink">
+      search for your profile
+    </Link>
+    .
+  </>
+)
 
 function message(
   state: LinkState,
@@ -82,6 +99,21 @@ function message(
         }
   }
   if (state.memberStatus === "applicant") {
+    if (
+      state.declineType === "duplicate" ||
+      state.declineType === "possible_duplicate"
+    ) {
+      return {
+        title: "link invalid",
+        error: true,
+        text: (
+          <>
+            sorry, this link is no longer valid: you seem to be a member
+            already. {memberLinks}
+          </>
+        ),
+      }
+    }
     return state.byAdmin
       ? {
           title: "link invalid",

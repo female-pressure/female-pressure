@@ -63,6 +63,10 @@ const menuItems: AdminMenuItem[] = [
         name: "incomplete applications",
         action: "/admin/join-requests/incomplete-applications" as Route,
       },
+      {
+        name: "declined applications",
+        action: "/admin/join-requests/declined-applications" as Route,
+      },
     ],
   },
   {

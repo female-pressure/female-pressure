@@ -20,7 +20,7 @@ import deletedProfilesStyles from "./DeletedProfilesTable.module.scss"
 import DeletedProfileDetail from "./DeletedProfileDetail"
 import commentIcon from "../../../../../public/symbols/commentIcon.svg"
 
-type SortKey = "ts" | "display_name" | "member_id"
+type SortKey = "ts" | "display_name" | "member_id" | "who"
 type StaticColumnKey = "greeting_name" | "email_address"
 type HeaderConfig =
   | { key: SortKey; label: string; sortable: true }
@@ -38,6 +38,7 @@ const HEADERS: HeaderConfig[] = [
   { key: "greeting_name", label: "greeting name", sortable: false },
   { key: "email_address", label: "email address", sortable: false },
   { key: "comment", label: "comment", sortable: false, icon: true },
+  { key: "who", label: "who", sortable: true },
 ]
 
 function getSortValue(profile: DeletedProfile, key: SortKey | "comment") {
@@ -50,6 +51,8 @@ function getSortValue(profile: DeletedProfile, key: SortKey | "comment") {
       return profile.member_id
     case "comment":
       return profile.comment ? 0 : 1
+    case "who":
+      return profile.admin_id === null ? "member" : "admin"
     default:
       return ""
   }
@@ -266,6 +269,9 @@ const DeletedProfilesTable = ({ profiles }: Props) => {
                         />
                       </TableTooltip>
                     ) : null}
+                  </div>
+                  <div className={styles.tableCell}>
+                    {profile.admin_id === null ? "member" : "admin"}
                   </div>
                 </div>
                 {isSelected && <DeletedProfileDetail profile={profile} />}

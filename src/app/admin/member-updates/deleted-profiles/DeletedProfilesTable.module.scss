@@ -1,8 +1,8 @@
 @use "../../../../styles/variables.module" as v;
 
-$deleted-profiles-grid: minmax(120px, 0.8fr) minmax(120px, 0.8fr)
+$deleted-profiles-grid: minmax(120px, 0.8fr) minmax(60px, 0.4fr)
   minmax(200px, 1.6fr) minmax(180px, 1.4fr) minmax(220px, 2fr)
-  minmax(80px, 0.5fr);
+  minmax(80px, 0.5fr) minmax(100px, 0.6fr);
 
 .tableHeader.tableHeader {
   grid-template-columns: $deleted-profiles-grid;

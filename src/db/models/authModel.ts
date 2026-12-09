@@ -1,3 +1,4 @@
+import type { DeclineType } from "@/interfaces/models/declinedApplication"
 import type User from "@/interfaces/User"
 import type MemberStatus from "@/interfaces/MemberStatus"
 import { hashLinkToken } from "@/lib/auth"
@@ -382,6 +383,7 @@ type LinkState =
       invited: boolean
       // maintenance deletes without admin_id; admins delete under their lock
       byAdmin: boolean
+      declineType: DeclineType | null
     }
 
 const getLinkState = async function (
@@ -422,10 +424,12 @@ const getLinkState = async function (
     member_status: MemberStatus
     invited: boolean
     by_admin: boolean
+    decline_type: DeclineType | null
   }>(
     `SELECT member_status
           , inviter_id IS NOT NULL AS invited
           , admin_id IS NOT NULL AS by_admin
+          , decline_type
        FROM log
       WHERE member_id = $1
         AND action = 'delete row'
@@ -439,6 +443,7 @@ const getLinkState = async function (
       memberStatus: deleted.member_status,
       invited: deleted.invited,
       byAdmin: deleted.by_admin,
+      declineType: deleted.decline_type,
     }
   }
   return null

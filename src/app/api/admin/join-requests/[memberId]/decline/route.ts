@@ -3,8 +3,9 @@ import { NextRequest, NextResponse } from "next/server"
 import footer from "@/email/footer"
 import { requireAdminSection } from "@/lib/auth-server"
 import { sendMail } from "@/lib/email"
+import type { DeclineType } from "@/interfaces/models/declinedApplication"
 import {
-  deleteMemberApplication,
+  declineMemberApplication,
   getDuplicateProfile,
 } from "@/db/models/memberApplicationModel"
 import {
@@ -52,7 +53,13 @@ export async function POST(req: NextRequest, context: RouteContext) {
         { status: 409 }
       )
     }
-    const applicant = await deleteMemberApplication(memberId)
+    const declineType: DeclineType =
+      "duplicateOf" in payload
+        ? "duplicate"
+        : "intro" in payload
+          ? "possible_duplicate"
+          : "standard"
+    const applicant = await declineMemberApplication(memberId, declineType)
     if (!applicant) {
       return NextResponse.json(
         { error: "join request not found" },

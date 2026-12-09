@@ -67,6 +67,7 @@ const adminPages = [
   "/admin/info-area/member-link-check",
   "/admin/info-area/member-link-repair",
   "/admin/info-area/static-links",
+  "/admin/join-requests/declined-applications",
   "/admin/join-requests/incomplete-applications",
   "/admin/join-requests/pending-accounts",
   "/admin/join-requests/pending-join-requests",
