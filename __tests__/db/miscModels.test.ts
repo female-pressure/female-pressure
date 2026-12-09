@@ -739,6 +739,33 @@ dbTests(
           }
         })
 
+        it("a deleted admin_only no longer counts as invited", async () => {
+          const { memberId, token } = await createInvite()
+          const result = await memberApplicationModel.createAdminOnlyAccount(
+            token,
+            {
+              firstName: "Invited",
+              lastName: "Admin",
+              displayName: `Invited Admin ${uniqueSuffix()}`,
+              nickname: null,
+              locations: [{ geoId: await anyGeoId(), name: "testcity" }],
+              workfields: [await anyWorkfieldName()],
+              website: "",
+              password: "Sup3rSecret!1",
+              gdprConsent: true,
+            }
+          )
+          expect(result.isOk()).toBe(true)
+          await memberModel.deleteMember(memberId)
+          expect(
+            await authModel.getLinkState(token, "email_verify_hash")
+          ).toMatchObject({
+            found: "deleted",
+            memberStatus: "admin_only",
+            invited: false,
+          })
+        })
+
         it("createAdminOnlyAccount advances an invitee to 'admin_only' and rejects a reused/invalid token", async () => {
           const { memberId, token } = await createInvite()
           try {

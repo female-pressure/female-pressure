@@ -406,7 +406,7 @@ const getLinkState = async function (
             END AS link
           , member_status
           , invited IS NOT NULL AS invited
-          , member_status >= 'admin_only'::member_status AS account_created
+          , member_status > 'approved'::member_status AS account_created
        FROM members
       WHERE member_id = $1`,
     [read.memberId, read.hash]
@@ -427,7 +427,9 @@ const getLinkState = async function (
     decline_type: DeclineType | null
   }>(
     `SELECT member_status
-          , inviter_id IS NOT NULL AS invited
+          -- account creation keeps inviter_id: invited only until then
+          , inviter_id IS NOT NULL
+            AND member_status <= 'approved'::member_status AS invited
           , admin_id IS NOT NULL AS by_admin
           , decline_type
        FROM log

@@ -153,7 +153,36 @@ function message(
           ),
         }
   }
-  return null
+  // the account existed: only a self-delete clears admin_id
+  if (!state.byAdmin && state.memberStatus !== "deceased_member") {
+    return {
+      title: "account deleted",
+      error: true,
+      text:
+        state.memberStatus === "member" ? (
+          <>
+            sorry, this link is no longer valid: you deleted your account.
+            we&apos;d love to welcome you back, so feel free to {applyAgain}.
+          </>
+        ) : (
+          "sorry, this link is no longer valid: you deleted your account."
+        ),
+    }
+  }
+  return {
+    title: "account deleted",
+    error: true,
+    text: (
+      <>
+        sorry, this link is no longer valid: your account has been deleted. if
+        you&apos;d like to know more, please write to{" "}
+        <a href="mailto:info@femalepressure.net" className="errorLink">
+          info@femalepressure.net
+        </a>
+        .
+      </>
+    ),
+  }
 }
 
 // what happened to a link that no longer matches; null when nothing specific
