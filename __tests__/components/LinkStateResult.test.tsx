@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it, jest } from "@jest/globals"
 import { render, screen } from "@testing-library/react"
 import { linkStateResult } from "@/components/member/LinkStateResult"
 import type { DeclineType } from "@/interfaces/models/declinedApplication"
+import type MemberStatus from "@/interfaces/MemberStatus"
 
 const declinedApplicant = (declineType: DeclineType | null) =>
   linkStateResult(
@@ -54,5 +55,52 @@ describe("linkStateResult for a declined applicant", () => {
         "sorry, this link is no longer valid: your application was not accepted."
       )
     ).toBeInTheDocument()
+  })
+})
+
+describe("linkStateResult for a deleted account", () => {
+  beforeAll(() => {
+    window.scrollTo = jest.fn()
+  })
+
+  const deletedAccount = (memberStatus: MemberStatus, byAdmin: boolean) =>
+    linkStateResult(
+      {
+        found: "deleted",
+        memberStatus,
+        invited: false,
+        byAdmin,
+        declineType: null,
+      },
+      "reset"
+    )
+
+  it("invites a member who deleted her account to apply again", () => {
+    render(deletedAccount("member", false))
+    expect(screen.getByText(/you deleted your account/)).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "apply again" })).toHaveAttribute(
+      "href",
+      "/join"
+    )
+  })
+
+  it("doesn't invite an admin_only to apply", () => {
+    render(deletedAccount("admin_only", false))
+    expect(
+      screen.getByText(
+        "sorry, this link is no longer valid: you deleted your account."
+      )
+    ).toBeInTheDocument()
+    expect(screen.queryByRole("link")).toBeNull()
+  })
+
+  it("points to info@ after an admin's delete", () => {
+    render(deletedAccount("member", true))
+    expect(
+      screen.getByText(/your account has been deleted/)
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole("link", { name: "info@femalepressure.net" })
+    ).toHaveAttribute("href", "mailto:info@femalepressure.net")
   })
 })
