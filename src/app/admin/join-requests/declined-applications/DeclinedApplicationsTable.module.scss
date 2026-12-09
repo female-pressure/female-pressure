@@ -3,8 +3,9 @@
 .grid.grid {
   display: grid;
   grid-template-columns:
-    minmax(135px, 0.85fr) minmax(140px, 0.9fr) minmax(180px, 1.4fr)
-    minmax(50px, 0.4fr) minmax(50px, 0.3fr) minmax(150px, 0.9fr)
+    minmax(135px, 0.75fr) minmax(60px, 0.4fr) minmax(140px, 1fr)
+    minmax(180px, 1.4fr)
+    minmax(50px, 0.4fr) minmax(50px, 0.45fr) minmax(150px, 0.75fr)
     minmax(135px, 0.85fr);
 }
 
@@ -39,50 +40,25 @@
   padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
   min-height: 0;
   max-height: 470px;
   overflow: auto;
 }
 
-.detailRow {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
-
-  .wide {
-    flex: 2;
-    min-width: 0;
-  }
-
-  .narrow {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .half {
-    flex: 1;
-    min-width: 0;
-  }
+// fills column by column: web link, email; work fields, declined by
+.detailTopGrid {
+  grid-auto-flow: column;
 }
 
-.detailLink {
-  align-self: flex-start;
-}
-
-.note {
-  font-size: 14px;
-}
-
-.detailTextArea {
-  width: 100%;
+// as the comment field in pending accounts, without the counter
+.commentTextArea {
   box-sizing: border-box;
-  height: 180px;
-  flex: none;
+  width: 100%;
   border: 1px solid black;
   padding: 8px;
-  resize: none;
   font-size: 14px;
+  font-family: inherit;
+  resize: none;
   cursor: default;
 }
 

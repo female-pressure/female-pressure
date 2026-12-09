@@ -6,10 +6,8 @@ import Link from "next/link"
 import CopyIcon from "@/components/shared/CopyIcon"
 
 import styles from "../pending-join-requests/JoinRequestsTable.module.scss"
+import pendingAccountStyles from "../pending-accounts/PendingAccountsTable.module.scss"
 import declinedStyles from "./DeclinedApplicationsTable.module.scss"
-
-// decline types are recorded from this deploy on
-const DECLINE_TYPES_SINCE = new Date("2026-12-09T00:00:00+01:00")
 
 interface Props {
   application: DeclinedApplication
@@ -22,8 +20,29 @@ export default function DeclinedApplicationDetail({ application }: Props) {
 
   return (
     <div className={declinedStyles.detailPanel}>
-      <div className={declinedStyles.detailRow}>
-        <div className={classnames(styles.detailField, declinedStyles.wide)}>
+      <div
+        className={classnames(
+          styles.detailTopGrid,
+          pendingAccountStyles.detailTopGrid,
+          declinedStyles.detailTopGrid
+        )}
+      >
+        <div className={styles.detailTopItem}>
+          <span className={styles.detailLabel}>web link</span>
+          {webLink ? (
+            <Link
+              href={webLink as Route}
+              className="clickLink"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {webLink}
+            </Link>
+          ) : (
+            <span>-</span>
+          )}
+        </div>
+        <div className={styles.detailTopItem}>
           <span className={styles.detailLabel}>email</span>
           {application.email ? (
             <span className={declinedStyles.emailCellContent}>
@@ -40,29 +59,7 @@ export default function DeclinedApplicationDetail({ application }: Props) {
             <span>-</span>
           )}
         </div>
-        <div className={classnames(styles.detailField, declinedStyles.wide)}>
-          <span className={styles.detailLabel}>web link</span>
-          {webLink ? (
-            <Link
-              href={webLink as Route}
-              className={classnames("clickLink", declinedStyles.detailLink)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {webLink}
-            </Link>
-          ) : (
-            <span>-</span>
-          )}
-        </div>
-        <div className={classnames(styles.detailField, declinedStyles.narrow)}>
-          <span className={styles.detailLabel}>member id</span>
-          <span>{application.member_id}</span>
-        </div>
-      </div>
-
-      <div className={declinedStyles.detailRow}>
-        <div className={classnames(styles.detailField, declinedStyles.wide)}>
+        <div className={styles.detailTopItem}>
           <span className={styles.detailLabel}>work fields</span>
           <div className={styles.detailWorkfields}>
             {application.workfields?.length
@@ -75,34 +72,39 @@ export default function DeclinedApplicationDetail({ application }: Props) {
               : "-"}
           </div>
         </div>
-        <div className={classnames(styles.detailField, declinedStyles.wide)}>
-          <span className={styles.detailLabel}>declined by</span>
+        <div className={styles.detailTopItem}>
+          <span className={styles.detailLabel}>
+            {application.decline_type ? "declined by" : "deleted by"}
+          </span>
           <span>{declinedBy}</span>
-          {application.decline_type === null &&
-            new Date(application.ts) < DECLINE_TYPES_SINCE && (
-              <span className={declinedStyles.note}>
-                declined or deleted before decline types were recorded
-              </span>
-            )}
         </div>
-        <div
-          className={classnames(styles.detailField, declinedStyles.narrow)}
-        />
+        <div className={styles.detailTopCellComment}>
+          <span className={styles.detailLabel}>comment</span>
+          <textarea
+            className={classnames(
+              declinedStyles.commentTextArea,
+              styles.detailTopCommentInput
+            )}
+            rows={4}
+            readOnly
+            defaultValue={application.comment ?? ""}
+          />
+        </div>
       </div>
 
       <div className={styles.detailDivider} />
 
-      <div className={declinedStyles.detailRow}>
-        <div className={classnames(styles.detailField, declinedStyles.half)}>
+      <div className={pendingAccountStyles.detailTextGrid}>
+        <div className={styles.detailField}>
           <span className={styles.detailLabel}>join motive</span>
           <textarea
-            className={declinedStyles.detailTextArea}
+            className={pendingAccountStyles.detailTextArea}
             rows={3}
             readOnly
             defaultValue={application.join_motive ?? ""}
           />
         </div>
-        <div className={classnames(styles.detailField, declinedStyles.half)}>
+        <div className={styles.detailField}>
           <span
             className={classnames(
               styles.detailLabel,
@@ -113,7 +115,7 @@ export default function DeclinedApplicationDetail({ application }: Props) {
           </span>
           <textarea
             className={classnames(
-              declinedStyles.detailTextArea,
+              pendingAccountStyles.detailTextArea,
               !application.special_gender && styles.textareaGenderMissing
             )}
             rows={3}
