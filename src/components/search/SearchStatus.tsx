@@ -11,7 +11,8 @@ import styles from "./search.module.scss"
 import Image from "next/image"
 
 interface Props {
-  total: number
+  total?: number
+  searchFailed: boolean
   term: string
   setTerm: (term: string) => void
   availableLocations: { continents: Continent[] }
@@ -33,6 +34,7 @@ interface Props {
 const SearchStatus = ({
   filters,
   total,
+  searchFailed,
   term,
   selectedContinents,
   selectedCountries,
@@ -52,7 +54,9 @@ const SearchStatus = ({
   <div className={styles.searchStatus}>
     <div className={styles.topRow}>
       <div className={styles.totalResults}>
-        {total} result{total == 1 ? "" : "s"} for
+        {total !== undefined
+          ? `${total} ${Number(total) === 1 ? "result" : "results"} for`
+          : !searchFailed && "searching..."}
       </div>
       <button className={styles.clearButton} onClick={clearAllFilters}>
         clear all filters

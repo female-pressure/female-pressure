@@ -70,7 +70,9 @@ const MemberSearch = (props: Props) => {
   const [currentPage, setCurrentPage] = useState(0)
   const [sortOrder, setSortOrder] = useState<SortOrder>()
   const [term, setTerm] = useState<string>("")
-  const [total, setTotal] = useState<number>(0)
+  // undefined until the first answer
+  const [total, setTotal] = useState<number>()
+  const [searchFailed, setSearchFailed] = useState(false)
   const [searchResults, setSearchResults] = useState<Map<string, Member>>(
     new Map()
   )
@@ -79,9 +81,10 @@ const MemberSearch = (props: Props) => {
 
   const isLoggedIn = status === "authenticated"
   const pages = useMemo(
-    () => (pageSize === "all" ? 0 : Math.ceil(total / pageSize)),
+    () => (pageSize === "all" ? 0 : Math.ceil((total ?? 0) / pageSize)),
     [pageSize, total]
   )
+  const shownTotal = searchFailed ? undefined : total
   const filters = [
     ...selectedContinents,
     ...selectedCountries,
@@ -156,7 +159,7 @@ const MemberSearch = (props: Props) => {
     } else {
       previousController.current?.abort()
       setSearchResults(new Map())
-      setTotal(0)
+      setTotal(undefined)
     }
     const params = encodeSearchParameters(
       {
@@ -213,6 +216,7 @@ const MemberSearch = (props: Props) => {
     const controller = new AbortController()
     const signal = controller.signal
     previousController.current = controller
+    setSearchFailed(false)
     let response
     try {
       response = await fetch(url, {
@@ -237,6 +241,7 @@ const MemberSearch = (props: Props) => {
       if (e instanceof Error && e.name === "AbortError") {
         return
       }
+      setSearchFailed(true)
       setSearchError(searchUnavailableError)
       return
     }
@@ -245,6 +250,7 @@ const MemberSearch = (props: Props) => {
     // with something that is not json
     if (!response.ok) {
       const body = await response.json().catch(() => ({}))
+      setSearchFailed(true)
       setSearchError(body.error ?? searchUnavailableError)
       return
     }
@@ -258,6 +264,7 @@ const MemberSearch = (props: Props) => {
       if (e instanceof Error && e.name === "AbortError") {
         return
       }
+      setSearchFailed(true)
       setSearchError(searchUnavailableError)
       return
     }
@@ -357,7 +364,7 @@ const MemberSearch = (props: Props) => {
           setSelectedCities={handleFilterChange(setSelectedCities)}
           setSelectedCountries={handleFilterChange(setSelectedCountries)}
           setSelectedContinents={handleFilterChange(setSelectedContinents)}
-          resultCount={total}
+          resultCount={shownTotal}
           presentation="sheet"
         />
         <FilterTree
@@ -370,7 +377,7 @@ const MemberSearch = (props: Props) => {
           selectedChildren={selectedWorkFields}
           setSelectedParents={() => {}}
           setSelectedChildren={handleFilterChange(setSelectedWorkFields)}
-          resultCount={total}
+          resultCount={shownTotal}
           presentation="sheet"
           mode="filter"
         />
@@ -387,7 +394,7 @@ const MemberSearch = (props: Props) => {
           selectedChildren={selectedGenres}
           setSelectedParents={setGenreCategory}
           setSelectedChildren={handleFilterChange(setSelectedGenres)}
-          resultCount={total}
+          resultCount={shownTotal}
           presentation="sheet"
           mode="filter"
         />
@@ -395,7 +402,8 @@ const MemberSearch = (props: Props) => {
       {activeSearch ? (
         <SearchStatus
           filters={filters}
-          total={total}
+          total={shownTotal}
+          searchFailed={searchFailed}
           term={term}
           selectedContinents={selectedContinents}
           selectedCountries={selectedCountries}
