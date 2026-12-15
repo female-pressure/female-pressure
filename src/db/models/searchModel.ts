@@ -420,13 +420,13 @@ const bookmarkSelect = `
          , bm.bookmark_id IS NOT NULL AS bookmarked
 `
 
+// no join to fieldsgenres_v here: the planner misjudges its path condition and
+// small filters get slow. names are unique across work fields and genres
 const genreFilterJoin = (dollar: number) => `
       JOIN (
         SELECT DISTINCT fc.member_id
-        FROM fieldsgenres_conn fc 
-        JOIN fieldsgenres_v fg ON fg.name = fc.name
-             AND fg.path[1] = 'music genre'
-             AND fc.name = ANY($${dollar})
+        FROM fieldsgenres_conn fc
+        WHERE fc.name = ANY($${dollar})
       ) gg ON gg.member_id = m.member_id
 `
 
@@ -448,9 +448,7 @@ const workfieldFilterJoin = (dollar: number) => `
       JOIN (
         SELECT DISTINCT fc.member_id
         FROM fieldsgenres_conn fc
-        JOIN fieldsgenres_v fg ON fg.name = fc.name
-             AND fg.path[1] = 'work field'
-             AND fc.name = ANY($${dollar})
+        WHERE fc.name = ANY($${dollar})
       ) fg ON fg.member_id = m.member_id
 `
 

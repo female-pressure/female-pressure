@@ -26,7 +26,7 @@ interface Props {
   selectedChildren: string[]
   setSelectedParents: (selected: string[]) => void
   setSelectedChildren: (selected: string[]) => void
-  resultCount: number
+  resultCount?: number
   presentation?: "panel" | "sheet"
   mode?: "filter" | "picker"
   selectedCount?: number
@@ -351,7 +351,7 @@ const FilterTree = (props: Props) => {
         >
           {isPicker
             ? `save ${props.title}s`
-            : `show ${props.resultCount} ${Number(props.resultCount) === 1 ? "result" : "results"}`}
+            : `show ${props.resultCount ?? ""} ${Number(props.resultCount) === 1 ? "result" : "results"}`}
         </button>
       </div>
     </div>

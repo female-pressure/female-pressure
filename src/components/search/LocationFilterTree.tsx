@@ -26,7 +26,7 @@ interface Props {
   setSelectedContinents: (selected: string[]) => void
   setSelectedCountries: (selected: string[]) => void
   setSelectedCities: (selected: string[]) => void
-  resultCount: number
+  resultCount?: number
   presentation?: "panel" | "sheet"
 }
 
