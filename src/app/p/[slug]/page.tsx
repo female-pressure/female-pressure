@@ -9,7 +9,11 @@ import { cache } from "react"
 import { auth } from "@/lib/auth-server"
 import { getBaseUrl } from "@/lib/app"
 import ProfileData from "@/components/p/ProfileData"
-import { getMemberProfileData } from "@/db/models/memberModel"
+import ProfileAdminInfo from "@/components/p/ProfileAdminInfo"
+import {
+  fetchAdminMemberById,
+  getMemberProfileData,
+} from "@/db/models/memberModel"
 import ScrollToTopOnMount from "@/components/shared/ScrollToTopOnMount"
 import { ADMIN_SECTION_MIN_LEVEL, hasAdminLevel } from "@/lib/adminAccess"
 
@@ -83,12 +87,16 @@ const ProfilePage = async ({ params }: Props) => {
   )
     ? (`/admin/admin-members?member=${member.member_id}` as Route)
     : undefined
+  const adminMember = hasAdminLevel(session?.user?.role, "approval")
+    ? await fetchAdminMemberById(member.member_id.toString())
+    : null
 
   return (
     <>
       <ScrollToTopOnMount />
       <div className="contentWidth">
         <ProfileData member={member} settingsHref={settingsHref} />
+        {adminMember && <ProfileAdminInfo member={adminMember} />}
       </div>
     </>
   )
