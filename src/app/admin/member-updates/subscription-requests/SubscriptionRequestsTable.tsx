@@ -5,6 +5,7 @@ import type { MailingListRequest } from "@/interfaces/models/mailingListRequest"
 import classnames from "classnames"
 import Link from "next/link"
 import type { Route } from "next"
+import { useRouter } from "next/navigation"
 import React, { useEffect, useState } from "react"
 import PageSizeControl from "@/components/admin/PageSizeControl"
 import AdminSortIcon from "@/components/vectors/AdminSortIcon"
@@ -50,6 +51,7 @@ function getSortValue(request: MailingListRequest, key: SortKey) {
 }
 
 const SubscriptionRequestsTable = ({ requests }: Props) => {
+  const router = useRouter()
   const [tableRequests, setTableRequests] = useState(requests)
   const [requestToComplete, setRequestToComplete] =
     useState<MailingListRequest | null>(null)
@@ -108,6 +110,7 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
         )
       )
       setRequestToComplete(null)
+      router.refresh()
     } finally {
       setIsCompletingRequest(false)
     }
@@ -129,10 +132,12 @@ const SubscriptionRequestsTable = ({ requests }: Props) => {
   return (
     <div className={styles.wrapper}>
       <div className={styles.controlsRow}>
-        {requests.length > 0 && (
+        {tableRequests.length > 0 && (
           <span className={styles.countLabel}>
-            {requests.length}{" "}
-            {requests.length === 1 ? "new subscription" : "new subscriptions"}
+            {tableRequests.length}{" "}
+            {tableRequests.length === 1
+              ? "new subscription"
+              : "new subscriptions"}
           </span>
         )}
         <PageSizeControl
