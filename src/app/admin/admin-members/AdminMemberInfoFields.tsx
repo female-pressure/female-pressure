@@ -1,11 +1,27 @@
+"use client"
+
 import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
 import classnames from "classnames"
 
 import formStyles from "@/components/form/Form.module.scss"
 import styles from "./AdminMemberInfoFields.module.scss"
 
+// only what is shown: the profile page sends these to the browser
+type AdminMemberInfo = Pick<
+  AdminMemberDetail,
+  | "created"
+  | "approved"
+  | "memberSince"
+  | "lastUpdated"
+  | "invited"
+  | "memberStatus"
+  | "specialGender"
+  | "genderExplain"
+  | "joinMotive"
+>
+
 interface Props {
-  member: AdminMemberDetail
+  member: AdminMemberInfo
 }
 
 const AdminMemberInfoFields = ({ member }: Props) => {
