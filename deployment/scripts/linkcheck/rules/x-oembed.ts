@@ -3,14 +3,16 @@ import { byStatus } from "../judge.ts"
 
 const rule: Rule = {
   medium: "x",
-  checker: "website",
+  checker: "api",
   order: 1,
   links: "x and twitter accounts",
-  checks: "200 ok, 404 or 400 broken",
+  checks: "asks x's oEmbed service: 200 ok, 404 or 400 broken",
   applies: /^https?:\/\/(www\.)?(x|twitter)\.com\/\w+\/?$/,
   mayConclude: "both",
-  request: (link) => ({ url: link }),
-  // rule H17: x answers 404 for an account that does not exist
+  // the profile page answers 200 for any name [2026-12-22]
+  request: (link) => ({
+    url: "https://publish.x.com/oembed?url=" + encodeURIComponent(link),
+  }),
   judge: (answer) => byStatus(answer.status),
   testLinks: {
     alive: "https://x.com/annexsounds",
