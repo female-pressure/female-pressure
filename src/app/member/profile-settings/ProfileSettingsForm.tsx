@@ -22,6 +22,7 @@ import {
   nameMaxLength,
 } from "@/lib/validation/schemas"
 import { useScrollToField } from "@/hooks/useScrollToField"
+import { useLockRecheck } from "@/hooks/useLockRecheck"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import { useRouter } from "next/navigation"
 import { fieldsWithDuplicates } from "@/lib/validation/duplicates"
@@ -82,6 +83,7 @@ const ProfileSettingsForm = ({
       router.refresh()
     }
   })
+  useLockRecheck(isLocked, true)
 
   const {
     formData,

@@ -5,6 +5,7 @@ import type { Member } from "@/interfaces/Member"
 import React from "react"
 import classnames from "classnames"
 import { useRouter, useSearchParams } from "next/navigation"
+import { useLockRecheck } from "@/hooks/useLockRecheck"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 
 import FlashMessage from "@/components/shared/FlashMessage"
@@ -66,6 +67,8 @@ const AccountSettingsForm = ({
       router.refresh()
     }
   })
+  // no repeat: unlocking resets the other forms, which may hold input
+  useLockRecheck(isLocked)
 
   return (
     <>
