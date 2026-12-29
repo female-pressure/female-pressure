@@ -62,7 +62,7 @@ services:
   db:
     restart: always
     user: postgres
-    image: postgres:15.19
+    image: postgres:15.20
     command: ["postgres", "-c", "timezone=Europe/Berlin"]
     secrets:
       - db-password

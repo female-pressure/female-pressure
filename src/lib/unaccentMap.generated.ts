@@ -6,7 +6,7 @@
 // accented letters; the letters Unicode treats as indivisible are only in the
 // postgres unaccent dictionary, and this file is that set, read out of it.
 //
-// Source: PostgreSQL 15.19 (Debian 15.19-1.pgdg13+2)
+// Source: PostgreSQL 15.20 (Debian 15.20-1.pgdg13+1)
 // Entries: 309
 
 // one pair per line: the character, a space, what it folds to
