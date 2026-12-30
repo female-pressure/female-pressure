@@ -8,7 +8,7 @@ This project uses a custom `./dev` script for development tasks:
 
 - `./dev` - Start the Next.js development server with Turbopack (equivalent to `yarn dev`)
 - `./dev setup` - Initial setup of dev containers and dependencies (creates .envrc, builds containers, installs dependencies)
-- `./dev check` - Run format check, linting, typecheck, and tests; with server access also `./dev schema check`
+- `./dev check` - Run format check, linting, typecheck, tests, and knip; with server access also `./dev schema check`
 - `./dev knip` - Find unused files, dependencies, and exports (knip)
 - `./dev test [module]` - Run tests (optionally for a specific module)
 - `./dev build` - Build the application for production with Turbopack
