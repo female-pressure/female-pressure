@@ -5,7 +5,7 @@
 # -> to be set when run as cron job. if set, on error an email is sent to error@femalepressure.net
 #----------------------------------------------------------------------------------------------------
 # TASKS OF THIS MAINTENANCE JOB
-# all tasks, except db_maintenance, are member related and write their action(s) to table log
+# all tasks, except db_maintenance and pg_version, are member related and write their action(s) to table log
 # -> on delete the trigger update_members is supposed to write to the table log
 # -> ON ERROR THE SCRIPT EXITS IMMEDIATELY (err_cleanup is executed)
 #----------------------------------------------------------------------------------------------------
@@ -32,6 +32,9 @@
 # db_maintenance
 #	-> vacuum analyze
 #	-> generate html docs (for db docu)
+# pg_version
+#	-> if postgres was updated: add a row to the version table in the docs (server_structure.html)
+#		and send a notification mail to error@femalepressure.net
 #----------------------------------------------------------------------------------------------------
 # create_account_expired and create_account_reminder: see account-links.sh (hourly)
 #---------------------------------------------------------------------------------------------------- 
@@ -184,6 +187,34 @@ db_maintenance() {
 		\echo 'step GENERATE HTML DOCS successfully'
 	HERE
 }
+pg_version() {
+	# after a postgres update, add a row to the version table in the docs and send a mail
+	local page=/usr/home/femaly/public_html/docs/server_structure.html
+	local marker='<!-- postgres versions: maintenance.sh adds new rows below this line -->'
+	local addr=error@femalepressure.net
+	local result version since previous change url row html
+	printf '%s\n# pg_version\n%s\n' "$str" "$str"
+	# an update restarts postgres, so the start time is the date of the update
+	result="$(psql -XAt -c "select split_part(current_setting('server_version'), ' ', 1), pg_postmaster_start_time()::date")" || return
+	IFS='|' read -r version since <<< "$result"
+	if grep -qF "<td>$version</td>" "$page"
+	then echo "postgres $version, no update"; return 0
+	fi
+	grep -qF "$marker" "$page" || { echo "marker for the version table not found in $page"; return 1; }
+	# the row below the marker is the newest so far
+	previous="$(grep -A1 -F "$marker" "$page" | grep -oP '<td>\K[0-9.]+(?=</td>)')"
+	change="updated from ${previous:-?} to $version"
+	url="https://www.postgresql.org/docs/release/$version/"
+	row="				<tr><td>$version</td><td>$since</td><td><a href=\"$url\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"$url\">postgresql.org/docs/release/$version</a></td></tr>"
+	html="$(awk -v marker="$marker" -v row="$row" '{ print } index($0, marker) { print row }' "$page")" || return
+	# overwrite, don't replace: keeps the file's permissions
+	printf '%s\n' "$html" > "$page" || return
+	echo "postgres $change, row added to $page"
+	printf '%s\n' "postgres on the server was $change on $since" "$url" "" \
+		"to do: raise the version for local development and the github checks" \
+		"(.devcontainer/docker-compose.yml, .github/workflows/check.yml)" \
+		| mail -r "$addr" -s "postgres $change" -- "$addr"
+}
 # set error and exit trap to err_cleanup -> pass $1 in single quotes to be evaluated when called!
 trap 'err_cleanup $1' ERR EXIT
 # set the global variable trap_was_run - to handle the 2nd call (EXIT) after ERR
@@ -217,3 +248,4 @@ pw_reset_expired
 email_verify_expired
 anonymize
 db_maintenance
+pg_version
