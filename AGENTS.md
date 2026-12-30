@@ -67,6 +67,8 @@ Four consequences of this Next version that older training data gets wrong:
 - **Typed routes are on.** A mistyped `href` is a type error, not a 404. Run `./dev check` after adding or renaming a route, since it regenerates the route types.
 - **`authInterrupts` is on**, which is what makes `forbidden()` / `unauthorized()` and `src/app/forbidden.tsx` work.
 
+For anything else about Next, read the docs of the installed version in `node_modules/next/dist/docs/` first.
+
 #### Database Integration
 
 - **Connection**: PostgreSQL connection pool via environment variables (PGHOST, PGUSER, PGDATABASE, PGOPTIONS); password via `.pgpass` and Docker secrets

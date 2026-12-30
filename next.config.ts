@@ -22,8 +22,10 @@ const nextConfig = async (
     typedRoutes: true,
     cacheComponents: true, // Enable Cache Components mode
     partialPrefetching: true, // 16.3 Instant Navigations: prefetch loading shells to fix the click-blocking (#86182)
+    agentRules: false, // next dev writes no blocks into AGENTS.md
     experimental: {
       authInterrupts: true,
+      agentUpgrade: false, // same
     },
 
     async headers() {
