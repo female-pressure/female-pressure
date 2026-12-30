@@ -1,11 +1,14 @@
 import { useState } from "react"
 
+import type UnsentMail from "@/interfaces/UnsentMail"
+
 type FlashVariant = "success" | "error" | "warning" | "notice" | "deleted"
 
 export type FlashState = {
   message: string
   variant: FlashVariant
   duration?: number
+  mail?: UnsentMail // its address in the message becomes a mailto link
 } | null
 
 /**
@@ -24,6 +27,14 @@ export function useFlash() {
     // duration 0 keeps it until it is dismissed
     showWarning: (message: string, duration?: number) =>
       setFlash({ message, variant: "warning", duration }),
+    // done: what went through although its mail did not
+    showUnsentMail: (done: string, mail: UnsentMail) =>
+      setFlash({
+        message: `${done}, but the email could not be sent. please write to ${mail.to} yourself`,
+        variant: "warning",
+        duration: 0,
+        mail,
+      }),
     showNotice: (message: string) => setFlash({ message, variant: "notice" }),
     deleteSuccess: (message: string) =>
       setFlash({ message, variant: "deleted" }),

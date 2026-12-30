@@ -7,7 +7,7 @@ import type { PossibleMember } from "@/db/models/authModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { buildUrl } from "@/lib/app"
 import { createLinkToken } from "@/lib/linkToken"
-import { sendMail } from "@/lib/email"
+import { trySendMail } from "@/lib/trySendMail"
 import { cleanUpExpired, expiredLink } from "@/lib/expiredLinks"
 import type { ExpiredLink } from "@/lib/expiredLinks"
 import { isRateLimited } from "@/lib/rateLimit"
@@ -49,11 +49,17 @@ export async function POST(req: NextRequest) {
 
     // mail first, as the nightly job does: a failed send leaves the row for it
     const expired = expiredLink(member, data.email)
+    const unsentMail = await trySendMail(
+      data.email,
+      expired
+        ? await expiredMail(member, expired)
+        : await reminderMail(member, data.email)
+    )
+    if (unsentMail) {
+      return NextResponse.json({ errors: ["email-not-sent"] }, { status: 500 })
+    }
     if (expired) {
-      await sendMail(data.email, await expiredMail(member, expired))
       await cleanUpExpired(member, expired)
-    } else {
-      await sendMail(data.email, await reminderMail(member, data.email))
     }
 
     return NextResponse.json({ nextState: "success" })

@@ -230,6 +230,16 @@ dbTests("POST /api/auth/reset-password-request", () => {
 
   const statusOf = (memberId: string) => memberModel.getMemberStatus(memberId)
 
+  it("tells a failed mail apart from other errors", async () => {
+    const { email } = await applicant()
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {})
+    sendMail.mockRejectedValueOnce(new Error("mail server down"))
+    const response = await call(email)
+    errorSpy.mockRestore()
+    expect(response.status).toBe(500)
+    expect(await response.json()).toEqual({ errors: ["email-not-sent"] })
+  })
+
   it("answers 404 and mails nothing for an unknown address", async () => {
     sendMail.mockClear()
     const response = await call(`nobody-${suffix}@example.test`)

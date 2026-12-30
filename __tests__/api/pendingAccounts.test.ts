@@ -286,6 +286,19 @@ dbTests("pending accounts and invites", () => {
       expect(body).toContain("approved by mistake")
     })
 
+    it("revokes although the mail fails, and hands the mail back", async () => {
+      const { memberId, email } = await approved()
+      as("admin")
+      const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {})
+      sendMail.mockRejectedValueOnce(new Error("mail server down"))
+      const result = await withLock(memberId, () =>
+        pending.revokeApproval(memberId, "approved by mistake")
+      )
+      errorSpy.mockRestore()
+      expect(result).toMatchObject({ ok: true, unsentMail: { to: email } })
+      expect(await memberModel.getMemberStatus(memberId)).toBeNull()
+    })
+
     it("cannot revoke once the account exists", async () => {
       as("admin")
       expect(

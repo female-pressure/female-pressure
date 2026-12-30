@@ -6,6 +6,8 @@ import { auth, AuthenticationError } from "@/lib/auth-server"
 import { buildUrl } from "@/lib/app"
 import { canRevokeApproval } from "@/lib/auth-plugin"
 import { sendMail } from "@/lib/email"
+import { trySendMail } from "@/lib/trySendMail"
+import type UnsentMail from "@/interfaces/UnsentMail"
 import { createLinkToken } from "@/lib/linkToken"
 import {
   deleteApprovedMember,
@@ -19,7 +21,7 @@ import { editLockProblem } from "@/lib/editLock"
 import { notLoggedInProblem } from "@/lib/sessionEnded"
 
 type RevokeApprovalResult =
-  | { ok: true }
+  | { ok: true; unsentMail?: UnsentMail }
   | { ok: false; error: string; lockLost?: true }
 
 // a refused edit lock comes back as a result: a thrown message does not reach
@@ -64,7 +66,7 @@ export async function resendCreateAccountLink(
       await getMaxCatalogInterval("members", "create_account")
     )
 
-    sendMail(
+    await sendMail(
       email,
       CreateAccountLinkEmail(greetingName, createAccountLink, linkValidity)
     )
@@ -101,8 +103,7 @@ export async function revokeApproval(
   }
   const trimmedReason = parsedReason.data
 
-  // from here on any failure is a database or mail failure, reported through
-  // the result
+  // from here on any failure is a database failure, reported through the result
   try {
     const member = await deleteApprovedMember(memberId)
     if (!member) {
@@ -113,11 +114,11 @@ export async function revokeApproval(
       }
     }
 
-    sendMail(
+    const unsentMail = await trySendMail(
       member.email,
       RevokeApprovalEmail(member.first_name ?? "", trimmedReason)
     )
-    return { ok: true }
+    return { ok: true, unsentMail }
   } catch (error) {
     return {
       ok: false,

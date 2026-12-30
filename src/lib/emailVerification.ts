@@ -85,7 +85,7 @@ export async function sendVerificationEmail(
     linkValidity
   )
   try {
-    sendMail(emailAddress, verifyEmailMessage)
+    await sendMail(emailAddress, verifyEmailMessage)
   } catch (e) {
     logError(e)
     return err(new EmailVerificationError("email could not be sent"))

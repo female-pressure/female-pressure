@@ -4,9 +4,10 @@ import { useState } from "react"
 import classnames from "classnames"
 
 import ConfirmModal from "@/components/shared/ConfirmModal"
-import FormFlash from "@/components/shared/FormFlash"
+import Flash from "@/components/shared/Flash"
 import InfoBubble from "@/components/shared/InfoBubble"
 import { logOutMemberAsAdmin } from "./adminAccountActions"
+import { useFlash } from "@/hooks/useFlash"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
 
 import formStyles from "@/components/form/Form.module.scss"
@@ -24,7 +25,7 @@ const AdminForceLogoutForm = ({ memberId, email, emailTobe }: Props) => {
   const [pending, setPending] = useState(false)
   const [notify, setNotify] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [done, setDone] = useState<string | null>(null)
+  const { flash, clearFlash, showSuccess, showWarning } = useFlash()
   const refuseLock = useLockRefusal()
 
   // as on the profile form: an unverified address is only in email_tobe, often
@@ -66,13 +67,17 @@ const AdminForceLogoutForm = ({ memberId, email, emailTobe }: Props) => {
           ? "one session ended"
           : `${count} sessions ended`
 
-    setDone(
-      result.notifiedAt
-        ? `${ended}, email sent to ${result.notifiedAt}`
-        : notify
-          ? `${ended}, no email address stored`
-          : ended
-    )
+    if (result.emailFailed) {
+      showWarning(`${ended}, but the email could not be sent`, 0)
+    } else {
+      showSuccess(
+        result.notifiedAt
+          ? `${ended}, email sent to ${result.notifiedAt}`
+          : notify
+            ? `${ended}, no email address stored`
+            : ended
+      )
+    }
     setConfirming(false)
     setPending(false)
   }
@@ -98,7 +103,7 @@ const AdminForceLogoutForm = ({ memberId, email, emailTobe }: Props) => {
               formStyles.buttonOnly
             )}
             onClick={() => {
-              setDone(null)
+              clearFlash()
               setError(null)
               setConfirming(true)
             }}
@@ -133,9 +138,7 @@ const AdminForceLogoutForm = ({ memberId, email, emailTobe }: Props) => {
         )}
       </div>
 
-      <FormFlash success={done !== null} reset={() => setDone(null)}>
-        {done ?? ""}
-      </FormFlash>
+      <Flash flash={flash} onClear={clearFlash} />
 
       {confirming && (
         <ConfirmModal

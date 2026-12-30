@@ -14,6 +14,7 @@ import CommentField, {
   type CommentSaveResult,
 } from "@/components/admin/CommentField"
 import { updateMemberCommentAsAdmin } from "./adminAccountActions"
+import type UnsentMail from "@/interfaces/UnsentMail"
 import { unstable_isUnrecognizedActionError } from "next/navigation"
 import { staleDeploymentError } from "@/lib/validation/errorMessages"
 import AdminForceLogoutForm from "./AdminForceLogoutForm"
@@ -35,7 +36,7 @@ interface Props {
   onSaved: (member: AdminMemberDetail) => void
   onCommentSaved: (comment: string) => void
   onDeleted: () => void
-  onRevoked: () => void
+  onRevoked: (unsentMail?: UnsentMail) => void
   // the edit lock ran out: nothing can be changed until "lock again" works
   lockLost?: boolean
   // an unexpected error, shown in the page's flash

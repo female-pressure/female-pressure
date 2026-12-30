@@ -114,6 +114,21 @@ dbTests("submitJoinForm", () => {
     expect(result.success).toBe(true)
   })
 
+  it("keeps nothing if the mail fails, so a second try works", async () => {
+    const { sendMail } = (await import("@/lib/email")) as unknown as {
+      sendMail: jest.MockedFunction<typeof import("@/lib/email").sendMail>
+    }
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {})
+    sendMail.mockRejectedValueOnce(new Error("mail server down"))
+    const email = newAddress()
+    const result = await submitJoinForm(form(email))
+    errorSpy.mockRestore()
+    expect(result.success).toBeUndefined()
+    expect(result.error).toContain("submit your application again later")
+    expect(await authModel.findPossibleMemberByEmail(email)).toBeNull()
+    expect((await submitJoinForm(form(email))).success).toBe(true)
+  })
+
   it("refuses a known address", async () => {
     const email = newAddress()
     await applied(email)

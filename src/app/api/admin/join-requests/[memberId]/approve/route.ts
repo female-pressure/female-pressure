@@ -5,7 +5,7 @@ import footer from "@/email/footer"
 import { requireAdminSection } from "@/lib/auth-server"
 import { buildUrl } from "@/lib/app"
 import { createLinkToken } from "@/lib/linkToken"
-import { sendMail } from "@/lib/email"
+import { trySendMail } from "@/lib/trySendMail"
 import { approveMemberApplication } from "@/db/models/memberApplicationModel"
 import { getMaxCatalogInterval } from "@/db/models/maxCatalogModel"
 import { formatDuration } from "@/lib/timeFormat"
@@ -69,9 +69,14 @@ export async function POST(req: NextRequest, context: RouteContext) {
     })
 
     const subject = "one more step: create your female:pressure account"
-    sendMail(result.email, { subject, body, footer })
+    const unsentMail = await trySendMail(result.email, {
+      subject,
+      body,
+      footer,
+    })
 
-    return NextResponse.json({ success: true })
+    // not the mail itself: a new link is sent from pending accounts
+    return NextResponse.json({ success: true, emailFailed: !!unsentMail })
   } catch (e) {
     if (e instanceof z.ZodError) {
       return NextResponse.json(

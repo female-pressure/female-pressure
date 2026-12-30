@@ -126,8 +126,14 @@ const PendingAccountsTable = (props: Props) => {
       xs.map((x) => (x.member_id === selectedId ? account : x))
     )
 
-  const { flash, clearFlash, deleteSuccess, showError, showWarning } =
-    useFlash()
+  const {
+    flash,
+    clearFlash,
+    deleteSuccess,
+    showError,
+    showWarning,
+    showUnsentMail,
+  } = useFlash()
 
   const removeAccount = (memberId: number) => {
     setAccounts((xs) => xs.filter((x) => x.member_id !== memberId))
@@ -459,7 +465,11 @@ const PendingAccountsTable = (props: Props) => {
                       updateAccount={updateSelectedAccount}
                       canRevoke={props.canRevoke}
                       removeAccount={removeAccount}
-                      onRevoked={() => deleteSuccess("approval revoked")}
+                      onRevoked={(unsentMail) =>
+                        unsentMail
+                          ? showUnsentMail("approval revoked", unsentMail)
+                          : deleteSuccess("approval revoked")
+                      }
                       lockLost={lockLost}
                       lockTakenByOther={lockTakenByOther}
                       lockInOtherTab={lockInOtherTab}
