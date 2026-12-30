@@ -1,6 +1,7 @@
 "use client"
 
 import type { AdminMemberDetail } from "@/interfaces/AdminMemberDetail"
+import type UnsentMail from "@/interfaces/UnsentMail"
 import type { Genres, WorkFields } from "@/interfaces/models/search"
 import type { MaxCatalogLimits } from "@/interfaces/models/maxCatalog"
 
@@ -30,7 +31,7 @@ interface Props {
   onPanelChange: (panel: SettingsPanel) => void
   onBack: () => void
   onDeleted: () => void
-  onRevoked: () => void
+  onRevoked: (unsentMail?: UnsentMail) => void
   // the edit lock ran out: the forms are disabled until "lock again" works
   lockLost: boolean
   // another admin holds the record meanwhile: a note instead of the button

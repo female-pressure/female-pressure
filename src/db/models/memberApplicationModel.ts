@@ -244,6 +244,17 @@ async function deleteMemberApplication(
   return result.length > 0 ? result[0] : null
 }
 
+// frees the address again when the verification email could not be sent
+async function deleteUnverifiedApplicant(memberId: MemberId): Promise<void> {
+  await runQuery(
+    `DELETE FROM members
+           WHERE member_id = $1
+             AND member_status = 'applicant'
+             AND email IS NULL`,
+    [memberId]
+  )
+}
+
 // the trigger logs the delete; the type goes onto that log row in the same
 // transaction, so a decline it can't be recorded for is rolled back
 async function declineMemberApplication(
@@ -929,6 +940,7 @@ export {
   applicationErrors,
   createMemberApplication,
   deleteMemberApplication,
+  deleteUnverifiedApplicant,
   declineMemberApplication,
   getDuplicateProfile,
   deleteApprovedMember,

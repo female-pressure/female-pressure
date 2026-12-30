@@ -1,4 +1,5 @@
 import type { PendingAccount } from "@/interfaces/models/memberApplication"
+import type UnsentMail from "@/interfaces/UnsentMail"
 import type { Route } from "next"
 
 import classnames from "classnames"
@@ -30,7 +31,7 @@ interface Props {
   updateAccount: (account: PendingAccount) => void
   canRevoke: boolean
   removeAccount: (memberId: number) => void
-  onRevoked: () => void
+  onRevoked: (unsentMail?: UnsentMail) => void
   // the edit lock ran out: actions disabled until "lock again" works
   lockLost: boolean
   // another admin holds the record meanwhile: a note instead of the button
@@ -142,7 +143,7 @@ export default function PendingAccountDetail({
     setRevoking(false)
     if (result.ok) {
       removeAccount(account.member_id)
-      onRevoked()
+      onRevoked(result.unsentMail)
     } else {
       // closes with the flash, the reason stays for the next try
       setShowRevokeModal(false)

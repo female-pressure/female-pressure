@@ -38,12 +38,13 @@ jest.mock("@/lib/auth-server", () => {
 
 jest.mock("@/lib/email", () => ({ sendMail: jest.fn() }))
 
-dbTests("decline a join request", () => {
+dbTests("decline or approve a join request", () => {
   let db: typeof import("@/db/db")
   let applications: typeof import("@/db/models/memberApplicationModel")
   let authModel: typeof import("@/db/models/authModel")
   let memberModel: typeof import("@/db/models/memberModel")
   let declinePOST: typeof import("@/app/api/admin/join-requests/[memberId]/decline/route").POST
+  let approvePOST: typeof import("@/app/api/admin/join-requests/[memberId]/approve/route").POST
   let buildUrl: typeof import("@/lib/app").buildUrl
   let auth: AuthMock
   let sendMail: jest.MockedFunction<typeof import("@/lib/email").sendMail>
@@ -58,6 +59,8 @@ dbTests("decline a join request", () => {
     memberModel = await import("@/db/models/memberModel")
     ;({ POST: declinePOST } =
       await import("@/app/api/admin/join-requests/[memberId]/decline/route"))
+    ;({ POST: approvePOST } =
+      await import("@/app/api/admin/join-requests/[memberId]/approve/route"))
     ;({ buildUrl } = await import("@/lib/app"))
     ;({ auth } = (await import("@/lib/auth-server")) as unknown as {
       auth: AuthMock
@@ -172,6 +175,41 @@ dbTests("decline a join request", () => {
     expect(body).toContain(`since ${existing.year}.`)
     expect(await stillApplying(memberId)).toBe(false)
     expect(await declineType(memberId)).toBe("duplicate")
+  })
+
+  it("declines although the mail fails, and hands the mail back", async () => {
+    const { memberId, email } = await lockedApplicant()
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {})
+    sendMail.mockRejectedValueOnce(new Error("mail server down"))
+    const response = await decline(memberId, { message: "standard text" })
+    errorSpy.mockRestore()
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({
+      success: true,
+      unsentMail: { to: email, body: "standard text" },
+    })
+    expect(await stillApplying(memberId)).toBe(false)
+  })
+
+  it("approves although the mail fails, and says so without the link", async () => {
+    const { memberId } = await lockedApplicant()
+    auth.mockResolvedValue(admin({ memberId: adminId }))
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {})
+    sendMail.mockRejectedValueOnce(new Error("mail server down"))
+    const response = await approvePOST(
+      new NextRequest(
+        `http://test.local/api/admin/join-requests/${memberId}/approve`,
+        {
+          method: "POST",
+          body: JSON.stringify({ intro: "intro", outro: "closing" }),
+        }
+      ),
+      { params: Promise.resolve({ memberId }) }
+    )
+    errorSpy.mockRestore()
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ success: true, emailFailed: true })
+    expect(await memberModel.getMemberStatus(memberId)).toBe("approved")
   })
 
   it("refuses a member who no longer qualifies, and keeps the application", async () => {

@@ -43,6 +43,7 @@ import AdminMemberEditPanel from "./AdminMemberEditPanel"
 import AdminInfoBubble from "./AdminInfoBubble"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import type UnsentMail from "@/interfaces/UnsentMail"
 import { useEditLock } from "@/hooks/useEditLock"
 import { LockCheckProvider, LockRefusalProvider } from "@/hooks/useLockRefusal"
 import {
@@ -675,8 +676,14 @@ const AdminMembersTable = ({
     }
   }
 
-  const { flash, clearFlash, deleteSuccess, showError, showWarning } =
-    useFlash()
+  const {
+    flash,
+    clearFlash,
+    deleteSuccess,
+    showError,
+    showWarning,
+    showUnsentMail,
+  } = useFlash()
 
   const closeEditPanel = () => {
     writePanelParams(null, null)
@@ -768,9 +775,13 @@ const AdminMembersTable = ({
     deleteSuccess("member deleted")
   }
 
-  const handleInviteRevoked = () => {
+  const handleInviteRevoked = (unsentMail?: UnsentMail) => {
     closeEditPanel()
-    deleteSuccess("invite revoked")
+    if (unsentMail) {
+      showUnsentMail("invite revoked", unsentMail)
+    } else {
+      deleteSuccess("invite revoked")
+    }
   }
 
   // yellow while "lock again" is possible, red while another admin holds it

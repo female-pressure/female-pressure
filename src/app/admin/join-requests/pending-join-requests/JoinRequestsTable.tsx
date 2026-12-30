@@ -16,6 +16,7 @@ import { PaginationFooter } from "@/components/admin/PaginationFooter"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import Flash from "@/components/shared/Flash"
 import { useFlash } from "@/hooks/useFlash"
+import type UnsentMail from "@/interfaces/UnsentMail"
 import { useEditLock } from "@/hooks/useEditLock"
 import { useRefreshWhenVisible } from "@/hooks/useRefreshWhenVisible"
 import { LockRefusalProvider } from "@/hooks/useLockRefusal"
@@ -85,8 +86,14 @@ const JoinRequestsTable = ({
   useEffect(() => {
     setRefusedFields([])
   }, [selectedId])
-  const { flash, clearFlash, deleteSuccess, showError, showWarning } =
-    useFlash()
+  const {
+    flash,
+    clearFlash,
+    deleteSuccess,
+    showError,
+    showWarning,
+    showUnsentMail,
+  } = useFlash()
   useRefreshWhenVisible(() => void reloadRequests())
   // only another admin's lock greys a row. the id comes from the page: during
   // the server render useSession() is empty, which greyed your own row too
@@ -339,7 +346,16 @@ const JoinRequestsTable = ({
       await showActionFailure(response, "join request could not be approved")
       return
     }
+    const result = (await response.json().catch(() => null)) as {
+      emailFailed?: boolean
+    } | null
     setSelectedId(null)
+    if (result?.emailFailed) {
+      showWarning(
+        "join request approved, but the email could not be sent. please resend the link in pending accounts",
+        0
+      )
+    }
   }
 
   async function declineRequest(
@@ -364,10 +380,16 @@ const JoinRequestsTable = ({
       await showActionFailure(response, "join request could not be declined")
       return
     }
+    const result = (await response.json().catch(() => null)) as {
+      unsentMail?: UnsentMail
+    } | null
     setTableRequests((previous) =>
       previous.filter((request) => request.member_id !== member_id)
     )
     setSelectedId(null)
+    if (result?.unsentMail) {
+      showUnsentMail("join request declined", result.unsentMail)
+    }
   }
 
   function deleteRequest(request: JoinRequest) {

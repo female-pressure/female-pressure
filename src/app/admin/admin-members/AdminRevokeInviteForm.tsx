@@ -6,6 +6,7 @@ import classnames from "classnames"
 import ConfirmModal from "@/components/shared/ConfirmModal"
 import { revokeInvite } from "./adminAccountActions"
 import { useLockRefusal } from "@/hooks/useLockRefusal"
+import type UnsentMail from "@/interfaces/UnsentMail"
 
 import formStyles from "@/components/form/Form.module.scss"
 import adminStyles from "../admin.module.scss"
@@ -13,7 +14,7 @@ import layout from "./AdminAccountEditForm.module.scss"
 
 interface Props {
   memberId: string
-  onRevoked: () => void
+  onRevoked: (unsentMail?: UnsentMail) => void
 }
 
 const AdminRevokeInviteForm = ({ memberId, onRevoked }: Props) => {
@@ -27,7 +28,7 @@ const AdminRevokeInviteForm = ({ memberId, onRevoked }: Props) => {
     setError(null)
     const result = await revokeInvite(memberId)
     if (result.success) {
-      onRevoked()
+      onRevoked(result.unsentMail)
     } else if (result.lockLost && result.error) {
       // the dialog cannot lock again: close it, so the panel offers it
       setConfirming(false)

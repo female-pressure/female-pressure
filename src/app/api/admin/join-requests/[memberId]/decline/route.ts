@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 import footer from "@/email/footer"
 import { requireAdminSection } from "@/lib/auth-server"
-import { sendMail } from "@/lib/email"
+import { trySendMail } from "@/lib/trySendMail"
 import type { DeclineType } from "@/interfaces/models/declinedApplication"
 import {
   declineMemberApplication,
@@ -85,13 +85,13 @@ export async function POST(req: NextRequest, context: RouteContext) {
             })
           : payload.message
 
-    sendMail(applicant.email, {
+    const unsentMail = await trySendMail(applicant.email, {
       subject,
       body,
       footer,
     })
 
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true, unsentMail })
   } catch (e) {
     return NextResponse.json(
       { error: adminErrorMessage(e, "join request could not be declined") },

@@ -30,6 +30,8 @@ import {
   reissueInviteToken,
 } from "@/db/models/memberApplicationModel"
 import { sendMail } from "@/lib/email"
+import { trySendMail } from "@/lib/trySendMail"
+import type UnsentMail from "@/interfaces/UnsentMail"
 import { InviteRevokedEmail } from "@/email/InviteRevokedEmail"
 import { LoggedOutEmail } from "@/email/LoggedOutEmail"
 import { InviteAdminOnlyEmail } from "@/email/InviteAdminOnlyEmail"
@@ -389,6 +391,7 @@ export async function logOutMemberAsAdmin(
   success: boolean
   count?: number
   notifiedAt?: string | null
+  emailFailed?: boolean
   self?: boolean
   error?: string
   lockLost?: boolean
@@ -414,16 +417,20 @@ export async function logOutMemberAsAdmin(
 
   const count = await deleteAllSessionsForMember(memberId)
 
-  if (notify && member?.email) {
-    // the send must not fail the action: the sessions are already gone, and a
-    // bounce from a stale email_tobe comes back to machine@ hours later anyway
-    sendMail(member.email, LoggedOutEmail(member.greeting_name ?? ""))
-  }
+  // the send must not fail the action: the sessions are already gone
+  const unsentMail =
+    notify && member?.email
+      ? await trySendMail(
+          member.email,
+          LoggedOutEmail(member.greeting_name ?? "")
+        )
+      : undefined
 
   return {
     success: true,
     count,
     notifiedAt: notify ? (member?.email ?? null) : undefined,
+    emailFailed: !!unsentMail,
     // this request's own session can be among them: the caller must leave with
     // a full page load, or AdminGate shows the forbidden page
     self: String(session.user.memberId) === String(memberId),
@@ -433,7 +440,7 @@ export async function logOutMemberAsAdmin(
 // deletes a pending invite's row and mails the invitee, like revokeApproval
 export async function revokeInvite(
   memberId: string
-): Promise<AdminWriteResult> {
+): Promise<AdminWriteResult & { unsentMail?: UnsentMail }> {
   const problem = await superadminWriteProblem(memberId)
   if (problem) {
     return { success: false, ...problem }
@@ -448,11 +455,14 @@ export async function revokeInvite(
     }
   }
 
-  if (member.email) {
-    sendMail(member.email, InviteRevokedEmail(member.first_name ?? ""))
-  }
+  const unsentMail = member.email
+    ? await trySendMail(
+        member.email,
+        InviteRevokedEmail(member.first_name ?? "")
+      )
+    : undefined
 
-  return { success: true }
+  return { success: true, unsentMail }
 }
 
 // same token, template and validity text as the first invite; a trigger

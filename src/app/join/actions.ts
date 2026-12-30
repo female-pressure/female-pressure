@@ -8,7 +8,10 @@ import { ZodError } from "zod"
 import { headers } from "next/headers"
 
 import { findPossibleMemberByEmail } from "@/db/models/authModel"
-import { createMemberApplication } from "@/db/models/memberApplicationModel"
+import {
+  createMemberApplication,
+  deleteUnverifiedApplicant,
+} from "@/db/models/memberApplicationModel"
 import { joinFormSchema } from "@/lib/validation/schemas"
 import { linkFor, newLinkSecret } from "@/lib/linkToken"
 import { sendVerificationEmail } from "@/lib/emailVerification"
@@ -19,6 +22,7 @@ import {
 import { checkCatalogLimits } from "@/lib/validation/catalogLimits"
 import { formatDuration } from "@/lib/timeFormat"
 import { cleanUpExpired, expiredLink } from "@/lib/expiredLinks"
+import { logError } from "@/lib/log"
 import { isRateLimited } from "@/lib/rateLimit"
 import {
   emailExistsCode,
@@ -94,6 +98,7 @@ export async function submitJoinForm(formData: unknown) {
 
   // the hash goes into the new row; the link needs its member id
   const secret = newLinkSecret()
+  let memberId
   let token: string
 
   try {
@@ -124,7 +129,8 @@ export async function submitJoinForm(formData: unknown) {
         ...(refusedRow && { refusedRow }),
       }
     }
-    token = linkFor(secret, result.value)
+    memberId = result.value
+    token = linkFor(secret, memberId)
   } catch (error: unknown) {
     return { success: false, error: unsavedChangesError(error) }
   }
@@ -137,8 +143,11 @@ export async function submitJoinForm(formData: unknown) {
       "applicant"
     )
     if (result.isErr()) {
+      // if this fails too, the address is free once the link has expired
+      await deleteUnverifiedApplicant(memberId).catch(logError)
       return {
-        error: result.error.message,
+        error:
+          "the email could not be sent. please submit your application again later.",
       }
     }
   }
