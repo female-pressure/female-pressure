@@ -60,6 +60,8 @@ jobs:
         env:
           DB_TESTS: "1"
         run: yarn test
+      - name: check for unused files and dependencies
+        run: yarn knip --include files,dependencies
 
   # the browser tests (e2e/) against the production build on the test database
   e2e:

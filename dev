@@ -651,6 +651,7 @@ check() {
     then schema check
     else info "No server access set up, skipping the schema check"
     fi
+    run yarn knip
 }
 
 run_tests() {
