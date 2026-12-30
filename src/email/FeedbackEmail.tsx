@@ -1,5 +1,4 @@
 import type Email from "@/interfaces/Email"
-import footer from "./footer"
 import type { FeedbackData } from "@/lib/validation/schemas"
 
 const FeedbackEmail = (feedbackData: FeedbackData): Email => ({
@@ -14,7 +13,7 @@ ${feedbackData.message}
 
 ---
 sent via the feedback form on femalepressure.net`,
-  footer,
+  replyTo: feedbackData.email,
 })
 
 export default FeedbackEmail
