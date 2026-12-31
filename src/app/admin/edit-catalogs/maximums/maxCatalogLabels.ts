@@ -60,7 +60,7 @@ const ROW_NOTES: Record<string, RowNote> = {
 const ROW_INFO: Record<string, string> = {
   "members::create_account_reminder": "a new link is sent, once per member",
   "linkchecks::result":
-    "a refusal [401, 403, 406, 429, 999 or no answer] from one location [server, local] does not replace the other location's result.",
+    "a refusal, an outage, or no answer doesn't replace a result younger than this.",
   "linkcheck_changes::retention":
     "older changes and verdicts are deleted nightly",
 }

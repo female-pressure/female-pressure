@@ -14,13 +14,16 @@ export const formatDate = (date: Date | null): string => {
 const unit = (n: number, name: string): string =>
   `${n} ${name}${n !== 1 ? "s" : ""}`
 
-// in the unit it was entered in: "1 day" as days, "24 hours" as hours
+// in the unit it was entered in, "24 hours" as hours; full weeks as weeks
 export function formatDuration(interval: CatalogInterval): string {
   if (interval.months) {
     return unit(interval.months, "month")
   }
+  // postgres stores weeks as days
   if (interval.days && !interval.minutes) {
-    return unit(interval.days, "day")
+    return interval.days % 7 === 0
+      ? unit(interval.days / 7, "week")
+      : unit(interval.days, "day")
   }
   const minutes = interval.days * 1440 + interval.minutes
   if (minutes % 60 === 0) {

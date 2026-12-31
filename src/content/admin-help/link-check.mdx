@@ -1,4 +1,5 @@
 import LinkCheckFlow from "./LinkCheckFlow"
+import Validity from "./Validity"
 
 the link check asks every link female:pressure shows whether it still works: the links on member profiles, in the press review, on the links page, in the podcasts, events and projects, and the links written into the app's code. the links that need a person's attention appear on four admin pages, where admins give them a verdict, replace them or fix them where they are used.
 
@@ -7,9 +8,9 @@ the link check asks every link female:pressure shows whether it still works: the
 ## terminology
 
 - **result**: what the run found: ok, broken or undecided.
-- **verdict**: an admin's decision, ok or broken, given with mark ok and mark broken. while a verdict holds, the pages use it instead of the result. it holds for six weeks at present, and only as long as no later check changes the link's result or status.
-- **refusal**: the site declined to answer; it did not say the page is gone. that is 401, 403, 406, 429, 999, or no answer at all [8xx]. a refusal never replaces a result.
-- **outage**: 502, 503, 504, or cloudflare's 520 to 524. the site is down for the moment, so the link is asked again at the end of the run. an outage never replaces a result either.
+- **verdict**: an admin's decision, ok or broken, given with mark ok and mark broken. while a verdict holds, the pages use it instead of the result. it holds for <Validity table="linkchecks" type="verdict" />, and only as long as no later check changes the link's result or status.
+- **refusal**: the site declined to answer; it did not say the page is gone. that is 401, 403, 406, 429, 999, or no answer at all [8xx]. a refusal does not replace a result until the result is <Validity table="linkchecks" type="result" /> old. after that, the link turns undecided.
+- **outage**: 502, 503, 504, or cloudflare's 520 to 524. the site is down for the moment, so the link is asked again at the end of the run. the same period applies before an outage replaces a result.
 - **oembed**: a standard that lets a site describe one of its pages to other sites, for embedding a player or a preview. many platforms answer an oembed request with 200 for a page that exists and 404 for one that does not, which makes it a reliable check. the rules named …-oembed use it.
 - **host verdict**: strict, soft404 or redirect, from the probe [see how a link is decided].
 
@@ -62,7 +63,7 @@ either way, the new link is written wherever the old one was used, and stored wi
 ## the runs
 
 - **nightly**, from the server: every link.
-- **locally** [now and then, on an admin's own computer], for the links the server could not decide: some sites refuse data-centre addresses but answer a home connection. a local run asks only those, and its result is kept: a later refusal from the server does not replace it.
+- **locally** [now and then, on an admin's own computer], for the links the server could not decide: some sites refuse data-centre addresses but answer a home connection. a local run asks only those, and its result is kept: a later refusal from the server does not replace it during that same period [see refusal].
 
 ## how a link is decided
 
