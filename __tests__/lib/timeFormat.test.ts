@@ -29,7 +29,12 @@ describe("formatDuration", () => {
   })
 
   it("pluralizes multiple days", () => {
-    expect(formatDuration({ months: 0, days: 14, minutes: 0 })).toBe("14 days")
+    expect(formatDuration({ months: 0, days: 5, minutes: 0 })).toBe("5 days")
+  })
+
+  it("shows full weeks as weeks", () => {
+    expect(formatDuration({ months: 0, days: 7, minutes: 0 })).toBe("1 week")
+    expect(formatDuration({ months: 0, days: 42, minutes: 0 })).toBe("6 weeks")
   })
 
   it("falls back to minutes when months and days are 0", () => {
